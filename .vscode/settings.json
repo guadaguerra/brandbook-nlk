@@ -1,0 +1,17 @@
+{
+	"editor.formatOnPaste": true,
+	"editor.formatOnSave": true,
+	"editor.defaultFormatter": "esbenp.prettier-vscode",
+	"editor.codeActionsOnSave": {
+		"source.fixAll.eslint": "explicit",
+		"source.fixAll.format": "explicit",
+		"source.organizeImports": "explicit",
+		"source.fixAll": "explicit"
+	},
+	"[sass]": {
+		"editor.defaultFormatter": "syler.sass-indented"
+	},
+	"files.associations": {
+		"*.css": "tailwindcss"
+	}
+}

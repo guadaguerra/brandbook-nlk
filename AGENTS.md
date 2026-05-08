@@ -1,5 +1,209 @@
-<!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
+# Guía del proyecto para LLMs
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-<!-- END:nextjs-agent-rules -->
+Esta plantilla es la base de futuros proyectos. Las convenciones acá descritas son **obligatorias**: cualquier LLM que escriba o modifique código debe respetarlas en lugar de inventar patrones nuevos basados en su entrenamiento.
+
+---
+
+## ⚠️ Esta NO es la Next.js que conocés
+
+El proyecto usa **Next.js 16.2.6** con cambios incompatibles respecto a versiones anteriores: APIs, convenciones y estructura de archivos pueden diferir de tu data de entrenamiento. Antes de escribir código que use APIs de Next:
+
+1. Leé la guía relevante en `node_modules/next/dist/docs/`.
+2. Prestá atención a los avisos de deprecación.
+3. No asumas que un patrón "típico de Next" sigue vigente — verificá.
+
+---
+
+## Stack
+
+| Capa             | Herramienta                | Versión   | Notas                                          |
+| ---------------- | -------------------------- | --------- | ---------------------------------------------- |
+| Framework        | Next.js (App Router)       | 16.2.6    | React Compiler activado en `next.config.ts`    |
+| UI               | React                      | 19.2.4    |                                                |
+| Estado cliente   | Zustand                    | ^5.0.13   | Patrón `createStore` + Context, no global store |
+| Validación       | Zod                        | ^4.4.3    | Mensajes de error como **claves de i18n**      |
+| Estilos          | Tailwind CSS               | ^4        | Vía `@tailwindcss/postcss`                     |
+| Lenguaje         | TypeScript                 | ^5        | `strict: true`                                 |
+| Package manager  | Bun                        | —         | `bun.lock` en el repo                          |
+| Lint             | ESLint (`eslint-config-next`) | ^9     | Vitals + TS                                    |
+| Formato          | Prettier                   | —         | Tabs de 4, `printWidth: 180`, semicolons       |
+
+Scripts: `bun dev`, `bun build`, `bun start`, `bun lint`.
+
+---
+
+## Estructura del proyecto
+
+```
+src/
+├── app/             # Routing Next.js (App Router): layouts, pages, route handlers
+├── components/      # UI compartida (vacío — se llena cuando aparece)
+├── hooks/           # Hooks compartidos (vacío — se llena cuando aparecen)
+├── modules/         # Features encapsuladas como islas — VER src/modules/AGENTS.md
+├── services/        # Primitivas reutilizables: Exception, Logger, safe, serialize, validate
+├── constants/       # Constantes derivadas de env vars
+└── types/           # Tipos globales (.d.ts)
+```
+
+Path alias: `@/*` → `./src/*`.
+
+### `src/app/`
+
+Routing y composición de UI. Es el **único** lugar que monta providers/componentes de los módulos.
+
+```tsx
+// src/app/layout.tsx
+import { Session } from "@/modules/session/components/session";
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+    return (
+        <html>
+            <body>
+                <Session>{children}</Session>
+            </body>
+        </html>
+    );
+}
+```
+
+Reglas:
+- No poner lógica de negocio acá. Si una página necesita data, la consume vía componente/provider/hook del módulo correspondiente.
+- Composición de varios módulos = anidar sus providers.
+
+### `src/modules/`
+
+Features encapsuladas (auth/session, tasks, projects, etc.). **Antes de crear o modificar un módulo leé [src/modules/AGENTS.md](src/modules/AGENTS.md)** — define la estructura obligatoria por carpeta, las reglas de comunicación, el patrón de auth gate y la diferencia entre módulos de infraestructura y de dominio.
+
+### `src/services/`
+
+Primitivas que usa todo el código server-side. No son módulos: son utilidades transversales.
+
+| Archivo         | Exporta                                | Para qué sirve                                                                                       |
+| --------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `exception.ts`  | `Exception`, `ExceptionPrimitive`      | Error tipado con `code`, `status`, `details`. Helpers `Exception.from()` y `Exception.isException()`. |
+| `logger.ts`     | `Logger`                               | Logger por servicio (`new Logger("modulo/archivo")`) con niveles `log/info/warn/error` + `timer()`.  |
+| `safe.ts`       | `safe`, `SafeResult`                   | Wrapper de server actions/queries. Devuelve tupla `[error, data]`, serializa la respuesta, propaga `redirect`/`notFound` de Next. |
+| `serialize.ts`  | `serialize`, `Serialized`              | Convierte respuestas server → client: `Date` a ISO, omite `_id`/`__v`/`password`.                    |
+| `validate.ts`   | `validate(schema, data)`               | Valida con zod, devuelve tupla `[Exception \| null, data]`. Loguea en dev.                           |
+
+### `src/constants/`
+
+| Archivo            | Exporta                                  | Notas                                                  |
+| ------------------ | ---------------------------------------- | ------------------------------------------------------ |
+| `enviroments.ts`   | `NODE_ENV`, `APP_NAME`                   | Únicas referencias a `process.env` permitidas.         |
+| `index.ts`         | `SESSION_STORAGE`, `SESSION_EXPIRES_IN`  | Constantes derivadas/calculadas.                       |
+
+Si necesitás una nueva env var, agregala en `enviroments.ts` exportada como constante. No leas `process.env` desde otros lados.
+
+### `src/types/global.d.ts`
+
+Declaraciones globales (sin `import` necesario para usarlas):
+
+- `DBCollection` — enum con nombres de colecciones de DB.
+- `ExceptionCode` — enum con todos los códigos válidos de `Exception`. **Para agregar un código nuevo, sumalo acá primero.**
+
+---
+
+## Patrones obligatorios
+
+### Server actions y queries: `safe + Exception + Logger + validate`
+
+Todo handler server-side sigue exactamente este esqueleto:
+
+```ts
+"use server";
+import { Exception } from "@/services/exception";
+import { Logger } from "@/services/logger";
+import { safe } from "@/services/safe";
+import { validate } from "@/services/validate";
+import { authorization } from "@/modules/session/server/queries";
+import { CreateTaskBody } from "./validator";
+
+const logger = new Logger("tasks/actions");
+
+export const createTask = safe(async (body: CreateTaskBody) => {
+    try {
+        // 1. Auth gate (si requiere usuario autenticado)
+        const [authError, auth] = await authorization();
+        if (authError) throw authError;
+        if (!auth) throw new Exception("UNAUTHORIZED", 401, { message: "auth.unauthorized" });
+
+        // 2. Validación
+        const [error, data] = await validate(CreateTaskBody, body);
+        if (error) throw error;
+
+        // 3. Lógica
+
+        return data;
+    } catch (error) {
+        if (Exception.isException(error)) throw error;
+        logger.error("unexpected error in create task", error);
+        throw new Exception();
+    }
+});
+```
+
+Reglas inviolables:
+- `safe(...)` envuelve siempre la función. Devuelve tupla `[error, data]` al consumidor.
+- Auth gate antes que cualquier otra cosa cuando aplica.
+- `validate(Schema, body)` para inputs.
+- Logger por archivo: `new Logger("modulo/archivo")`.
+- Errores de negocio → `new Exception(code, status, { message: "i18n.key" })`. El `code` debe existir en `ExceptionCode` (`src/types/global.d.ts`).
+- Catch final: re-throw si es `Exception` conocida, sino logueá y wrap en `new Exception()` genérica.
+
+### Estado cliente con Zustand
+
+No hay store global. Cada módulo crea su store con `createStore` + Context Provider montado por el módulo. Detalles, ejemplos y nombres de archivos están en [src/modules/AGENTS.md](src/modules/AGENTS.md).
+
+### Validación con Zod
+
+- Schemas en `server/validator.ts` de cada módulo.
+- Schema y tipo se exportan con **el mismo nombre**, el tipo usa `z.input`:
+    ```ts
+    export const SignInBody = z.object({ email: z.email("auth.email.required") });
+    export type SignInBody = z.input<typeof SignInBody>;
+    ```
+- Mensajes = claves i18n (`"auth.email.required"`), nunca strings finales.
+
+### Errores
+
+- Lanzá siempre `Exception`, nunca `Error` crudo.
+- Códigos válidos viven en `ExceptionCode` (`src/types/global.d.ts`). Agregá ahí cualquier código nuevo antes de usarlo.
+- HTTP status convencional: 400 invalid, 401 unauthorized, 403 forbidden, 404 not found, 409 conflict, 500 internal.
+
+### Logging
+
+- Un `Logger` por archivo, nombrado como `"modulo/archivo"` (ej: `"tasks/actions"`, `"session/query"`).
+- Usá `logger.error` en catches inesperados, `logger.warn` para condiciones recuperables, `logger.info` para eventos de negocio.
+
+### Acceso a datos
+
+- Toda lectura/escritura va por `db` (`@/modules/database`). No instanciar conexiones ni acceder a fuentes de datos desde otro lado.
+- Hoy `db` es un mock en memoria; el contrato es estable y reemplazable por una conexión real sin tocar consumidores.
+
+---
+
+## Estilo de código
+
+- **Indentación**: tabs, ancho 4 (`.prettierrc`).
+- **Ancho de línea**: 180.
+- **Semicolons**: sí.
+- **JSX quotes**: dobles.
+- **TypeScript strict**. No uses `any` sin justificación; preferí `unknown` + type guards.
+- **Imports**: usá el alias `@/...` en lugar de paths relativos largos.
+- **Comentarios**: minimalistas. Sólo comentá el "por qué" cuando no sea obvio.
+- **Documentación inline**: JSDoc en español sólo si aporta contexto que no se deduce del código (ver `database/types/common.ts` como ejemplo).
+
+---
+
+## Checklist antes de mandar código
+
+- [ ] Si tocaste un módulo: seguiste [src/modules/AGENTS.md](src/modules/AGENTS.md).
+- [ ] Toda server action/query está envuelta en `safe()`, valida input con `validate()`, usa `Logger` y `Exception`.
+- [ ] Si la action requiere usuario autenticado, llama a `authorization()` antes que cualquier otra cosa.
+- [ ] Códigos de `Exception` que usás existen en `ExceptionCode` (`src/types/global.d.ts`).
+- [ ] Mensajes de error de zod son claves i18n, no strings finales.
+- [ ] Cero acceso a `process.env` fuera de `src/constants/enviroments.ts`.
+- [ ] Cero acceso a datos fuera de `@/modules/database`.
+- [ ] No introdujiste imports cruzados entre módulos de dominio.
+- [ ] Verificaste APIs de Next 16 contra `node_modules/next/dist/docs/` cuando dudaste.
