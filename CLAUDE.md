@@ -16,7 +16,7 @@ Scaffold base de Next.js 16 que sirve de plantilla para todos los proyectos futu
 - **Naming**: nombres de archivos y carpetas en **kebab-case** (ej: `use-query.ts`, `sign-in-form.tsx`). Identifiers/funciones siguen camelCase. Archivos de una sola palabra (`actions.ts`, `validator.ts`) permanecen igual.
 - **Estado cliente**: Zustand per-module con `createStore` + Context. No global store, no Redux, no Jotai.
 - **Validación**: Zod 4 con mensajes = claves i18n, schema y tipo comparten nombre (`z.input<typeof X>`).
-- **Errores**: Solo `Exception` (no `Error` crudo). Códigos viven en `ExceptionCode` (`src/types/global.d.ts`) y deben sumarse ahí **antes** de usarse.
+- **Errores**: Solo `Exception` (no `Error` crudo). Códigos viven en `ExceptionCode` (`src/services/exception.ts` — co-located con la clase `Exception`) y deben sumarse ahí **antes** de usarse. Import explícito: `import { ExceptionCode, Exception } from "@/services/exception";`.
 - **Acceso a env**: únicamente vía `src/constants/enviroments.ts`. Cualquier `process.env.X` en otro archivo es violación.
 - **Acceso a datos**: únicamente vía `@/modules/database`. Cualquier conexión instanciada en otro lugar es violación.
 - **Vendor lock-in**: minimizar. Si una decisión amarra la plantilla a un servicio externo, debe ir detrás de un adapter pattern.
@@ -96,7 +96,7 @@ Scaffold base de Next.js 16 que sirve de plantilla para todos los proyectos futu
 - **DB-prefixed** types live in `src/modules/database/types/` and represent raw DB shape: `DBUser`, `DBCollection`. Client types derive from them via `Omit`/`Pick`: `export type User = Omit<DBUser, "password">;` (`src/modules/session/types/user.ts:3`).
 - **Common-prefixed** intersections compose entity types: `CommonID`, `CommonMetadata`, `CommonEnable` (`src/modules/database/types/common.ts`).
 - **Validator schema and inferred type share the SAME exact name** — schema first, type second, type uses `z.input`:
-- Global ambient enums live in `src/types/global.d.ts` and are referenced WITHOUT import: `DBCollection`, `ExceptionCode`.
+- Domain enums (`ExceptionCode`, `DBCollection`) live co-located with their primary consumer and MUST be imported explicitly: `import { ExceptionCode } from "@/services/exception"`, `import { DBCollection } from "@/modules/database"`. The previous ambient-enum convention (referenced without import) was retired in Phase 1 because ambient enum declarations do not emit at runtime.
 ## Code Style
 ### Formatting (Prettier — `.prettierrc`)
 | Setting | Value |
@@ -178,7 +178,7 @@ Scaffold base de Next.js 16 que sirve de plantilla para todos los proyectos futu
 - [ ] If you touched a module: you followed `src/modules/AGENTS.md`.
 - [ ] Every server action/query is wrapped in `safe()`, validates input with `validate()`, uses `Logger` and `Exception`.
 - [ ] Actions requiring authentication call `authorization()` before anything else.
-- [ ] Every `Exception` code you used exists in `ExceptionCode` (`src/types/global.d.ts`).
+- [ ] Every `Exception` code you used exists in `ExceptionCode` (`src/services/exception.ts`).
 - [ ] Zod error messages are i18n keys, never user-facing strings.
 - [ ] Zero access to `process.env` outside `src/constants/enviroments.ts`.
 - [ ] Zero data access outside `@/modules/database`.
@@ -204,7 +204,7 @@ Scaffold base de Next.js 16 que sirve de plantilla para todos los proyectos futu
 | `services/validate` | Zod validation returning `[Exception \| null, data]` tuple | `src/services/validate.ts` |
 | `services/serialize` | Strips `_id`/`__v`/`password`, ISO-encodes `Date` for client | `src/services/serialize.ts` |
 | `constants/` | Sole readers of `process.env` | `src/constants/enviroments.ts`, `src/constants/index.ts` |
-| `types/global.d.ts` | Global enums (`DBCollection`, `ExceptionCode`) — extension points | `src/types/global.d.ts` |
+| `types/global.d.ts` | Placeholder for future ambient declarations (`declare global`, `declare module`). Domain enums no longer live here. | `src/types/global.d.ts` |
 ## Pattern Overview
 - **Strict layering:** `app/` composes, `modules/` encapsulate features, `services/` are transversal, `constants/` is the only env reader.
 - **Module isolation:** Domain modules NEVER import each other. Cross-domain logic must be lifted to `services/` or composed in `app/`. Infrastructure modules (`database/`, `session/`) are the only modules importable from anywhere.
@@ -235,10 +235,10 @@ Scaffold base de Next.js 16 que sirve de plantilla para todos los proyectos futu
 - Contains: `enviroments.ts` (only file allowed to read `process.env`), `index.ts` (derived constants).
 - Used by: Anywhere that needs configuration.
 - Constraint: NO other file in the repo may reference `process.env`.
-- Purpose: Ambient declarations available without imports.
+- Purpose: Reserved for future ambient declarations (`declare global { ... }`, `declare module "..." { ... }`).
 - Location: `src/types/global.d.ts`
-- Contains: `DBCollection` enum (collection names), `ExceptionCode` enum (allowed error codes).
-- Used by: Globally available — `Exception` constructor and DB collection references.
+- Contains: Empty placeholder (`export {};`) — the previous `declare enum` declarations were retired in Phase 1.
+- Used by: Nothing today. `ExceptionCode` is imported from `@/services/exception`; `DBCollection` from `@/modules/database`.
 ## Data Flow
 ### Primary Server Action Path (mutation)
 ### Error Flow
@@ -290,7 +290,7 @@ Scaffold base de Next.js 16 que sirve de plantilla para todos los proyectos futu
 - **Provider mounting:** Module providers may only be mounted from `src/app/`. A module never auto-mounts itself or another module.
 - **Single React Context per module store:** Stores are instantiated once in their provider via `useRef`; hooks must validate `use(Context)` is non-null and throw a clear `<HookName> must be used within a <ProviderName>` error.
 - **Auth gate ordering:** `authorization()` MUST be called before `validate()` in any protected server action/query. The exception is `session/`'s own auth actions (`signIn`, `signUp`, `forgotPassword`, `resetPassword`) which are by definition pre-auth.
-- **`ExceptionCode` is a closed enum:** Any new error code must be added to `src/types/global.d.ts` BEFORE being used in a `new Exception(...)`.
+- **`ExceptionCode` is a closed enum:** Any new error code must be added to `src/services/exception.ts` (co-located with the `Exception` class) BEFORE being used in a `new Exception(...)`. Import it explicitly: `import { ExceptionCode } from "@/services/exception"`.
 - **Threading:** Standard Next.js model — server actions are stateless per-invocation; the in-memory `db.Users` array is module-level mutable state and will NOT survive serverless cold starts (acceptable only because `db` is a mock).
 - **No `--no-` Next conventions are pre-2026:** Project uses Next.js 16.2.6 with React Compiler enabled (`reactCompiler: true` in `next.config.ts`). Do not assume APIs from older Next versions; consult `node_modules/next/dist/docs/` when in doubt.
 ## Anti-Patterns
@@ -302,7 +302,7 @@ Scaffold base de Next.js 16 que sirve de plantilla para todos los proyectos futu
 ### Skipping the auth gate in protected actions
 ### Validation messages as user strings
 ## Error Handling
-- **Business errors:** `throw new Exception(code, status, { message: "i18n.key" })` — code must exist in `ExceptionCode` enum (`src/types/global.d.ts`).
+- **Business errors:** `throw new Exception(code, status, { message: "i18n.key" })` — code must exist in `ExceptionCode` enum (`src/services/exception.ts`).
 - **Validation errors:** `validate()` returns `[Exception("INVALID_REQUEST_BODY", 400, { params: issues }), null]` — `src/services/validate.ts:22`. Caller throws the exception.
 - **Unexpected errors:** Caught in the action's outer `try/catch`, logged via `logger.error("unexpected error in X", error)`, wrapped in generic `new Exception()` (defaults to `INTERNAL_SERVER_ERROR`/500) — `src/services/exception.ts:9-12`.
 - **Next.js navigation:** `redirect()` and `notFound()` errors are detected by `digest` prefix (`NEXT_REDIRECT`, `NEXT_NOT_FOUND`) and re-thrown so Next can handle them — `src/services/safe.ts:14-22`.

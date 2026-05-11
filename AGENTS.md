@@ -97,10 +97,14 @@ Si necesitás una nueva env var, agregala en `enviroments.ts` exportada como con
 
 ### `src/types/global.d.ts`
 
-Declaraciones globales (sin `import` necesario para usarlas):
+Reservado para declaraciones ambient futuras (`declare global { ... }`, `declare module "..." { ... }`). Hoy está vacío.
 
-- `DBCollection` — enum con nombres de colecciones de DB.
-- `ExceptionCode` — enum con todos los códigos válidos de `Exception`. **Para agregar un código nuevo, sumalo acá primero.**
+Los enums de dominio NO viven acá — se importan explícitamente desde el archivo co-located con su consumidor primario:
+
+- `ExceptionCode` → `src/services/exception.ts` — `import { ExceptionCode, Exception } from "@/services/exception";`
+- `DBCollection` → `src/modules/database/index.ts` — `import { DBCollection } from "@/modules/database";`
+
+Razón: las declaraciones ambient de enums (`declare enum`) no emiten valores en runtime; los lookups por bracket (`ExceptionCode[error.code as keyof typeof ExceptionCode]`) fallan silenciosamente. Co-locating el enum real con su consumidor garantiza el emit y deja el símbolo donde se usa.
 
 ---
 
@@ -148,7 +152,7 @@ Reglas inviolables:
 - Auth gate antes que cualquier otra cosa cuando aplica.
 - `validate(Schema, body)` para inputs.
 - Logger por archivo: `new Logger("modulo/archivo")`.
-- Errores de negocio → `new Exception(code, status, { message: "i18n.key" })`. El `code` debe existir en `ExceptionCode` (`src/types/global.d.ts`).
+- Errores de negocio → `new Exception(code, status, { message: "i18n.key" })`. El `code` debe existir en `ExceptionCode` (`src/services/exception.ts` — co-located con la clase `Exception`).
 - Catch final: re-throw si es `Exception` conocida, sino logueá y wrap en `new Exception()` genérica.
 
 ### Estado cliente con Zustand
@@ -168,7 +172,7 @@ No hay store global. Cada módulo crea su store con `createStore` + Context Prov
 ### Errores
 
 - Lanzá siempre `Exception`, nunca `Error` crudo.
-- Códigos válidos viven en `ExceptionCode` (`src/types/global.d.ts`). Agregá ahí cualquier código nuevo antes de usarlo.
+- Códigos válidos viven en `ExceptionCode` (`src/services/exception.ts` — co-located con la clase `Exception`). Agregá ahí cualquier código nuevo antes de usarlo. Importalo explícitamente: `import { ExceptionCode, Exception } from "@/services/exception";` cuando uses la forma enum (el constructor también acepta string literals via `keyof typeof ExceptionCode` para compat).
 - HTTP status convencional: 400 invalid, 401 unauthorized, 403 forbidden, 404 not found, 409 conflict, 500 internal.
 
 ### Logging
@@ -201,7 +205,7 @@ No hay store global. Cada módulo crea su store con `createStore` + Context Prov
 - [ ] Si tocaste un módulo: seguiste [src/modules/AGENTS.md](src/modules/AGENTS.md).
 - [ ] Toda server action/query está envuelta en `safe()`, valida input con `validate()`, usa `Logger` y `Exception`.
 - [ ] Si la action requiere usuario autenticado, llama a `authorization()` antes que cualquier otra cosa.
-- [ ] Códigos de `Exception` que usás existen en `ExceptionCode` (`src/types/global.d.ts`).
+- [ ] Códigos de `Exception` que usás existen en `ExceptionCode` (`src/services/exception.ts`).
 - [ ] Mensajes de error de zod son claves i18n, no strings finales.
 - [ ] Cero acceso a `process.env` fuera de `src/constants/enviroments.ts`.
 - [ ] Cero acceso a datos fuera de `@/modules/database`.
