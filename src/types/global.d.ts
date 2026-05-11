@@ -1,17 +1,12 @@
-declare enum DBCollection {
-	USERS = "users",
-}
+/**
+ * Reservado para declaraciones ambient (`declare global { ... }`, `declare module "..." { ... }`).
+ *
+ * Los enums `ExceptionCode` y `DBCollection` ya NO viven acá — fueron movidos a:
+ *   - `ExceptionCode` → `src/services/exception.ts` (co-located con la clase Exception)
+ *   - `DBCollection`  → `src/modules/database/index.ts` (co-located con el registry `db`)
+ *
+ * Razón: las declaraciones ambient de enums no emiten valores en runtime;
+ * los lookups por bracket fallan silenciosamente (ver .planning/research/PITFALLS.md Pitfall 1).
+ */
 
-declare enum ExceptionCode {
-	INTERNAL_SERVER_ERROR = "INTERNAL_SERVER_ERROR",
-	INVALID_REQUEST_BODY = "INVALID_REQUEST_BODY",
-	UNAUTHORIZED = "UNAUTHORIZED",
-	FORBIDDEN = "FORBIDDEN",
-	NOT_FOUND = "NOT_FOUND",
-	BAD_REQUEST = "BAD_REQUEST",
-
-	USER_NOT_FOUND = "USER_NOT_FOUND",
-	USER_INACTIVE = "USER_INACTIVE",
-	USER_EXISTS = "USER_EXISTS",
-	WRONG_CREDENTIALS = "WRONG_CREDENTIALS",
-}
+export {};
