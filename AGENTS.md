@@ -106,6 +106,19 @@ Los enums de dominio NO viven acá — se importan explícitamente desde el arch
 
 Razón: las declaraciones ambient de enums (`declare enum`) no emiten valores en runtime; los lookups por bracket (`ExceptionCode[error.code as keyof typeof ExceptionCode]`) fallan silenciosamente. Co-locating el enum real con su consumidor garantiza el emit y deja el símbolo donde se usa.
 
+### `src/proxy.ts` (Next 16 — antes `middleware.ts`)
+
+Archivo de proxy de Next 16. Reemplaza al `middleware.ts` deprecado de Next ≤15.
+
+- **Export name:** `proxy` (named export). No usar `middleware` ni `default`.
+- **Runtime:** Node.js por default. **NO exportar `runtime`** — Next 16 lanza error si lo hacés
+  (verificable en `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md:215-225`).
+- **No importar nativos pesados:** `@node-rs/argon2`, `bcrypt`, `sharp` y similares NUNCA acá.
+  El proxy corre en cada request — pagás latencia. Cookie/JWT signature verification (jose) sí está OK
+  cuando la lógica lo requiera. Auth real (verify password) vive en server actions.
+- **Hoy:** pass-through (`return NextResponse.next();`). Phase 3 (i18n) y Phase 5 (correlation-id)
+  agregan lógica activa cuando aterricen.
+
 ---
 
 ## Patrones obligatorios
