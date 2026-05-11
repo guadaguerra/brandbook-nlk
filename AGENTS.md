@@ -198,6 +198,17 @@ No hay store global. Cada módulo crea su store con `createStore` + Context Prov
 - Toda lectura/escritura va por `db` (`@/modules/database`). No instanciar conexiones ni acceder a fuentes de datos desde otro lado.
 - Hoy `db` es un mock en memoria; el contrato es estable y reemplazable por una conexión real sin tocar consumidores.
 
+### Module boundaries (enforcement automático)
+
+Las reglas de [src/modules/AGENTS.md](src/modules/AGENTS.md) § "Reglas de comunicación" se enforzan vía `eslint-plugin-boundaries` (`eslint.config.mjs`). En particular:
+
+- `domain → domain` import → **lint error**.
+- `infra → domain` import → **lint error** (invierte la dependencia).
+- `services → modules/*` import → **lint error** (services son transversales).
+- `app → cualquier cosa` → ✓ (composer).
+
+Cuando agregues un módulo nuevo de infra (ej: `notifications/`, `analytics/`), agregalo a la lista `infra` en `eslint.config.mjs` `settings."boundaries/elements"` ANTES del catch-all `{ type: "domain", pattern: "src/modules/*/**" }` (el plugin usa first-match-wins en globs). Si lo dejás fuera, cae como `domain` y NO podrá ser importado por otros módulos — típicamente NO es lo que querés para un módulo de infraestructura.
+
 ---
 
 ## Estilo de código
