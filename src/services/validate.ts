@@ -11,7 +11,7 @@ const logger = new Logger("server/services/validate");
  * @param data The data to validate
  * @returns A tuple containing the exception (if any) and the validated data
  */
-export async function validate<T extends z.ZodTypeAny, B = any>(schema: T, data: B): Promise<[Exception | null, z.infer<T>]> {
+export async function validate<T extends z.ZodTypeAny, B = unknown>(schema: T, data: B): Promise<[Exception | null, z.infer<T>]> {
 	try {
 		/* if (data instanceof FormData) data = fromFormData(data) as B; */
 

@@ -32,7 +32,7 @@ export const serialize = <T extends object>(data: T, options: SerializedOptions 
 		return data.toString() as unknown as Serialized<T>;
 	}
 
-	const newData: Record<string, any> = {};
+	const newData: Record<string, unknown> = {};
 	for (const key in data) {
 		if (omitedKeys.includes(key)) continue;
 

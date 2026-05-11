@@ -1,6 +1,6 @@
 "use client";
-import { useRef } from "react";
-import { createSessionStore, SessionStore, SessionStoreContext } from "../store/session";
+import { useState } from "react";
+import { createSessionStore, SessionStoreContext } from "../store/session";
 import { User } from "../types/user";
 
 export type SessionProviderProps = {
@@ -10,8 +10,11 @@ export type SessionProviderProps = {
 };
 
 export const SessionProvider = ({ user, token, children }: SessionProviderProps) => {
-	const sessionRef = useRef<SessionStore>(null);
-	if (!sessionRef.current) sessionRef.current = createSessionStore({ user, token });
+	// Lazy init con `useState`: el store se crea UNA sola vez por provider, sin
+	// leer `.current` durante render (regla `react-hooks/refs`). Reemplaza el
+	// patrón previo de `useRef + if (!ref.current)` que React 19 / React
+	// Compiler marca como acceso a ref durante render.
+	const [session] = useState(() => createSessionStore({ user, token }));
 
-	return <SessionStoreContext.Provider value={sessionRef.current}>{children}</SessionStoreContext.Provider>;
+	return <SessionStoreContext.Provider value={session}>{children}</SessionStoreContext.Provider>;
 };
