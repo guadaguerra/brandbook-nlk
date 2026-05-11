@@ -43,7 +43,7 @@ Plans:
 - [x] 01-01-rename-environments-PLAN.md — Renombre `enviroments → environments` (Wave 1, FOUND-03) ✓ Completed 2026-05-11 (commits: `2200823`, `3ae900d`)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 01-02-fix-enums-PLAN.md — `ExceptionCode` + `DBCollection` real enums + 9 nuevos códigos + AGENTS.md/CLAUDE.md update (Wave 2, FOUND-01/FOUND-02)
+- [x] 01-02-fix-enums-PLAN.md — `ExceptionCode` + `DBCollection` real enums + 9 nuevos códigos + AGENTS.md/CLAUDE.md update (Wave 2, FOUND-01/FOUND-02) ✓ Completed 2026-05-10 (commits: `a66e089`, `dadb0b5`, `2ce4dc8`, `0d9c030`)
 - [ ] 01-03-declare-environment-stubs-PLAN.md — Declarar `MONGODB_URI`/`SESSION_SECRET`/`EMAIL_DRIVER`/`UPLOAD_DRIVER`/`THEME_STORAGE` (Wave 2, supports later phases)
 - [ ] 01-04-fix-safe-ts-PLAN.md — `safe.ts` digest fix (`unstable_rethrow` + `NEXT_HTTP_ERROR_FALLBACK`) + `any` cleanup (Wave 2, FOUND-07)
 
@@ -188,7 +188,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundations & Hardening | 0/8 | Planned | - |
+| 1. Foundations & Hardening | 2/8 | In Progress | - |
 | 2. Database (Mongoose) | 0/? | Not started | - |
 | 3. Internationalization | 0/? | Not started | - |
 | 4. Theming | 0/? | Not started | - |

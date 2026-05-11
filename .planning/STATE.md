@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-11T01:17:00Z"
+last_updated: "2026-05-11T01:35:00Z"
 progress:
   total_phases: 11
   completed_phases: 0
   total_plans: 8
-  completed_plans: 1
-  percent: 1
+  completed_plans: 2
+  percent: 2
 ---
 
 # State: template-next-wolfden
@@ -34,14 +34,14 @@ progress:
 ## Current Position
 
 Phase: 1 (Foundations & Hardening) — EXECUTING
-Plan: 2 of 8 (next: 01-02-fix-enums)
+Plan: 3 of 8 (next: 01-03-declare-environment-stubs or 01-04-fix-safe-ts — Wave 2 parallel)
 
 - **Milestone:** v1 (the only milestone)
-- **Phase:** 01-foundations-hardening (Wave 1 complete; Wave 2 unblocked)
-- **Plan:** 01-01-rename-environments — COMPLETE
+- **Phase:** 01-foundations-hardening (Wave 1 complete; Wave 2 in progress: 01-02 done, 01-03 & 01-04 unblocked)
+- **Plan:** 01-02-fix-enums — COMPLETE
 - **Node:** none
 - **Status:** Executing
-- **Progress:** 0 / 11 phases complete · 1 / 85 v1 requirements implemented (FOUND-03) · 1 / 8 plans complete
+- **Progress:** 0 / 11 phases complete · 3 / 85 v1 requirements implemented (FOUND-01, FOUND-02, FOUND-03) · 2 / 8 plans complete
 
 ```
 [ ] Phase 1  Foundations & Hardening
@@ -62,8 +62,8 @@ Plan: 2 of 8 (next: 01-02-fix-enums)
 | Metric | Value |
 |--------|-------|
 | Phases completed | 0 / 11 |
-| Requirements satisfied | 1 / 85 |
-| Plans completed | 1 |
+| Requirements satisfied | 3 / 85 |
+| Plans completed | 2 |
 | Nodes built | 0 |
 
 ### Plan Execution Log
@@ -71,6 +71,7 @@ Plan: 2 of 8 (next: 01-02-fix-enums)
 | Phase-Plan | Name | Duration | Tasks | Files | Completed |
 |-----------|------|----------|-------|-------|-----------|
 | 01-01 | rename-environments | ~5min | 2 | 3 | 2026-05-11 |
+| 01-02 | fix-enums | ~15min | 5 (1 verify-only) | 5 | 2026-05-10 |
 
 ## Accumulated Context
 
@@ -92,6 +93,8 @@ Plan: 2 of 8 (next: 01-02-fix-enums)
 | Sin `useUser()`/`useOptionalUser()` hooks en v1 | User constraint at roadmap creation | Session se pasa via props desde server components |
 | Sin session refresh rolling en v1 | User constraint at roadmap creation | Fixed-lifetime tokens; diferido a v2 |
 | Sin layout público/landing en v1 | User constraint at roadmap creation | Auth pages tienen layout minimal; dashboard es el main layout autenticado |
+| Domain enums import-explicit (no ambient `declare enum`) | Plan 01-02 (D-03) | `ExceptionCode` en `src/services/exception.ts`, `DBCollection` en `src/modules/database/index.ts`. Convención retirada: "ambient enums sin import" |
+| Constructor de `Exception` acepta `ExceptionCode \| keyof typeof ExceptionCode` | Plan 01-02 (planner discretion) | Preserva ergonomía de string literals en call sites existentes. Conservar a menos que Phase 8 fuerce cambio |
 
 ### Open Questions (deferred to plan-phase research)
 
@@ -107,6 +110,7 @@ None at roadmap level.
 
 ### Recent Decisions Log
 
+- **2026-05-10**: Plan 01-02 complete — `ExceptionCode` and `DBCollection` rewritten as real co-located TypeScript enums (D-01..08). Ambient `declare enum` removed from `src/types/global.d.ts`. 9 new ExceptionCode entries added (FOUND-02). AGENTS.md / CLAUDE.md updated to retire the "ambient enums sin import" convention (D-03). Constructor signature kept as `ExceptionCode | keyof typeof ExceptionCode` for string-literal compat — zero call-site modifications outside the 3 files in scope. `tsc --noEmit` and `bun build` exit 0. Runtime smoke (via `bun -e`): `Object.values(ExceptionCode).length === 19`; `DBCollection.USERS === "users"`; `Exception.isException({ code: "USER_NOT_FOUND" }) === true`; `Exception.from({ code, status }).code === "USER_NOT_FOUND"`. Pitfall 1 (silent-undefined bracket lookup) closed. The 5 pre-existing lint errors documented in 01-01's summary remain (out-of-scope, Plan 01-04 territory). FOUND-01 + FOUND-02 satisfied.
 - **2026-05-11**: Plan 01-01 complete — `src/constants/enviroments.ts` renamed to `src/constants/environments.ts` via `git mv` (history preserved), both importers updated. Zero `enviroments` references remain in `src/`. `npx tsc --noEmit` and `bun run build` exit 0. Pre-existing lint failures in `safe.ts`/`serialize.ts`/`validate.ts:14`/`session-provider.tsx` are documented and out-of-scope (addressed by Plans 01-04 and later). FOUND-03 satisfied.
 - **2026-05-10**: Roadmap created with 11 phases (fine granularity). 85/85 v1 requirements mapped. UI primitives split across two phases (Phase 6 = stateless primitives + toast; Phase 7 = form-aware fields + form system) to avoid a single oversized UI phase.
 - **2026-05-10**: SUMMARY.md's Phase 2 step "mover `src/app/*` a `src/app/[locale]/*`" descartado — user constraint: i18n sin URL routing. `src/app/` no se reorganiza.
@@ -114,11 +118,11 @@ None at roadmap level.
 
 ## Session Continuity
 
-- **Next command:** `/gsd-execute-phase 01` (resume — Wave 2: 01-02, 01-03, 01-04)
-- **Last command:** Executed Plan 01-01-rename-environments
-- **Awaiting:** None — Wave 2 plans (01-02 fix-enums, 01-03 declare-environment-stubs, 01-04 fix-safe-ts) are unblocked and ready.
-- **Last session:** 2026-05-11T01:17:00Z — Completed Plan 01-01.
-- **Stopped at:** Plan 01-01 complete; ready for Plan 01-02.
+- **Next command:** `/gsd-execute-phase 01` (resume — Wave 2 remaining: 01-03, 01-04)
+- **Last command:** Executed Plan 01-02-fix-enums
+- **Awaiting:** None — Wave 2 plans 01-03 (declare-environment-stubs) and 01-04 (fix-safe-ts) are unblocked and ready. Wave 3 (01-05) is blocked on Wave 2 completion.
+- **Last session:** 2026-05-11T01:35:00Z — Completed Plan 01-02.
+- **Stopped at:** Plan 01-02 complete; ready for Plan 01-03 or Plan 01-04 (Wave 2 parallel, either order).
 
 ---
 
