@@ -10,7 +10,7 @@
 
 ## Phases
 
-- [ ] **Phase 1: Foundations & Hardening** — Arreglar bugs latentes, agregar codemods Next 16, declarar env vars / exception codes / boundaries antes de construir nada encima.
+- [x] **Phase 1: Foundations & Hardening** — Arreglar bugs latentes, agregar codemods Next 16, declarar env vars / exception codes / boundaries antes de construir nada encima.
 - [ ] **Phase 2: Database (Mongoose)** — Reemplazar el mock por Mongoose real conservando el contrato `db` y la registry `DBCollection`.
 - [ ] **Phase 3: Internationalization (cookie-based, no URL routing)** — next-intl integrado por cookie + Accept-Language, sin segmentos `/[locale]/`.
 - [ ] **Phase 4: Theming (CSS vars + Tailwind 4)** — Dark/light mode vía `@theme` tokens + cookie + SSR sin flicker.
@@ -57,7 +57,7 @@ Plans:
 - [x] 01-06-next16-codemods-PLAN.md — Run `next-async-request-api` + `upgrade` codemods (Wave 5, FOUND-05) ✓ Completed 2026-05-11 (commits: `90d28b5`, `dd99ea4`)
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 01-08-foundations-smoke-check-PLAN.md — `scripts/check-foundations.ts` smoke test (Wave 5, validates FOUND-01)
+- [x] 01-08-foundations-smoke-check-PLAN.md — `scripts/check-foundations.ts` smoke test (Wave 5, validates FOUND-01)
 
 ### Phase 2: Database (Mongoose)
 **Goal:** El `db` registry queda enchufado a Mongoose+MongoDB real sin que ningún consumidor (server actions/queries) cambie su forma de uso; los riesgos clásicos de Mongoose en serverless (connection storms, OverwriteModelError) están mitigados.
@@ -188,7 +188,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundations & Hardening | 2/8 | In Progress | - |
+| 1. Foundations & Hardening | 8/8 | Complete | 2026-05-10 |
 | 2. Database (Mongoose) | 0/? | Not started | - |
 | 3. Internationalization | 0/? | Not started | - |
 | 4. Theming | 0/? | Not started | - |
