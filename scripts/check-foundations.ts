@@ -44,11 +44,21 @@ assert(!Exception.isException({ code: "NOT_A_REAL_CODE" }), "Exception.isExcepti
 assert(!Exception.isException(null), "Exception.isException rechaza null");
 assert(!Exception.isException("string"), "Exception.isException rechaza un string crudo");
 
+// 3.b BR-01 — prototype pollution: propiedades heredadas de Object.prototype NO son ExceptionCodes.
+assert(!Exception.isException({ code: "toString" }), "Exception.isException rechaza `toString` (Object.prototype)");
+assert(!Exception.isException({ code: "hasOwnProperty" }), "Exception.isException rechaza `hasOwnProperty` (Object.prototype)");
+assert(!Exception.isException({ code: "__proto__" }), "Exception.isException rechaza `__proto__`");
+
 // 4. Exception.from reconstruye con el code preservado.
 const restored = Exception.from({ code: "USER_NOT_FOUND", status: 404 });
 assert(restored instanceof Exception, "Exception.from devuelve una instancia de Exception sobre primitive válido");
 assert(restored.code === "USER_NOT_FOUND", "Exception.from preserva el `code` original");
 assert(restored.status === 404, "Exception.from preserva el `status` original");
+
+// 4.b BR-02 — `status` no-numérico se rechaza y cae al default 500.
+const stringStatus = Exception.from({ code: "USER_NOT_FOUND", status: "404" as unknown as number });
+assert(stringStatus.status === 500, "Exception.from descarta `status` no-numérico y usa default 500");
+assert(typeof stringStatus.status === "number", "Exception.from garantiza `status` typeof number");
 
 // 5. Bonus: validar que los 9 nuevos códigos de FOUND-02 existen en runtime.
 const newCodes = [

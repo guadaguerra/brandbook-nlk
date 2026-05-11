@@ -29,6 +29,15 @@ export type ExceptionPrimitive = {
 	details?: Record<string, unknown>;
 };
 
+/**
+ * Type guard que valida que `code` es un valor propio de `ExceptionCode` (no una
+ * propiedad heredada de `Object.prototype` como `toString`/`hasOwnProperty`).
+ * Usar `Object.values(...).includes(...)` evita walk del prototype chain que
+ * sí ocurre con `ExceptionCode[code]`.
+ */
+const isKnownExceptionCode = (code: unknown): code is ExceptionCode =>
+	typeof code === "string" && (Object.values(ExceptionCode) as string[]).includes(code);
+
 export class Exception extends Error {
 	constructor(
 		public code: ExceptionCode | keyof typeof ExceptionCode = "INTERNAL_SERVER_ERROR",
@@ -47,13 +56,13 @@ export class Exception extends Error {
 		}
 
 		if (typeof error === "object" && error !== null) {
-			let code = ExceptionCode.INTERNAL_SERVER_ERROR;
-			if ("code" in error && ExceptionCode[error.code as keyof typeof ExceptionCode]) {
-				code = ExceptionCode[error.code as keyof typeof ExceptionCode];
-			}
-			const status = "status" in error ? error.status : 500;
-			const details = "details" in error ? error.details : undefined;
-			return new Exception(code, status as number, details as Record<string, unknown>);
+			const candidate = "code" in error ? (error as { code: unknown }).code : undefined;
+			const code: ExceptionCode = isKnownExceptionCode(candidate) ? candidate : ExceptionCode.INTERNAL_SERVER_ERROR;
+			const rawStatus = "status" in error ? (error as { status: unknown }).status : 500;
+			const status = typeof rawStatus === "number" && Number.isFinite(rawStatus) ? rawStatus : 500;
+			const rawDetails = "details" in error ? (error as { details: unknown }).details : undefined;
+			const details = typeof rawDetails === "object" && rawDetails !== null ? (rawDetails as Record<string, unknown>) : undefined;
+			return new Exception(code, status, details);
 		}
 
 		return new Exception(ExceptionCode.INTERNAL_SERVER_ERROR, 500, { error });
@@ -61,7 +70,9 @@ export class Exception extends Error {
 
 	static isException = (error: unknown): error is Exception => {
 		if (error instanceof Exception) return true;
-		if (typeof error === "object" && error !== null && "code" in error && ExceptionCode[error.code as keyof typeof ExceptionCode]) return true;
+		if (typeof error === "object" && error !== null && "code" in error) {
+			return isKnownExceptionCode((error as { code: unknown }).code);
+		}
 		return false;
 	};
 
