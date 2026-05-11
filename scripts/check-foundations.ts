@@ -1,0 +1,70 @@
+/**
+ * Smoke check de las primitives foundations (FOUND-01).
+ *
+ * Corre con: `bun run check:foundations`
+ *
+ * Verifica que ExceptionCode y DBCollection emiten en runtime y que
+ * Exception.isException / Exception.from funcionan sobre objetos serializados —
+ * regression del bug `declare enum` que vivía en src/types/global.d.ts pre-Phase-1
+ * (ver .planning/research/PITFALLS.md Pitfall 1).
+ *
+ * Phase 10 (Testing) migrará estos asserts a Vitest formal. Mientras tanto,
+ * este script puede engancharse a Husky pre-commit (Phase 11 / DEVX) o correrse
+ * manualmente al revisar cambios sobre `src/services/exception.ts`.
+ *
+ * Exit codes:
+ *   0 — todas las invariantes pasaron.
+ *   1 — al menos una invariante falló (la primera falla aborta el script).
+ */
+import { DBCollection } from "@/modules/database";
+import { Exception, ExceptionCode } from "@/services/exception";
+import { Logger } from "@/services/logger";
+
+const logger = new Logger("scripts/check-foundations");
+
+function assert(condition: unknown, message: string): asserts condition {
+	if (!condition) {
+		logger.error(`FAIL: ${message}`);
+		process.exit(1);
+	}
+	logger.info(`OK:   ${message}`);
+}
+
+// 1. ExceptionCode emite en runtime (FOUND-01 — bug del `declare enum`).
+assert(typeof ExceptionCode === "object", "ExceptionCode existe en runtime (no es undefined)");
+assert(ExceptionCode.USER_NOT_FOUND === "USER_NOT_FOUND", "ExceptionCode.USER_NOT_FOUND emite en runtime con el valor correcto");
+
+// 2. DBCollection emite en runtime (FOUND-01 — mismo bug, mismo fix).
+assert(typeof DBCollection === "object", "DBCollection existe en runtime (no es undefined)");
+assert(DBCollection.USERS === "users", "DBCollection.USERS emite en runtime con el valor correcto");
+
+// 3. Exception.isException reconoce ExceptionPrimitive serializado.
+assert(Exception.isException({ code: "USER_NOT_FOUND" }), "Exception.isException reconoce un primitive con `code` válido");
+assert(!Exception.isException({ code: "NOT_A_REAL_CODE" }), "Exception.isException rechaza un primitive con `code` desconocido");
+assert(!Exception.isException(null), "Exception.isException rechaza null");
+assert(!Exception.isException("string"), "Exception.isException rechaza un string crudo");
+
+// 4. Exception.from reconstruye con el code preservado.
+const restored = Exception.from({ code: "USER_NOT_FOUND", status: 404 });
+assert(restored instanceof Exception, "Exception.from devuelve una instancia de Exception sobre primitive válido");
+assert(restored.code === "USER_NOT_FOUND", "Exception.from preserva el `code` original");
+assert(restored.status === 404, "Exception.from preserva el `status` original");
+
+// 5. Bonus: validar que los 9 nuevos códigos de FOUND-02 existen en runtime.
+const newCodes = [
+	"INVALID_CREDENTIALS",
+	"EMAIL_NOT_VERIFIED",
+	"USER_ALREADY_EXISTS",
+	"INVALID_RESET_TOKEN",
+	"EXPIRED_RESET_TOKEN",
+	"WEAK_PASSWORD",
+	"TOKEN_INVALID",
+	"RATE_LIMITED",
+	"EMAIL_TAKEN",
+] as const;
+for (const code of newCodes) {
+	assert(ExceptionCode[code] === code, `FOUND-02 — ExceptionCode.${code} declarado en runtime`);
+}
+
+logger.info("All foundations checks passed.");
+process.exit(0);
