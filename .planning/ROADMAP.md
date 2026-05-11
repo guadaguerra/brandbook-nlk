@@ -48,7 +48,7 @@ Plans:
 - [x] 01-04-fix-safe-ts-PLAN.md — `safe.ts` digest fix (`unstable_rethrow` + `NEXT_HTTP_ERROR_FALLBACK`) + `any` cleanup (Wave 2, FOUND-07)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 01-05-create-proxy-placeholder-PLAN.md — `src/proxy.ts` no-op named export (Wave 2, FOUND-04)
+- [x] 01-05-create-proxy-placeholder-PLAN.md — `src/proxy.ts` no-op named export (Wave 2, FOUND-04)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 01-07-eslint-boundaries-PLAN.md — `eslint-plugin-boundaries` config (Wave 3, FOUND-06)

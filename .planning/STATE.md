@@ -3,19 +3,19 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Plan 01-04 complete; Wave 2 complete; Wave 3 (01-05) unblocked.
-last_updated: "2026-05-11T01:41:21.347Z"
+stopped_at: Plan 01-05 complete; Wave 3 partial (01-06 unblocked, 01-07 unblocked); 01-08 still blocked on Wave 3.
+last_updated: "2026-05-11T01:47:00.000Z"
 progress:
   total_phases: 11
   completed_phases: 0
   total_plans: 8
-  completed_plans: 4
-  percent: 50
+  completed_plans: 5
+  percent: 63
 ---
 
 # State: template-next-wolfden
 
-**Last updated:** 2026-05-11T01:45Z
+**Last updated:** 2026-05-11T01:47Z
 
 ## Project Reference
 
@@ -35,16 +35,16 @@ progress:
 ## Current Position
 
 Phase: 1 (Foundations & Hardening) — EXECUTING
-Plan: 5 of 8 (next: 01-05-create-proxy-placeholder — Wave 3 start)
+Plan: 6 of 8 (next: 01-06-next16-codemods — Wave 3 continues)
 
 - **Milestone:** v1 (the only milestone)
-- **Phase:** 01-foundations-hardening (Wave 1 + Wave 2 complete; Wave 3 next: 01-05)
-- **Plan:** 01-04-fix-safe-ts — COMPLETE
+- **Phase:** 01-foundations-hardening (Wave 1 + Wave 2 complete; Wave 3 partial — 01-05 done, 01-06 + 01-07 unblocked)
+- **Plan:** 01-05-create-proxy-placeholder — COMPLETE
 - **Node:** none
 - **Status:** Executing
-- **Progress:** 0 / 11 phases complete · 4 / 85 v1 requirements implemented (FOUND-01, FOUND-02, FOUND-03, FOUND-07) · 4 / 8 plans complete
+- **Progress:** 0 / 11 phases complete · 5 / 85 v1 requirements implemented (FOUND-01, FOUND-02, FOUND-03, FOUND-04, FOUND-07) · 5 / 8 plans complete
 
-`[█████░░░░░] 50%`
+`[██████░░░░] 63%`
 
 ```
 [ ] Phase 1  Foundations & Hardening
@@ -65,8 +65,8 @@ Plan: 5 of 8 (next: 01-05-create-proxy-placeholder — Wave 3 start)
 | Metric | Value |
 |--------|-------|
 | Phases completed | 0 / 11 |
-| Requirements satisfied | 4 / 85 |
-| Plans completed | 4 |
+| Requirements satisfied | 5 / 85 |
+| Plans completed | 5 |
 | Nodes built | 0 |
 
 ### Plan Execution Log
@@ -77,6 +77,7 @@ Plan: 5 of 8 (next: 01-05-create-proxy-placeholder — Wave 3 start)
 | 01-02 | fix-enums | ~15min | 5 (1 verify-only) | 5 | 2026-05-10 |
 | 01-03 | declare-environment-stubs | ~2min | 1 | 1 | 2026-05-11 |
 | 01-04 | fix-safe-ts | ~7min | 1 | 1 | 2026-05-11 |
+| 01-05 | create-proxy-placeholder | ~10min | 2 | 2 | 2026-05-11 |
 
 ## Accumulated Context
 
@@ -115,6 +116,7 @@ None at roadmap level.
 
 ### Recent Decisions Log
 
+- **2026-05-11**: Plan 01-05 complete — `src/proxy.ts` created as a Next 16 file-convention placeholder. Named export `proxy(_request: NextRequest)` returning `NextResponse.next()`; Node.js default runtime; no `runtime` export (Next 16 throws if declared, verified verbatim against `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md:215-225`); no matcher (runs for all requests in Phase 1); no native-crypto imports. **Overrode CONTEXT.md D-13.** D-13 stipulated `export const runtime = "nodejs"` — invalid in Next 16. Plan applied PATTERNS.md Shape A (named export, no `runtime`); override is documented in the plan's `<objective>` block and recorded permanently in `01-05-create-proxy-placeholder-SUMMARY.md` `key-decisions[0]`. AGENTS.md gained a new subsection `src/proxy.ts (Next 16 — antes middleware.ts)` documenting the contract (named export rule, runtime prohibition, ban on heavy-native imports like `@node-rs/argon2`/`bcrypt`/`sharp`, and Phase 3/5 lifecycle). `bun run build` output now shows `ƒ Proxy (Middleware)` — Next 16 correctly registers the proxy route. Zero deprecation warnings about `middleware.ts`; zero errors about `runtime` config. New convention established for the codebase: Next file conventions live under `src/` next to `app/`, never at repo root; named exports only; never declare `runtime` in proxy.ts. Lint warning `_request is defined but never used` deferred to plan 01-07 (ESLint config update will add `argsIgnorePattern: '^_'`). FOUND-04 satisfied. Two task commits: `7d14f98` (`feat(01-05): create src/proxy.ts`) and `ae0bbab` (`docs(01-05): document src/proxy.ts convention in AGENTS.md`).
 - **2026-05-11**: Plan 01-04 complete — `src/services/safe.ts` rewritten with `unstable_rethrow` from `next/navigation` (override of D-09; PATTERNS.md "Critical correction" prevailed). **Closes a Critical Next 16 bug:** pre-fix, the digest check `digest.startsWith("NEXT_NOT_FOUND")` was looking for a prefix that no longer exists — Next 16 emits `NEXT_HTTP_ERROR_FALLBACK` for `notFound()` / `forbidden()` / `unauthorized()` (verified against `node_modules/next/dist/client/components/http-access-fallback/http-access-fallback.d.ts:6` and `redirect-error.d.ts:2`). Pre-fix, every `notFound()` thrown inside a `safe()`-wrapped action was silently captured and returned as `[ExceptionPrimitive, null]`, never reaching Next's 404 page. **D-21 satisfied (cero `any` in `safe.ts`):** `SafeFn<T>` constraint now `(...args: never[]) => unknown` (the plan's verbatim `unknown[]` target was contravariantly incompatible with concrete consumer signatures — auto-fixed via Rule 1; `never[]` is the canonical TS strict-mode "any callable" pattern). Helper `isNextNavigationError` and `(error as any).digest` cast both deleted. Local `Awaited<T>` renamed to `AwaitedResult<T>` to avoid shadowing the TS 4.5+ built-in. Public signature `safe<T extends SafeFn<T>>(fn: T)` and `SafeResult<T>` unchanged → `git diff --stat src/modules/` empty, all 7 consumer call sites typecheck without modification. `npx tsc --noEmit` exits 0; `bun run build` exits 0. `safe.ts` lint clean (3 errors eliminated). 4 lint errors remain project-wide (session-provider.tsx × 2 pending Phase 6/7; serialize.ts × 1 deferred per CONCERNS.md; validate.ts × 1 queued for later 01-xx plan) — all pre-existing and out-of-scope. FOUND-07 satisfied. Single task commit `355d0a5`. New convention captured for the codebase: in `safe()` (and any future similar wrapper) call `unstable_rethrow(error)` at the top of the catch — this propagates redirect/notFound/forbidden/unauthorized + dynamic bailouts in one line.
 - **2026-05-11**: Plan 01-03 complete — 5 env var stubs (`MONGODB_URI`, `SESSION_SECRET`, `EMAIL_DRIVER`, `UPLOAD_DRIVER`, `THEME_STORAGE`) declared in `src/constants/environments.ts` following the established `export const X = process.env.X` shape. No throw, no default, no validation — D-14 explicitly defers that policy to the consumer phases (Phase 2 may throw on missing `MONGODB_URI`; Phase 8 on `SESSION_SECRET`; Phase 5 may default `EMAIL_DRIVER`/`UPLOAD_DRIVER` to `"mock"`). THEME_STORAGE kept in `environments.ts` (not promoted to `index.ts`) because it's an env-driven cookie name; `index.ts` is reserved for derived constants. `LOCALE_STORAGE` deliberately NOT added (CONTEXT.md D-14 omits it; spec discipline). Single-source `process.env` invariant preserved (`grep -rn 'process.env' src/` still shows hits exclusively inside `environments.ts`). `npx tsc --noEmit` and `bun run build` exit `0`. The 7 pre-existing lint errors remain out-of-scope (Plan 01-04 territory).
 - **2026-05-10**: Plan 01-02 complete — `ExceptionCode` and `DBCollection` rewritten as real co-located TypeScript enums (D-01..08). Ambient `declare enum` removed from `src/types/global.d.ts`. 9 new ExceptionCode entries added (FOUND-02). AGENTS.md / CLAUDE.md updated to retire the "ambient enums sin import" convention (D-03). Constructor signature kept as `ExceptionCode | keyof typeof ExceptionCode` for string-literal compat — zero call-site modifications outside the 3 files in scope. `tsc --noEmit` and `bun build` exit 0. Runtime smoke (via `bun -e`): `Object.values(ExceptionCode).length === 19`; `DBCollection.USERS === "users"`; `Exception.isException({ code: "USER_NOT_FOUND" }) === true`; `Exception.from({ code, status }).code === "USER_NOT_FOUND"`. Pitfall 1 (silent-undefined bracket lookup) closed. The 5 pre-existing lint errors documented in 01-01's summary remain (out-of-scope, Plan 01-04 territory). FOUND-01 + FOUND-02 satisfied.
@@ -125,11 +127,11 @@ None at roadmap level.
 
 ## Session Continuity
 
-- **Next command:** `/gsd-execute-phase 01` (resume — Wave 3 next: 01-05-create-proxy-placeholder)
-- **Last command:** Executed Plan 01-04-fix-safe-ts
-- **Awaiting:** None — Wave 2 closed (01-02, 01-03, 01-04 all complete). Wave 3 (01-05) is unblocked.
-- **Last session:** 2026-05-11T01:45:00Z — Completed Plan 01-04.
-- **Stopped at:** Plan 01-04 complete; Wave 2 complete; Wave 3 (01-05) unblocked.
+- **Next command:** `/gsd-execute-phase 01` (resume — Wave 3 continues: 01-06-next16-codemods or 01-07-eslint-boundaries; 01-08 still blocked on the rest of Wave 3)
+- **Last command:** Executed Plan 01-05-create-proxy-placeholder
+- **Awaiting:** None — Wave 3 partially complete (01-05 done). 01-06 and 01-07 are unblocked and can run in parallel.
+- **Last session:** 2026-05-11T01:47:00Z — Completed Plan 01-05.
+- **Stopped at:** Plan 01-05 complete; Wave 3 partial (01-06, 01-07 unblocked); 01-08 still blocked on rest of Wave 3.
 
 ---
 
