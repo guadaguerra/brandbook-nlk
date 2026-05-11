@@ -1,0 +1,236 @@
+# Roadmap: template-next-wolfden
+
+**Created:** 2026-05-10
+**Granularity:** fine (8–12 phases)
+**Total v1 requirements:** 85
+**Coverage:** 85/85 mapped (100%)
+**Core value:** Convenciones tan claras y replicables que cualquier IA escribe código indistinguible del que escribiría el dueño.
+
+---
+
+## Phases
+
+- [ ] **Phase 1: Foundations & Hardening** — Arreglar bugs latentes, agregar codemods Next 16, declarar env vars / exception codes / boundaries antes de construir nada encima.
+- [ ] **Phase 2: Database (Mongoose)** — Reemplazar el mock por Mongoose real conservando el contrato `db` y la registry `DBCollection`.
+- [ ] **Phase 3: Internationalization (cookie-based, no URL routing)** — next-intl integrado por cookie + Accept-Language, sin segmentos `/[locale]/`.
+- [ ] **Phase 4: Theming (CSS vars + Tailwind 4)** — Dark/light mode vía `@theme` tokens + cookie + SSR sin flicker.
+- [ ] **Phase 5: Adapters & Observability Hooks** — `EmailService`/`UploadService` con mocks default, hooks de `Logger`/`Exception` para transports remotos, correlation ID via `AsyncLocalStorage`.
+- [ ] **Phase 6: UI Primitives & Toast** — Button/Link/overlays/feedback/navigation primitives + sistema de toast montado en root layout.
+- [ ] **Phase 7: Forms + Form Fields** — Sistema de forms Zustand+Zod custom, bridge a Exception fields, primitives `Input`/`Textarea`/`Select`/`Checkbox`/`Radio` + composición.
+- [ ] **Phase 8: Authentication (server side)** — Auth custom (argon2id + jose JWT + cookie), todas las server actions de session + rate-limit.
+- [ ] **Phase 9: Pages, Layouts & Templates** — Páginas de auth, layout autenticado (dashboard), settings como CRUD reference, plantillas `error/loading/not-found/global-error`.
+- [ ] **Phase 10: Testing (Vitest + Playwright)** — Setup completo + unit tests sobre primitives críticos + E2E del flujo sign-in y sign-up.
+- [ ] **Phase 11: DevX + SEO + Security + Observability** — Husky/lint-staged/commitlint, `.vscode`, `.env.example`, sitemap/robots/og, CSP headers, `/api/health`, bundle analyzer.
+
+---
+
+## Phase Details
+
+### Phase 1: Foundations & Hardening
+**Goal:** Toda primitiva server-side se comporta correctamente en runtime y los guardrails (boundaries, codemods Next 16, ExceptionCode emit) están en su lugar antes de construir cualquier feature encima.
+**Depends on:** Nothing (first phase).
+**Requirements:** FOUND-01, FOUND-02, FOUND-03, FOUND-04, FOUND-05, FOUND-06, FOUND-07
+**Success Criteria** (what must be TRUE):
+  1. Un script que tira `{ code: "USER_NOT_FOUND" }` como plain primitive (sin ser instancia de `Exception`) es clasificado correctamente por `Exception.isException()` y reconstruido por `Exception.from()` con el code original preservado.
+  2. Los códigos `INVALID_CREDENTIALS`, `EMAIL_NOT_VERIFIED`, `USER_ALREADY_EXISTS`, `INVALID_RESET_TOKEN`, `EXPIRED_RESET_TOKEN`, `WEAK_PASSWORD`, `TOKEN_INVALID`, `RATE_LIMITED`, `EMAIL_TAKEN` pueden usarse en `new Exception(...)` sin errores de tipo.
+  3. `bun build` termina sin warnings de deprecación de Next 16 sobre APIs async (`cookies()`, `headers()`, `params`, `searchParams`).
+  4. Existe `src/proxy.ts` con runtime `nodejs` declarado, lista para alojar locale negotiation; el rename `enviroments → environments` está completo y todos los imports siguen funcionando.
+  5. `bun lint` falla cuando un domain module importa otro domain module (sólo permite infra: database/session/intl/theme).
+  6. Una server action que llama `redirect()` o `notFound()` propaga la navegación al cliente — `safe()` no traga el digest.
+**Plans**: TBD
+
+### Phase 2: Database (Mongoose)
+**Goal:** El `db` registry queda enchufado a Mongoose+MongoDB real sin que ningún consumidor (server actions/queries) cambie su forma de uso; los riesgos clásicos de Mongoose en serverless (connection storms, OverwriteModelError) están mitigados.
+**Depends on:** Phase 1 (necesita Exception codes nuevos y constants/environments listos).
+**Requirements:** DB-01, DB-02, DB-03, DB-04, DB-05, DB-06
+**Success Criteria** (what must be TRUE):
+  1. `bun dev` con HMR puede recargar cualquier archivo del módulo `database/` un número arbitrario de veces sin tirar `OverwriteModelError`.
+  2. Un test de carga (`autocannon -c 50 -d 30`) contra una ruta que hace `db.Users.findOne(...)` no abre más de una conexión por proceso warm — verificable por logs de `mongoose connected`.
+  3. Una `User` devuelta por server action al cliente no contiene `_id` raw (llega como string), no contiene `password` ni `__v`, y los campos `Date` están en formato ISO.
+  4. `serialize()` aplicado a un objeto con referencia cíclica termina sin stack overflow (cycle-guard con `WeakSet`).
+  5. Agregar una colección nueva sólo requiere: (a) sumar entrada en `DBCollection`, (b) crear el model con `defineModel`, (c) registrarlo en `db`. Cero cambios en consumidores existentes.
+**Plans**: TBD
+
+### Phase 3: Internationalization (cookie-based, no URL routing)
+**Goal:** El locale se resuelve por request vía cookie + `Accept-Language` y las claves zod terminan resolviéndose al locale correcto en client y server, sin que ninguna URL incluya segmento de locale.
+**Depends on:** Phase 1 (necesita `proxy.ts` y constants listos).
+**Requirements:** I18N-01, I18N-02, I18N-03, I18N-04, I18N-05, I18N-06
+**Success Criteria** (what must be TRUE):
+  1. Visitar `/` con `Accept-Language: es` y sin cookie renderiza textos en español; visitar `/` con cookie `NEXT_LOCALE=en` los renderiza en inglés sin importar el header — y en ambos casos la URL sigue siendo `/`, sin prefijo `/es/` ni `/en/`.
+  2. Una server action que tira `Exception("INVALID_REQUEST_BODY", 400, { details: { fields: { email: "auth.email.required" } } })` devuelve al cliente el mensaje resuelto al locale activo del request.
+  3. El componente `<LocaleSwitcher />` actualiza la cookie y dispara revalidate; el siguiente render usa el locale nuevo sin reload manual.
+  4. `/settings/language` permite elegir entre los locales soportados (`en`, `es`) y la preferencia persiste entre sesiones (cookie).
+  5. Los catálogos `messages/en.json` y `messages/es.json` contienen todas las claves que la plantilla referencia (auth/errors/ui/settings); buscar una clave usada en código devuelve match en ambos catálogos.
+**Plans**: TBD
+
+### Phase 4: Theming (CSS vars + Tailwind 4)
+**Goal:** El usuario puede alternar entre tema claro/oscuro/system con persistencia en cookie y sin flash de pantalla blanca en navegaciones SSR.
+**Depends on:** Phase 1 (constants `THEME_STORAGE`).
+**Requirements:** THEME-01, THEME-02, THEME-03, THEME-04, THEME-05
+**Success Criteria** (what must be TRUE):
+  1. Recargar una página autenticada en tema `dark` no muestra flash blanco entre el primer paint y la hidratación.
+  2. Cambiar el tema desde el toggle de la topbar persiste la elección en cookie; recargar la misma página o abrir otra ruta mantiene el tema.
+  3. Sin cookie de tema y con `prefers-color-scheme: dark` en el OS, el primer render usa tema oscuro vía inline script antes del primer paint.
+  4. Cambiar un token semántico en `@theme` (ej `--color-primary`) actualiza visualmente todas las superficies que usan utilidades Tailwind derivadas sin tocar componentes.
+  5. `/settings/theme` permite cambiar tema con la misma UI que el toggle de la topbar y persiste igual.
+**Plans**: TBD
+
+### Phase 5: Adapters & Observability Hooks
+**Goal:** Cualquier proyecto consumidor puede enchufar Resend/Mailgun/Nodemailer (email), S3/UploadThing/Vercel Blob (uploads) y Sentry/Axiom (error tracking) sin que la plantilla mencione ningún SDK específico; los logs y exceptions cargan automáticamente un correlation-id por request.
+**Depends on:** Phase 1 (env vars `EMAIL_DRIVER`, `UPLOAD_DRIVER` declarados).
+**Requirements:** ADPT-01, ADPT-02, ADPT-03, ADPT-04, ADPT-05, ADPT-06, ADPT-07
+**Success Criteria** (what must be TRUE):
+  1. Una server action que dispara `emailService.send(...)` con `EMAIL_DRIVER=mock` deja un log estructurado (vía `Logger`) con destinatario, template y data — sin hacer I/O de red.
+  2. Un consumidor agrega un adapter Resend creando un archivo nuevo en `modules/email/server/adapters/` y modificando sólo `factory.ts`; ningún call site cambia.
+  3. Lo mismo aplica para `uploadService.put(...)`: el mock guarda en `public/uploads/` y devuelve URL local; cambiar el driver no rompe consumidores.
+  4. `logger.onLog(handler)` recibe cada entry con correlation-id incluido; igualmente `Exception.onReport(handler)` se dispara cuando un `safe()` captura una `Exception`.
+  5. Dos requests concurrentes generan correlation-ids distintos y los logs/exceptions de cada uno son trazables vía ese id (propagado por `AsyncLocalStorage`).
+**Plans**: TBD
+
+### Phase 6: UI Primitives & Toast
+**Goal:** El template provee los building blocks de UI sin estado de form (button/link/overlay/feedback/navigation) y un sistema de toast accionable desde cualquier client component, con look-and-feel coherente y theme-aware.
+**Depends on:** Phase 4 (tokens semánticos), Phase 3 (labels i18n para algunos primitives).
+**Requirements:** UI-01, UI-02, UI-05, UI-06, UI-07, UI-08, UI-09
+**Success Criteria** (what must be TRUE):
+  1. `Button` y `Link` renderizan todas las combinaciones variant × size × estado (disabled, loading) con paleta coherente en light y dark, y `Link` integra `next/link` sin perder typed-routes.
+  2. Abrir un `Modal`/`Dialog`/`Sheet`/`Popover` atrapa el foco al primer elemento interactivo, cierra con ESC, cierra al click-outside, y restaura el foco al trigger al cerrar.
+  3. `useToast()` invocado desde cualquier client component muestra un toast estilizado según tipo (success/error/warning/info) sin que el consumidor monte ningún provider — el `<Toaster />` ya vive en root layout.
+  4. `Card` (header/content/footer slots) y `Table` (head/body/row/cell + paginable) renderizan ejemplos canónicos consistentes con tokens del theme.
+  5. Visual-feedback (`Spinner`, `Skeleton`, `Alert`, `Badge`, `EmptyState`, `Kbd`) y navigation (`Tabs`, `Breadcrumb`, `Pagination`, `Avatar`, `Tooltip`, `Menu`/`Dropdown`) están disponibles como exports de `@/components/*` y siguen el mismo contrato de variants.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 7: Forms + Form Fields
+**Goal:** Cualquier formulario del template usa un store Zustand creado por `createFormStore(schema, action, initial)`, sus campos consumen un hook unificado `useFormField`, y los errores que tira el server action (validation + business) caen al field correcto traducidos al locale activo.
+**Depends on:** Phase 3 (i18n para resolver claves), Phase 4 (tokens), Phase 6 (toast + base UI).
+**Requirements:** FORM-01, FORM-02, FORM-03, FORM-04, UI-03, UI-04
+**Success Criteria** (what must be TRUE):
+  1. Un form con `<FormProvider schema={X} action={y}>` valida en el cliente con `safeParseAsync` antes de llamar el server action; los errores de zod aparecen en cada campo via `useFormField`.
+  2. Si el server action tira `Exception("INVALID_REQUEST_BODY", ..., { details: { fields: { email: "auth.email.taken" } } })`, el form pone el mensaje resuelto en el field `email` sin que el componente conozca el shape de la exception.
+  3. Si el server action tira un `Exception` con código no-validation (`INVALID_CREDENTIALS`), el form expone `formError` y el consumidor muestra toast o mensaje top-level.
+  4. `Input`, `Textarea`, `Select`, `Checkbox`, `Radio` se enchufan al store sólo declarando `name`; consumen `useFormField(name)` y manejan touched/blur/change/aria-invalid automáticamente.
+  5. `useAsyncFieldValidation(name, fn)` con debounce valida contra el server (ej. email-taken) sin re-disparar mientras el usuario sigue tipeando; el último resultado gana.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 8: Authentication (server side)
+**Goal:** Las primitivas y server actions de auth funcionan end-to-end (sign-in/up/out/forgot/reset/verify-email) con argon2id + JWT + cookie de sesión, rate-limit aplicado, y `authorization()` reemplaza al mock manteniendo el contrato actual.
+**Depends on:** Phase 2 (UserModel real), Phase 5 (EmailService mock), Phase 1 (Exception codes nuevos + `proxy.ts`).
+**Requirements:** AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05, AUTH-06, AUTH-07, AUTH-08, AUTH-09, AUTH-10
+**Success Criteria** (what must be TRUE):
+  1. `signUp` con email no usado crea el User con password hasheada (argon2id 19 MiB / 2 iter / 1 parallelism), dispara email de verificación via adapter mock (logueado), y emite cookie de sesión; reintento con el mismo email tira `EMAIL_TAKEN`.
+  2. `signIn` con credenciales válidas emite cookie httpOnly + sameSite=lax + secure (en producción) firmada con `SESSION_SECRET` (jose); credenciales inválidas tiran `INVALID_CREDENTIALS` con mensaje i18n.
+  3. `forgotPassword` guarda token con SHA-256-hash-at-rest y expiración; `resetPassword(token, newPassword)` lo consume atómicamente (`findOneAndUpdate` con `consumed: false`), un segundo intento con el mismo token tira `INVALID_RESET_TOKEN`.
+  4. `verifyEmail(token)` consume el token atómicamente y marca `emailVerifiedAt`; tokens reutilizados o expirados tiran `INVALID_RESET_TOKEN`/`EXPIRED_RESET_TOKEN`.
+  5. Más de N intentos de `signIn` o `signUp` en el mismo proceso desde la misma IP tiran `RATE_LIMITED`; `authorization()` real lee la cookie, verifica firma JWT con jose y devuelve `[null, { user, token }]` o `[null, null]` con el contrato actual intacto. Argon2 nunca aparece importado desde `proxy.ts`.
+**Plans**: TBD
+
+### Phase 9: Pages, Layouts & Templates
+**Goal:** El template muestra de punta a punta el flujo de un usuario: ver páginas de auth → autenticarse → entrar al dashboard → editar settings (profile + avatar + password + theme + language) con i18n y toasts; las plantillas `error/loading/not-found/global-error` son consistentes y reutilizables.
+**Depends on:** Phase 7 (Forms), Phase 8 (Auth actions), Phase 5 (UploadService para avatar), Phase 4 (theme), Phase 3 (i18n).
+**Requirements:** PAGE-01, PAGE-02, PAGE-03, PAGE-04, PAGE-05, PAGE-06, PAGE-07, PAGE-08, PAGE-09, PAGE-10, PAGE-11, PAGE-12
+**Success Criteria** (what must be TRUE):
+  1. Un usuario sin sesión que visita `/dashboard` o cualquier ruta autenticada es redirigido a `/sign-in`; al autenticarse, ve el dashboard con topbar (theme toggle + locale switcher + user menu) y sidebar de navegación.
+  2. Los cinco flujos de auth (sign-in / sign-up / forgot-password / reset-password/[token] / verify-email/[token]) renderizan formularios completos con errores i18n por campo y toasts para errores top-level, sin requerir que el consumidor escriba código adicional.
+  3. `/settings/profile` permite editar display name + avatar subido via UploadService (mock → public/uploads/), `/settings/password` cambia password (verifica current + setea new + re-emite cookie), `/settings/language` y `/settings/theme` persisten preferencias del usuario.
+  4. Una ruta inexistente renderiza `not-found.tsx` del route group correspondiente; un throw inesperado en page renderiza `error.tsx`; una página con suspense muestra `loading.tsx`; un throw en el root layout cae a `app/global-error.tsx`.
+  5. Auth pages tienen su propio layout minimal centrado (sin sidebar/topbar) y redirigen a `/dashboard` si el usuario ya está autenticado.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 10: Testing (Vitest + Playwright)
+**Goal:** Un consumidor que clona el template y corre `bun test` y `bun test:e2e` obtiene un test suite verde que cubre los primitives críticos y los flujos auth end-to-end, con `test-utils` reutilizables para sus propios tests.
+**Depends on:** Phase 8 (Auth backend listo para E2E), Phase 9 (sign-in/up pages para E2E).
+**Requirements:** TEST-01, TEST-02, TEST-03, TEST-04, TEST-05, TEST-06, TEST-07
+**Success Criteria** (what must be TRUE):
+  1. `bun test` corre Vitest con jsdom + RTL + `vite-tsconfig-paths` resolviendo `@/*` y termina verde sin configuración adicional en un clone fresco.
+  2. Hay unit tests para `safe`, `validate`, `serialize`, `Exception` (incluye regression específica para el bug de `declare enum` arreglado en Phase 1), `Logger`, `password.hash/verify` (argon2id), `signJwt/verifyJwt` (jose), y schemas zod con claves i18n.
+  3. `bun test:e2e` levanta Playwright contra Next 16 con `mongodb-memory-server` como replica set; un test del flujo completo de sign-in pasa (form → action → cookie → redirect a dashboard).
+  4. Un test E2E de sign-up + verify-email completa el flujo capturando el token desde el mock del `EmailService`.
+  5. `test-utils/` exporta providers compuestos (Session + Intl + Theme) que tests de componentes pueden usar con una sola llamada.
+**Plans**: TBD
+
+### Phase 11: DevX + SEO + Security + Observability
+**Goal:** Un nuevo contribuidor con un clone fresco encuentra hooks de pre-commit corriendo, recomendaciones de extensions de VSCode, `.env.example` autodocumentado, headers de seguridad en producción, sitemap/robots/og defaults sensatos, endpoint de health, y bundle analyzer detrás de un env flag.
+**Depends on:** Phase 1 (boundaries lint), Phase 10 (testing setup — para no romper test runs con hooks).
+**Requirements:** DEVX-01, DEVX-02, DEVX-03, DEVX-04, DEVX-05, DEVX-06, DEVX-07, SEO-01, SEO-02, SEO-03, SEC-01, OBS-01, OBS-02
+**Success Criteria** (what must be TRUE):
+  1. `git commit -m "feat: ..."` en un clone fresco corre `eslint --fix` + `prettier --write` sobre archivos staged y valida el mensaje contra conventional commits; commits con scope arbitrario (GSD `gsd/phase-X-...`) pasan.
+  2. Abrir el repo en VSCode sugiere instalar Prettier, ESLint, Tailwind CSS IntelliSense y Mongoose Snippets; format-on-save y eslint auto-fix funcionan al guardar cualquier archivo.
+  3. `bun --bun -v` falla si la versión instalada difiere de `.bun-version`/`engines.bun`; `.env.example` lista todas las env vars declaradas (`MONGODB_URI`, `SESSION_SECRET`, `EMAIL_DRIVER`, `UPLOAD_DRIVER`, etc.) con comentarios.
+  4. `GET /api/health` devuelve `{ status: "ok", uptime, timestamp }`; `ANALYZE=true bun build` genera reportes de bundle; respuestas HTTP en producción incluyen CSP report-only, HSTS, Referrer-Policy y Permissions-Policy con defaults sensatos.
+  5. `/sitemap.xml`, `/robots.txt`, `/opengraph-image` (default) y un example de `generateMetadata` por route segment están disponibles; `next/font` precarga la fuente con `display: swap`; un helper de JSON-LD permite inyectar structured data desde server components.
+**Plans**: TBD
+
+---
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundations & Hardening | 0/? | Not started | - |
+| 2. Database (Mongoose) | 0/? | Not started | - |
+| 3. Internationalization | 0/? | Not started | - |
+| 4. Theming | 0/? | Not started | - |
+| 5. Adapters & Observability Hooks | 0/? | Not started | - |
+| 6. UI Primitives & Toast | 0/? | Not started | - |
+| 7. Forms + Form Fields | 0/? | Not started | - |
+| 8. Authentication (server side) | 0/? | Not started | - |
+| 9. Pages, Layouts & Templates | 0/? | Not started | - |
+| 10. Testing | 0/? | Not started | - |
+| 11. DevX + SEO + Security + Observability | 0/? | Not started | - |
+
+---
+
+## Critical Path
+
+```
+Phase 1 (Foundations)
+   ├─→ Phase 2 (Database) ────────────┐
+   ├─→ Phase 3 (i18n) ─────────────┐  │
+   ├─→ Phase 4 (Theming) ─────────┐│  │
+   └─→ Phase 5 (Adapters) ──────┐ ││  │
+                                │ ││  │
+                                ▼ ▼▼  │
+                       Phase 6 (UI + Toast)
+                                │
+                                ▼
+                       Phase 7 (Forms)
+                                │
+                                ▼
+                       Phase 8 (Auth server) ◀──(needs DB + Email mock)
+                                │
+                                ▼
+                       Phase 9 (Pages, Layouts, Settings)
+                                │
+                                ▼
+                       Phase 10 (Testing) ──→ Phase 11 (DevX/SEO/Sec/Obs)
+```
+
+**Parallelization opportunities:**
+- Phases 2/3/4/5 can run in parallel once Phase 1 lands.
+- Phase 11 (DevX/SEO/Sec/Obs) is mostly independent and could start after Phase 1, but is kept last so commit hooks don't disrupt mid-build phases and so `/api/health` has the real DB and session to introspect.
+
+---
+
+## Research Flags
+
+Phases that the SUMMARY.md research recommends running `/gsd-research-phase` against during planning:
+
+- **Phase 6 + Phase 7 (UI + Forms)**: highest "looks like the dueño wrote it" risk; form-store API surface has no canonical reference for this stack.
+- **Phase 8 (Auth)**: race-conditions on token consumption, edge vs Node split for `proxy.ts`, rate-limit primitive shape — multiple Critical pitfalls converge here.
+- **Phase 3 (i18n)**: edge cases of next-intl 4 + Next 16 without URL routing — verify `setRequestLocale` semantics + zod error map + cookie-only resolution in plan-time.
+
+Phases that can plan directly (standard patterns documented in ARCHITECTURE.md / PITFALLS.md):
+
+- Phase 1 (foundations) — surgical fixes + codemods
+- Phase 2 (DB) — canonical Mongoose-on-Next pattern
+- Phase 4 (theming) — Tailwind 4 + cookie + inline-script recipe is well-documented
+- Phase 5 (adapters) — singleton-via-module-caching is standard
+- Phase 9 (pages) — composition on top of finished modules
+- Phase 10 (testing) — official Next 16 + Vitest + Playwright guides
+- Phase 11 (devx/seo/sec/obs) — official setup guides for pinned versions
+
+---
+
+*Roadmap created: 2026-05-10*

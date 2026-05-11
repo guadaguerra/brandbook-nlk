@@ -186,98 +186,98 @@ Cuál fase cubre cuál requirement — esta tabla se llena durante la creación 
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUND-01 | TBD | Pending |
-| FOUND-02 | TBD | Pending |
-| FOUND-03 | TBD | Pending |
-| FOUND-04 | TBD | Pending |
-| FOUND-05 | TBD | Pending |
-| FOUND-06 | TBD | Pending |
-| FOUND-07 | TBD | Pending |
-| DB-01 | TBD | Pending |
-| DB-02 | TBD | Pending |
-| DB-03 | TBD | Pending |
-| DB-04 | TBD | Pending |
-| DB-05 | TBD | Pending |
-| DB-06 | TBD | Pending |
-| I18N-01 | TBD | Pending |
-| I18N-02 | TBD | Pending |
-| I18N-03 | TBD | Pending |
-| I18N-04 | TBD | Pending |
-| I18N-05 | TBD | Pending |
-| I18N-06 | TBD | Pending |
-| THEME-01 | TBD | Pending |
-| THEME-02 | TBD | Pending |
-| THEME-03 | TBD | Pending |
-| THEME-04 | TBD | Pending |
-| THEME-05 | TBD | Pending |
-| UI-01 | TBD | Pending |
-| UI-02 | TBD | Pending |
-| UI-03 | TBD | Pending |
-| UI-04 | TBD | Pending |
-| UI-05 | TBD | Pending |
-| UI-06 | TBD | Pending |
-| UI-07 | TBD | Pending |
-| UI-08 | TBD | Pending |
-| UI-09 | TBD | Pending |
-| FORM-01 | TBD | Pending |
-| FORM-02 | TBD | Pending |
-| FORM-03 | TBD | Pending |
-| FORM-04 | TBD | Pending |
-| AUTH-01 | TBD | Pending |
-| AUTH-02 | TBD | Pending |
-| AUTH-03 | TBD | Pending |
-| AUTH-04 | TBD | Pending |
-| AUTH-05 | TBD | Pending |
-| AUTH-06 | TBD | Pending |
-| AUTH-07 | TBD | Pending |
-| AUTH-08 | TBD | Pending |
-| AUTH-09 | TBD | Pending |
-| AUTH-10 | TBD | Pending |
-| ADPT-01 | TBD | Pending |
-| ADPT-02 | TBD | Pending |
-| ADPT-03 | TBD | Pending |
-| ADPT-04 | TBD | Pending |
-| ADPT-05 | TBD | Pending |
-| ADPT-06 | TBD | Pending |
-| ADPT-07 | TBD | Pending |
-| PAGE-01 | TBD | Pending |
-| PAGE-02 | TBD | Pending |
-| PAGE-03 | TBD | Pending |
-| PAGE-04 | TBD | Pending |
-| PAGE-05 | TBD | Pending |
-| PAGE-06 | TBD | Pending |
-| PAGE-07 | TBD | Pending |
-| PAGE-08 | TBD | Pending |
-| PAGE-09 | TBD | Pending |
-| PAGE-10 | TBD | Pending |
-| PAGE-11 | TBD | Pending |
-| PAGE-12 | TBD | Pending |
-| TEST-01 | TBD | Pending |
-| TEST-02 | TBD | Pending |
-| TEST-03 | TBD | Pending |
-| TEST-04 | TBD | Pending |
-| TEST-05 | TBD | Pending |
-| TEST-06 | TBD | Pending |
-| TEST-07 | TBD | Pending |
-| DEVX-01 | TBD | Pending |
-| DEVX-02 | TBD | Pending |
-| DEVX-03 | TBD | Pending |
-| DEVX-04 | TBD | Pending |
-| DEVX-05 | TBD | Pending |
-| DEVX-06 | TBD | Pending |
-| DEVX-07 | TBD | Pending |
-| SEO-01 | TBD | Pending |
-| SEO-02 | TBD | Pending |
-| SEO-03 | TBD | Pending |
-| SEC-01 | TBD | Pending |
-| OBS-01 | TBD | Pending |
-| OBS-02 | TBD | Pending |
+| FOUND-01 | Phase 1 | Pending |
+| FOUND-02 | Phase 1 | Pending |
+| FOUND-03 | Phase 1 | Pending |
+| FOUND-04 | Phase 1 | Pending |
+| FOUND-05 | Phase 1 | Pending |
+| FOUND-06 | Phase 1 | Pending |
+| FOUND-07 | Phase 1 | Pending |
+| DB-01 | Phase 2 | Pending |
+| DB-02 | Phase 2 | Pending |
+| DB-03 | Phase 2 | Pending |
+| DB-04 | Phase 2 | Pending |
+| DB-05 | Phase 2 | Pending |
+| DB-06 | Phase 2 | Pending |
+| I18N-01 | Phase 3 | Pending |
+| I18N-02 | Phase 3 | Pending |
+| I18N-03 | Phase 3 | Pending |
+| I18N-04 | Phase 3 | Pending |
+| I18N-05 | Phase 3 | Pending |
+| I18N-06 | Phase 3 | Pending |
+| THEME-01 | Phase 4 | Pending |
+| THEME-02 | Phase 4 | Pending |
+| THEME-03 | Phase 4 | Pending |
+| THEME-04 | Phase 4 | Pending |
+| THEME-05 | Phase 4 | Pending |
+| UI-01 | Phase 6 | Pending |
+| UI-02 | Phase 6 | Pending |
+| UI-03 | Phase 7 | Pending |
+| UI-04 | Phase 7 | Pending |
+| UI-05 | Phase 6 | Pending |
+| UI-06 | Phase 6 | Pending |
+| UI-07 | Phase 6 | Pending |
+| UI-08 | Phase 6 | Pending |
+| UI-09 | Phase 6 | Pending |
+| FORM-01 | Phase 7 | Pending |
+| FORM-02 | Phase 7 | Pending |
+| FORM-03 | Phase 7 | Pending |
+| FORM-04 | Phase 7 | Pending |
+| AUTH-01 | Phase 8 | Pending |
+| AUTH-02 | Phase 8 | Pending |
+| AUTH-03 | Phase 8 | Pending |
+| AUTH-04 | Phase 8 | Pending |
+| AUTH-05 | Phase 8 | Pending |
+| AUTH-06 | Phase 8 | Pending |
+| AUTH-07 | Phase 8 | Pending |
+| AUTH-08 | Phase 8 | Pending |
+| AUTH-09 | Phase 8 | Pending |
+| AUTH-10 | Phase 8 | Pending |
+| ADPT-01 | Phase 5 | Pending |
+| ADPT-02 | Phase 5 | Pending |
+| ADPT-03 | Phase 5 | Pending |
+| ADPT-04 | Phase 5 | Pending |
+| ADPT-05 | Phase 5 | Pending |
+| ADPT-06 | Phase 5 | Pending |
+| ADPT-07 | Phase 5 | Pending |
+| PAGE-01 | Phase 9 | Pending |
+| PAGE-02 | Phase 9 | Pending |
+| PAGE-03 | Phase 9 | Pending |
+| PAGE-04 | Phase 9 | Pending |
+| PAGE-05 | Phase 9 | Pending |
+| PAGE-06 | Phase 9 | Pending |
+| PAGE-07 | Phase 9 | Pending |
+| PAGE-08 | Phase 9 | Pending |
+| PAGE-09 | Phase 9 | Pending |
+| PAGE-10 | Phase 9 | Pending |
+| PAGE-11 | Phase 9 | Pending |
+| PAGE-12 | Phase 9 | Pending |
+| TEST-01 | Phase 10 | Pending |
+| TEST-02 | Phase 10 | Pending |
+| TEST-03 | Phase 10 | Pending |
+| TEST-04 | Phase 10 | Pending |
+| TEST-05 | Phase 10 | Pending |
+| TEST-06 | Phase 10 | Pending |
+| TEST-07 | Phase 10 | Pending |
+| DEVX-01 | Phase 11 | Pending |
+| DEVX-02 | Phase 11 | Pending |
+| DEVX-03 | Phase 11 | Pending |
+| DEVX-04 | Phase 11 | Pending |
+| DEVX-05 | Phase 11 | Pending |
+| DEVX-06 | Phase 11 | Pending |
+| DEVX-07 | Phase 11 | Pending |
+| SEO-01 | Phase 11 | Pending |
+| SEO-02 | Phase 11 | Pending |
+| SEO-03 | Phase 11 | Pending |
+| SEC-01 | Phase 11 | Pending |
+| OBS-01 | Phase 11 | Pending |
+| OBS-02 | Phase 11 | Pending |
 
 **Coverage:**
 - v1 requirements: 85 total
-- Mapped to phases: 0 (filled by roadmap)
-- Unmapped: 85 (will be 0 once roadmap is created)
+- Mapped to phases: 85 (100%)
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-05-10*
-*Last updated: 2026-05-10 after initial definition*
+*Last updated: 2026-05-10 — roadmap traceability filled (11 phases)*
