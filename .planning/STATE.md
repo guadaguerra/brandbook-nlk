@@ -3,18 +3,18 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-11T01:11:39.570Z"
+last_updated: "2026-05-11T01:17:00Z"
 progress:
   total_phases: 11
   completed_phases: 0
   total_plans: 8
-  completed_plans: 0
-  percent: 0
+  completed_plans: 1
+  percent: 1
 ---
 
 # State: template-next-wolfden
 
-**Last updated:** 2026-05-10
+**Last updated:** 2026-05-11
 
 ## Project Reference
 
@@ -29,16 +29,19 @@ progress:
 ## Current Focus
 
 **Phase:** — (none — roadmap just created)
-**Status:** Ready to execute
+**Status:** Executing Phase 1
 
 ## Current Position
 
+Phase: 1 (Foundations & Hardening) — EXECUTING
+Plan: 2 of 8 (next: 01-02-fix-enums)
+
 - **Milestone:** v1 (the only milestone)
-- **Phase:** none active
-- **Plan:** none active
+- **Phase:** 01-foundations-hardening (Wave 1 complete; Wave 2 unblocked)
+- **Plan:** 01-01-rename-environments — COMPLETE
 - **Node:** none
-- **Status:** Idle
-- **Progress:** 0 / 11 phases complete · 0 / 85 v1 requirements implemented
+- **Status:** Executing
+- **Progress:** 0 / 11 phases complete · 1 / 85 v1 requirements implemented (FOUND-03) · 1 / 8 plans complete
 
 ```
 [ ] Phase 1  Foundations & Hardening
@@ -59,9 +62,15 @@ progress:
 | Metric | Value |
 |--------|-------|
 | Phases completed | 0 / 11 |
-| Requirements satisfied | 0 / 85 |
-| Plans completed | 0 |
+| Requirements satisfied | 1 / 85 |
+| Plans completed | 1 |
 | Nodes built | 0 |
+
+### Plan Execution Log
+
+| Phase-Plan | Name | Duration | Tasks | Files | Completed |
+|-----------|------|----------|-------|-------|-----------|
+| 01-01 | rename-environments | ~5min | 2 | 3 | 2026-05-11 |
 
 ## Accumulated Context
 
@@ -98,15 +107,18 @@ None at roadmap level.
 
 ### Recent Decisions Log
 
+- **2026-05-11**: Plan 01-01 complete — `src/constants/enviroments.ts` renamed to `src/constants/environments.ts` via `git mv` (history preserved), both importers updated. Zero `enviroments` references remain in `src/`. `npx tsc --noEmit` and `bun run build` exit 0. Pre-existing lint failures in `safe.ts`/`serialize.ts`/`validate.ts:14`/`session-provider.tsx` are documented and out-of-scope (addressed by Plans 01-04 and later). FOUND-03 satisfied.
 - **2026-05-10**: Roadmap created with 11 phases (fine granularity). 85/85 v1 requirements mapped. UI primitives split across two phases (Phase 6 = stateless primitives + toast; Phase 7 = form-aware fields + form system) to avoid a single oversized UI phase.
 - **2026-05-10**: SUMMARY.md's Phase 2 step "mover `src/app/*` a `src/app/[locale]/*`" descartado — user constraint: i18n sin URL routing. `src/app/` no se reorganiza.
 - **2026-05-10**: Adapters consolidados en una sola phase temprana (Phase 5) en lugar de spread entre phases para que email mock esté disponible antes de Phase 8 (Auth) y upload mock antes de Phase 9 (Settings).
 
 ## Session Continuity
 
-- **Next command:** `/gsd-plan-phase 1`
-- **Last command:** `/gsd-new-project` (initialization orchestrator)
-- **Awaiting:** User review of `.planning/ROADMAP.md` y aprobación para comenzar Phase 1 planning.
+- **Next command:** `/gsd-execute-phase 01` (resume — Wave 2: 01-02, 01-03, 01-04)
+- **Last command:** Executed Plan 01-01-rename-environments
+- **Awaiting:** None — Wave 2 plans (01-02 fix-enums, 01-03 declare-environment-stubs, 01-04 fix-safe-ts) are unblocked and ready.
+- **Last session:** 2026-05-11T01:17:00Z — Completed Plan 01-01.
+- **Stopped at:** Plan 01-01 complete; ready for Plan 01-02.
 
 ---
 

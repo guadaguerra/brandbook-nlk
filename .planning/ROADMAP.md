@@ -40,7 +40,7 @@
 **Plans:** 8 plans (5 waves)
 Plans:
 **Wave 1**
-- [ ] 01-01-rename-environments-PLAN.md — Renombre `enviroments → environments` (Wave 1, FOUND-03)
+- [x] 01-01-rename-environments-PLAN.md — Renombre `enviroments → environments` (Wave 1, FOUND-03) ✓ Completed 2026-05-11 (commits: `2200823`, `3ae900d`)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01-02-fix-enums-PLAN.md — `ExceptionCode` + `DBCollection` real enums + 9 nuevos códigos + AGENTS.md/CLAUDE.md update (Wave 2, FOUND-01/FOUND-02)
