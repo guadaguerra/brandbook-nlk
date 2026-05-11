@@ -45,7 +45,7 @@ Plans:
 **Wave 2** *(blocked on Wave 1 completion)*
 - [x] 01-02-fix-enums-PLAN.md — `ExceptionCode` + `DBCollection` real enums + 9 nuevos códigos + AGENTS.md/CLAUDE.md update (Wave 2, FOUND-01/FOUND-02) ✓ Completed 2026-05-10 (commits: `a66e089`, `dadb0b5`, `2ce4dc8`, `0d9c030`)
 - [x] 01-03-declare-environment-stubs-PLAN.md — Declarar `MONGODB_URI`/`SESSION_SECRET`/`EMAIL_DRIVER`/`UPLOAD_DRIVER`/`THEME_STORAGE` (Wave 2, supports later phases)
-- [ ] 01-04-fix-safe-ts-PLAN.md — `safe.ts` digest fix (`unstable_rethrow` + `NEXT_HTTP_ERROR_FALLBACK`) + `any` cleanup (Wave 2, FOUND-07)
+- [x] 01-04-fix-safe-ts-PLAN.md — `safe.ts` digest fix (`unstable_rethrow` + `NEXT_HTTP_ERROR_FALLBACK`) + `any` cleanup (Wave 2, FOUND-07)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 01-05-create-proxy-placeholder-PLAN.md — `src/proxy.ts` no-op named export (Wave 2, FOUND-04)

@@ -13,7 +13,7 @@
 - [ ] **FOUND-04**: Existe `src/proxy.ts` (Next 16 rename de `middleware.ts`) con runtime `nodejs`, lista para alojar la lógica de session/i18n.
 - [ ] **FOUND-05**: Todas las llamadas a `cookies()`, `headers()`, `params` y `searchParams` están `await`-eadas en server components y server actions (sin warnings de Next 16 en build).
 - [ ] **FOUND-06**: `eslint-plugin-boundaries` configurado y bloqueando imports cross-domain (modules/X no importa modules/Y a menos que Y sea infra: database/session/intl/theme).
-- [ ] **FOUND-07**: `safe.ts` propaga `redirect()` / `notFound()` de Next sin tragárselos (digest check correcto).
+- [x] **FOUND-07**: `safe.ts` propaga `redirect()` / `notFound()` de Next sin tragárselos (digest check correcto).
 
 ### Database (Mongo + Mongoose)
 
@@ -192,7 +192,7 @@ Cuál fase cubre cuál requirement — esta tabla se llena durante la creación 
 | FOUND-04 | Phase 1 | Pending |
 | FOUND-05 | Phase 1 | Pending |
 | FOUND-06 | Phase 1 | Pending |
-| FOUND-07 | Phase 1 | Pending |
+| FOUND-07 | Phase 1 | Complete |
 | DB-01 | Phase 2 | Pending |
 | DB-02 | Phase 2 | Pending |
 | DB-03 | Phase 2 | Pending |
