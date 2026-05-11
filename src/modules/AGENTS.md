@@ -155,20 +155,21 @@ Reglas:
 
 ### `components/`
 
-**Provider** (`*-provider.tsx`): client component, instancia el store una sola vez con `useRef` y lo expone vía contexto.
+**Provider** (`*-provider.tsx`): client component, instancia el store una sola vez con `useState` (lazy initializer) y lo expone vía contexto.
 
 ```tsx
 "use client";
-import { useRef } from "react";
-import { createTasksStore, TasksStore, TasksStoreContext } from "../store/tasks";
+import { useState } from "react";
+import { createTasksStore, TasksStoreContext } from "../store/tasks";
 
 export const TasksProvider = ({ children, ...initial }: Props) => {
-    const ref = useRef<TasksStore>(null);
-    if (!ref.current) ref.current = createTasksStore(initial);
+    const [tasks] = useState(() => createTasksStore(initial));
 
-    return <TasksStoreContext.Provider value={ref.current}>{children}</TasksStoreContext.Provider>;
+    return <TasksStoreContext.Provider value={tasks}>{children}</TasksStoreContext.Provider>;
 };
 ```
+
+> **Por qué `useState` y no `useRef`:** React 19 + React Compiler marcan como error (`react-hooks/refs`) cualquier acceso a `ref.current` durante render. El idiom histórico `useRef + if (!ref.current) ref.current = createStore()` lee `.current` dentro de la fase de render. `useState(() => createStore(...))` da las mismas semánticas — el store se crea una sola vez por provider — sin tocar refs en render.
 
 **Componente raíz opcional** (server): si el módulo necesita hidratar datos antes de montar el provider (caso `session/components/session.tsx`), creá un server component que llama a la query y le pasa el resultado al provider.
 
@@ -301,7 +302,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 - [ ] `server/validator.ts` con schemas zod (mensajes en claves i18n) si hay inputs.
 - [ ] `types/*.ts` derivados de `database/types/*` cuando corresponda.
 - [ ] `store/*.ts` con `createXStore`, `XStoreContext`, tipos `XState` + `XActions`.
-- [ ] `components/*-provider.tsx` con `useRef` para instanciar el store una sola vez.
+- [ ] `components/*-provider.tsx` con `useState(() => createXStore(...))` para instanciar el store una sola vez (NO `useRef` — viola `react-hooks/refs` en React 19).
 - [ ] `hooks/use-*.ts` que validan el contexto y exponen sólo los slices necesarios.
 - [ ] Toda action/query que requiera usuario autenticado llama a `authorization()` **antes** de validar el body.
 - [ ] Cero imports a otros módulos de dominio. Imports a módulos de infraestructura (`database/`, `session/`) sí están permitidos.
