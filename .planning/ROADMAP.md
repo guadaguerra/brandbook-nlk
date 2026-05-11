@@ -39,13 +39,24 @@
   6. Una server action que llama `redirect()` o `notFound()` propaga la navegación al cliente — `safe()` no traga el digest.
 **Plans:** 8 plans (5 waves)
 Plans:
+**Wave 1**
 - [ ] 01-01-rename-environments-PLAN.md — Renombre `enviroments → environments` (Wave 1, FOUND-03)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01-02-fix-enums-PLAN.md — `ExceptionCode` + `DBCollection` real enums + 9 nuevos códigos + AGENTS.md/CLAUDE.md update (Wave 2, FOUND-01/FOUND-02)
 - [ ] 01-03-declare-environment-stubs-PLAN.md — Declarar `MONGODB_URI`/`SESSION_SECRET`/`EMAIL_DRIVER`/`UPLOAD_DRIVER`/`THEME_STORAGE` (Wave 2, supports later phases)
 - [ ] 01-04-fix-safe-ts-PLAN.md — `safe.ts` digest fix (`unstable_rethrow` + `NEXT_HTTP_ERROR_FALLBACK`) + `any` cleanup (Wave 2, FOUND-07)
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 01-05-create-proxy-placeholder-PLAN.md — `src/proxy.ts` no-op named export (Wave 2, FOUND-04)
-- [ ] 01-06-next16-codemods-PLAN.md — Run `next-async-request-api` + `upgrade` codemods (Wave 4, FOUND-05)
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 01-07-eslint-boundaries-PLAN.md — `eslint-plugin-boundaries` config (Wave 3, FOUND-06)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 01-06-next16-codemods-PLAN.md — Run `next-async-request-api` + `upgrade` codemods (Wave 4, FOUND-05)
+
+**Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 01-08-foundations-smoke-check-PLAN.md — `scripts/check-foundations.ts` smoke test (Wave 5, validates FOUND-01)
 
 ### Phase 2: Database (Mongoose)
