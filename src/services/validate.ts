@@ -1,4 +1,4 @@
-import { NODE_ENV } from "@/constants/enviroments";
+import { NODE_ENV } from "@/constants/environments";
 import { Logger } from "@/services/logger";
 import { z } from "zod";
 import { Exception } from "./exception";
