@@ -51,7 +51,7 @@ Plans:
 - [x] 01-05-create-proxy-placeholder-PLAN.md — `src/proxy.ts` no-op named export (Wave 2, FOUND-04)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 01-07-eslint-boundaries-PLAN.md — `eslint-plugin-boundaries` config (Wave 3, FOUND-06)
+- [x] 01-07-eslint-boundaries-PLAN.md — `eslint-plugin-boundaries` config (Wave 3, FOUND-06)
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 01-06-next16-codemods-PLAN.md — Run `next-async-request-api` + `upgrade` codemods (Wave 4, FOUND-05)
