@@ -11,7 +11,7 @@
 - [x] **FOUND-02**: Códigos nuevos sumados a `ExceptionCode`: `INVALID_CREDENTIALS`, `EMAIL_NOT_VERIFIED`, `USER_ALREADY_EXISTS`, `INVALID_RESET_TOKEN`, `EXPIRED_RESET_TOKEN`, `WEAK_PASSWORD`, `TOKEN_INVALID`, `RATE_LIMITED`, `EMAIL_TAKEN`. ✓ Plan 01-02 (2026-05-10)
 - [x] **FOUND-03**: Renombre `src/constants/enviroments.ts` → `src/constants/environments.ts` (corrige typo histórico), todos los imports siguen funcionando. ✓ Plan 01-01 (2026-05-11)
 - [x] **FOUND-04**: Existe `src/proxy.ts` (Next 16 rename de `middleware.ts`) con runtime `nodejs`, lista para alojar la lógica de session/i18n.
-- [ ] **FOUND-05**: Todas las llamadas a `cookies()`, `headers()`, `params` y `searchParams` están `await`-eadas en server components y server actions (sin warnings de Next 16 en build).
+- [x] **FOUND-05**: Todas las llamadas a `cookies()`, `headers()`, `params` y `searchParams` están `await`-eadas en server components y server actions (sin warnings de Next 16 en build). ✓ Plan 01-06 (2026-05-11)
 - [x] **FOUND-06**: `eslint-plugin-boundaries` configurado y bloqueando imports cross-domain (modules/X no importa modules/Y a menos que Y sea infra: database/session/intl/theme).
 - [x] **FOUND-07**: `safe.ts` propaga `redirect()` / `notFound()` de Next sin tragárselos (digest check correcto).
 
@@ -190,7 +190,7 @@ Cuál fase cubre cuál requirement — esta tabla se llena durante la creación 
 | FOUND-02 | Phase 1 / Plan 01-02 | ✓ Complete (2026-05-10) |
 | FOUND-03 | Phase 1 / Plan 01-01 | ✓ Complete (2026-05-11) |
 | FOUND-04 | Phase 1 | Complete |
-| FOUND-05 | Phase 1 | Pending |
+| FOUND-05 | Phase 1 / Plan 01-06 | ✓ Complete (2026-05-11) |
 | FOUND-06 | Phase 1 | Complete |
 | FOUND-07 | Phase 1 | Complete |
 | DB-01 | Phase 2 | Pending |

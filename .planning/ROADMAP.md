@@ -54,7 +54,7 @@ Plans:
 - [x] 01-07-eslint-boundaries-PLAN.md — `eslint-plugin-boundaries` config (Wave 3, FOUND-06)
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 01-06-next16-codemods-PLAN.md — Run `next-async-request-api` + `upgrade` codemods (Wave 4, FOUND-05)
+- [x] 01-06-next16-codemods-PLAN.md — Run `next-async-request-api` + `upgrade` codemods (Wave 5, FOUND-05) ✓ Completed 2026-05-11 (commits: `90d28b5`, `dd99ea4`)
 
 **Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 01-08-foundations-smoke-check-PLAN.md — `scripts/check-foundations.ts` smoke test (Wave 5, validates FOUND-01)

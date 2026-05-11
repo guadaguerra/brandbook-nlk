@@ -3,19 +3,19 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Plan 01-07 complete; Wave 3 partial (01-06 still unblocked); 01-08 still blocked on 01-06.
-last_updated: "2026-05-11T01:56:38.372Z"
+stopped_at: Plan 01-06 complete; Wave 5 done. 01-08 (Wave 6) is the only Phase 1 plan remaining.
+last_updated: "2026-05-11T02:00:29Z"
 progress:
   total_phases: 11
   completed_phases: 0
   total_plans: 8
-  completed_plans: 6
-  percent: 75
+  completed_plans: 7
+  percent: 88
 ---
 
 # State: template-next-wolfden
 
-**Last updated:** 2026-05-11T01:54Z
+**Last updated:** 2026-05-11T02:00Z
 
 ## Project Reference
 
@@ -35,16 +35,16 @@ progress:
 ## Current Position
 
 Phase: 1 (Foundations & Hardening) — EXECUTING
-Plan: 7 of 8 (next: 01-06-next16-codemods — Wave 3 still needs 01-06 before Wave 4/01-08 unblocks)
+Plan: 8 of 8 (next: 01-08-foundations-smoke-check — final Phase 1 plan, now unblocked)
 
 - **Milestone:** v1 (the only milestone)
-- **Phase:** 01-foundations-hardening (Wave 1 + Wave 2 complete; Wave 3 partial — 01-05 + 01-07 done, 01-06 unblocked)
-- **Plan:** 01-07-eslint-boundaries — COMPLETE
+- **Phase:** 01-foundations-hardening (Waves 1–5 complete; Wave 6 = 01-08 is the only remaining plan)
+- **Plan:** 01-06-next16-codemods — COMPLETE
 - **Node:** none
 - **Status:** Executing
-- **Progress:** [████████░░] 75%
+- **Progress:** [█████████░] 88%
 
-`[██████░░░░] 63%`
+`[█████████░] 88%`
 
 ```
 [ ] Phase 1  Foundations & Hardening
@@ -65,8 +65,8 @@ Plan: 7 of 8 (next: 01-06-next16-codemods — Wave 3 still needs 01-06 before Wa
 | Metric | Value |
 |--------|-------|
 | Phases completed | 0 / 11 |
-| Requirements satisfied | 6 / 85 |
-| Plans completed | 6 |
+| Requirements satisfied | 7 / 85 |
+| Plans completed | 7 |
 | Nodes built | 0 |
 
 ### Plan Execution Log
@@ -79,6 +79,7 @@ Plan: 7 of 8 (next: 01-06-next16-codemods — Wave 3 still needs 01-06 before Wa
 | 01-04 | fix-safe-ts | ~7min | 1 | 1 | 2026-05-11 |
 | 01-05 | create-proxy-placeholder | ~10min | 2 | 2 | 2026-05-11 |
 | 01-07 | eslint-boundaries | ~12min | 3 | 4 | 2026-05-11 |
+| 01-06 | next16-codemods | ~3min | 2 (both no-op empty commits) | 0 | 2026-05-11 |
 
 ## Accumulated Context
 
@@ -119,6 +120,7 @@ None at roadmap level.
 
 ### Recent Decisions Log
 
+- **2026-05-11**: Plan 01-06 complete — both official Next 16 codemods executed, zero file modifications, two dedicated audit-trail commits (`90d28b5`, `dd99ea4`). `next-async-request-api` processed 27 files with 0 modifications (codebase has no sync `cookies()`/`headers()`/`params`/`searchParams` call sites yet — pre-codemod sweep was already empty, so the codemod was a confirmation of clean baseline). **Deviation Rule 3 (blocking)**: the plan's documented `npx @next/codemod@latest upgrade .` invocation is wrong — `upgrade` is a sub-command that takes a Next.js version revision as positional argument (not a path) and defaults to `minor`, which would bump 16.2.6 and violate CLAUDE.md "versiones congeladas en este v1". Fixed by invoking `npx @next/codemod@latest upgrade 16.2.6` — pins to current version, returns "already on target", zero modifications, zero prompts. **Deviation Rule 2 (missing critical)**: with `upgrade` being a no-op when already on-target, also ran `npx @next/codemod@latest middleware-to-proxy .` (the other canonical Next 16 transform per PITFALLS.md Pitfall 6) — processed 27 files, 0 modifications, `src/proxy.ts` survived intact, no `middleware.ts` rebrote. Both deviations bundled into Task 2 commit. D-16 manual sweep `grep -rn 'cookies()|headers()|searchParams.|params.' src/ | grep -v await` returned 0 hits. `bun build` exit 0 with zero Next 16 async-API or middleware deprecation warnings; `npx tsc --noEmit` exit 0. `bun lint` 4 pre-existing errors remain documented in `deferred-items.md` → Plan 01-08 territory. New repo convention: future Next 16.x patch bumps go via `npx @next/codemod@latest upgrade <newVersion>` (only when owner approves the bump) — the pattern is documented for the planner. FOUND-05 satisfied.
 - **2026-05-11**: Plan 01-07 complete — `eslint-plugin-boundaries@6.0.2` installed; `eslint.config.mjs` extended with the D-18 element categorization (7 infra patterns + domain catch-all + 3 transversal + 2 app entries; infra patterns ordered BEFORE the catch-all per first-match-wins) and D-19 rules (`boundaries/element-types: error` with `default: disallow`; `domain → domain` and `infra → domain` denied; `services → modules/*` denied; `app → *` allowed). `src/proxy.ts` classified as `app` (same composition role as `src/app/layout.tsx`). `scripts/**` added to globalIgnores so Plan 01-08 smoke check can sit there. **Deviation Rule 2 (auto-add missing critical):** added `argsIgnorePattern: '^_'` (plus matching vars/caught/destructured patterns) to `@typescript-eslint/no-unused-vars` in a dedicated flat-config block — absorbs the deferred warning from Plan 01-05 (`_request` in `src/proxy.ts:20`) that `deferred-items.md` explicitly mapped to this plan. **Known issue:** v6 deprecation warnings on every lint run (`boundaries/element-types` renamed to `boundaries/dependencies` in v6, legacy selector syntax detected). Both are warnings only; functionality intact. Kept the legacy rule name because the plan's literal must-haves require it; migration is a follow-up for a later plan that touches `eslint.config.mjs`. AGENTS.md gained a new subsection "Module boundaries (enforcement automático)" under "Patrones obligatorios" pointing future contributors to `eslint.config.mjs` and reminding them to add new infra modules BEFORE the catch-all. Three task commits: `68980cf` (chore: install plugin), `9811cb7` (feat: boundaries config + unused-vars override), `96959b1` (docs: AGENTS.md update). `bun install --frozen-lockfile`, `npx tsc --noEmit`, `bun run build` all exit 0. `bun lint` exits 1 with 4 pre-existing errors (no boundaries errors, no unused-vars warnings) — the 4 errors are documented out-of-scope in `deferred-items.md`, mapped to Plan 01-08. FOUND-06 satisfied. New convention captured for the codebase: every new infra-style module (theme, intl, toast, email, upload, notifications, analytics, …) MUST be inserted into `eslint.config.mjs` `settings."boundaries/elements"` BEFORE the `src/modules/*/**` catch-all on the same commit that creates it — otherwise it falls into `domain` and CANNOT be imported by anyone.
 - **2026-05-11**: Plan 01-05 complete — `src/proxy.ts` created as a Next 16 file-convention placeholder. Named export `proxy(_request: NextRequest)` returning `NextResponse.next()`; Node.js default runtime; no `runtime` export (Next 16 throws if declared, verified verbatim against `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md:215-225`); no matcher (runs for all requests in Phase 1); no native-crypto imports. **Overrode CONTEXT.md D-13.** D-13 stipulated `export const runtime = "nodejs"` — invalid in Next 16. Plan applied PATTERNS.md Shape A (named export, no `runtime`); override is documented in the plan's `<objective>` block and recorded permanently in `01-05-create-proxy-placeholder-SUMMARY.md` `key-decisions[0]`. AGENTS.md gained a new subsection `src/proxy.ts (Next 16 — antes middleware.ts)` documenting the contract (named export rule, runtime prohibition, ban on heavy-native imports like `@node-rs/argon2`/`bcrypt`/`sharp`, and Phase 3/5 lifecycle). `bun run build` output now shows `ƒ Proxy (Middleware)` — Next 16 correctly registers the proxy route. Zero deprecation warnings about `middleware.ts`; zero errors about `runtime` config. New convention established for the codebase: Next file conventions live under `src/` next to `app/`, never at repo root; named exports only; never declare `runtime` in proxy.ts. Lint warning `_request is defined but never used` deferred to plan 01-07 (ESLint config update will add `argsIgnorePattern: '^_'`). FOUND-04 satisfied. Two task commits: `7d14f98` (`feat(01-05): create src/proxy.ts`) and `ae0bbab` (`docs(01-05): document src/proxy.ts convention in AGENTS.md`).
 - **2026-05-11**: Plan 01-04 complete — `src/services/safe.ts` rewritten with `unstable_rethrow` from `next/navigation` (override of D-09; PATTERNS.md "Critical correction" prevailed). **Closes a Critical Next 16 bug:** pre-fix, the digest check `digest.startsWith("NEXT_NOT_FOUND")` was looking for a prefix that no longer exists — Next 16 emits `NEXT_HTTP_ERROR_FALLBACK` for `notFound()` / `forbidden()` / `unauthorized()` (verified against `node_modules/next/dist/client/components/http-access-fallback/http-access-fallback.d.ts:6` and `redirect-error.d.ts:2`). Pre-fix, every `notFound()` thrown inside a `safe()`-wrapped action was silently captured and returned as `[ExceptionPrimitive, null]`, never reaching Next's 404 page. **D-21 satisfied (cero `any` in `safe.ts`):** `SafeFn<T>` constraint now `(...args: never[]) => unknown` (the plan's verbatim `unknown[]` target was contravariantly incompatible with concrete consumer signatures — auto-fixed via Rule 1; `never[]` is the canonical TS strict-mode "any callable" pattern). Helper `isNextNavigationError` and `(error as any).digest` cast both deleted. Local `Awaited<T>` renamed to `AwaitedResult<T>` to avoid shadowing the TS 4.5+ built-in. Public signature `safe<T extends SafeFn<T>>(fn: T)` and `SafeResult<T>` unchanged → `git diff --stat src/modules/` empty, all 7 consumer call sites typecheck without modification. `npx tsc --noEmit` exits 0; `bun run build` exits 0. `safe.ts` lint clean (3 errors eliminated). 4 lint errors remain project-wide (session-provider.tsx × 2 pending Phase 6/7; serialize.ts × 1 deferred per CONCERNS.md; validate.ts × 1 queued for later 01-xx plan) — all pre-existing and out-of-scope. FOUND-07 satisfied. Single task commit `355d0a5`. New convention captured for the codebase: in `safe()` (and any future similar wrapper) call `unstable_rethrow(error)` at the top of the catch — this propagates redirect/notFound/forbidden/unauthorized + dynamic bailouts in one line.
@@ -131,11 +133,11 @@ None at roadmap level.
 
 ## Session Continuity
 
-- **Next command:** `/gsd-execute-phase 01` (resume — Wave 3 continues: 01-06-next16-codemods is the last Wave 3 plan; 01-08 still blocked on 01-06)
-- **Last command:** Executed Plan 01-07-eslint-boundaries
-- **Awaiting:** None — Wave 3 partial (01-05 + 01-07 done). 01-06 is the only Wave 3 plan still pending; once it completes, Wave 4 (01-08) unblocks.
-- **Last session:** 2026-05-11T01:56:38.368Z
-- **Stopped at:** Plan 01-07 complete; Wave 3 partial (01-06 still unblocked); 01-08 still blocked on 01-06.
+- **Next command:** `/gsd-execute-phase 01` (resume — Wave 6: execute 01-08-foundations-smoke-check, the final Phase 1 plan)
+- **Last command:** Executed Plan 01-06-next16-codemods
+- **Awaiting:** None — Phase 1 Waves 1–5 complete. 01-08 (Wave 6) is the only remaining plan in Phase 1.
+- **Last session:** 2026-05-11T02:00:29Z
+- **Stopped at:** Plan 01-06 complete; Wave 5 done; 01-08 (Wave 6) is the only Phase 1 plan remaining.
 
 ---
 
