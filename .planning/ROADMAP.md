@@ -34,10 +34,19 @@
   1. Un script que tira `{ code: "USER_NOT_FOUND" }` como plain primitive (sin ser instancia de `Exception`) es clasificado correctamente por `Exception.isException()` y reconstruido por `Exception.from()` con el code original preservado.
   2. Los códigos `INVALID_CREDENTIALS`, `EMAIL_NOT_VERIFIED`, `USER_ALREADY_EXISTS`, `INVALID_RESET_TOKEN`, `EXPIRED_RESET_TOKEN`, `WEAK_PASSWORD`, `TOKEN_INVALID`, `RATE_LIMITED`, `EMAIL_TAKEN` pueden usarse en `new Exception(...)` sin errores de tipo.
   3. `bun build` termina sin warnings de deprecación de Next 16 sobre APIs async (`cookies()`, `headers()`, `params`, `searchParams`).
-  4. Existe `src/proxy.ts` con runtime `nodejs` declarado, lista para alojar locale negotiation; el rename `enviroments → environments` está completo y todos los imports siguen funcionando.
+  4. Existe `src/proxy.ts` como named export `proxy(_request)` (Node.js runtime por default — Next 16 throws si se exporta `runtime`), lista para alojar locale negotiation; el rename `enviroments → environments` está completo y todos los imports siguen funcionando.
   5. `bun lint` falla cuando un domain module importa otro domain module (sólo permite infra: database/session/intl/theme).
   6. Una server action que llama `redirect()` o `notFound()` propaga la navegación al cliente — `safe()` no traga el digest.
-**Plans**: TBD
+**Plans:** 8 plans (5 waves)
+Plans:
+- [ ] 01-01-rename-environments-PLAN.md — Renombre `enviroments → environments` (Wave 1, FOUND-03)
+- [ ] 01-02-fix-enums-PLAN.md — `ExceptionCode` + `DBCollection` real enums + 9 nuevos códigos + AGENTS.md/CLAUDE.md update (Wave 2, FOUND-01/FOUND-02)
+- [ ] 01-03-declare-environment-stubs-PLAN.md — Declarar `MONGODB_URI`/`SESSION_SECRET`/`EMAIL_DRIVER`/`UPLOAD_DRIVER`/`THEME_STORAGE` (Wave 2, supports later phases)
+- [ ] 01-04-fix-safe-ts-PLAN.md — `safe.ts` digest fix (`unstable_rethrow` + `NEXT_HTTP_ERROR_FALLBACK`) + `any` cleanup (Wave 2, FOUND-07)
+- [ ] 01-05-create-proxy-placeholder-PLAN.md — `src/proxy.ts` no-op named export (Wave 2, FOUND-04)
+- [ ] 01-06-next16-codemods-PLAN.md — Run `next-async-request-api` + `upgrade` codemods (Wave 4, FOUND-05)
+- [ ] 01-07-eslint-boundaries-PLAN.md — `eslint-plugin-boundaries` config (Wave 3, FOUND-06)
+- [ ] 01-08-foundations-smoke-check-PLAN.md — `scripts/check-foundations.ts` smoke test (Wave 5, validates FOUND-01)
 
 ### Phase 2: Database (Mongoose)
 **Goal:** El `db` registry queda enchufado a Mongoose+MongoDB real sin que ningún consumidor (server actions/queries) cambie su forma de uso; los riesgos clásicos de Mongoose en serverless (connection storms, OverwriteModelError) están mitigados.
@@ -168,7 +177,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundations & Hardening | 0/? | Not started | - |
+| 1. Foundations & Hardening | 0/8 | Planned | - |
 | 2. Database (Mongoose) | 0/? | Not started | - |
 | 3. Internationalization | 0/? | Not started | - |
 | 4. Theming | 0/? | Not started | - |
