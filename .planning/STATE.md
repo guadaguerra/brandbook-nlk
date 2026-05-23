@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 1 (Foundations & Hardening) complete — all 8 plans + smoke check landed. Ready for Phase 2 (Database / Mongoose).
-last_updated: "2026-05-23T00:58:25.724Z"
+stopped_at: Phase 2 Plan 01 complete — deps + scaffold landed; Wave 1 plans 02-02/02-03/02-04 unblocked
+last_updated: "2026-05-23T01:13:44.654Z"
 progress:
   total_phases: 11
   completed_phases: 1
   total_plans: 19
-  completed_plans: 8
-  percent: 9
+  completed_plans: 9
+  percent: 47
 ---
 
 # State: template-next-wolfden
@@ -30,19 +30,19 @@ progress:
 ## Current Focus
 
 **Phase:** 01-foundations-hardening — COMPLETE
-**Status:** Ready to execute
+**Status:** Executing Phase 2
 
 ## Current Position
 
-Phase: 1 (Foundations & Hardening) — COMPLETE
-Plan: 8 of 8 — all plans landed + smoke check green.
+Phase: 2 (Database (Mongoose)) — EXECUTING
+Plan: 2 of 11
 
 - **Milestone:** v1 (the only milestone)
-- **Phase:** 01-foundations-hardening (all 6 waves complete)
-- **Plan:** 01-08-foundations-smoke-check — COMPLETE
+- **Phase:** 02-database-mongoose (Wave 1 in progress)
+- **Plan:** 02-01-install-deps-and-scaffold — COMPLETE
 - **Node:** none
-- **Status:** Phase-complete (next: `/gsd-execute-phase 02`)
-- **Progress:** [██████████] 100%
+- **Status:** Plan-complete (next: plans 02-02 / 02-03 / 02-04 parallelizable in Wave 1)
+- **Progress:** [█████░░░░░] 47%
 
 `[██████████] 100%`
 
@@ -65,8 +65,8 @@ Plan: 8 of 8 — all plans landed + smoke check green.
 | Metric | Value |
 |--------|-------|
 | Phases completed | 1 / 11 |
-| Requirements satisfied | 7 / 85 |
-| Plans completed | 8 |
+| Requirements satisfied | 11 / 85 |
+| Plans completed | 9 |
 | Nodes built | 0 |
 
 ### Plan Execution Log
@@ -81,6 +81,7 @@ Plan: 8 of 8 — all plans landed + smoke check green.
 | 01-07 | eslint-boundaries | ~12min | 3 | 4 | 2026-05-11 |
 | 01-06 | next16-codemods | ~3min | 2 (both no-op empty commits) | 0 | 2026-05-11 |
 | 01-08 | foundations-smoke-check | ~4min | 2 (+2 deviation commits) | 5 (1 new + 4 modified) | 2026-05-10 |
+| 02-01 | install-deps-and-scaffold | ~3min | 3 | 8 (3 modified + 5 created) | 2026-05-23 |
 
 ## Accumulated Context
 
@@ -123,6 +124,7 @@ None at roadmap level.
 
 ### Recent Decisions Log
 
+- **2026-05-23**: Plan 02-01 complete — Phase 2 Wave 1 kickoff. `mongoose@^8.23.1` (resolved `8.24.0`) and `nanoid@^5` (resolved `5.1.11`) installed via `bun add`; caret on mongoose semver-blocks v9 (released Nov 2025 with breaking changes — deferred to v2 per RESEARCH § Standard Stack). `"seed": "bun run scripts/seed.ts"` registered in `package.json` ahead of plan 02-11's target file (single-concern split; the script is invokable only after 02-11 lands). Five empty barrel files scaffolded with `export {};` shape (matches `src/types/global.d.ts` pattern from Phase 1): `src/modules/database/{helpers,plugins,constants,interfaces}/index.ts` + `src/modules/database/users/populates/index.ts` — Wave 2 plans now add re-exports as single-line diffs. `.docker/` git-ignored pre-emptively for plan 02-02's docker-compose Mongo volume; `.env*` rule preserved. Three task commits: `d837889` (chore: install deps + seed script), `4971c35` (feat: scaffold barrels), `8162c51` (chore: gitignore .docker/). `bun install --frozen-lockfile`, `npx tsc --noEmit`, `bun run build`, `bun lint` all exit 0 (only pre-existing v5→v6 `boundaries` plugin deprecation warnings remain — Phase 1 known-issue). No deviations. Requirements DB-01, DB-02, DB-05, DB-06 marked complete. Unblocks parallel Wave 1 plans 02-02 (docker-compose + .env.example), 02-03 (DB_URI_REQUIRED ExceptionCode), 02-04 (split common types) and downstream Wave 2 plans 02-05/02-06.
 - **2026-05-10**: Plan 01-08 complete — Phase 1 closed. `scripts/check-foundations.ts` (70 LOC) runs via `bun run check:foundations`, validates 20 invariants on `ExceptionCode` + `DBCollection` + `Exception.from`/`isException` + the 9 FOUND-02 codes, emits 20 `OK:` lines + `All foundations checks passed.`, exits 0. `package.json` registers `"check:foundations": "bun run scripts/check-foundations.ts"`. **Deviation Rule 1 (auto-fix bugs)**: the 4 pre-existing lint errors flagged in `deferred-items.md` as "Plan 01-08 territory" (session-provider `react-hooks/refs` x2, `serialize.ts` `any`, `validate.ts` `any`) had to be resolved here because Task 2's `<acceptance_criteria>` requires `bun lint` exits 0 and the plan action explicitly says "discriminar y fixear". The `react-hooks/refs` fix migrated the provider lazy-init pattern from `useRef + if (!ref.current)` to `useState(() => createXStore(...))` — the React 19 / React Compiler treats `.current` reads during render as errors. The pattern migration is documented in `src/modules/AGENTS.md` (canonical example + closing checklist + a "Por qué `useState` y no `useRef`" note). Both `any → unknown` fixes are mechanical strict-mode cleanups with no behavior change. Four task commits: `8b5054d` (feat: script), `b217b33` (chore: npm entry), `68b58bb` (fix: lint cleanup), `3c35237` (docs: AGENTS provider pattern). `bun run check:foundations`, `bun lint`, `npx tsc --noEmit`, `bun run build` all exit 0. The two `boundaries v5→v6` deprecation warnings (`element-types` rule renamed, legacy selector syntax) remain — out of scope per Plan 01-07; track for v2 cleanup. New repo convention captured: every module provider uses `useState` lazy initializer.
 - **2026-05-11**: Plan 01-06 complete — both official Next 16 codemods executed, zero file modifications, two dedicated audit-trail commits (`90d28b5`, `dd99ea4`). `next-async-request-api` processed 27 files with 0 modifications (codebase has no sync `cookies()`/`headers()`/`params`/`searchParams` call sites yet — pre-codemod sweep was already empty, so the codemod was a confirmation of clean baseline). **Deviation Rule 3 (blocking)**: the plan's documented `npx @next/codemod@latest upgrade .` invocation is wrong — `upgrade` is a sub-command that takes a Next.js version revision as positional argument (not a path) and defaults to `minor`, which would bump 16.2.6 and violate CLAUDE.md "versiones congeladas en este v1". Fixed by invoking `npx @next/codemod@latest upgrade 16.2.6` — pins to current version, returns "already on target", zero modifications, zero prompts. **Deviation Rule 2 (missing critical)**: with `upgrade` being a no-op when already on-target, also ran `npx @next/codemod@latest middleware-to-proxy .` (the other canonical Next 16 transform per PITFALLS.md Pitfall 6) — processed 27 files, 0 modifications, `src/proxy.ts` survived intact, no `middleware.ts` rebrote. Both deviations bundled into Task 2 commit. D-16 manual sweep `grep -rn 'cookies()|headers()|searchParams.|params.' src/ | grep -v await` returned 0 hits. `bun build` exit 0 with zero Next 16 async-API or middleware deprecation warnings; `npx tsc --noEmit` exit 0. `bun lint` 4 pre-existing errors remain documented in `deferred-items.md` → Plan 01-08 territory. New repo convention: future Next 16.x patch bumps go via `npx @next/codemod@latest upgrade <newVersion>` (only when owner approves the bump) — the pattern is documented for the planner. FOUND-05 satisfied.
 - **2026-05-11**: Plan 01-07 complete — `eslint-plugin-boundaries@6.0.2` installed; `eslint.config.mjs` extended with the D-18 element categorization (7 infra patterns + domain catch-all + 3 transversal + 2 app entries; infra patterns ordered BEFORE the catch-all per first-match-wins) and D-19 rules (`boundaries/element-types: error` with `default: disallow`; `domain → domain` and `infra → domain` denied; `services → modules/*` denied; `app → *` allowed). `src/proxy.ts` classified as `app` (same composition role as `src/app/layout.tsx`). `scripts/**` added to globalIgnores so Plan 01-08 smoke check can sit there. **Deviation Rule 2 (auto-add missing critical):** added `argsIgnorePattern: '^_'` (plus matching vars/caught/destructured patterns) to `@typescript-eslint/no-unused-vars` in a dedicated flat-config block — absorbs the deferred warning from Plan 01-05 (`_request` in `src/proxy.ts:20`) that `deferred-items.md` explicitly mapped to this plan. **Known issue:** v6 deprecation warnings on every lint run (`boundaries/element-types` renamed to `boundaries/dependencies` in v6, legacy selector syntax detected). Both are warnings only; functionality intact. Kept the legacy rule name because the plan's literal must-haves require it; migration is a follow-up for a later plan that touches `eslint.config.mjs`. AGENTS.md gained a new subsection "Module boundaries (enforcement automático)" under "Patrones obligatorios" pointing future contributors to `eslint.config.mjs` and reminding them to add new infra modules BEFORE the catch-all. Three task commits: `68980cf` (chore: install plugin), `9811cb7` (feat: boundaries config + unused-vars override), `96959b1` (docs: AGENTS.md update). `bun install --frozen-lockfile`, `npx tsc --noEmit`, `bun run build` all exit 0. `bun lint` exits 1 with 4 pre-existing errors (no boundaries errors, no unused-vars warnings) — the 4 errors are documented out-of-scope in `deferred-items.md`, mapped to Plan 01-08. FOUND-06 satisfied. New convention captured for the codebase: every new infra-style module (theme, intl, toast, email, upload, notifications, analytics, …) MUST be inserted into `eslint.config.mjs` `settings."boundaries/elements"` BEFORE the `src/modules/*/**` catch-all on the same commit that creates it — otherwise it falls into `domain` and CANNOT be imported by anyone.
@@ -137,11 +139,11 @@ None at roadmap level.
 
 ## Session Continuity
 
-- **Next command:** `/gsd-execute-phase 02` (Phase 2 — Database / Mongoose).
-- **Last command:** Executed Plan 01-08-foundations-smoke-check.
-- **Awaiting:** None. Phase 1 closed — all 8 plans landed + smoke check green.
-- **Last session:** 2026-05-11T02:09:00Z
-- **Stopped at:** Phase 1 (Foundations & Hardening) complete — all 8 plans + smoke check landed. Ready for Phase 2 (Database / Mongoose).
+- **Next command:** Continue Phase 2 — plans 02-02 (docker-compose + .env.example), 02-03 (DB_URI_REQUIRED), and 02-04 (split common types) are parallelizable in Wave 1.
+- **Last command:** Executed Plan 02-01-install-deps-and-scaffold.
+- **Awaiting:** None. Phase 2 Wave 1 kicked off — deps installed, barrels scaffolded, `.docker/` git-ignored.
+- **Last session:** 2026-05-23T01:13:44.646Z
+- **Stopped at:** Phase 2 Plan 01 complete — deps + scaffold landed; Wave 1 plans 02-02/02-03/02-04 unblocked
 
 ---
 
