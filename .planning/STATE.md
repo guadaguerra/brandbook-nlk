@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 2 Plan 04 complete — common.ts split into DBCommonID/CommonID/DBCommonMetadata/DBCommonEnable + legacy aliases for Wave 1-2; Wave 2 (02-05/02-06/02-07) now unblocked.
-last_updated: "2026-05-23T01:33:00.991Z"
+stopped_at: Phase 2 Plan 05 complete — connect.ts + defineModel.ts landed; Wave 2 plans 02-06 (plugins) and 02-07 (services-upgrade) unblocked and can run in parallel.
+last_updated: "2026-05-23T01:41:00.655Z"
 progress:
   total_phases: 11
   completed_phases: 1
   total_plans: 19
-  completed_plans: 12
-  percent: 63
+  completed_plans: 13
+  percent: 68
 ---
 
 # State: template-next-wolfden
@@ -35,14 +35,14 @@ progress:
 ## Current Position
 
 Phase: 2 (Database (Mongoose)) — EXECUTING
-Plan: 5 of 11
+Plan: 6 of 11
 
 - **Milestone:** v1 (the only milestone)
-- **Phase:** 02-database-mongoose (Wave 1 COMPLETE — 4/4 plans landed)
-- **Plan:** 02-04-split-common-types — COMPLETE
+- **Phase:** 02-database-mongoose (Wave 1 COMPLETE — 4/4 plans landed; Wave 2 in progress — 1/3 plans landed)
+- **Plan:** 02-05-connect-and-define-model — COMPLETE
 - **Node:** none
-- **Status:** Plan-complete (next: Wave 2 starts — plans 02-05 connect + 02-06 plugins + 02-07 services-upgrade can run in parallel)
-- **Progress:** [██████░░░░] 63%
+- **Status:** Plan-complete (next: Wave 2 continues — plans 02-06 plugins + 02-07 services-upgrade can run in parallel; both now have access to `connect()` + `defineModel`)
+- **Progress:** [███████░░░] 68%
 
 `[██████████] 100%`
 
@@ -66,7 +66,7 @@ Plan: 5 of 11
 |--------|-------|
 | Phases completed | 1 / 11 |
 | Requirements satisfied | 11 / 85 |
-| Plans completed | 12 |
+| Plans completed | 13 |
 | Nodes built | 0 |
 
 ### Plan Execution Log
@@ -85,6 +85,7 @@ Plan: 5 of 11
 | 02-02 | docker-compose-and-env-example | ~7min | 2 (+1 deviation bundled in Task 2) | 3 (1 created + 1 newly-tracked + 1 modified) | 2026-05-23 |
 | 02-03 | add-db-uri-required-exception | ~1min | 1 | 1 modified | 2026-05-23 |
 | 02-04 | split-common-types | ~2min | 1 | 1 modified | 2026-05-23 |
+| 02-05 | connect-and-define-model | ~6min | 2 | 3 (2 created + 1 modified) | 2026-05-23 |
 
 ## Accumulated Context
 
@@ -112,6 +113,9 @@ Plan: 5 of 11
 | `^_` prefix convention for intentionally-unused identifiers honored repo-wide | Plan 01-07 (deviation Rule 2, absorbed from `deferred-items.md` Plan 01-05 follow-up) | `argsIgnorePattern`, `varsIgnorePattern`, `caughtErrorsIgnorePattern`, `destructuredArrayIgnorePattern` all set to `^_` on `@typescript-eslint/no-unused-vars` |
 | Provider lazy-init uses `useState(() => createXStore(...))` (NOT `useRef`) | Plan 01-08 (deviation Rule 1, React 19 `react-hooks/refs`) | `useRef + if (!ref.current)` reads `.current` during render, which React 19 / React Compiler flag. `useState` lazy initializer gives identical "create once per provider" semantics without the rule violation. Documented in `src/modules/AGENTS.md` and applied to `src/modules/session/components/session-provider.tsx`. Future modules MUST follow the same pattern. |
 | Phase 1 smoke check (`scripts/check-foundations.ts`) is the portable regression net until Phase 10 brings Vitest | Plan 01-08 (D-22/D-23) | Validates 20 invariants on `ExceptionCode` + `DBCollection` + `Exception.from`/`isException`. `bun run check:foundations`. Opt-in; Husky wiring deferred to Phase 11. |
+| globalThis-cached lifecycle primitives via double-cast through `unknown` is the canonical TS-strict shape for process-scoped resources | Plan 02-05 (D-22..D-26 + Pitfall 3 + Pitfall 4) | `globalForX = globalThis as unknown as { __x?: Cache }` + `cached = globalForX.__x ??= { ... }`. Survives Next dev HMR + Lambda warm-start. Future analogous primitives (redis client, session secret cache, etc.) MUST follow the same shape. Documented in `src/modules/database/connect.ts` JSDoc. |
+| Enum-typed factory parameters as typo barrier for closed-set parameters | Plan 02-05 (D-28) | `defineModel<T>(name: DBCollection, schema)` — `name` MUST be the enum, not a string-literal union. Mirrors `ExceptionCode` constraining `Exception` ctor (FOUND-01). Applies to any future closed-set factory parameter (collections, exception codes, locale ids, theme ids, ...). |
+| `Exception.details.message` carries i18n keys, NEVER secrets/env values/credentials | Plan 02-05 (T-02-05-01 + D-25) | `throw new Exception("DB_URI_REQUIRED", 500, { message: "db.uri.required" })`. Plan 02-08's `safe.ts` `DB_` prefix → `SENSITIVE_PREFIXES` masking is defense-in-depth. Future `DB_*` / `AUTH_*` / `EMAIL_*` exceptions follow the same contract. |
 
 ### Open Questions (deferred to plan-phase research)
 
@@ -127,6 +131,7 @@ None at roadmap level.
 
 ### Recent Decisions Log
 
+- **2026-05-23**: Plan 02-05 complete — Mongoose lifecycle primitives landed. `src/modules/database/connect.ts` (60 LOC) wraps `mongoose.connect()` with a `globalThis.__mongoose` cache (Pitfall 3 — HMR `OverwriteModelError` + Pitfall 4 — serverless connection storms). Driver options frozen at `bufferCommands: false` + `serverSelectionTimeoutMS: 5_000` + `maxPoolSize: 10` per RESEARCH § Pattern 1 (fail-fast on pre-connect queries; no 30-s Lambda hang on dead Mongo; Atlas-friendly per-instance ceiling). Throws `Exception("DB_URI_REQUIRED", 500, { message: "db.uri.required" })` when `MONGODB_URI` is unset — `details.message` is an i18n key, NEVER the URI value (T-02-05-01 mitigation; plan 02-08's `safe.ts` `DB_` prefix masking is defense-in-depth). The double-cast `globalThis as unknown as { __mongoose?: MongooseCache }` is the canonical TS-strict pattern for adding a typed slot to a built-in object (D-21 honored — zero `any`). `src/modules/database/helpers/define-model.ts` (20 LOC) exports `defineModel<T>(name: DBCollection, schema: Schema<T>): Model<T>` with the `mongoose.models[name] as Model<T> | undefined ?? mongoose.model<T>(name, schema)` idempotent registration pattern — `| undefined` cast is critical (without it the `??` is unreachable). `name: DBCollection` enum constraint = typos are compile errors (mirrors `ExceptionCode` constraining `Exception` ctor — FOUND-01). `src/modules/database/helpers/index.ts` placeholder (`export {};`) replaced with `export * from "./define-model";` — `*` form survives future helper additions without barrel maintenance. **Pitfall C honored** — `connect()` invoked per-action by consumers (plan 02-09 + 02-11), NOT at module top-level await; route-segment evaluation never hangs on the connect. Two task commits: `0dde12e` (`feat(02-05): add globalThis-cached mongoose connect() with fail-fast on missing URI`, +60), `ad2823c` (`feat(02-05): add defineModel helper for HMR-safe mongoose.model registration`, +20/-1). All grep gates pass (Task 1: 11 patterns + 0 `any` + 0 `process.env`; Task 2: 7 patterns + 0 `any` + placeholder gone). `npx tsc --noEmit`, `bun lint` (only pre-existing v5→v6 boundaries deprecation warnings — Phase 1 known issue), `bun run check:foundations` (25/25 invariants), `bun run build` (`✓ Compiled successfully in 2.3s`) all exit 0. Runtime `bun -e` smoke imports: `connect` → function, `defineModel` (direct) → function, `defineModel` (barrel) → function. Zero deviations. **DB-01, DB-02, DB-06** already marked `[x]` in REQUIREMENTS.md (premature closures during Plans 02-01/02-02/02-03) — this is the plan that STRUCTURALLY delivers them; the audit trail of when they were actually fulfilled is captured here. New patterns captured for the codebase: (P1) globalThis-cached lifecycle primitives via double-cast through `unknown` is the canonical TS-strict shape for process-scoped resources (future redis client, session secret cache, etc. MUST follow); (P2) enum-typed factory parameter is the typo barrier for closed-set parameters (collections, exception codes, locale ids, theme ids, ...); (P3) `Exception.details.message` carries i18n keys, NEVER secrets — future `DB_*` / `AUTH_*` / `EMAIL_*` exceptions all follow. Unblocks Wave 2 parallel plans 02-06 (plugins + constants), 02-07 (services upgrade — serialize + masking), 02-08 (UserModel + db registry), 02-09 (session migration), 02-10 (seed script), 02-11 (extend smoke check).
 - **2026-05-23**: Plan 02-04 complete — `src/modules/database/types/common.ts` rewritten from the original trio (`CommonID`/`CommonMetadata`/`CommonEnable`) into the canonical DB-prefixed + client-facing split: `DBCommonID = { _id: Types.ObjectId; uid: string; id: number }` (server-only, the `_id` never crosses the boundary), `CommonID = Pick<DBCommonID, "uid" | "id">` (client projection — `Pick` makes `_id`-leaks a flagged code-review event, mitigating T-02-04-02), `DBCommonMetadata` with `updatedAt: Date` non-null (Pitfall A from RESEARCH § Pattern 5 — Mongoose `timestamps: true` always populates the field), `DBCommonEnable` (renamed from `CommonEnable` for DB-prefix symmetry). Two legacy aliases (`CommonMetadata = DBCommonMetadata`, `CommonEnable = DBCommonEnable`) survive INSIDE the same file with explicit JSDoc citing Plan 02-07 as the removal owner — they keep `src/modules/database/types/user.ts` (Phase 1 mock) and its `src/modules/session/server/actions.ts` consumers compile-clean during the inter-wave window. `import type { Types } from "mongoose"` is type-only (erased by TS/SWC) — verified by `bun run build` exit 0 with no asset-size delta. Single commit `455f023` (`refactor(02-04): split common types into DB-prefixed + client-facing`, +46/-18). All 9 grep gates pass; `npx tsc --noEmit`, `bun lint` (only pre-existing v5→v6 deprecation warnings — Phase 1 known issue), `bun run check:foundations` (25/25 invariants), `bun run build` (`✓ Compiled successfully in 1538ms`) all exit 0. Zero deviations. **DB-04 and DB-05 NOT marked complete** — both close in Plan 02-07/02-08 when `DBUser` is composed and `serialize.ts` is upgraded. New repo patterns captured: (A) DB-prefixed server type + `Pick<DBT, ...>` client projection is the canonical trust-boundary shape for every entity going forward (sessions, tasks, projects, …); (B) Mongoose `timestamps: true` populates `updatedAt` non-null — types MUST reflect that (Pitfall A); (C) wave-cross legacy aliases live inside the canonical file with explicit JSDoc citing the removal plan number, never in a separate `legacy.ts`. Wave 1 of Phase 2 is now closed (4/4 plans). Wave 2 (02-05 connect + 02-06 plugins + 02-07 services-upgrade) is unblocked and can run in parallel.
 - **2026-05-23**: Plan 02-03 complete — `ExceptionCode.DB_URI_REQUIRED = "DB_URI_REQUIRED"` appended to the enum in `src/services/exception.ts` after `EMAIL_TAKEN`, preceded by a two-line Spanish audit comment tagged `Phase 2 (D-25)` that names both the future consumer (`connect.ts`, plan 02-05) and the future masker (`safe.ts`, plan 02-08). One-line surgical change (`+4 -0`). Zero deviations. All four grep gates returned exactly 1; `npx tsc --noEmit`, `bun lint`, `bun run check:foundations` (20/20 invariants), `bun run build` (compiled 2.3s) all exit 0. Runtime smokes via `bun -e`: `ExceptionCode.DB_URI_REQUIRED === "DB_URI_REQUIRED"`, `Exception.isException({ code: "DB_URI_REQUIRED" }) === true` — the FOUND-01 regression invariant carries over to the new code automatically through `Object.values(ExceptionCode).includes(...)`. Single commit `4c07807` (`feat(02-03): add DB_URI_REQUIRED to ExceptionCode enum`). **DB-06 NOT marked complete** — it closes when `MONGODB_URI` is *consumed* by `connect()` in Plan 02-05, not when the throwable code is registered. New convention captured: Phase 2 enum codes form a phase-tagged audit block (same shape as FOUND-02 (D-04) block at line 14) — future plans within Phase 2 that introduce additional `DB_*` codes append under this block. The `DB_` prefix is now a contract: plan 02-08 will codify it in `SENSITIVE_PREFIXES` and any future `DB_*` code is auto-masked at the `safe()` boundary; throwers MUST keep env values and connection strings out of `Exception.details` (D-41, threat T-02-03-02). Unblocks plans 02-05 (connect throws DB_URI_REQUIRED), 02-08 (masking fixture), 02-10 (smoke-check extension).
 - **2026-05-23**: Plan 02-02 complete — local-dev Mongo infra shipped. `docker-compose.yml` at repo root with `mongo:7` single-node replica set `rs0`, idempotent `try { rs.status() } catch { rs.initiate(...) }` healthcheck, `extra_hosts: host.docker.internal:host-gateway` (mandatory per RESEARCH Pattern 10 — without it the advertised replica-set member is unresolvable from the host's Mongoose driver), persistent volumes at git-ignored `./.docker/mongo/{data,config}`, no auth (D-34, dev-only — Phase 11 README will document the 27017 firewall rule), no deprecated `version:` key, `start_interval: 1s` for fast cold-start on Compose 2.20+. `docker compose config` validates without warnings. `.env.example` now tracked in git with both `NEXT_PUBLIC_APP_NAME` (preserved) and `MONGODB_URI="mongodb://localhost:27017/template-next-wolfden?replicaSet=rs0"` — the `replicaSet=rs0` query param matches the compose `--replSet rs0` arg verbatim. **Deviation Rule 3 (blocking):** the existing `.env*` rule in `.gitignore` blocked `.env.example` from being tracked despite the comment "can opt-in for committing if needed"; fixed by adding the standard create-next-app `!.env.example` negation immediately below. Real `.env` / `.env.local` / `.env.production` stay ignored. Two task commits: `bee0514` (feat: docker-compose.yml), `a5b8ee1` (chore: .env.example + gitignore negation). `npx tsc --noEmit`, `bun lint`, `bun run build` all exit 0 (pre-existing v5→v6 boundaries deprecation warnings only — Phase 1 known issue). **DB-06 NOT marked complete** — the requirement closes when `MONGODB_URI` is *consumed* by `connect()` (Plan 02-05), not when it's documented. New repo convention captured: `.env.example` is the only env file tracked in git; the `!.env.example` exception is part of the canonical scaffold gitignore. Unblocks Plan 02-05 (connect) at smoke-test time, Plan 02-10 (seed), Plan 02-11 (smoke check), and Phase 8 transaction consumers.
@@ -145,11 +150,11 @@ None at roadmap level.
 
 ## Session Continuity
 
-- **Next command:** Continue Phase 2 — Wave 2 starts. Plans 02-05 (connect + define-model), 02-06 (plugins + constants), and 02-07 (services-upgrade — serialize.ts + masking) can run in parallel; all three consume the DB-prefixed types introduced in 02-04.
-- **Last command:** Executed Plan 02-04-split-common-types.
-- **Awaiting:** None. Plan 02-04 landed clean — `DBCommonID`/`CommonID`/`DBCommonMetadata`/`DBCommonEnable` ready for Plan 02-05's User schema, Plan 02-06's plugins, and Plan 02-07's serialize/masking upgrade.
-- **Last session:** 2026-05-23T01:32:42.024Z
-- **Stopped at:** Phase 2 Plan 04 complete — common.ts split into DBCommonID/CommonID/DBCommonMetadata/DBCommonEnable + legacy aliases for Wave 1-2; Wave 2 (02-05/02-06/02-07) now unblocked.
+- **Next command:** Continue Phase 2 — Wave 2 in progress. Plans 02-06 (plugins + constants) and 02-07 (services-upgrade — serialize.ts + masking) can run in parallel; both now have access to `connect()` (`@/modules/database/connect`) and `defineModel` (`@/modules/database/helpers`). Plan 02-08 (UserModel + db registry) is the immediate consumer of `defineModel`.
+- **Last command:** Executed Plan 02-05-connect-and-define-model.
+- **Awaiting:** None. Plan 02-05 landed clean — `connect.ts` (globalThis-cached, fail-fast on missing URI) and `defineModel` (HMR-safe, enum-constrained) ready for Plan 02-08's UserModel call site and Plan 02-09's `await connect()` per-action.
+- **Last session:** 2026-05-23T01:40:09.547Z
+- **Stopped at:** Phase 2 Plan 05 complete — connect.ts + defineModel.ts landed; Wave 2 plans 02-06 (plugins) and 02-07 (services-upgrade) unblocked and can run in parallel.
 
 ---
 

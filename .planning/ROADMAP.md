@@ -79,7 +79,7 @@ Plans:
 - [x] 02-04-split-common-types-PLAN.md — DBCommonID/CommonID/DBCommonMetadata/DBCommonEnable types + legacy aliases (Wave 1, DB-04/05)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 02-05-connect-and-define-model-PLAN.md — globalThis-cached connect() + defineModel helper + helpers barrel (Wave 2, DB-01/02/06)
+- [x] 02-05-connect-and-define-model-PLAN.md — globalThis-cached connect() + defineModel helper + helpers barrel (Wave 2, DB-01/02/06)
 - [ ] 02-06-plugins-and-constants-PLAN.md — NANOID_SIZE + autoIncrement plugin + softDelete plugin + barrels (Wave 2, supports DB-05)
 - [ ] 02-07-services-upgrade-serialize-and-masking-PLAN.md — serialize ObjectId duck-type + WeakSet + safe masking SENSITIVE_PREFIXES (Wave 2, DB-03)
 
@@ -209,7 +209,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundations & Hardening | 8/8 | Complete | 2026-05-10 |
-| 2. Database (Mongoose) | 4/11 | In Progress | - |
+| 2. Database (Mongoose) | 5/11 | In Progress | - |
 | 3. Internationalization | 0/? | Not started | - |
 | 4. Theming | 0/? | Not started | - |
 | 5. Adapters & Observability Hooks | 0/? | Not started | - |
