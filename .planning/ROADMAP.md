@@ -87,7 +87,7 @@ Plans:
 - [x] 02-08-user-model-and-db-registry-PLAN.md — UserModel Schema + withUser populate + db.Users swap, delete mocks (Wave 3, DB-04/05)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 02-09-migrate-session-actions-PLAN.md — rewrite 4 db.Users call sites + add await connect() (Wave 4, DB-05)
+- [x] 02-09-migrate-session-actions-PLAN.md — rewrite 4 db.Users call sites + add await connect() (Wave 4, DB-05)
 - [ ] 02-10-seed-script-PLAN.md — scripts/seed.ts idempotent + bun run seed (Wave 4, supports DB-05)
 - [ ] 02-11-extend-smoke-check-PLAN.md — check-foundations Phase 2 assertions (masking, serialize, DB_URI_REQUIRED) (Wave 4, validates DB-03/06)
 
