@@ -74,7 +74,7 @@ Plans:
 
 **Wave 1**
 - [x] 02-01-install-deps-and-scaffold-PLAN.md — Mongoose + nanoid deps, hybrid folder scaffold, .gitignore .docker/ (Wave 1, supports DB-01/02/05/06)
-- [ ] 02-02-docker-compose-and-env-example-PLAN.md — mongo:7 replica set + rs.initiate healthcheck + MONGODB_URI in .env.example (Wave 1, DB-06)
+- [x] 02-02-docker-compose-and-env-example-PLAN.md — mongo:7 replica set + rs.initiate healthcheck + MONGODB_URI in .env.example (Wave 1, DB-06)
 - [ ] 02-03-add-db-uri-required-exception-PLAN.md — ExceptionCode.DB_URI_REQUIRED enum entry (Wave 1, supports DB-06)
 - [ ] 02-04-split-common-types-PLAN.md — DBCommonID/CommonID/DBCommonMetadata/DBCommonEnable types + legacy aliases (Wave 1, DB-04/05)
 
