@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 2 Plan 05 complete — connect.ts + defineModel.ts landed; Wave 2 plans 02-06 (plugins) and 02-07 (services-upgrade) unblocked and can run in parallel.
-last_updated: "2026-05-23T01:41:00.655Z"
+stopped_at: Phase 2 Plan 06 complete — autoIncrement + softDelete plugins + NANOID_SIZE constant + barrels landed; Wave 2 continues with 02-07 (services-upgrade); 02-08 (UserModel) will attach both plugins.
+last_updated: "2026-05-23T01:51:46.930Z"
 progress:
   total_phases: 11
   completed_phases: 1
   total_plans: 19
-  completed_plans: 13
-  percent: 68
+  completed_plans: 14
+  percent: 74
 ---
 
 # State: template-next-wolfden
@@ -35,14 +35,14 @@ progress:
 ## Current Position
 
 Phase: 2 (Database (Mongoose)) — EXECUTING
-Plan: 6 of 11
+Plan: 7 of 11
 
 - **Milestone:** v1 (the only milestone)
-- **Phase:** 02-database-mongoose (Wave 1 COMPLETE — 4/4 plans landed; Wave 2 in progress — 1/3 plans landed)
-- **Plan:** 02-05-connect-and-define-model — COMPLETE
+- **Phase:** 02-database-mongoose (Wave 1 COMPLETE — 4/4 plans landed; Wave 2 in progress — 2/3 plans landed)
+- **Plan:** 02-06-plugins-and-constants — COMPLETE
 - **Node:** none
-- **Status:** Plan-complete (next: Wave 2 continues — plans 02-06 plugins + 02-07 services-upgrade can run in parallel; both now have access to `connect()` + `defineModel`)
-- **Progress:** [███████░░░] 68%
+- **Status:** Plan-complete (next: Wave 2 continues — plan 02-07 services-upgrade; plan 02-08 UserModel will then attach `autoIncrement + softDelete` and use `NANOID_SIZE`)
+- **Progress:** [███████░░░] 74%
 
 `[██████████] 100%`
 
@@ -66,7 +66,7 @@ Plan: 6 of 11
 |--------|-------|
 | Phases completed | 1 / 11 |
 | Requirements satisfied | 11 / 85 |
-| Plans completed | 13 |
+| Plans completed | 14 |
 | Nodes built | 0 |
 
 ### Plan Execution Log
@@ -86,6 +86,7 @@ Plan: 6 of 11
 | 02-03 | add-db-uri-required-exception | ~1min | 1 | 1 modified | 2026-05-23 |
 | 02-04 | split-common-types | ~2min | 1 | 1 modified | 2026-05-23 |
 | 02-05 | connect-and-define-model | ~6min | 2 | 3 (2 created + 1 modified) | 2026-05-23 |
+| 02-06 | plugins-and-constants | ~4min | 4 | 5 (3 created + 2 modified) | 2026-05-23 |
 
 ## Accumulated Context
 
@@ -116,6 +117,9 @@ Plan: 6 of 11
 | globalThis-cached lifecycle primitives via double-cast through `unknown` is the canonical TS-strict shape for process-scoped resources | Plan 02-05 (D-22..D-26 + Pitfall 3 + Pitfall 4) | `globalForX = globalThis as unknown as { __x?: Cache }` + `cached = globalForX.__x ??= { ... }`. Survives Next dev HMR + Lambda warm-start. Future analogous primitives (redis client, session secret cache, etc.) MUST follow the same shape. Documented in `src/modules/database/connect.ts` JSDoc. |
 | Enum-typed factory parameters as typo barrier for closed-set parameters | Plan 02-05 (D-28) | `defineModel<T>(name: DBCollection, schema)` — `name` MUST be the enum, not a string-literal union. Mirrors `ExceptionCode` constraining `Exception` ctor (FOUND-01). Applies to any future closed-set factory parameter (collections, exception codes, locale ids, theme ids, ...). |
 | `Exception.details.message` carries i18n keys, NEVER secrets/env values/credentials | Plan 02-05 (T-02-05-01 + D-25) | `throw new Exception("DB_URI_REQUIRED", 500, { message: "db.uri.required" })`. Plan 02-08's `safe.ts` `DB_` prefix → `SENSITIVE_PREFIXES` masking is defense-in-depth. Future `DB_*` / `AUTH_*` / `EMAIL_*` exceptions follow the same contract. |
+| Plugin files own their own internal models via idempotent registration (mirror of `defineModel`) | Plan 02-06 (D-03 + D-13) | `autoIncrement` registers `Counter` as `mongoose.models.counters ?? mongoose.model("counters", schema)` INSIDE the plugin — not via `defineModel`, not in `DBCollection`. Counter is private infrastructure of the plugin; consumers never reach into it. Future infrastructure-only models (rate-limit counters, sessions registry, etc.) follow the same pattern. |
+| `schema.add` for plugin-injected fields uses `unknown as SchemaDefinition<SchemaDefinitionType<T>, T>` cast (PATTERNS Pattern 1) | Plan 02-06 (deviation Rule 3, Mongoose 8 typings) | Mongoose 8's `schema.add(obj: SchemaDefinition<SchemaDefinitionType<RawDocType>, RawDocType>)` is bound to the schema generic; plugins that add fields outside `T` need the structural cast. No `any`. Same idiom as `defineModel.ts`'s `mongoose.models[name] as Model<T> \| undefined`. |
+| Soft-delete enforced by default; explicit opt-in (`setOptions({ includeSoftDeleted: true })`) to see deleted records | Plan 02-06 (D-33 + RESEARCH Open Q3) | `softDelete` plugin's four hooks (find, findOne, findOneAndUpdate, countDocuments) inject `{ deletedAt: null }` filter unless the query opts out. Makes "see soft-deleted" an audit-by-inspection event. `aggregate` and `bulkWrite` intentionally out of scope for v1 (documented in plugin JSDoc). |
 
 ### Open Questions (deferred to plan-phase research)
 
@@ -153,7 +157,7 @@ None at roadmap level.
 - **Next command:** Continue Phase 2 — Wave 2 in progress. Plans 02-06 (plugins + constants) and 02-07 (services-upgrade — serialize.ts + masking) can run in parallel; both now have access to `connect()` (`@/modules/database/connect`) and `defineModel` (`@/modules/database/helpers`). Plan 02-08 (UserModel + db registry) is the immediate consumer of `defineModel`.
 - **Last command:** Executed Plan 02-05-connect-and-define-model.
 - **Awaiting:** None. Plan 02-05 landed clean — `connect.ts` (globalThis-cached, fail-fast on missing URI) and `defineModel` (HMR-safe, enum-constrained) ready for Plan 02-08's UserModel call site and Plan 02-09's `await connect()` per-action.
-- **Last session:** 2026-05-23T01:40:09.547Z
+- **Last session:** 2026-05-23T01:51:46.926Z
 - **Stopped at:** Phase 2 Plan 05 complete — connect.ts + defineModel.ts landed; Wave 2 plans 02-06 (plugins) and 02-07 (services-upgrade) unblocked and can run in parallel.
 
 ---

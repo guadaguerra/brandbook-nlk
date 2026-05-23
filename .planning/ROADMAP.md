@@ -80,7 +80,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [x] 02-05-connect-and-define-model-PLAN.md — globalThis-cached connect() + defineModel helper + helpers barrel (Wave 2, DB-01/02/06)
-- [ ] 02-06-plugins-and-constants-PLAN.md — NANOID_SIZE + autoIncrement plugin + softDelete plugin + barrels (Wave 2, supports DB-05)
+- [x] 02-06-plugins-and-constants-PLAN.md — NANOID_SIZE + autoIncrement plugin + softDelete plugin + barrels (Wave 2, supports DB-05)
 - [ ] 02-07-services-upgrade-serialize-and-masking-PLAN.md — serialize ObjectId duck-type + WeakSet + safe masking SENSITIVE_PREFIXES (Wave 2, DB-03)
 
 **Wave 3** *(blocked on Wave 2 completion)*
@@ -209,7 +209,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundations & Hardening | 8/8 | Complete | 2026-05-10 |
-| 2. Database (Mongoose) | 5/11 | In Progress | - |
+| 2. Database (Mongoose) | 6/11 | In Progress | - |
 | 3. Internationalization | 0/? | Not started | - |
 | 4. Theming | 0/? | Not started | - |
 | 5. Adapters & Observability Hooks | 0/? | Not started | - |
