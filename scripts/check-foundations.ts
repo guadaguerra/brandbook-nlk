@@ -128,5 +128,50 @@ const passUserNotFound = await safe(async (): Promise<never> => {
 assert(passUserNotFound[0]?.code === "USER_NOT_FOUND", "Phase 2 (D-42) — safe() deja pasar USER_NOT_FOUND sin enmascarar");
 assert(passUserNotFound[0]?.status === 404, "Phase 2 (D-42) — USER_NOT_FOUND status preservado === 404");
 
+// 12. Phase 2 post-review (CR-02) — serialize cycle-guard libera refs en unwind,
+// shared references (caso típico de populate) se preservan correctamente.
+const sharedRef = { name: "shared" };
+const sharedSerialized = serialize({ author: sharedRef, lastEditor: sharedRef });
+assert(
+	(sharedSerialized as { author: { name: string } | null; lastEditor: { name: string } | null }).author?.name === "shared",
+	"Phase 2 post-review (CR-02) — serialize preserva shared ref en primer sibling",
+);
+assert(
+	(sharedSerialized as { author: { name: string } | null; lastEditor: { name: string } | null }).lastEditor?.name === "shared",
+	"Phase 2 post-review (CR-02) — serialize preserva shared ref en segundo sibling (no false positive cycle)",
+);
+
+// 13. Phase 2 post-review (CR-01) — Mongoose-like Document.toJSON() invoke strippea password.
+// Simula el contrato del Document devuelto por Model.create + el schema toJSON transform.
+// Mongoose Documents NO son plain objects (tienen Document.prototype), así que el branch
+// `!isPlainObject && toString` los procesa via toString() → leakea TODOS los campos.
+// El template requiere `.toJSON()` explícito en signUp (commit 611251e) para producir POJO seguro.
+class FakeMongooseDocument {
+	_id = "abc123";
+	password = "plaintext-secret";
+	name = "test";
+	email = "test@example.com";
+	toJSON() {
+		return { uid: "u1", id: 1, name: "test", email: "test@example.com" };
+	}
+	toString() {
+		return `{ _id: 'abc123', password: 'plaintext-secret', name: 'test' }`;
+	}
+}
+const fakeDoc = new FakeMongooseDocument();
+const safeView = serialize(fakeDoc.toJSON());
+assert(
+	!("password" in (safeView as object)),
+	"Phase 2 post-review (CR-01) — Document.toJSON() applied antes de serialize() omite password",
+);
+// Documenta la unsafe path: si alguien serializa el Document raw, serialize cae al branch
+// `!isPlainObject && toString` y devuelve el toString() que leakea. El contrato del template:
+// SIEMPRE invocar .toJSON() en Mongoose Documents antes de devolverlos.
+const unsafeView = serialize(fakeDoc) as unknown as string;
+assert(
+	typeof unsafeView === "string" && unsafeView.includes("password"),
+	"Phase 2 post-review (CR-01) — serialize(Document raw) leakea via toString (contract: usar .toJSON())",
+);
+
 logger.info("All foundations checks passed.");
 process.exit(0);
