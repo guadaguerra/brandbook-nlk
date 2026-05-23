@@ -1,4 +1,27 @@
 /**
+ * Duck-type para detectar `ObjectId` (u otros tipos BSON con representación string).
+ *
+ * Por qué NO `value instanceof mongoose.Types.ObjectId`:
+ *   `src/services/` es transversal. `eslint-plugin-boundaries` (eslint.config.mjs:50)
+ *   bloquea `services → modules`, y `mongoose` se importa solamente desde `@/modules/database`
+ *   (AGENTS.md § "Acceso a datos"). Importar mongoose acá viola la convención.
+ *
+ * Heurística:
+ *   - `toHexString()` es el accessor canónico del BSON spec — vive desde BSON 1.0 y
+ *     sobrevive renames internos del driver bson.
+ *   - `_bsontype === "ObjectId"` lo agrega bson 6.x; redundancia útil como signal extra.
+ *
+ * Cualquier objeto que pase este check se stringifica con `.toString()` (ObjectId imprime
+ * 24 hex chars; mismo formato que `_id.toHexString()`).
+ */
+function looksLikeObjectId(value: object): boolean {
+	return (
+		typeof (value as { toHexString?: unknown }).toHexString === "function" ||
+		(value as { _bsontype?: unknown })._bsontype === "ObjectId"
+	);
+}
+
+/**
  * Detecta objetos que no son plain objects y deben convertirse a primitivos.
  * Ej: ObjectId, Date, Buffer, Decimal128, etc.
  */
@@ -9,12 +32,19 @@ function isPlainObject(value: object): boolean {
 
 type SerializedOptions = {
 	omitedKeys?: string[];
+	/**
+	 * Set interno para cycle-guard: tracking de objetos ya visitados durante el walk recursivo.
+	 * Prefijado con `_` para señalar "no la pases vos; el serializer la mantiene".
+	 * Cuando un objeto se encuentra dos veces (referencia cíclica), `serialize` devuelve `null`
+	 * en vez de overflow del call stack.
+	 */
+	_visited?: WeakSet<object>;
 };
 
 export type Serialized<T> = T extends null ? null : T extends undefined ? undefined : T extends Array<infer U> ? Serialized<U>[] : T extends object ? Omit<T, "_id" | "__v"> : T;
 
 export const serialize = <T extends object>(data: T, options: SerializedOptions = {}): Serialized<T> => {
-	const { omitedKeys = ["_id", "__v", "password"] } = options;
+	const { omitedKeys = ["_id", "__v", "password"], _visited = new WeakSet<object>() } = options;
 
 	if (data === null) return null as unknown as Serialized<T>;
 	if (data === undefined) return undefined as unknown as Serialized<T>;
@@ -24,8 +54,22 @@ export const serialize = <T extends object>(data: T, options: SerializedOptions 
 	if (typeof data === "bigint") return data;
 	if (data instanceof Date) return data.toISOString() as unknown as Serialized<T>;
 
+	// ObjectId / BSON primitive con representación string (duck-typed — sin import de mongoose).
+	if (looksLikeObjectId(data)) {
+		return (data as { toString(): string }).toString() as unknown as Serialized<T>;
+	}
+
+	// Cycle-guard: si ya visitamos este objeto, devolvemos null para romper el ciclo y
+	// preservar el call stack. RESEARCH § A3: graceful degradation > throw.
+	if (_visited.has(data)) {
+		return null as unknown as Serialized<T>;
+	}
+	_visited.add(data);
+
 	if (Array.isArray(data)) {
-		return data.map((item) => serialize(item, options)) as Serialized<T>;
+		return data.map((item) =>
+			typeof item === "object" && item !== null ? serialize(item, { ...options, _visited }) : item,
+		) as Serialized<T>;
 	}
 
 	if (!isPlainObject(data) && "toString" in data && typeof data.toString === "function") {
@@ -38,7 +82,7 @@ export const serialize = <T extends object>(data: T, options: SerializedOptions 
 
 		const item = data[key];
 		if (typeof item === "object" && item !== null) {
-			newData[key] = serialize(item, options);
+			newData[key] = serialize(item, { ...options, _visited });
 			continue;
 		}
 
