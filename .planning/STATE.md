@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Phase 2 Plan 10 complete — scripts/seed.ts landed as an idempotent Bun seeder for joe.doe@ + jane.doe@. 58 LOC single-file create; `await connect() → db.Users.syncIndexes() → for-of exists()-then-create() → promise-chain shutdown (mongoose.disconnect + process.exit 0|1)`. Pitfall B (syncIndexes) + Pitfall E (Model.create per user, NOT batch APIs) + idempotency-via-exists + plaintext-12345-with-Phase-8-rehash-note all enforced. One Rule 3 deviation: JSDoc rewritten to avoid the literal tokens `bulkWrite` / `insertMany` that the plan's grep gates forbid; educational content preserved via the phrase \"batch APIs\". All 20 grep gates + tsc/lint/check:foundations(25/25)/build green. Wave 4 — 2/3 plans landed [02-09, 02-10]; only plan 02-11 (smoke-check extension) remains in Phase 2."
-last_updated: "2026-05-23T02:29:55.968Z"
+stopped_at: "Phase 2 Plan 11 complete — scripts/check-foundations.ts extended with 12 new Phase 2 assertions (DB_URI_REQUIRED enum emit + serialize ObjectId duck-type + serialize WeakSet cycle-guard + safe masking of DB_/5xx to INTERNAL_SERVER_ERROR + safe passthrough of INVALID_CREDENTIALS/401 + safe passthrough of USER_NOT_FOUND/404). Total OK lines 25 to 37. All four quality gates green: tsc clean, lint clean, check:foundations exit 0, build compiled in 2.4s. PHASE 2 COMPLETE — all 11 plans landed. db.Users is a Mongoose Model; masking + serialize upgrade landed; seed available via bun run seed after docker compose. Phase 1 smoke check now covers Phase 2 invariants as portable regression net until Phase 10 Vitest migration."
+last_updated: "2026-05-23T02:35:17Z"
 progress:
   total_phases: 11
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 19
-  completed_plans: 18
-  percent: 95
+  completed_plans: 19
+  percent: 100
 ---
 
 # State: template-next-wolfden
@@ -29,26 +29,26 @@ progress:
 
 ## Current Focus
 
-**Phase:** 01-foundations-hardening — COMPLETE
-**Status:** Executing Phase 2
+**Phase:** 02-database-mongoose — COMPLETE
+**Status:** Ready for Phase 3
 
 ## Current Position
 
-Phase: 2 (Database (Mongoose)) — EXECUTING
-Plan: 10 of 11
+Phase: 2 (Database (Mongoose)) — COMPLETE
+Plan: 11 of 11
 
 - **Milestone:** v1 (the only milestone)
-- **Phase:** 02-database-mongoose (Wave 1 COMPLETE — 4/4 plans landed; Wave 2 COMPLETE — 3/3 plans landed; Wave 3 COMPLETE — 1/1 plan landed [02-08]; Wave 4 — 2/3 plans landed [02-09, 02-10])
-- **Plan:** 02-10-seed-script — COMPLETE
+- **Phase:** 02-database-mongoose (Wave 1 COMPLETE — 4/4 plans landed; Wave 2 COMPLETE — 3/3 plans landed; Wave 3 COMPLETE — 1/1 plan landed [02-08]; Wave 4 COMPLETE — 3/3 plans landed [02-09, 02-10, 02-11])
+- **Plan:** 02-11-extend-smoke-check — COMPLETE
 - **Node:** none
-- **Status:** Plan-complete (next: Wave 4 continuation — plan 02-11 smoke-check extension is the only remaining Phase 2 plan)
-- **Progress:** [██████████] 95%
+- **Status:** Phase-complete (next: Phase 3 — Internationalization)
+- **Progress:** [██████████] 100%
 
 `[██████████] 100%`
 
 ```
 [x] Phase 1  Foundations & Hardening
-[ ] Phase 2  Database (Mongoose)
+[x] Phase 2  Database (Mongoose)
 [ ] Phase 3  Internationalization
 [ ] Phase 4  Theming
 [ ] Phase 5  Adapters & Observability Hooks
@@ -64,9 +64,9 @@ Plan: 10 of 11
 
 | Metric | Value |
 |--------|-------|
-| Phases completed | 1 / 11 |
+| Phases completed | 2 / 11 |
 | Requirements satisfied | 13 / 85 |
-| Plans completed | 18 |
+| Plans completed | 19 |
 | Nodes built | 0 |
 
 ### Plan Execution Log
@@ -91,6 +91,7 @@ Plan: 10 of 11
 | 02-08 | user-model-and-db-registry | ~8min | 5 (+3 Rule 1 deviations bundled) | 11 (4 created + 5 modified + 2 deleted) | 2026-05-23 |
 | 02-09 | migrate-session-actions | ~3min | 2 | 1 modified | 2026-05-23 |
 | 02-10 | seed-script | ~3min | 1 (+1 Rule 3 deviation bundled) | 1 created | 2026-05-23 |
+| 02-11 | extend-smoke-check | ~2min | 1 | 1 modified | 2026-05-23 |
 
 ## Accumulated Context
 
@@ -132,6 +133,7 @@ Plan: 10 of 11
 | Schema `toJSON.transform` strips `_id`/`__v`/`password` (defense-in-depth with serialize + User type Omit) | Plan 02-08 (D-32 + T-02-08-01/02/11) | `transform: (_doc, ret) => { delete (ret as Record<string, unknown>)._id; delete (ret as Record<string, unknown>).__v; delete (ret as Record<string, unknown>).password; return ret; }` — the triple `as Record<string, unknown>` cast satisfies TS strict on `delete` operator (Mongoose's `ret` is typed as partial Document). The convention extends to every future model: any field NOT meant to cross the wire goes in the transform. Defense-in-depth: schema toJSON + `serialize.ts` `omitedKeys` + `User`-type `Omit<DB, "_id" \| "password">`. |
 | `pre("validate")` hook for uid generation; plugin chain order autoIncrement → softDelete → timestamps (schema option) | Plan 02-08 (D-32) | `userSchema.pre("validate", function (next) { if (!this.uid) this.uid = nanoid(NANOID_SIZE); next(); })` — runs at `validate()`/`save()`, guards against overwriting explicit uid (e.g., migration import). NOT a `default: () => nanoid()` factory because the hook keeps the schema literal clean. Plugin order is fixed: `autoIncrement` (adds `id: number` + atomic counter increment) → `softDelete` (injects `deletedAt: null` filter) → `timestamps: true` (Mongoose option, applied implicitly). Future models follow the same order. |
 | `@ts-expect-error — fixed by plan XX-YY` shim convention for cross-plan migrations | Plan 02-08 Task 4 (planned escape valve, see plan literal § "Edit B — temp shim") | When a structural change in plan A breaks consumers that plan B will fix, the executor of plan A MAY add `// @ts-expect-error — fixed by plan B (description)` shims to keep tsc green for plan A's commit. Plan B removes ALL shims atomically (`grep -n '@ts-expect-error.*plan B' src/...` to locate). This is documented in the plan's `<action>` block (NOT a free-form deviation). Used by plan 02-08 with 6 shims in session/actions.ts awaiting plan 02-09. |
+| Phase-end smoke extensions append new numbered sections to `scripts/check-foundations.ts` (never refactor prior phases' assertions); rigged Exception throws + duck-typed fixtures exercise services without live infrastructure | Plan 02-11 (D-42 + Wave 0 Gaps) | Phase 2 appended sections `// 6.` through `// 11.` AFTER Phase 1's `// 1.`-`// 5.` block. `Promise<never>` annotation on the inner `safe(async () => { throw ... })` cleans up the `SafeResult<T>` generic. Cycle assertion uses `try/catch + boolean flag` because the only way to assert "did not throw" is structural. Duck-typed ObjectId literal `{ toHexString, toString }` exercises `looksLikeObjectId` without violating the `services → modules` boundary. Future phase-end smoke extensions follow the same shape: append numbered `// N.` sections, never edit prior numbering. |
 
 ### Open Questions (deferred to plan-phase research)
 

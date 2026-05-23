@@ -11,7 +11,7 @@
 ## Phases
 
 - [x] **Phase 1: Foundations & Hardening** — Arreglar bugs latentes, agregar codemods Next 16, declarar env vars / exception codes / boundaries antes de construir nada encima.
-- [ ] **Phase 2: Database (Mongoose)** — Reemplazar el mock por Mongoose real conservando el contrato `db` y la registry `DBCollection`.
+- [x] **Phase 2: Database (Mongoose)** — Reemplazar el mock por Mongoose real conservando el contrato `db` y la registry `DBCollection`.
 - [ ] **Phase 3: Internationalization (cookie-based, no URL routing)** — next-intl integrado por cookie + Accept-Language, sin segmentos `/[locale]/`.
 - [ ] **Phase 4: Theming (CSS vars + Tailwind 4)** — Dark/light mode vía `@theme` tokens + cookie + SSR sin flicker.
 - [ ] **Phase 5: Adapters & Observability Hooks** — `EmailService`/`UploadService` con mocks default, hooks de `Logger`/`Exception` para transports remotos, correlation ID via `AsyncLocalStorage`.
@@ -89,7 +89,7 @@ Plans:
 **Wave 4** *(blocked on Wave 3 completion)*
 - [x] 02-09-migrate-session-actions-PLAN.md — rewrite 4 db.Users call sites + add await connect() (Wave 4, DB-05)
 - [x] 02-10-seed-script-PLAN.md — scripts/seed.ts idempotent + bun run seed (Wave 4, supports DB-05)
-- [ ] 02-11-extend-smoke-check-PLAN.md — check-foundations Phase 2 assertions (masking, serialize, DB_URI_REQUIRED) (Wave 4, validates DB-03/06)
+- [x] 02-11-extend-smoke-check-PLAN.md — check-foundations Phase 2 assertions (masking, serialize, DB_URI_REQUIRED) (Wave 4, validates DB-03/06)
 
 ### Phase 3: Internationalization (cookie-based, no URL routing)
 **Goal:** El locale se resuelve por request vía cookie + `Accept-Language` y las claves zod terminan resolviéndose al locale correcto en client y server, sin que ninguna URL incluya segmento de locale.
@@ -209,7 +209,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundations & Hardening | 8/8 | Complete | 2026-05-10 |
-| 2. Database (Mongoose) | 10/11 | In Progress | - |
+| 2. Database (Mongoose) | 11/11 | Complete | 2026-05-22 |
 | 3. Internationalization | 0/? | Not started | - |
 | 4. Theming | 0/? | Not started | - |
 | 5. Adapters & Observability Hooks | 0/? | Not started | - |
