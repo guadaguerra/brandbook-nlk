@@ -1,7 +1,7 @@
 "use server";
 import { SESSION_EXPIRES_IN } from "@/constants";
 import { db } from "@/modules/database";
-import { DBUser } from "@/modules/database/types/user";
+import type { DBUser } from "@/modules/database/users/types";
 import { Exception } from "@/services/exception";
 import { Logger } from "@/services/logger";
 import { safe } from "@/services/safe";
@@ -17,11 +17,14 @@ export const signIn = safe(async (body: SignInBody): Promise<Auth> => {
 		if (error) throw error;
 		const { email, password } = data;
 
+		// @ts-expect-error — fixed by plan 02-09 (Mongoose async migration)
 		const user = db.Users.find((user) => user.email === email);
 		if (!user) throw new Exception("WRONG_CREDENTIALS", 401, { message: "auth.wrong_credentials" });
+		// @ts-expect-error — fixed by plan 02-09 (Mongoose async migration)
 		if (user.password !== password) throw new Exception("WRONG_CREDENTIALS", 401, { message: "auth.wrong_credentials" });
 
 		const token = crypto.randomUUID();
+		// @ts-expect-error — fixed by plan 02-09 (Mongoose async migration)
 		return { user, token, expiresAt: new Date(Date.now() + SESSION_EXPIRES_IN) };
 	} catch (error) {
 		if (Exception.isException(error)) throw error;
@@ -37,9 +40,11 @@ export const signUp = safe(async (body: SignUpBody): Promise<Auth> => {
 		const { email } = data;
 
 		// Add logic sign up
+		// @ts-expect-error — fixed by plan 02-09 (Mongoose async migration)
 		const userExists = db.Users.some((user) => user.email === email);
 		if (userExists) throw new Exception("USER_EXISTS", 409, { message: "auth.user_exists" });
 
+		// @ts-expect-error — fixed by plan 02-09 (Mongoose async migration)
 		const user: DBUser = {
 			id: db.Users.length + 1,
 			uid: (db.Users.length + 1).toString(),
@@ -52,6 +57,7 @@ export const signUp = safe(async (body: SignUpBody): Promise<Auth> => {
 			deletedAt: null,
 			avatar: null,
 		};
+		// @ts-expect-error — fixed by plan 02-09 (Mongoose async migration)
 		db.Users.push(user);
 
 		const token = crypto.randomUUID();

@@ -34,15 +34,3 @@ export type DBCommonEnable = {
 	/** Estado de habilitación. */
 	isEnabled: boolean;
 };
-
-/**
- * Aliases legacy para sobrevivir el período Wave 1 → Wave 3:
- *   - `CommonMetadata`/`CommonEnable` siguen siendo referenciados por
- *     `src/modules/database/types/user.ts` (mock, será eliminado por plan 02-07).
- *   - Plan 02-07 borra `types/user.ts` y migra a `users/types.ts` con los nombres
- *     DB-prefixed reales. En ese momento estos aliases se pueden eliminar.
- *
- * NO usar en código nuevo: usar las versiones DB-prefixed directamente.
- */
-export type CommonMetadata = DBCommonMetadata;
-export type CommonEnable = DBCommonEnable;
