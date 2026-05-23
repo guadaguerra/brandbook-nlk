@@ -19,6 +19,8 @@
 import { DBCollection } from "@/modules/database";
 import { Exception, ExceptionCode } from "@/services/exception";
 import { Logger } from "@/services/logger";
+import { safe } from "@/services/safe";
+import { serialize } from "@/services/serialize";
 
 const logger = new Logger("scripts/check-foundations");
 
@@ -75,6 +77,56 @@ const newCodes = [
 for (const code of newCodes) {
 	assert(ExceptionCode[code] === code, `FOUND-02 — ExceptionCode.${code} declarado en runtime`);
 }
+
+// 6. Phase 2 (plan 02-03) — DB_URI_REQUIRED emite en runtime.
+assert(ExceptionCode.DB_URI_REQUIRED === "DB_URI_REQUIRED", "Phase 2 (D-25) — ExceptionCode.DB_URI_REQUIRED declarado en runtime");
+
+// 7. Phase 2 (plan 02-07) — serialize stringifica ObjectId via duck-type.
+const fakeObjectId = { toHexString: () => "abc123", toString: () => "abc123" };
+const serializedObjectId = serialize({ id: fakeObjectId, name: "test" });
+assert(
+	(serializedObjectId as { id: unknown }).id === "abc123",
+	"Phase 2 (DB-03) — serialize() detecta ObjectId via toHexString() y devuelve el string",
+);
+
+// 8. Phase 2 (plan 02-07) — serialize tolera ciclos sin stack overflow (WeakSet cycle-guard).
+const cyclic: { name: string; self?: unknown } = { name: "cycle" };
+cyclic.self = cyclic;
+let cycleHandled = false;
+try {
+	serialize(cyclic);
+	cycleHandled = true;
+} catch {
+	cycleHandled = false;
+}
+assert(cycleHandled, "Phase 2 (DB-03) — serialize() tolera referencias cíclicas (WeakSet)");
+
+// 9. Phase 2 (plan 02-07) — safe() enmascara errores sensibles (status >= 500 + prefijo DB_).
+const maskedDb = await safe(async (): Promise<never> => {
+	throw new Exception("DB_URI_REQUIRED", 500, { message: "db.uri.required" });
+})();
+assert(maskedDb[0] !== null, "Phase 2 (D-42) — safe() devolvió error envelope cuando se lanzó DB_URI_REQUIRED");
+assert(maskedDb[0]?.code === "INTERNAL_SERVER_ERROR", "Phase 2 (D-42) — safe() enmascara DB_URI_REQUIRED → INTERNAL_SERVER_ERROR");
+assert(maskedDb[0]?.status === 500, "Phase 2 (D-42) — masked error status === 500");
+assert(
+	typeof maskedDb[0]?.details === "object" && (maskedDb[0]?.details as { message?: string })?.message === "errors.internal",
+	"Phase 2 (D-42) — masked error details.message === \"errors.internal\" (Phase 3 traducirá)",
+);
+assert(maskedDb[1] === null, "Phase 2 (D-42) — masked envelope's data slot is null");
+
+// 10. Phase 2 (plan 02-07) — safe() deja pasar 4xx no-sensibles transparentes (INVALID_CREDENTIALS).
+const passInvalidCreds = await safe(async (): Promise<never> => {
+	throw new Exception("INVALID_CREDENTIALS", 401, { message: "auth.invalid_credentials" });
+})();
+assert(passInvalidCreds[0]?.code === "INVALID_CREDENTIALS", "Phase 2 (D-42) — safe() deja pasar INVALID_CREDENTIALS sin enmascarar");
+assert(passInvalidCreds[0]?.status === 401, "Phase 2 (D-42) — INVALID_CREDENTIALS status preservado === 401");
+
+// 11. Phase 2 (plan 02-07) — safe() deja pasar USER_NOT_FOUND (404, no-sensitive prefix).
+const passUserNotFound = await safe(async (): Promise<never> => {
+	throw new Exception("USER_NOT_FOUND", 404, { message: "user.not_found" });
+})();
+assert(passUserNotFound[0]?.code === "USER_NOT_FOUND", "Phase 2 (D-42) — safe() deja pasar USER_NOT_FOUND sin enmascarar");
+assert(passUserNotFound[0]?.status === 404, "Phase 2 (D-42) — USER_NOT_FOUND status preservado === 404");
 
 logger.info("All foundations checks passed.");
 process.exit(0);
