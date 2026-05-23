@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 2 Plan 02 complete — docker-compose.yml + .env.example (MONGODB_URI documented) landed; Wave 1 plans 02-03/02-04 still parallelizable
-last_updated: "2026-05-23T01:21:15.325Z"
+stopped_at: Phase 2 Plan 03 complete — ExceptionCode.DB_URI_REQUIRED appended with Phase 2 (D-25) audit comment; Wave 1 plan 02-04 (split common types) remains; Wave 2 (02-05/02-06/02-07) gates on Wave 1 closing.
+last_updated: "2026-05-23T01:26:10.667Z"
 progress:
   total_phases: 11
   completed_phases: 1
   total_plans: 19
-  completed_plans: 10
-  percent: 53
+  completed_plans: 11
+  percent: 58
 ---
 
 # State: template-next-wolfden
@@ -35,14 +35,14 @@ progress:
 ## Current Position
 
 Phase: 2 (Database (Mongoose)) — EXECUTING
-Plan: 3 of 11
+Plan: 4 of 11
 
 - **Milestone:** v1 (the only milestone)
-- **Phase:** 02-database-mongoose (Wave 1 in progress)
-- **Plan:** 02-02-docker-compose-and-env-example — COMPLETE
+- **Phase:** 02-database-mongoose (Wave 1 nearly done — 3/4 plans landed)
+- **Plan:** 02-03-add-db-uri-required-exception — COMPLETE
 - **Node:** none
-- **Status:** Plan-complete (next: plans 02-03 / 02-04 parallelizable in Wave 1; Wave 2 starts with 02-05/02-06 once Wave 1 lands)
-- **Progress:** [█████░░░░░] 53%
+- **Status:** Plan-complete (next: plan 02-04 split-common-types is the last Wave 1 plan; Wave 2 starts with 02-05 connect + 02-06 plugins once 02-04 lands)
+- **Progress:** [██████░░░░] 58%
 
 `[██████████] 100%`
 
@@ -66,7 +66,7 @@ Plan: 3 of 11
 |--------|-------|
 | Phases completed | 1 / 11 |
 | Requirements satisfied | 11 / 85 |
-| Plans completed | 10 |
+| Plans completed | 11 |
 | Nodes built | 0 |
 
 ### Plan Execution Log
@@ -83,6 +83,7 @@ Plan: 3 of 11
 | 01-08 | foundations-smoke-check | ~4min | 2 (+2 deviation commits) | 5 (1 new + 4 modified) | 2026-05-10 |
 | 02-01 | install-deps-and-scaffold | ~3min | 3 | 8 (3 modified + 5 created) | 2026-05-23 |
 | 02-02 | docker-compose-and-env-example | ~7min | 2 (+1 deviation bundled in Task 2) | 3 (1 created + 1 newly-tracked + 1 modified) | 2026-05-23 |
+| 02-03 | add-db-uri-required-exception | ~1min | 1 | 1 modified | 2026-05-23 |
 
 ## Accumulated Context
 
@@ -125,6 +126,7 @@ None at roadmap level.
 
 ### Recent Decisions Log
 
+- **2026-05-23**: Plan 02-03 complete — `ExceptionCode.DB_URI_REQUIRED = "DB_URI_REQUIRED"` appended to the enum in `src/services/exception.ts` after `EMAIL_TAKEN`, preceded by a two-line Spanish audit comment tagged `Phase 2 (D-25)` that names both the future consumer (`connect.ts`, plan 02-05) and the future masker (`safe.ts`, plan 02-08). One-line surgical change (`+4 -0`). Zero deviations. All four grep gates returned exactly 1; `npx tsc --noEmit`, `bun lint`, `bun run check:foundations` (20/20 invariants), `bun run build` (compiled 2.3s) all exit 0. Runtime smokes via `bun -e`: `ExceptionCode.DB_URI_REQUIRED === "DB_URI_REQUIRED"`, `Exception.isException({ code: "DB_URI_REQUIRED" }) === true` — the FOUND-01 regression invariant carries over to the new code automatically through `Object.values(ExceptionCode).includes(...)`. Single commit `4c07807` (`feat(02-03): add DB_URI_REQUIRED to ExceptionCode enum`). **DB-06 NOT marked complete** — it closes when `MONGODB_URI` is *consumed* by `connect()` in Plan 02-05, not when the throwable code is registered. New convention captured: Phase 2 enum codes form a phase-tagged audit block (same shape as FOUND-02 (D-04) block at line 14) — future plans within Phase 2 that introduce additional `DB_*` codes append under this block. The `DB_` prefix is now a contract: plan 02-08 will codify it in `SENSITIVE_PREFIXES` and any future `DB_*` code is auto-masked at the `safe()` boundary; throwers MUST keep env values and connection strings out of `Exception.details` (D-41, threat T-02-03-02). Unblocks plans 02-05 (connect throws DB_URI_REQUIRED), 02-08 (masking fixture), 02-10 (smoke-check extension).
 - **2026-05-23**: Plan 02-02 complete — local-dev Mongo infra shipped. `docker-compose.yml` at repo root with `mongo:7` single-node replica set `rs0`, idempotent `try { rs.status() } catch { rs.initiate(...) }` healthcheck, `extra_hosts: host.docker.internal:host-gateway` (mandatory per RESEARCH Pattern 10 — without it the advertised replica-set member is unresolvable from the host's Mongoose driver), persistent volumes at git-ignored `./.docker/mongo/{data,config}`, no auth (D-34, dev-only — Phase 11 README will document the 27017 firewall rule), no deprecated `version:` key, `start_interval: 1s` for fast cold-start on Compose 2.20+. `docker compose config` validates without warnings. `.env.example` now tracked in git with both `NEXT_PUBLIC_APP_NAME` (preserved) and `MONGODB_URI="mongodb://localhost:27017/template-next-wolfden?replicaSet=rs0"` — the `replicaSet=rs0` query param matches the compose `--replSet rs0` arg verbatim. **Deviation Rule 3 (blocking):** the existing `.env*` rule in `.gitignore` blocked `.env.example` from being tracked despite the comment "can opt-in for committing if needed"; fixed by adding the standard create-next-app `!.env.example` negation immediately below. Real `.env` / `.env.local` / `.env.production` stay ignored. Two task commits: `bee0514` (feat: docker-compose.yml), `a5b8ee1` (chore: .env.example + gitignore negation). `npx tsc --noEmit`, `bun lint`, `bun run build` all exit 0 (pre-existing v5→v6 boundaries deprecation warnings only — Phase 1 known issue). **DB-06 NOT marked complete** — the requirement closes when `MONGODB_URI` is *consumed* by `connect()` (Plan 02-05), not when it's documented. New repo convention captured: `.env.example` is the only env file tracked in git; the `!.env.example` exception is part of the canonical scaffold gitignore. Unblocks Plan 02-05 (connect) at smoke-test time, Plan 02-10 (seed), Plan 02-11 (smoke check), and Phase 8 transaction consumers.
 - **2026-05-23**: Plan 02-01 complete — Phase 2 Wave 1 kickoff. `mongoose@^8.23.1` (resolved `8.24.0`) and `nanoid@^5` (resolved `5.1.11`) installed via `bun add`; caret on mongoose semver-blocks v9 (released Nov 2025 with breaking changes — deferred to v2 per RESEARCH § Standard Stack). `"seed": "bun run scripts/seed.ts"` registered in `package.json` ahead of plan 02-11's target file (single-concern split; the script is invokable only after 02-11 lands). Five empty barrel files scaffolded with `export {};` shape (matches `src/types/global.d.ts` pattern from Phase 1): `src/modules/database/{helpers,plugins,constants,interfaces}/index.ts` + `src/modules/database/users/populates/index.ts` — Wave 2 plans now add re-exports as single-line diffs. `.docker/` git-ignored pre-emptively for plan 02-02's docker-compose Mongo volume; `.env*` rule preserved. Three task commits: `d837889` (chore: install deps + seed script), `4971c35` (feat: scaffold barrels), `8162c51` (chore: gitignore .docker/). `bun install --frozen-lockfile`, `npx tsc --noEmit`, `bun run build`, `bun lint` all exit 0 (only pre-existing v5→v6 `boundaries` plugin deprecation warnings remain — Phase 1 known-issue). No deviations. Requirements DB-01, DB-02, DB-05, DB-06 marked complete. Unblocks parallel Wave 1 plans 02-02 (docker-compose + .env.example), 02-03 (DB_URI_REQUIRED ExceptionCode), 02-04 (split common types) and downstream Wave 2 plans 02-05/02-06.
 - **2026-05-10**: Plan 01-08 complete — Phase 1 closed. `scripts/check-foundations.ts` (70 LOC) runs via `bun run check:foundations`, validates 20 invariants on `ExceptionCode` + `DBCollection` + `Exception.from`/`isException` + the 9 FOUND-02 codes, emits 20 `OK:` lines + `All foundations checks passed.`, exits 0. `package.json` registers `"check:foundations": "bun run scripts/check-foundations.ts"`. **Deviation Rule 1 (auto-fix bugs)**: the 4 pre-existing lint errors flagged in `deferred-items.md` as "Plan 01-08 territory" (session-provider `react-hooks/refs` x2, `serialize.ts` `any`, `validate.ts` `any`) had to be resolved here because Task 2's `<acceptance_criteria>` requires `bun lint` exits 0 and the plan action explicitly says "discriminar y fixear". The `react-hooks/refs` fix migrated the provider lazy-init pattern from `useRef + if (!ref.current)` to `useState(() => createXStore(...))` — the React 19 / React Compiler treats `.current` reads during render as errors. The pattern migration is documented in `src/modules/AGENTS.md` (canonical example + closing checklist + a "Por qué `useState` y no `useRef`" note). Both `any → unknown` fixes are mechanical strict-mode cleanups with no behavior change. Four task commits: `8b5054d` (feat: script), `b217b33` (chore: npm entry), `68b58bb` (fix: lint cleanup), `3c35237` (docs: AGENTS provider pattern). `bun run check:foundations`, `bun lint`, `npx tsc --noEmit`, `bun run build` all exit 0. The two `boundaries v5→v6` deprecation warnings (`element-types` rule renamed, legacy selector syntax) remain — out of scope per Plan 01-07; track for v2 cleanup. New repo convention captured: every module provider uses `useState` lazy initializer.
@@ -141,11 +143,11 @@ None at roadmap level.
 
 ## Session Continuity
 
-- **Next command:** Continue Phase 2 — plans 02-03 (DB_URI_REQUIRED ExceptionCode) and 02-04 (split common types) remain parallelizable in Wave 1; Wave 2 (02-05 connect, 02-06 plugins) gates on them landing.
-- **Last command:** Executed Plan 02-02-docker-compose-and-env-example.
-- **Awaiting:** None. Plan 02-02 landed clean — local-dev Mongo infra ready for Plan 02-05 (connect) to consume.
-- **Last session:** 2026-05-23T01:21:12.113Z
-- **Stopped at:** Phase 2 Plan 02 complete — docker-compose.yml + .env.example (MONGODB_URI documented) landed; Wave 1 plans 02-03/02-04 still parallelizable.
+- **Next command:** Continue Phase 2 Wave 1 — plan 02-04 (split common types) is the only remaining Wave 1 plan; Wave 2 (02-05 connect + 02-06 plugins + 02-07 services-upgrade) gates on 02-04 landing.
+- **Last command:** Executed Plan 02-03-add-db-uri-required-exception.
+- **Awaiting:** None. Plan 02-03 landed clean — `ExceptionCode.DB_URI_REQUIRED` ready for Plan 02-05 (connect) to throw and Plan 02-08 (masking) to consume as `DB_` prefix fixture.
+- **Last session:** 2026-05-23T01:24:53Z
+- **Stopped at:** Phase 2 Plan 03 complete — ExceptionCode.DB_URI_REQUIRED appended with Phase 2 (D-25) audit comment; Wave 1 plan 02-04 (split common types) remains.
 
 ---
 
