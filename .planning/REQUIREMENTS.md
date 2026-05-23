@@ -20,7 +20,7 @@
 - [x] **DB-01**: `src/modules/database/connect.ts` cachea la connection-promise en `globalThis` para evitar connection-storms en serverless y `OverwriteModelError` en HMR.
 - [x] **DB-02**: Helper `defineModel(name, schema)` resuelve el patrón `mongoose.models.X ?? mongoose.model(...)` y registra al modelo en el `db` namespace existente.
 - [x] **DB-03**: `serialize()` maneja `ObjectId` (stringify), `Date` (ISO), y previene ciclos infinitos con `WeakSet`.
-- [ ] **DB-04**: `DBCollection` enum se mantiene como punto de extensión documentado (consumidores pre-mock no se enteran del cambio).
+- [x] **DB-04**: `DBCollection` enum se mantiene como punto de extensión documentado (consumidores pre-mock no se enteran del cambio).
 - [x] **DB-05**: `UserModel` real con schema Mongoose, `toJSON` transform que strippea `password` + `__v` y stringifica `_id`. Sirve de referencia para futuros modelos.
 - [x] **DB-06**: Variable de entorno `MONGODB_URI` declarada en `src/constants/environments.ts` (única reader permitida) y consumida por `connect.ts`.
 
@@ -196,7 +196,7 @@ Cuál fase cubre cuál requirement — esta tabla se llena durante la creación 
 | DB-01 | Phase 2 | Complete |
 | DB-02 | Phase 2 | Complete |
 | DB-03 | Phase 2 / Plan 02-07 | ✓ Complete (2026-05-23) |
-| DB-04 | Phase 2 | Pending |
+| DB-04 | Phase 2 | Complete |
 | DB-05 | Phase 2 | Complete |
 | DB-06 | Phase 2 | Complete |
 | I18N-01 | Phase 3 | Pending |

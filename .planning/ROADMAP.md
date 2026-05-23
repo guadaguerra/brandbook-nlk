@@ -84,7 +84,7 @@ Plans:
 - [x] 02-07-services-upgrade-serialize-and-masking-PLAN.md — serialize ObjectId duck-type + WeakSet + safe masking SENSITIVE_PREFIXES (Wave 2, DB-03) ✓ Completed 2026-05-23 (commits: `991afaa`, `2b9382d`)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 02-08-user-model-and-db-registry-PLAN.md — UserModel Schema + withUser populate + db.Users swap, delete mocks (Wave 3, DB-04/05)
+- [x] 02-08-user-model-and-db-registry-PLAN.md — UserModel Schema + withUser populate + db.Users swap, delete mocks (Wave 3, DB-04/05)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 02-09-migrate-session-actions-PLAN.md — rewrite 4 db.Users call sites + add await connect() (Wave 4, DB-05)
