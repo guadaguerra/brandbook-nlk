@@ -69,7 +69,27 @@ Plans:
   3. Una `User` devuelta por server action al cliente no contiene `_id` raw (llega como string), no contiene `password` ni `__v`, y los campos `Date` están en formato ISO.
   4. `serialize()` aplicado a un objeto con referencia cíclica termina sin stack overflow (cycle-guard con `WeakSet`).
   5. Agregar una colección nueva sólo requiere: (a) sumar entrada en `DBCollection`, (b) crear el model con `defineModel`, (c) registrarlo en `db`. Cero cambios en consumidores existentes.
-**Plans**: TBD
+**Plans:** 11 plans (4 waves)
+Plans:
+
+**Wave 1**
+- [ ] 02-01-install-deps-and-scaffold-PLAN.md — Mongoose + nanoid deps, hybrid folder scaffold, .gitignore .docker/ (Wave 1, supports DB-01/02/05/06)
+- [ ] 02-02-docker-compose-and-env-example-PLAN.md — mongo:7 replica set + rs.initiate healthcheck + MONGODB_URI in .env.example (Wave 1, DB-06)
+- [ ] 02-03-add-db-uri-required-exception-PLAN.md — ExceptionCode.DB_URI_REQUIRED enum entry (Wave 1, supports DB-06)
+- [ ] 02-04-split-common-types-PLAN.md — DBCommonID/CommonID/DBCommonMetadata/DBCommonEnable types + legacy aliases (Wave 1, DB-04/05)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 02-05-connect-and-define-model-PLAN.md — globalThis-cached connect() + defineModel helper + helpers barrel (Wave 2, DB-01/02/06)
+- [ ] 02-06-plugins-and-constants-PLAN.md — NANOID_SIZE + autoIncrement plugin + softDelete plugin + barrels (Wave 2, supports DB-05)
+- [ ] 02-07-services-upgrade-serialize-and-masking-PLAN.md — serialize ObjectId duck-type + WeakSet + safe masking SENSITIVE_PREFIXES (Wave 2, DB-03)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 02-08-user-model-and-db-registry-PLAN.md — UserModel Schema + withUser populate + db.Users swap, delete mocks (Wave 3, DB-04/05)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 02-09-migrate-session-actions-PLAN.md — rewrite 4 db.Users call sites + add await connect() (Wave 4, DB-05)
+- [ ] 02-10-seed-script-PLAN.md — scripts/seed.ts idempotent + bun run seed (Wave 4, supports DB-05)
+- [ ] 02-11-extend-smoke-check-PLAN.md — check-foundations Phase 2 assertions (masking, serialize, DB_URI_REQUIRED) (Wave 4, validates DB-03/06)
 
 ### Phase 3: Internationalization (cookie-based, no URL routing)
 **Goal:** El locale se resuelve por request vía cookie + `Accept-Language` y las claves zod terminan resolviéndose al locale correcto en client y server, sin que ninguna URL incluya segmento de locale.
