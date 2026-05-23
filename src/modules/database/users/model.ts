@@ -1,10 +1,10 @@
 import { Schema } from "mongoose";
 import { nanoid } from "nanoid";
-import { DBCollection } from "@/modules/database";
 import { NANOID_SIZE } from "@/modules/database/constants";
 import { defineModel } from "@/modules/database/helpers";
 import { autoIncrement } from "@/modules/database/plugins/auto-increment";
 import { softDelete } from "@/modules/database/plugins/soft-delete";
+import { DBCollection } from "../collection";
 import type { DBUser } from "./types";
 
 /**
