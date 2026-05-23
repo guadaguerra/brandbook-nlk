@@ -21,6 +21,10 @@ export enum ExceptionCode {
 	TOKEN_INVALID = "TOKEN_INVALID",
 	RATE_LIMITED = "RATE_LIMITED",
 	EMAIL_TAKEN = "EMAIL_TAKEN",
+
+	// Phase 2 (D-25) — disparado por connect.ts cuando MONGODB_URI falta.
+	// Será enmascarado por safe.ts (prefijo DB_ → SENSITIVE_PREFIXES, plan 02-08).
+	DB_URI_REQUIRED = "DB_URI_REQUIRED",
 }
 
 export type ExceptionPrimitive = {
