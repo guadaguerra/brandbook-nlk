@@ -59,35 +59,42 @@ export const serialize = <T extends object>(data: T, options: SerializedOptions 
 		return (data as { toString(): string }).toString() as unknown as Serialized<T>;
 	}
 
-	// Cycle-guard: si ya visitamos este objeto, devolvemos null para romper el ciclo y
-	// preservar el call stack. RESEARCH § A3: graceful degradation > throw.
+	// Cycle-guard: si el objeto ya está en el path actual del walk, devolvemos null
+	// para romper el ciclo y preservar el call stack. RESEARCH § A3: graceful degradation > throw.
+	//
+	// CR-02 fix: _visited trackea el PATH ACTUAL (DFS), no all-time-visited. Al desempilar
+	// removemos el objeto del set para que dos siblings que apunten al mismo target
+	// (caso típico de populate: `post.author` + `post.lastEditor` = misma User) ambos
+	// se serialicen correctamente. Sin el delete, el segundo sibling devolvía null.
 	if (_visited.has(data)) {
 		return null as unknown as Serialized<T>;
 	}
 	_visited.add(data);
 
+	let result: Serialized<T>;
+
 	if (Array.isArray(data)) {
-		return data.map((item) =>
+		result = data.map((item) =>
 			typeof item === "object" && item !== null ? serialize(item, { ...options, _visited }) : item,
 		) as Serialized<T>;
-	}
+	} else if (!isPlainObject(data) && "toString" in data && typeof data.toString === "function") {
+		result = data.toString() as unknown as Serialized<T>;
+	} else {
+		const newData: Record<string, unknown> = {};
+		for (const key in data) {
+			if (omitedKeys.includes(key)) continue;
 
-	if (!isPlainObject(data) && "toString" in data && typeof data.toString === "function") {
-		return data.toString() as unknown as Serialized<T>;
-	}
+			const item = data[key];
+			if (typeof item === "object" && item !== null) {
+				newData[key] = serialize(item, { ...options, _visited });
+				continue;
+			}
 
-	const newData: Record<string, unknown> = {};
-	for (const key in data) {
-		if (omitedKeys.includes(key)) continue;
-
-		const item = data[key];
-		if (typeof item === "object" && item !== null) {
-			newData[key] = serialize(item, { ...options, _visited });
-			continue;
+			newData[key] = item;
 		}
-
-		newData[key] = item;
+		result = newData as Serialized<T>;
 	}
 
-	return newData as Serialized<T>;
+	_visited.delete(data);
+	return result;
 };
