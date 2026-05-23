@@ -1,6 +1,7 @@
 "use server";
 import { SESSION_EXPIRES_IN } from "@/constants";
 import { db } from "@/modules/database";
+import { connect } from "@/modules/database/connect";
 import type { DBUser } from "@/modules/database/users/types";
 import { Exception } from "@/services/exception";
 import { Logger } from "@/services/logger";
@@ -13,11 +14,13 @@ const logger = new Logger("session/actions");
 
 export const signIn = safe(async (body: SignInBody): Promise<Auth> => {
 	try {
+		await connect();
+
 		const [error, data] = await validate(SignInBody, body);
 		if (error) throw error;
 		const { email, password } = data;
 
-		const user = db.Users.find((user) => user.email === email);
+		const user = await db.Users.findOne({ email }).lean<DBUser>();
 		if (!user) throw new Exception("WRONG_CREDENTIALS", 401, { message: "auth.wrong_credentials" });
 		if (user.password !== password) throw new Exception("WRONG_CREDENTIALS", 401, { message: "auth.wrong_credentials" });
 
@@ -32,27 +35,20 @@ export const signIn = safe(async (body: SignInBody): Promise<Auth> => {
 
 export const signUp = safe(async (body: SignUpBody): Promise<Auth> => {
 	try {
+		await connect();
+
 		const [error, data] = await validate(SignUpBody, body);
 		if (error) throw error;
 		const { email } = data;
 
-		// Add logic sign up
-		const userExists = db.Users.some((user) => user.email === email);
+		const userExists = Boolean(await db.Users.exists({ email }));
 		if (userExists) throw new Exception("USER_EXISTS", 409, { message: "auth.user_exists" });
 
-		const user: DBUser = {
-			id: db.Users.length + 1,
-			uid: (db.Users.length + 1).toString(),
-			createdAt: new Date(),
-			updatedAt: new Date(),
+		const user = await db.Users.create({
 			name: data.name,
 			email: data.email,
 			password: data.password,
-			isEnabled: true,
-			deletedAt: null,
-			avatar: null,
-		};
-		db.Users.push(user);
+		});
 
 		const token = crypto.randomUUID();
 		return { user, token, expiresAt: new Date(Date.now() + SESSION_EXPIRES_IN) };
