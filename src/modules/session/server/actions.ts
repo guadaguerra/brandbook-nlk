@@ -44,11 +44,15 @@ export const signUp = safe(async (body: SignUpBody): Promise<Auth> => {
 		const userExists = Boolean(await db.Users.exists({ email }));
 		if (userExists) throw new Exception("USER_EXISTS", 409, { message: "auth.user_exists" });
 
-		const user = await db.Users.create({
+		// CR-01 fix: .toJSON() invoca el schema transform que strippea password/__v/_id.
+		// Sin esto, Mongoose Document.toString() (via inspect()) leakea el password plaintext al cliente
+		// cuando safe() lo serializa.
+		const userDoc = await db.Users.create({
 			name: data.name,
 			email: data.email,
 			password: data.password,
 		});
+		const user = userDoc.toJSON() as DBUser;
 
 		const token = crypto.randomUUID();
 		return { user, token, expiresAt: new Date(Date.now() + SESSION_EXPIRES_IN) };
