@@ -319,6 +319,63 @@ export function PostDate({ date }: { date: Date }) {
 
 **Type safety:** `SupportedLocale` es literal union `"en" | "es"`. Si en el futuro se suma `"fr"`, todos los call sites con `as SupportedLocale` cast quedan explícitos para revisar.
 
+### Post-research locks (D-45..D-49)
+
+Resoluciones de las 5 open questions del researcher (`03-RESEARCH.md`):
+
+- **D-45 (revalidate strategy):** `setLocale` server action invoca **`revalidatePath("/", "layout")`** (next/cache) después de setear cookie + sync user.locale. El client invoca el action sin `router.refresh()` adicional — la invalidación server-side es autoritativa. Razón: el messages catalog se carga en el root layout vía `getMessages()`; invalidar el layout garantiza re-render con el nuevo locale en el próximo navigation. Mucho más robusto que client-only refresh.
+
+- **D-46 (path separator):** `details.fields` path flatten con **dot notation simple** (`path.join(".")`). Zod path `["items", 0, "name"]` → key `"items.0.name"`. Phase 7 form-bridge enrutea con `split(".")`. Más simple que bracket syntax, coherente con lodash/Object dot access. Empty issues → omitir `fields` entirely (`details` puede no tener la prop si no hay errores de field-level).
+
+- **D-47 (relativeFromNow convenience):** `relativeFromNow(date, locale, options?)` se suma a `format-date.ts` como convenience helper:
+  ```ts
+  /** Calcula diff vs ahora y elige unit automáticamente. "hace 3 días" / "3 days ago". */
+  export function relativeFromNow(date: Date | string, locale: SupportedLocale, options?: Intl.RelativeTimeFormatOptions): string {
+      const target = typeof date === "string" ? new Date(date) : date;
+      const diffMs = target.getTime() - Date.now();
+      const absSec = Math.abs(diffMs) / 1000;
+
+      const UNITS: Array<[number, Intl.RelativeTimeFormatUnit]> = [
+          [60, "second"], [3600, "minute"], [86400, "hour"], [604800, "day"],
+          [2592000, "week"], [31536000, "month"], [Number.POSITIVE_INFINITY, "year"],
+      ];
+      const DIVISORS: Record<Intl.RelativeTimeFormatUnit, number> = {
+          second: 1, minute: 60, hour: 3600, day: 86400, week: 604800,
+          month: 2592000, quarter: 7776000, year: 31536000,
+      };
+      const [, unit] = UNITS.find(([threshold]) => absSec < threshold)!;
+      const value = Math.round(diffMs / 1000 / DIVISORS[unit]);
+      return new Intl.RelativeTimeFormat(locale, options).format(value, unit);
+  }
+  ```
+  Coexiste con `formatRelativeTime(value, unit, locale)` que sigue siendo el wrapper puro de `Intl.RelativeTimeFormat`. Caller elige según caso (99% usará `relativeFromNow`; `formatRelativeTime` queda para custom diff logic). Re-exported en barrel.
+
+- **D-48 (IntlMessages type augmentation):** Se incluye en Phase 3 — type-safe `useTranslations()` / `getTranslations()` con autocomplete + compile-time check de keys:
+  ```ts
+  // src/types/intl.d.ts
+  import type messagesEn from "../../messages/en.json";
+
+  declare global {
+      // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+      interface IntlMessages extends Messages {}
+  }
+
+  type Messages = typeof messagesEn;
+  ```
+  next-intl 4 lee `IntlMessages` automáticamente desde global types. Resultado: `useTranslations("auth.email")` autocompleta `t("required")`, y `t("auth.email.typo")` tira compile error. Costo: ~1 archivo extra. Beneficio: caza typos al guardar.
+
+  **`en.json` como source of truth de keys**: si `es.json` está incompleto, next-intl loguea warning en runtime pero TypeScript no se queja (el shape se infiere solo de en.json). Convention: agregar key primero en en.json, luego en es.json antes de commit.
+
+- **D-49 (intl error namespacing):** **NO** se crea namespace `intl.*` separado. Errores de validación de locale (ej. cuando llega un locale unsupported a `setLocale`) usan keys bajo `errors.*`: ej. `errors.locale_invalid`. Razón: minimalismo, y locale_invalid ES semánticamente un error de validation, no una categoría aparte. El namespace de UI relacionada al switcher (label, helper text) vive en `settings.language.*`.
+
+### Dynamic rendering tradeoff (D-50)
+
+- **D-50:** Cookie-mode en next-intl 4 obliga a **dynamic rendering** en cada ruta que invoca `getRequestConfig` (porque lee `cookies()`). Esto es **aceptado y documentado** en AGENTS.md. Trade-off: perdimos static generation, ganamos coherencia con el resolution order (user.locale → cookie → AL → default) por request. Si en el futuro queremos páginas estáticas para landing/marketing, se podría hacer un opt-out caso por caso (force-static + locale fijo). Diferido.
+
+### Turbopack HMR caveat (D-51)
+
+- **D-51:** **Turbopack tiene una regression conocida** (next.js #91768, abierta 2026-03-21) que afecta solo dev mode: la primera edición a `messages/*.json` triggea HMR, las siguientes ediciones son silentes. **Workaround documentado en AGENTS.md**: `bun dev --turbo=false` (o equivalente `next dev --webpack`) para hot-reload completo de catálogos. Production build no afectado. Cuando next-intl o Next 16 fixean el issue, se remueve el workaround.
+
 ### AGENTS.md update (D-39)
 
 - **D-39:** Sumar nueva sección "i18n" en `AGENTS.md` que documente:
