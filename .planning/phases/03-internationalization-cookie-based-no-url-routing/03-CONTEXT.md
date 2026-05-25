@@ -19,6 +19,7 @@ Integrar `next-intl` 4 al template en modo **sin URL routing** (cero segmentos `
 - Refactor `validate.ts` para devolver `details: { fields: { [path]: messageKey } }` flat object (sin tocar intl)
 - Extensión de `DBUser` con `locale?: SupportedLocale` + schema field + variant updates
 - `helpers/accept-language.ts` matcher hand-rolled (sin lib externa)
+- **`helpers/format-number.ts`, `helpers/format-date.ts`, `helpers/format-list.ts`** — utilidades de formato basadas en `Intl.*` nativo (D-40..D-44)
 - Update `AGENTS.md` con sub-sección "i18n"
 
 **Out of scope:**
@@ -101,7 +102,11 @@ src/modules/intl/
 ├── constants/
 │   └── locales.ts                 # SUPPORTED_LOCALES, DEFAULT_LOCALE, SupportedLocale
 ├── helpers/
-│   └── accept-language.ts         # matchAcceptLanguage(header, supported): SupportedLocale | null
+│   ├── accept-language.ts         # matchAcceptLanguage(header, supported): SupportedLocale | null
+│   ├── format-number.ts           # formatNumber, formatCurrency, formatPercent, formatThousand
+│   ├── format-date.ts             # formatDate, formatTime, formatDateTime, formatRelativeTime
+│   ├── format-list.ts             # formatList
+│   └── index.ts                   # barrel
 ├── types/
 │   └── locale.ts                  # re-export SupportedLocale
 └── interfaces/                    # placeholder (per module-AGENTS convention)
@@ -214,6 +219,106 @@ src/modules/intl/
 - **D-37:** Las keys de `auth.*` se generan desde lo ya escrito en `session/server/validator.ts` y `session/server/actions.ts` (auditar y consolidar).
 - **D-38:** **`errors.internal`** es el message que llega cuando `safe()` enmascara un error 5XX (Phase 2 D-39 hardcodea `details.message: "errors.internal"`). Phase 3 lo declara en ambos catálogos.
 
+### Intl formatter utilities (D-40..D-44)
+
+Helpers puros para formato locale-aware basados en `Intl.*` nativo (zero deps externas).
+
+- **D-40:** Pattern: funciones puras que aceptan `locale: SupportedLocale` como parámetro explícito. Misma API server + client. Caller controla el locale (permite override fácil en email rendering, multi-tenancy, etc.).
+
+- **D-41:** `src/modules/intl/helpers/format-number.ts`:
+  ```ts
+  import type { SupportedLocale } from "../types/locale";
+
+  /** Formatea un número con separadores de miles del locale activo. */
+  export function formatNumber(value: number, locale: SupportedLocale, options?: Intl.NumberFormatOptions): string {
+      return new Intl.NumberFormat(locale, options).format(value);
+  }
+
+  /** Formatea un valor monetario en la moneda y locale especificados. */
+  export function formatCurrency(value: number, currency: string, locale: SupportedLocale, options?: Intl.NumberFormatOptions): string {
+      return new Intl.NumberFormat(locale, { style: "currency", currency, ...options }).format(value);
+  }
+
+  /** Formatea un valor como porcentaje. `value` se espera en 0..1 (0.125 → 12.5%). */
+  export function formatPercent(value: number, locale: SupportedLocale, options?: Intl.NumberFormatOptions): string {
+      return new Intl.NumberFormat(locale, { style: "percent", ...options }).format(value);
+  }
+
+  /** Alias semántico: formato con separadores de miles del locale. */
+  export function formatThousand(value: number, locale: SupportedLocale): string {
+      return new Intl.NumberFormat(locale, { useGrouping: true }).format(value);
+  }
+  ```
+
+- **D-42:** `src/modules/intl/helpers/format-date.ts`:
+  ```ts
+  /** Formatea solo la fecha (sin hora). Default style: medium. */
+  export function formatDate(value: Date | string, locale: SupportedLocale, options?: Intl.DateTimeFormatOptions): string {
+      const date = typeof value === "string" ? new Date(value) : value;
+      return new Intl.DateTimeFormat(locale, { dateStyle: "medium", ...options }).format(date);
+  }
+
+  /** Formatea solo la hora. Default style: short. */
+  export function formatTime(value: Date | string, locale: SupportedLocale, options?: Intl.DateTimeFormatOptions): string {
+      const date = typeof value === "string" ? new Date(value) : value;
+      return new Intl.DateTimeFormat(locale, { timeStyle: "short", ...options }).format(date);
+  }
+
+  /** Formatea fecha + hora juntas. Default: medium + short. */
+  export function formatDateTime(value: Date | string, locale: SupportedLocale, options?: Intl.DateTimeFormatOptions): string {
+      const date = typeof value === "string" ? new Date(value) : value;
+      return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", ...options }).format(date);
+  }
+
+  /** Formatea tiempo relativo ("hace 3 días" / "in 5 hours"). value puede ser pasado (negativo) o futuro. */
+  export function formatRelativeTime(value: number, unit: Intl.RelativeTimeFormatUnit, locale: SupportedLocale, options?: Intl.RelativeTimeFormatOptions): string {
+      return new Intl.RelativeTimeFormat(locale, options).format(value, unit);
+  }
+  ```
+
+- **D-43:** `src/modules/intl/helpers/format-list.ts`:
+  ```ts
+  /** Une items en una lista locale-aware ("A, B y C" / "A, B, and C"). */
+  export function formatList(items: string[], locale: SupportedLocale, options?: Intl.ListFormatOptions): string {
+      return new Intl.ListFormat(locale, options).format(items);
+  }
+  ```
+
+- **D-44:** Barrel `src/modules/intl/helpers/index.ts` re-exporta todos los formatters + `matchAcceptLanguage`. Consumers:
+  ```ts
+  import { formatCurrency, formatDate, matchAcceptLanguage } from "@/modules/intl/helpers";
+  ```
+  El barrel `src/modules/intl/index.ts` (top-level) también los re-exporta para `import { formatCurrency } from "@/modules/intl"`.
+
+**Uso típico:**
+```tsx
+// Server component
+import { formatCurrency } from "@/modules/intl";
+import { getLocale } from "@/modules/intl/server/queries";
+
+export default async function PriceTag({ value }: { value: number }) {
+    const locale = await getLocale();
+    return <span>{formatCurrency(value, "USD", locale)}</span>;
+}
+```
+
+```tsx
+// Client component
+"use client";
+import { useLocale } from "next-intl";
+import { formatDate } from "@/modules/intl";
+import type { SupportedLocale } from "@/modules/intl/types/locale";
+
+export function PostDate({ date }: { date: Date }) {
+    const locale = useLocale() as SupportedLocale;
+    return <time>{formatDate(date, locale, { dateStyle: "long" })}</time>;
+}
+```
+
+**Por qué no `useFormatter()` de next-intl:** la lib expone `format.dateTime` y similares pero requieren provider context (solo client) o `getFormatter()` (solo server). Nuestros helpers puros funcionan en ambos sin bifurcar API. La pérdida es perdés el binding a `messages.json` config (next-intl permite definir `formats: { dateTime: { short: {...} } }` reutilizable) — diferido a v2 si aparece la necesidad.
+
+**Type safety:** `SupportedLocale` es literal union `"en" | "es"`. Si en el futuro se suma `"fr"`, todos los call sites con `as SupportedLocale` cast quedan explícitos para revisar.
+
 ### AGENTS.md update (D-39)
 
 - **D-39:** Sumar nueva sección "i18n" en `AGENTS.md` que documente:
@@ -315,6 +420,10 @@ src/modules/intl/
 - `src/modules/intl/client/locale-switcher.tsx`
 - `src/modules/intl/constants/locales.ts`
 - `src/modules/intl/helpers/accept-language.ts`
+- `src/modules/intl/helpers/format-number.ts`
+- `src/modules/intl/helpers/format-date.ts`
+- `src/modules/intl/helpers/format-list.ts`
+- `src/modules/intl/helpers/index.ts`
 - `src/modules/intl/types/locale.ts`
 - `src/modules/intl/interfaces/index.ts`
 - `src/i18n/request.ts`
@@ -373,7 +482,7 @@ src/modules/intl/
 - **URL routing con `/[locale]/` segments** — Out of scope para v1 por decisión explícita del owner.
 - **server-side validateI18n wrapper** — frontend traduce, no se hace bridge server.
 - **Pluralización avanzada (ICU MessageFormat)** — diferido a cuando aparezca un caso real.
-- **Date/Number/Currency formatters (`format.dateTime`, `format.number`)** — diferido a phase futura.
+- **next-intl's `useFormatter()` / `getFormatter()`** — Phase 3 entrega helpers propios basados en `Intl.*` nativo (D-40..D-44). El binding a `messages.json` `formats: {}` config de next-intl queda diferido a v2 si aparece la necesidad de presets reusables.
 - **RTL support** — v2 (no hay locales RTL en v1).
 - **Más de 2 locales** — la convención queda abierta; sumar uno requiere solo agregar a `SUPPORTED_LOCALES` + crear `messages/<locale>.json`.
 - **Magic-link tokens i18n** — Phase 8 territory.

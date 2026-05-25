@@ -5,7 +5,7 @@
 
 **Date:** 2026-05-25
 **Phase:** 3-Internationalization (cookie-based, no URL routing)
-**Areas discussed:** Locale resolution + cookie shape, validate.ts ↔ intl bridge, Catalog structure, Provider mounting + LocaleSwitcher UX
+**Areas discussed:** Locale resolution + cookie shape, validate.ts ↔ intl bridge, Catalog structure, Provider mounting + LocaleSwitcher UX, Intl formatter utilities (user-added post initial commit)
 
 ---
 
@@ -140,6 +140,24 @@ All four selected for discussion.
 
 **User's choice:** Sync en el mismo action.
 **Notes:** Consistencia inmediata. Para users anonymous el branch no-auth se skipea; para auth users el update es atomic.
+
+---
+
+---
+
+## Intl formatter utilities (user-added post initial commit)
+
+User added scope: helpers de formato locale-aware en `src/modules/intl/helpers/`.
+
+**Pattern decisión:** funciones puras que aceptan `locale: SupportedLocale` como parámetro explícito, basadas en `Intl.*` nativo (zero deps externas). Misma API para server + client.
+
+**Splits decidido:**
+- `format-number.ts` → `formatNumber`, `formatCurrency`, `formatPercent`, `formatThousand`
+- `format-date.ts` → `formatDate`, `formatTime`, `formatDateTime`, `formatRelativeTime`
+- `format-list.ts` → `formatList`
+- `index.ts` (barrel)
+
+**Notes:** Detalle en CONTEXT.md D-40..D-44. Decisión de NO usar `useFormatter()` de next-intl (bifurca API server/client + requiere provider context); pure functions son simétricas. La pérdida es perder presets via `messages.json formats: {}` — diferido a v2 si aparece necesidad.
 
 ---
 
