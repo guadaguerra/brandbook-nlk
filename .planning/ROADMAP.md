@@ -119,7 +119,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3)*
 - [x] 03-08-next-intl-plugin-wire-PLAN.md — next.config.ts wrapper + src/i18n/request.ts
-- [ ] 03-09-set-locale-action-PLAN.md — setLocale server action + validator + revalidatePath
+- [x] 03-09-set-locale-action-PLAN.md — setLocale server action + validator + revalidatePath
 
 **Wave 5** *(blocked on Wave 4)*
 - [ ] 03-10-provider-mount-and-augmentation-PLAN.md — NextIntlClientProvider in layout + IntlMessages augmentation
@@ -233,7 +233,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundations & Hardening | 8/8 | Complete | 2026-05-10 |
 | 2. Database (Mongoose) | 11/11 | Complete | 2026-05-22 |
-| 3. Internationalization | 7/12 | In Progress | - |
+| 3. Internationalization | 9/12 | In Progress | - |
 | 4. Theming | 0/? | Not started | - |
 | 5. Adapters & Observability Hooks | 0/? | Not started | - |
 | 6. UI Primitives & Toast | 0/? | Not started | - |
