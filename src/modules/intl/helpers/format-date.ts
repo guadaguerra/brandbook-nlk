@@ -1,20 +1,50 @@
 import type { SupportedLocale } from "../types/locale";
 
-/** Formatea solo la fecha (sin hora). Default style: medium. */
-export function formatDate(value: Date | string, locale: SupportedLocale, options?: Intl.DateTimeFormatOptions): string {
+// Module-scope para evitar re-alloc por call (WR-07).
+const RELATIVE_UNITS: ReadonlyArray<readonly [number, Intl.RelativeTimeFormatUnitSingular]> = [
+	[60, "second"],
+	[3600, "minute"],
+	[86400, "hour"],
+	[604800, "day"],
+	[2592000, "week"],
+	[31536000, "month"],
+	[Number.POSITIVE_INFINITY, "year"],
+] as const;
+const RELATIVE_DIVISORS: Record<Intl.RelativeTimeFormatUnitSingular, number> = {
+	second: 1,
+	minute: 60,
+	hour: 3600,
+	day: 86400,
+	week: 604800,
+	month: 2592000,
+	quarter: 7776000,
+	year: 31536000,
+};
+
+/** Resuelve `value` (Date | string) a un `Date` válido. Devuelve null si el input es Invalid. */
+function toValidDate(value: Date | string): Date | null {
 	const date = typeof value === "string" ? new Date(value) : value;
+	return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** Formatea solo la fecha (sin hora). Default style: medium. Invalid Date → "". */
+export function formatDate(value: Date | string, locale: SupportedLocale, options?: Intl.DateTimeFormatOptions): string {
+	const date = toValidDate(value);
+	if (!date) return "";
 	return new Intl.DateTimeFormat(locale, { dateStyle: "medium", ...options }).format(date);
 }
 
-/** Formatea solo la hora. Default style: short. */
+/** Formatea solo la hora. Default style: short. Invalid Date → "". */
 export function formatTime(value: Date | string, locale: SupportedLocale, options?: Intl.DateTimeFormatOptions): string {
-	const date = typeof value === "string" ? new Date(value) : value;
+	const date = toValidDate(value);
+	if (!date) return "";
 	return new Intl.DateTimeFormat(locale, { timeStyle: "short", ...options }).format(date);
 }
 
-/** Formatea fecha + hora juntas. Default: medium + short. */
+/** Formatea fecha + hora juntas. Default: medium + short. Invalid Date → "". */
 export function formatDateTime(value: Date | string, locale: SupportedLocale, options?: Intl.DateTimeFormatOptions): string {
-	const date = typeof value === "string" ? new Date(value) : value;
+	const date = toValidDate(value);
+	if (!date) return "";
 	return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", ...options }).format(date);
 }
 
@@ -23,32 +53,20 @@ export function formatRelativeTime(value: number, unit: Intl.RelativeTimeFormatU
 	return new Intl.RelativeTimeFormat(locale, options).format(value, unit);
 }
 
-/** Calcula diff vs ahora y elige unit automáticamente. "hace 3 días" / "3 days ago". */
+/**
+ * Calcula diff vs ahora y elige unit automáticamente. "hace 3 días" / "3 days ago".
+ * Invalid Date input → devuelve "" (CR-01 fix: el original crasheaba con TypeError porque
+ * `NaN < threshold` siempre es false y `UNITS.find(...)!` retornaba undefined.)
+ */
 export function relativeFromNow(date: Date | string, locale: SupportedLocale, options?: Intl.RelativeTimeFormatOptions): string {
-	const target = typeof date === "string" ? new Date(date) : date;
+	const target = toValidDate(date);
+	if (!target) return "";
+
 	const diffMs = target.getTime() - Date.now();
 	const absSec = Math.abs(diffMs) / 1000;
-
-	const UNITS: Array<[number, Intl.RelativeTimeFormatUnitSingular]> = [
-		[60, "second"],
-		[3600, "minute"],
-		[86400, "hour"],
-		[604800, "day"],
-		[2592000, "week"],
-		[31536000, "month"],
-		[Number.POSITIVE_INFINITY, "year"],
-	];
-	const DIVISORS: Record<Intl.RelativeTimeFormatUnitSingular, number> = {
-		second: 1,
-		minute: 60,
-		hour: 3600,
-		day: 86400,
-		week: 604800,
-		month: 2592000,
-		quarter: 7776000,
-		year: 31536000,
-	};
-	const [, unit] = UNITS.find(([threshold]) => absSec < threshold)!;
-	const value = Math.round(diffMs / 1000 / DIVISORS[unit]);
+	const match = RELATIVE_UNITS.find(([threshold]) => absSec < threshold);
+	// match siempre debería resolver porque last threshold es +Infinity; defensive fallback a "year".
+	const unit: Intl.RelativeTimeFormatUnitSingular = match ? match[1] : "year";
+	const value = Math.round(diffMs / 1000 / RELATIVE_DIVISORS[unit]);
 	return new Intl.RelativeTimeFormat(locale, options).format(value, unit);
 }
