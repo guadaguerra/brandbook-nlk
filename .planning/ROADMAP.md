@@ -115,7 +115,7 @@ Plans:
 **Wave 3** *(blocked on Wave 2)*
 - [x] 03-05-validate-shape-refactor-PLAN.md — validate() devuelve details.fields flat object (path.join("."))
 - [x] 03-06-dbuser-locale-extension-PLAN.md — DBUser.locale field + schema enum + variant updates ✓ Completed 2026-05-25 (commits: `bd05971`, `d8462bd`)
-- [ ] 03-07-intl-server-queries-PLAN.md — getUserLocale/getRequestLocale/getLocale chain
+- [x] 03-07-intl-server-queries-PLAN.md — getUserLocale/getRequestLocale/getLocale chain ✓ Completed 2026-05-26 (commit: `7a01f92`)
 
 **Wave 4** *(blocked on Wave 3)*
 - [ ] 03-08-next-intl-plugin-wire-PLAN.md — next.config.ts wrapper + src/i18n/request.ts
@@ -233,7 +233,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundations & Hardening | 8/8 | Complete | 2026-05-10 |
 | 2. Database (Mongoose) | 11/11 | Complete | 2026-05-22 |
-| 3. Internationalization | 6/12 | In Progress | - |
+| 3. Internationalization | 7/12 | In Progress | - |
 | 4. Theming | 0/? | Not started | - |
 | 5. Adapters & Observability Hooks | 0/? | Not started | - |
 | 6. UI Primitives & Toast | 0/? | Not started | - |
