@@ -1,4 +1,5 @@
-// Public surface — populated by plans 03-03 (constants), 03-04..03-07 (helpers/queries),
-// 03-06 (setLocale action), 03-12 (LocaleSwitcher). Keeps the import path
-// `@/modules/intl` valid from day one (allows tests / dev imports to compile).
-export {};
+// Public surface — populated incrementalmente por plans 03-02 (constants/types),
+// 03-04..03-07 (helpers/queries), 03-06 (setLocale action), 03-12 (LocaleSwitcher).
+// Mantiene el import path `@/modules/intl` válido desde día uno.
+export { SUPPORTED_LOCALES, DEFAULT_LOCALE } from "./constants/locales";
+export type { SupportedLocale } from "./types/locale";
