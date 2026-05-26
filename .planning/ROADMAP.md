@@ -109,7 +109,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1)*
 - [x] 03-02-intl-constants-and-types-PLAN.md — SUPPORTED_LOCALES + DEFAULT_LOCALE + SupportedLocale type
-- [ ] 03-03-accept-language-matcher-PLAN.md — matchAcceptLanguage helper (hand-rolled, RFC 4647 § 3.4)
+- [x] 03-03-accept-language-matcher-PLAN.md — matchAcceptLanguage helper (hand-rolled, RFC 4647 § 3.4)
 - [ ] 03-04-intl-formatter-helpers-PLAN.md — formatNumber/formatCurrency/formatDate/formatList/relativeFromNow
 
 **Wave 3** *(blocked on Wave 2)*
@@ -233,7 +233,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundations & Hardening | 8/8 | Complete | 2026-05-10 |
 | 2. Database (Mongoose) | 11/11 | Complete | 2026-05-22 |
-| 3. Internationalization | 0/? | Not started | - |
+| 3. Internationalization | 4/12 | In Progress | - |
 | 4. Theming | 0/? | Not started | - |
 | 5. Adapters & Observability Hooks | 0/? | Not started | - |
 | 6. UI Primitives & Toast | 0/? | Not started | - |
