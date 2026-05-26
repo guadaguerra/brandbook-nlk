@@ -110,7 +110,7 @@ Plans:
 **Wave 2** *(blocked on Wave 1)*
 - [x] 03-02-intl-constants-and-types-PLAN.md — SUPPORTED_LOCALES + DEFAULT_LOCALE + SupportedLocale type
 - [x] 03-03-accept-language-matcher-PLAN.md — matchAcceptLanguage helper (hand-rolled, RFC 4647 § 3.4)
-- [ ] 03-04-intl-formatter-helpers-PLAN.md — formatNumber/formatCurrency/formatDate/formatList/relativeFromNow
+- [x] 03-04-intl-formatter-helpers-PLAN.md — formatNumber/formatCurrency/formatDate/formatList/relativeFromNow
 
 **Wave 3** *(blocked on Wave 2)*
 - [x] 03-05-validate-shape-refactor-PLAN.md — validate() devuelve details.fields flat object (path.join("."))

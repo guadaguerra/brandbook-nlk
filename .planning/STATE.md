@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 3 Plan 03 complete — matchAcceptLanguage helper (RFC 4647 lookup, ~30 LOC + JSDoc) lands at src/modules/intl/helpers/accept-language.ts. Pure stateless helper, single named export, type-only import of SupportedLocale, wildcard '*' returns null by design (orchestrator decides DEFAULT_LOCALE in plan 03-07), q-DESC sort with index tiebreak, q=0 dropped, q clamped [0,1] with NaN rejection. Zero deviations. Single commit `dd501ea`. tsc/lint/build all exit 0. I18N-01 closed. Wave 2 has 03-04 remaining; Wave 3 has 03-06/03-07 pending (03-07 dependency satisfied).
-last_updated: "2026-05-26T00:39:59.034Z"
+stopped_at: Completed 03-04-intl-formatter-helpers
+last_updated: "2026-05-26T00:49:04.964Z"
 progress:
   total_phases: 11
   completed_phases: 2
   total_plans: 31
-  completed_plans: 23
-  percent: 74
+  completed_plans: 24
+  percent: 77
 ---
 
 # State: template-next-wolfden
@@ -30,19 +30,19 @@ progress:
 ## Current Focus
 
 **Phase:** 03-internationalization-cookie-based-no-url-routing — EXECUTING
-**Status:** Executing Phase 3 — Wave 2 closing (03-03 done; 03-04 remains), Wave 3 partially landed
+**Status:** Executing Phase 3 — Wave 2 CLOSED (03-03 + 03-04 done), Wave 3 partially landed
 
 ## Current Position
 
 Phase: 3 (Internationalization (cookie-based, no URL routing)) — EXECUTING
-Plan: 7 of 12 (next candidates: 03-04 (Wave 2 close), 03-06, 03-07 (Wave 3))
+Plan: 8 of 12 (next candidates: 03-06, 03-07 (Wave 3 close), then 03-08 (Wave 4))
 
 - **Milestone:** v1 (the only milestone)
-- **Phase:** 03-internationalization-cookie-based-no-url-routing (Wave 1 closed; Wave 2 has 03-04 remaining; Wave 3 partially landed — 03-05 done, 03-06/03-07 pending; Waves 4-5 pending)
-- **Plan:** 03-03-accept-language-matcher — COMPLETE
+- **Phase:** 03-internationalization-cookie-based-no-url-routing (Wave 1 closed; Wave 2 CLOSED — 03-03 + 03-04 done; Wave 3 partially landed — 03-05 done, 03-06/03-07 pending; Waves 4-5 pending)
+- **Plan:** 03-04-intl-formatter-helpers — COMPLETE
 - **Node:** none
-- **Status:** In-progress (next: Plan 03-04 — Intl formatter helpers, or 03-06/03-07 in Wave 3)
-- **Progress:** [███████░░░] 74%
+- **Status:** In-progress (next: Plan 03-06 (DBUser locale extension) or 03-07 (intl/server/queries) — both Wave 3, dependencies satisfied)
+- **Progress:** [████████░░] 77%
 
 `[███████░░░] 74%`
 
@@ -69,6 +69,7 @@ Plan: 7 of 12 (next candidates: 03-04 (Wave 2 close), 03-06, 03-07 (Wave 3))
 | Plans completed | 22 |
 | Nodes built | 0 |
 | Phase 03 P03 | ~2min | 1 tasks | 1 created files |
+| Phase 03 P04 | 3 | 3 tasks | 5 files |
 
 ### Plan Execution Log
 
@@ -96,6 +97,7 @@ Plan: 7 of 12 (next candidates: 03-04 (Wave 2 close), 03-06, 03-07 (Wave 3))
 | 03-01 | install-deps-and-scaffold | ~6min | 3 | 5 (2 created + 3 modified) | 2026-05-25 |
 | 03-05 | validate-shape-refactor | ~3min | 3 (1 audit + 1 refactor + 1 smoke) | 1 modified | 2026-05-25 |
 | 03-03 | accept-language-matcher | ~2min | 1 | 1 created | 2026-05-25 |
+| 03-04 | intl-formatter-helpers | ~3min | 3 (+1 Rule 1 + 1 Rule 2 bundled) | 5 (4 created + 1 modified) | 2026-05-25 |
 
 ## Accumulated Context
 
@@ -181,8 +183,8 @@ None at roadmap level.
 - **Next command:** Continue Phase 3 — Wave 2 close + Wave 3 progression. With Plan 03-03 (accept-language matcher) just landed, Wave 2 only has 03-04 (intl formatter helpers) remaining. Wave 3 candidates 03-06 (DBUser.locale extension) and 03-07 (intl/server/queries — getUserLocale/getRequestLocale/getLocale chain) can also run in parallel and 03-07 now has its matcher dependency satisfied. Once Waves 2-3 close, Wave 4 unblocks (03-08 next-intl plugin wire + 03-09 setLocale action), then Wave 5 (03-10 provider mount + 03-11 messages catalogs + 03-12 LocaleSwitcher + smoke extensions).
 - **Last command:** Executed Plan 03-03-accept-language-matcher.
 - **Awaiting:** None. Plan 03-03 landed clean — `src/modules/intl/helpers/accept-language.ts` (59 LOC) exports a single pure named function `matchAcceptLanguage(header, supported): SupportedLocale | null` implementing RFC 4647 § 3.4 lookup semantics; reference shape from RESEARCH § Pattern 2 copied verbatim with 4-space→tabs conversion; 13-case smoke matrix all green (7 mandated + 6 edges); all acceptance greps match expected counts; zero deviations; single atomic commit `dd501ea`. Unblocks 03-07. I18N-01 closed.
-- **Last session:** 2026-05-25T23:30:00Z
-- **Stopped at:** Phase 3 Plan 03 complete — matchAcceptLanguage helper (RFC 4647 lookup, ~30 LOC + JSDoc) lands at src/modules/intl/helpers/accept-language.ts. Pure stateless helper, single named export, type-only import of SupportedLocale, wildcard '*' returns null by design (orchestrator decides DEFAULT_LOCALE in plan 03-07), q-DESC sort with index tiebreak, q=0 dropped, q clamped [0,1] with NaN rejection. Zero deviations. Single commit `dd501ea`. tsc/lint/build all exit 0. I18N-01 closed. Wave 2 has 03-04 remaining; Wave 3 has 03-06/03-07 pending (03-07 dependency satisfied).
+- **Last session:** 2026-05-26T00:48:52.703Z
+- **Stopped at:** Completed 03-04-intl-formatter-helpers
 
 ---
 
