@@ -16,11 +16,18 @@
  *   0 — todas las invariantes pasaron.
  *   1 — al menos una invariante falló (la primera falla aborta el script).
  */
+import { z } from "zod";
+import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from "@/constants";
 import { DBCollection } from "@/modules/database";
+import { SUPPORTED_LOCALES, DEFAULT_LOCALE } from "@/modules/intl/constants/locales";
+import { matchAcceptLanguage } from "@/modules/intl/helpers/accept-language";
+import { formatNumber, formatCurrency } from "@/modules/intl/helpers/format-number";
+import { formatDate } from "@/modules/intl/helpers/format-date";
 import { Exception, ExceptionCode } from "@/services/exception";
 import { Logger } from "@/services/logger";
 import { safe } from "@/services/safe";
 import { serialize } from "@/services/serialize";
+import { validate } from "@/services/validate";
 
 const logger = new Logger("scripts/check-foundations");
 
@@ -172,6 +179,57 @@ assert(
 	typeof unsafeView === "string" && unsafeView.includes("password"),
 	"Phase 2 post-review (CR-01) — serialize(Document raw) leakea via toString (contract: usar .toJSON())",
 );
+
+// 14. Phase 3 — LOCALE_COOKIE constant exists in derived constants.
+assert(typeof LOCALE_COOKIE === "string" && LOCALE_COOKIE.endsWith(":locale"), "Phase 3 (D-10) — LOCALE_COOKIE derivado de APP_NAME y termina en :locale");
+assert(typeof LOCALE_COOKIE_MAX_AGE === "number" && LOCALE_COOKIE_MAX_AGE === 60 * 60 * 24 * 365, "Phase 3 (D-10) — LOCALE_COOKIE_MAX_AGE === 1 año en seconds");
+
+// 15. Phase 3 — SUPPORTED_LOCALES + DEFAULT_LOCALE exposed by intl module.
+assert(
+	Array.isArray(SUPPORTED_LOCALES) && (SUPPORTED_LOCALES as readonly string[]).includes("en") && (SUPPORTED_LOCALES as readonly string[]).includes("es"),
+	"Phase 3 (D-09) — SUPPORTED_LOCALES contiene en + es",
+);
+assert(DEFAULT_LOCALE === "en", "Phase 3 (D-09) — DEFAULT_LOCALE === 'en'");
+
+// 16. Phase 3 — matchAcceptLanguage funciona sobre header standard.
+assert(matchAcceptLanguage("es-AR,es;q=0.9,en;q=0.8", SUPPORTED_LOCALES) === "es", "Phase 3 — matchAcceptLanguage('es-AR,es;q=0.9') === 'es' (prefix match)");
+assert(matchAcceptLanguage("en-US,en;q=0.9", SUPPORTED_LOCALES) === "en", "Phase 3 — matchAcceptLanguage('en-US') === 'en' (prefix match)");
+assert(matchAcceptLanguage("fr-FR,fr;q=0.9", SUPPORTED_LOCALES) === null, "Phase 3 — matchAcceptLanguage devuelve null cuando ningún locale matchea");
+assert(matchAcceptLanguage("", SUPPORTED_LOCALES) === null, "Phase 3 — matchAcceptLanguage tolera header vacío");
+
+// 17. Phase 3 — formatNumber + formatCurrency + formatDate work for en + es.
+// NOTA: usamos 7 dígitos para forzar el thousands separator en ambos locales — CLDR `es`
+// hereda `minimumGroupingDigits=2` de España, por lo que números de 4 dígitos NO agrupan
+// (1234 → "1234", pero 1234567 → "1.234.567"). Con un valor >= 100000 el rule aplica.
+assert(formatNumber(1234567.89, "en").includes("1,234"), "Phase 3 — formatNumber('en') usa coma como separador miles");
+assert(formatNumber(1234567.89, "es").includes("1.234"), "Phase 3 — formatNumber('es') usa punto como separador miles");
+assert(formatCurrency(99.95, "USD", "en").includes("$"), "Phase 3 — formatCurrency('USD','en') incluye $");
+const dateStr = formatDate("2026-01-15T00:00:00Z", "es");
+assert(typeof dateStr === "string" && dateStr.length > 0, "Phase 3 — formatDate retorna string no-vacío para es");
+
+// 18. Phase 3 — validate() ahora devuelve details.fields flat object (NO details.params).
+const TestBody = z.object({ email: z.email("auth.email.required"), name: z.string().min(1, "auth.name.required") });
+const [validateError] = await validate(TestBody, { email: "invalid", name: "" });
+assert(validateError !== null, "Phase 3 — validate retorna error sobre input inválido");
+assert(typeof validateError?.details === "object", "Phase 3 (D-14) — validate details es object");
+const detailsFields = (validateError?.details as { fields?: Record<string, string> })?.fields;
+assert(typeof detailsFields === "object" && detailsFields !== null, "Phase 3 (D-14) — validate devuelve details.fields object");
+assert(detailsFields?.email === "auth.email.required", "Phase 3 (D-14) — fields.email contiene la i18n key del zod message");
+assert(detailsFields?.name === "auth.name.required", "Phase 3 (D-14) — fields.name contiene la i18n key");
+assert(!("params" in (validateError?.details ?? {})), "Phase 3 (D-14) — details NO contiene .params (shape antiguo retirado)");
+
+// 19. Phase 3 — catalogs en.json + es.json tienen IDENTICAL key structure (deep equality).
+const en = (await import("../messages/en.json")).default as Record<string, unknown>;
+const es = (await import("../messages/es.json")).default as Record<string, unknown>;
+function flattenKeys(obj: Record<string, unknown>, prefix = ""): string[] {
+	return Object.entries(obj).flatMap(([k, v]) => (typeof v === "object" && v !== null ? flattenKeys(v as Record<string, unknown>, prefix + k + ".") : [prefix + k]));
+}
+const enKeys = flattenKeys(en).sort();
+const esKeys = flattenKeys(es).sort();
+assert(JSON.stringify(enKeys) === JSON.stringify(esKeys), "Phase 3 (D-36) — messages/en.json y messages/es.json tienen IDENTICAL key shape");
+assert(enKeys.includes("errors.internal"), "Phase 3 (D-38) — errors.internal está en catalog");
+assert(enKeys.includes("errors.locale_invalid"), "Phase 3 (D-49) — errors.locale_invalid está en catalog");
+assert(enKeys.includes("db.uri.required"), "Phase 3 — db.uri.required está en catalog");
 
 logger.info("All foundations checks passed.");
 process.exit(0);
