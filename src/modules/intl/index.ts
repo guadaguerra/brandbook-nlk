@@ -7,3 +7,4 @@ export * from "./helpers";
 export { getLocale, getUserLocale, getRequestLocale } from "./server/queries";
 export { setLocale } from "./server/actions";
 export type { SetLocaleBody } from "./server/validator";
+export { LocaleSwitcher } from "./client/locale-switcher";
