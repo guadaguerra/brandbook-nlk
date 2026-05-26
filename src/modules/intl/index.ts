@@ -4,3 +4,4 @@
 export { SUPPORTED_LOCALES, DEFAULT_LOCALE } from "./constants/locales";
 export type { SupportedLocale } from "./types/locale";
 export * from "./helpers";
+export { getLocale, getUserLocale, getRequestLocale } from "./server/queries";
