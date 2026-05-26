@@ -32,6 +32,8 @@ const eslintConfig = defineConfig([
 				// App composer + Next 16 file conventions (proxy.ts es un entry point).
 				{ type: "app", pattern: "src/app/**" },
 				{ type: "app", pattern: "src/proxy.ts" },
+				// WR-01 fix: next-intl config entry point (Next/next-intl convention path).
+				{ type: "app", pattern: "src/i18n/**" },
 			],
 		},
 		rules: {

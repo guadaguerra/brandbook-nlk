@@ -24,7 +24,10 @@ export const getUserLocale = safe(async (): Promise<SupportedLocale | null> => {
  */
 export const getRequestLocale = safe(async (): Promise<SupportedLocale | null> => {
 	const cookieStore = await cookies();
-	const cookieValue = cookieStore.get(LOCALE_COOKIE)?.value;
+	const rawValue = cookieStore.get(LOCALE_COOKIE)?.value;
+	// WR-05 fix: normalizamos a lowercase. SUPPORTED_LOCALES son todos lowercase.
+	// `EN` o `Es` cookies manualmente editadas matchean al locale correcto en lugar de fallthrough.
+	const cookieValue = rawValue?.toLowerCase();
 	if (cookieValue) {
 		if ((SUPPORTED_LOCALES as readonly string[]).includes(cookieValue)) {
 			return cookieValue as SupportedLocale;
