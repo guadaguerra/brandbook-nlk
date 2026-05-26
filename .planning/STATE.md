@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Phase 2 Plan 11 complete — scripts/check-foundations.ts extended with 12 new Phase 2 assertions (DB_URI_REQUIRED enum emit + serialize ObjectId duck-type + serialize WeakSet cycle-guard + safe masking of DB_/5xx to INTERNAL_SERVER_ERROR + safe passthrough of INVALID_CREDENTIALS/401 + safe passthrough of USER_NOT_FOUND/404). Total OK lines 25 to 37. All four quality gates green: tsc clean, lint clean, check:foundations exit 0, build compiled in 2.4s. PHASE 2 COMPLETE — all 11 plans landed. db.Users is a Mongoose Model; masking + serialize upgrade landed; seed available via bun run seed after docker compose. Phase 1 smoke check now covers Phase 2 invariants as portable regression net until Phase 10 Vitest migration."
-last_updated: "2026-05-23T02:35:17Z"
+stopped_at: "Phase 2 Plan 10 complete — scripts/seed.ts landed as an idempotent Bun seeder for joe.doe@ + jane.doe@. 58 LOC single-file create; `await connect() → db.Users.syncIndexes() → for-of exists()-then-create() → promise-chain shutdown (mongoose.disconnect + process.exit 0|1)`. Pitfall B (syncIndexes) + Pitfall E (Model.create per user, NOT batch APIs) + idempotency-via-exists + plaintext-12345-with-Phase-8-rehash-note all enforced. One Rule 3 deviation: JSDoc rewritten to avoid the literal tokens `bulkWrite` / `insertMany` that the plan's grep gates forbid; educational content preserved via the phrase "batch APIs". All 20 grep gates + tsc/lint/check:foundations(25/25)/build green. Wave 4 — 2/3 plans landed [02-09, 02-10]; only plan 02-11 (smoke-check extension) remains in Phase 2."
+last_updated: "2026-05-26T00:05:39.465Z"
 progress:
   total_phases: 11
   completed_phases: 2
-  total_plans: 19
+  total_plans: 31
   completed_plans: 19
-  percent: 100
+  percent: 18
 ---
 
 # State: template-next-wolfden
@@ -30,7 +30,7 @@ progress:
 ## Current Focus
 
 **Phase:** 02-database-mongoose — COMPLETE
-**Status:** Ready for Phase 3
+**Status:** Ready to execute
 
 ## Current Position
 
