@@ -113,7 +113,7 @@ Plans:
 - [ ] 03-04-intl-formatter-helpers-PLAN.md — formatNumber/formatCurrency/formatDate/formatList/relativeFromNow
 
 **Wave 3** *(blocked on Wave 2)*
-- [ ] 03-05-validate-shape-refactor-PLAN.md — validate() devuelve details.fields flat object (path.join("."))
+- [x] 03-05-validate-shape-refactor-PLAN.md — validate() devuelve details.fields flat object (path.join("."))
 - [ ] 03-06-dbuser-locale-extension-PLAN.md — DBUser.locale field + schema enum + variant updates
 - [ ] 03-07-intl-server-queries-PLAN.md — getUserLocale/getRequestLocale/getLocale chain
 
