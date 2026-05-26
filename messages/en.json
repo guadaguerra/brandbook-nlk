@@ -1,1 +1,47 @@
-{}
+{
+	"auth": {
+		"email": {
+			"required": "Email is required"
+		},
+		"password": {
+			"required": "Password is required"
+		},
+		"token": {
+			"required": "Token is required"
+		},
+		"name": {
+			"required": "Name is required"
+		},
+		"unauthorized": "Unauthorized",
+		"wrong_credentials": "Wrong credentials",
+		"user_exists": "User already exists",
+		"invalid_credentials": "Invalid credentials",
+		"email_not_verified": "Email not verified",
+		"user_already_exists": "An account with this email already exists",
+		"invalid_reset_token": "Invalid reset token",
+		"expired_reset_token": "Reset token expired",
+		"weak_password": "Password is too weak",
+		"token_invalid": "Token is invalid",
+		"rate_limited": "Too many requests, try again later",
+		"email_taken": "Email is already in use"
+	},
+	"db": {
+		"uri": {
+			"required": "Database connection is not configured"
+		}
+	},
+	"errors": {
+		"internal": "Something went wrong, please try again",
+		"locale_invalid": "Invalid locale"
+	},
+	"ui": {
+		"button": {
+			"loading": "Loading..."
+		}
+	},
+	"settings": {
+		"language": {
+			"title": "Language"
+		}
+	}
+}
