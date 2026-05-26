@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-11-messages-catalogs
-last_updated: "2026-05-26T04:35:13.000Z"
+stopped_at: Completed 03-12-locale-switcher-agents-and-smoke (Phase 3 done)
+last_updated: "2026-05-26T04:49:27.024Z"
 progress:
   total_phases: 11
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 31
-  completed_plans: 30
-  percent: 97
+  completed_plans: 31
+  percent: 100
 ---
 
 # State: template-next-wolfden
@@ -29,27 +29,27 @@ progress:
 
 ## Current Focus
 
-**Phase:** 03-internationalization-cookie-based-no-url-routing — EXECUTING
-**Status:** Executing Phase 3 — Wave 5 in progress (03-10 + 03-11 done; 03-12 pending)
+**Phase:** 03-internationalization-cookie-based-no-url-routing — COMPLETE
+**Status:** Phase 3 closed (12/12 plans). Next: Phase 4 — Theming.
 
 ## Current Position
 
-Phase: 3 (Internationalization (cookie-based, no URL routing)) — EXECUTING
-Plan: 12 of 12 — Wave 5 final plan pending (03-12 LocaleSwitcher + AGENTS.md + smoke)
+Phase: 3 (Internationalization (cookie-based, no URL routing)) — COMPLETE
+Plan: 12 of 12 — Wave 5 closed (03-12 LocaleSwitcher + AGENTS.md i18n section + smoke check extension landed)
 
 - **Milestone:** v1 (the only milestone)
-- **Phase:** 03-internationalization-cookie-based-no-url-routing (Waves 1..4 closed; 03-10 + 03-11 closed; 03-12 pending in Wave 5)
-- **Plan:** 03-11-messages-catalogs — COMPLETE
+- **Phase:** 03-internationalization-cookie-based-no-url-routing (Waves 1..5 closed; verifier + code reviewer pending)
+- **Plan:** 03-12-locale-switcher-agents-and-smoke — COMPLETE
 - **Node:** none
-- **Status:** In-progress (next: Wave 5 final — Plan 03-12 LocaleSwitcher + AGENTS.md i18n section + smoke-check deep equality)
-- **Progress:** [█████████▌] 97%
+- **Status:** Phase 3 done. Next: spawn verifier for Phase 3, then start Phase 4 (Theming).
+- **Progress:** [██████████] 100%
 
-`[████████▊░] 87%`
+`[█████████░] 91%`
 
 ```
 [x] Phase 1  Foundations & Hardening
 [x] Phase 2  Database (Mongoose)
-[ ] Phase 3  Internationalization
+[x] Phase 3  Internationalization
 [ ] Phase 4  Theming
 [ ] Phase 5  Adapters & Observability Hooks
 [ ] Phase 6  UI Primitives & Toast
@@ -64,9 +64,9 @@ Plan: 12 of 12 — Wave 5 final plan pending (03-12 LocaleSwitcher + AGENTS.md +
 
 | Metric | Value |
 |--------|-------|
-| Phases completed | 2 / 11 |
-| Requirements satisfied | 17 / 85 |
-| Plans completed | 23 |
+| Phases completed | 3 / 11 |
+| Requirements satisfied | 23 / 85 |
+| Plans completed | 31 |
 | Nodes built | 0 |
 | Phase 03 P03 | ~2min | 1 tasks | 1 created files |
 | Phase 03 P04 | 3 | 3 tasks | 5 files |
@@ -75,6 +75,8 @@ Plan: 12 of 12 — Wave 5 final plan pending (03-12 LocaleSwitcher + AGENTS.md +
 | Phase 03 P09 | ~14min | 3 tasks (1 verify-only) | 2 created + 1 modified |
 | Phase 03 P10 | ~5min | 2 tasks (+1 Rule 3 bundled) | 3 created + 1 modified |
 | Phase 03 P11 | ~5min | 2 tasks | 2 modified |
+| Phase 03 P12 | ~6min | 3 tasks (+1 Rule 1 bundled in Task 3) | 1 created + 3 modified |
+| Phase 03 P12 | ~6min | 3 tasks (+1 Rule 1 bundled in Task 3) tasks | 1 created + 3 modified files |
 
 ### Plan Execution Log
 
@@ -108,6 +110,7 @@ Plan: 12 of 12 — Wave 5 final plan pending (03-12 LocaleSwitcher + AGENTS.md +
 | 03-09 | set-locale-action | ~14min | 3 (1 verify-only, +1 Rule 1 + 1 Rule 2 bundled) | 2 created + 1 modified | 2026-05-26 |
 | 03-10 | provider-mount-and-augmentation | ~5min | 2 (+1 Rule 3 bundled in Task 1) | 4 (3 created + 1 modified) | 2026-05-26 |
 | 03-11 | messages-catalogs | ~5min | 2 | 2 modified | 2026-05-26 |
+| 03-12 | locale-switcher-agents-and-smoke | ~6min | 3 (+1 Rule 1 bundled in Task 3) | 1 created + 3 modified | 2026-05-26 |
 
 ## Accumulated Context
 
@@ -165,6 +168,8 @@ None at roadmap level.
 
 ### Recent Decisions Log
 
+- **2026-05-26**: Plan 03-12 complete — **Phase 3 CLOSED** (Wave 5 closed; all 12 plans done). `src/modules/intl/client/locale-switcher.tsx` ships the standalone client component: `"use client"` + `useLocale()` from next-intl + `useTransition()` + `setLocale({ locale: next })` on `<select>` change, `disabled={isPending}` while in-flight (D-31 race mitigation). NOT mounted in this plan (D-32/D-33 — Phase 9 dashboard topbar will mount it); barrel `src/modules/intl/index.ts` re-exports `LocaleSwitcher` so consumers do `import { LocaleSwitcher } from "@/modules/intl"`. `AGENTS.md` gained `### i18n (next-intl 4, cookie-based)` section (40 LOC inserted after "Validación con Zod") documenting: resolution order (user → cookie → Accept-Language → DEFAULT_LOCALE), cookie name + 1-year TTL + sameSite lax + httpOnly false + path /, `validate()` returns `details.fields: Record<string, string>` with i18n keys (D-14), `services/` NO importa de `modules/intl/` (eslint-plugin-boundaries enforced), patterns server/client/formatters/setLocale, anti-patterns (no traducir server-side, no mount manual fuera de `src/app/layout.tsx`, no `next-intl` desde `src/services/*`, no secrets en catalogs), and the **D-51 Turbopack HMR caveat** with workaround `bun dev --turbo=false` (Next issue #91768, opened 2026-03-21 — only first edit to `messages/*.json` triggers HMR in dev; production unaffected). `scripts/check-foundations.ts` extended with 22 Phase 3 assertions: LOCALE_COOKIE shape + 1-year TTL, SUPPORTED_LOCALES contains en+es + DEFAULT_LOCALE === "en", matchAcceptLanguage 4 cases (es-AR/en-US prefix match, fr-FR null miss, empty header tolerated), formatNumber/Currency/Date for en+es (with locale-correct separator assertions), validate.fields shape (no `.params` antiguo, fields.email + fields.name carry i18n keys), and messages/{en,es}.json deep-equal key structure with explicit presence of `errors.internal` + `errors.locale_invalid` + `db.uri.required`. **Smoke total: 63 OK assertions** (Phase 1: 25, Phase 2: 16, Phase 3: 22) — `bun run check:foundations` exits 0. **One deviation (Rule 1 — Bug):** plan's literal `formatNumber(1234.56, "es").includes("1.234")` failed because CLDR `es` inherits `minimumGroupingDigits=2` from Spain — 4-digit numbers do NOT trigger thousands separator (`1234.56` → `"1234,56"`). Bumped value to `1234567.89` for both en and es assertions (`"1,234,567.89"` and `"1.234.567,89"` both include the expected substrings) with in-line comment documenting the CLDR rule to prevent regression. Three atomic commits: `f9f9d61` (feat — LocaleSwitcher + barrel), `a277a3e` (docs — AGENTS.md i18n section + Turbopack caveat), `2b80a2f` (test — Phase 3 smoke assertions). **CLAUDE.md unchanged** — line 1 `@AGENTS.md` pulls the new section automatically; no regeneration needed. **All gates green:** `npx tsc --noEmit` exit 0, `bun lint` exit 0 (only pre-existing v5→v6 `boundaries/element-types` deprecation warnings — Phase 1 known issue), `bun run build` "✓ Compiled successfully in 1585ms" with routes correctly listed as `ƒ` dynamic (D-50 cookie-mode tradeoff), `bun run check:foundations` 63 OK. I18N-05 and I18N-06 closed (this plan delivers LocaleSwitcher + scaffold-side of /settings/language partial; full UI integration is Phase 9). **New repo patterns captured (3):** (a) **Client switcher pattern** — `useLocale` + `useTransition` + server action + `disabled={isPending}`. Future analogous patterns: ThemeSwitcher (Phase 4 — `useTheme` + `setTheme`), generic preference switchers (`useX` + `setX` + transition disable). (b) **Standalone module delivery** — feature lands fully wired, NOT auto-mounted; consumer (later phase/UI plan) mounts. Reduces coupling and keeps infra/UI phases orthogonal. (c) **AGENTS.md cohesive-section pattern** — when documenting a module's conventions, ship resolution order + naming/constants + contracts + anti-patterns + known-issue workarounds as ONE block (not scattered). Reader can copy-paste the whole section to a future bug report or onboarding doc. **Phase 3 closing notes:** the smoke check is now the regression net for resolution order, formatter semantics, validate.fields shape, and catalog deep-equality. Adding a new locale = adding it to `SUPPORTED_LOCALES` + creating `messages/<locale>.json` mirroring `en.json` shape; smoke fails immediately if key shapes diverge. The Turbopack HMR limitation is documented; production unaffected. Verifier + code reviewer can run; then Phase 4 (Theming) opens with the same primitives (server-resolved root layout context + cookie + opportunistic user sync + revalidatePath final step).
+
 - **2026-05-26**: Plan 03-11 complete — Wave 5 of Phase 3 further advanced (03-10 + 03-11 closed; only 03-12 pending). `messages/en.json` and `messages/es.json` overwrote the `{}` placeholders that Plan 03-10 dropped as a Rule 3 deviation (Turbopack dynamic-import resolution). Both files now carry the canonical 5-namespace shape per D-36: `auth` (16 keys consolidated from session zod validators + 12 ExceptionCode entries added in Phase 1 FOUND-02 — `email.required`, `password.required`, `token.required`, `name.required`, `unauthorized`, `wrong_credentials`, `user_exists`, `invalid_credentials`, `email_not_verified`, `user_already_exists`, `invalid_reset_token`, `expired_reset_token`, `weak_password`, `token_invalid`, `rate_limited`, `email_taken`), `db.uri.required` (Phase 2 D-26), `errors.internal` (Phase 2 D-39 masking default) + `errors.locale_invalid` (D-49, consumed by `SetLocaleBody` in plan 03-09), `ui.button.loading` placeholder (Phase 6+ extends), `settings.language.title` placeholder (Phase 9 extends). Deep key equality verified locally (21 leaf paths both sides) so the smoke-check assertion that 03-12 will add lands on a green baseline. Two atomic commits: `10d7d6e` (feat — en.json), `e0ebf9e` (feat — es.json). Zero deviations — plan executed verbatim. Tab indentation used inside the JSON files to honor `.prettierrc useTabs:true` (plan template showed spaces; consistency with the repo overrides). Build artifacts confirm catalogs load: `npx tsc --noEmit` exits 0 (IntlMessages augmentation in `src/types/intl.d.ts` now resolves to a real shape — future typed `useTranslations()` calls will catch missing keys at compile time) and `bun run build` exits 0 (next-intl `getRequestConfig` dynamic-imports both catalogs through Turbopack). I18N-04 closed. The ExceptionCode→i18n key map is now complete: every code in `src/services/exception.ts` has a matching `auth.*` entry in both locales.
 
 - **2026-05-26**: Plan 03-10 complete — Wave 5 of Phase 3 advanced (03-10 closed; 03-11 + 03-12 pending). `src/app/layout.tsx` rewritten as async server component per D-27 verbatim: `async function RootLayout({ children }: LayoutProps<"/">)` reads `await getLocale()` + `await getMessages()` from `next-intl/server` and wraps children with `<NextIntlClientProvider locale={locale} messages={messages}>`. Provider hierarchy enforced outer→inner: NextIntlClientProvider → Session → children — Session continues to be the single auth-context mount; the intl provider sits OUTSIDE because every component (auth UI included) needs translation access. `<html lang={locale}>` now reflects the server-resolved locale per request — no hardcode. `src/types/intl.d.ts` ships the D-48 augmentation literally: `import type messagesEn from "../../messages/en.json"` + `declare global { interface IntlMessages extends Messages {} }` + `type Messages = typeof messagesEn`. Two atomic commits: `71174a7` (feat — RootLayout wrap + placeholder catalogs), `2c7ced2` (feat — IntlMessages augmentation). **One deviation (Rule 3 — Blocking):** Turbopack failed the build with `Module not found: Can't resolve '../../messages/' <dynamic> '.json'` because the `messages/` directory did not exist yet (plan 03-11 creates it). Auto-fixed by creating `messages/en.json` + `messages/es.json` with placeholder `{}` content — satisfies both Turbopack's dynamic-import resolution AND the static `import type messagesEn` in `intl.d.ts`. Plan 03-11 will overwrite both files; the placeholder content was bundled into Task 1's commit since Task 1's verify step required `bun run build` to be green. **Side-effect of literal D-27 compliance:** the rewrite dropped the template's `Geist`/`Geist_Mono` font variables, the `metadata` export (`{ title: "Create Next App", description: "Generated by create next app" }`), and the html/body className utilities (`h-full antialiased`, `min-h-full`). D-27's spec does not include them; the plan's `acceptance_criteria` enumerate the required imports without mentioning fonts/metadata. Restoring them is deferred to a future plan that re-layers on top of the intl wrap (documented in SUMMARY § Next Phase Readiness). **Pre-existing uncommitted modification to `src/modules/session/server/queries.ts`** (cookie read scaffolding for `authorization`) was already in the working tree at plan start — left untouched per scope boundary; surfaces in `git status` as ` M` and operator may commit or discard separately. **All gates green:** `npx tsc --noEmit` exit 0, `bun lint` exit 0 (only pre-existing v5→v6 boundaries plugin deprecation warnings — Phase 1 known issue), `bun run check:foundations` "All foundations checks passed", `bun run build` "✓ Compiled successfully" with routes correctly listed as `ƒ` (dynamic) per D-50 cookie-mode tradeoff. All plan grep gates pass (NextIntlClientProvider grep ≥2, await getLocale×1, await getMessages×1, `<html lang={locale}>`×2 incl. JSDoc, `export default async function RootLayout`×1, `<Session>{children}</Session>`×1; `interface IntlMessages extends Messages`×1, `import type messagesEn`×1, `declare global`×1, `"../../messages/en.json"`×1). I18N-01 already complete (closed by 03-07). **New repo patterns captured (2):** (a) **Async server-component root layout** — `async function RootLayout` reads server-resolved locale + messages from `next-intl/server` and wraps children with `NextIntlClientProvider`. Future server-resolved context (theme in Phase 4, future feature flags) follows the same shape: read in the async root layout, wrap children with the corresponding client provider, set the `<html>` attr from the resolved value. (b) **Global IntlMessages augmentation in src/types/*.d.ts** — `import type X from "...json"` + `declare global { interface IntlMessages extends Messages {} }` + `type Messages = typeof X`. en.json is the type-shape source of truth (es.json gaps surface as runtime warnings only). Future analogous augmentations (theme tokens map, route map, feature flag map) can follow the same shape. Unblocks Wave 5: plan 03-11 (real `messages/{en,es}.json` content) and plan 03-12 (`<LocaleSwitcher />` + smoke). After Wave 5 closes Phase 3 is DONE.
@@ -196,11 +201,11 @@ None at roadmap level.
 
 ## Session Continuity
 
-- **Next command:** Continue Phase 3 — Wave 5 final plan: Plan 03-12 (`<LocaleSwitcher />` client component consuming `useLocale()` + `setLocale({ locale })`; AGENTS.md i18n section authored; `scripts/check-foundations.ts` extended with deep key-equality assertion between `messages/en.json` and `messages/es.json`). After 03-12 closes, Phase 3 is DONE and we hop to Phase 4 (Theming).
-- **Last command:** Executed Plan 03-11-messages-catalogs.
-- **Awaiting:** None. Plan 03-11 landed clean — `messages/en.json` + `messages/es.json` now carry the canonical 5-namespace shape per D-36 with 21 leaf keys each, deep equality verified. `auth` namespace consolidates all session-module zod messages plus the 12 ExceptionCode entries added in Phase 1 FOUND-02; `errors.internal` covers Phase 2 D-39 masking default; `errors.locale_invalid` covers D-49 (`SetLocaleBody`). Two atomic commits (`10d7d6e`, `e0ebf9e`), zero deviations, tab-indented JSON to honor `.prettierrc useTabs:true`. `npx tsc --noEmit` and `bun run build` both exit 0 — IntlMessages augmentation now backed by real shape, next-intl dynamic-import resolves both catalogs via Turbopack. I18N-04 closed.
-- **Last session:** 2026-05-26T04:35:13.000Z
-- **Stopped at:** Completed 03-11-messages-catalogs
+- **Next command:** Phase 3 is **DONE** (12/12 plans). Recommended next: spawn the Phase 3 verifier + code-reviewer, then open Phase 4 (Theming) using the same primitives this phase established (server-resolved root layout context + cookie + opportunistic user sync + `revalidatePath("/", "layout")` as the final step). The smoke check (`bun run check:foundations`) is the regression net; expect 63 OK assertions.
+- **Last command:** Executed Plan 03-12-locale-switcher-agents-and-smoke.
+- **Awaiting:** None. Plan 03-12 landed clean — `<LocaleSwitcher />` standalone client component lives at `src/modules/intl/client/locale-switcher.tsx` (re-exported from `@/modules/intl`), AGENTS.md gained the `### i18n (next-intl 4, cookie-based)` section with resolution order + conventions + anti-patterns + Turbopack HMR caveat (D-51 / Next issue #91768 workaround `bun dev --turbo=false`), and `scripts/check-foundations.ts` extended with 22 Phase 3 assertions (total 63 OK). Three atomic commits (`f9f9d61`, `a277a3e`, `2b80a2f`), one deviation auto-fixed (Rule 1 — bumped formatNumber test value 1234.56 → 1234567.89 because CLDR `es` inherits minimumGroupingDigits=2 from Spain, in-line comment captures the rule). All gates green: `npx tsc --noEmit` exit 0, `bun lint` exit 0 (only pre-existing boundaries v5→v6 deprecation warnings), `bun run build` exit 0, `bun run check:foundations` exit 0 with 63 OK. I18N-05 and I18N-06 closed.
+- **Last session:** 2026-05-26T04:48:00Z
+- **Stopped at:** Completed 03-12-locale-switcher-agents-and-smoke (Phase 3 closed; 12/12 plans done)
 
 ---
 

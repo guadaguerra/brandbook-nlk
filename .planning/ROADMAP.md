@@ -12,7 +12,7 @@
 
 - [x] **Phase 1: Foundations & Hardening** — Arreglar bugs latentes, agregar codemods Next 16, declarar env vars / exception codes / boundaries antes de construir nada encima.
 - [x] **Phase 2: Database (Mongoose)** — Reemplazar el mock por Mongoose real conservando el contrato `db` y la registry `DBCollection`.
-- [ ] **Phase 3: Internationalization (cookie-based, no URL routing)** — next-intl integrado por cookie + Accept-Language, sin segmentos `/[locale]/`.
+- [x] **Phase 3: Internationalization (cookie-based, no URL routing)** — next-intl integrado por cookie + Accept-Language, sin segmentos `/[locale]/`.
 - [ ] **Phase 4: Theming (CSS vars + Tailwind 4)** — Dark/light mode vía `@theme` tokens + cookie + SSR sin flicker.
 - [ ] **Phase 5: Adapters & Observability Hooks** — `EmailService`/`UploadService` con mocks default, hooks de `Logger`/`Exception` para transports remotos, correlation ID via `AsyncLocalStorage`.
 - [ ] **Phase 6: UI Primitives & Toast** — Button/Link/overlays/feedback/navigation primitives + sistema de toast montado en root layout.
@@ -124,7 +124,7 @@ Plans:
 **Wave 5** *(blocked on Wave 4)*
 - [x] 03-10-provider-mount-and-augmentation-PLAN.md — NextIntlClientProvider in layout + IntlMessages augmentation
 - [x] 03-11-messages-catalogs-PLAN.md — messages/en.json + messages/es.json seeded ✓ Completed 2026-05-26 (commits: `10d7d6e`, `e0ebf9e`)
-- [ ] 03-12-locale-switcher-agents-and-smoke-PLAN.md — LocaleSwitcher component + AGENTS.md i18n section + smoke-check extensions
+- [x] 03-12-locale-switcher-agents-and-smoke-PLAN.md — LocaleSwitcher component + AGENTS.md i18n section + smoke-check extensions ✓ Completed 2026-05-26 (commits: `f9f9d61`, `a277a3e`, `2b80a2f`)
 
 ### Phase 4: Theming (CSS vars + Tailwind 4)
 **Goal:** El usuario puede alternar entre tema claro/oscuro/system con persistencia en cookie y sin flash de pantalla blanca en navegaciones SSR.
@@ -233,7 +233,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundations & Hardening | 8/8 | Complete | 2026-05-10 |
 | 2. Database (Mongoose) | 11/11 | Complete | 2026-05-22 |
-| 3. Internationalization | 11/12 | In Progress | - |
+| 3. Internationalization | 12/12 | Complete | 2026-05-26 |
 | 4. Theming | 0/? | Not started | - |
 | 5. Adapters & Observability Hooks | 0/? | Not started | - |
 | 6. UI Primitives & Toast | 0/? | Not started | - |

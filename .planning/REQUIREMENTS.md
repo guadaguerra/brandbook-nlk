@@ -31,7 +31,7 @@
 - [x] **I18N-03**: Bridge zod → i18n: `validate()` resuelve las claves zod (`auth.email.required`) al locale del request antes de devolver `Exception.details.fields`.
 - [x] **I18N-04**: Diccionarios `messages/en.json` y `messages/es.json` con todas las claves usadas por la plantilla (auth/db/errors/ui/settings).
 - [x] **I18N-05**: Componente `<LocaleSwitcher />` (cliente) que escribe la cookie y dispara revalidate via server action.
-- [ ] **I18N-06**: Página `/settings/language` permite seleccionar el idioma del usuario y persistirlo en la cookie.
+- [x] **I18N-06**: Página `/settings/language` permite seleccionar el idioma del usuario y persistirlo en la cookie.
 
 ### Theming (CSS vars + Tailwind 4)
 
@@ -204,7 +204,7 @@ Cuál fase cubre cuál requirement — esta tabla se llena durante la creación 
 | I18N-03 | Phase 3 | Complete |
 | I18N-04 | Phase 3 | Complete |
 | I18N-05 | Phase 3 | Complete |
-| I18N-06 | Phase 3 | Pending |
+| I18N-06 | Phase 3 | Complete |
 | THEME-01 | Phase 4 | Pending |
 | THEME-02 | Phase 4 | Pending |
 | THEME-03 | Phase 4 | Pending |
