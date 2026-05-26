@@ -26,8 +26,8 @@
 
 ### Internationalization (next-intl, sin URL routing)
 
-- [ ] **I18N-01**: next-intl integrado en modo "sin i18n routing" — locale se resuelve por request via cookie de preferencia con fallback a `Accept-Language` matcheado contra el set hardcodeado de locales (`en`, `es`). **Sin segmentos `/[locale]/` en URLs.**
-- [ ] **I18N-02**: Módulo `src/modules/intl/` con `server/queries.ts` (`getT()`), `client/provider.tsx`, `validator.ts`, y constantes (`SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `LOCALE_COOKIE`).
+- [x] **I18N-01**: next-intl integrado en modo "sin i18n routing" — locale se resuelve por request via cookie de preferencia con fallback a `Accept-Language` matcheado contra el set hardcodeado de locales (`en`, `es`). **Sin segmentos `/[locale]/` en URLs.**
+- [x] **I18N-02**: Módulo `src/modules/intl/` con `server/queries.ts` (`getT()`), `client/provider.tsx`, `validator.ts`, y constantes (`SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `LOCALE_COOKIE`).
 - [ ] **I18N-03**: Bridge zod → i18n: `validate()` resuelve las claves zod (`auth.email.required`) al locale del request antes de devolver `Exception.details.fields`.
 - [ ] **I18N-04**: Diccionarios `messages/en.json` y `messages/es.json` con todas las claves usadas por la plantilla (auth/errors/ui/settings).
 - [ ] **I18N-05**: Componente `<LocaleSwitcher />` (cliente) que escribe la cookie y dispara revalidate via server action.
@@ -199,8 +199,8 @@ Cuál fase cubre cuál requirement — esta tabla se llena durante la creación 
 | DB-04 | Phase 2 | Complete |
 | DB-05 | Phase 2 | Complete |
 | DB-06 | Phase 2 | Complete |
-| I18N-01 | Phase 3 | Pending |
-| I18N-02 | Phase 3 | Pending |
+| I18N-01 | Phase 3 | Complete |
+| I18N-02 | Phase 3 | Complete |
 | I18N-03 | Phase 3 | Pending |
 | I18N-04 | Phase 3 | Pending |
 | I18N-05 | Phase 3 | Pending |

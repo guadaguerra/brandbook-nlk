@@ -101,7 +101,30 @@ Plans:
   3. El componente `<LocaleSwitcher />` actualiza la cookie y dispara revalidate; el siguiente render usa el locale nuevo sin reload manual.
   4. `/settings/language` permite elegir entre los locales soportados (`en`, `es`) y la preferencia persiste entre sesiones (cookie).
   5. Los catálogos `messages/en.json` y `messages/es.json` contienen todas las claves que la plantilla referencia (auth/errors/ui/settings); buscar una clave usada en código devuelve match en ambos catálogos.
-**Plans**: TBD
+**Plans:** 12 plans (5 waves)
+Plans:
+
+**Wave 1**
+- [x] 03-01-install-deps-and-scaffold-PLAN.md — next-intl@^4.11.1 install + LOCALE_COOKIE/LOCALE_COOKIE_MAX_AGE constants + src/modules/intl/ barrel scaffold (Wave 1, I18N-01/02) ✓ Completed 2026-05-25 (commits: `28c7950`, `349089e`, `4179da2`)
+
+**Wave 2** *(blocked on Wave 1)*
+- [ ] 03-02-intl-constants-and-types-PLAN.md — SUPPORTED_LOCALES + DEFAULT_LOCALE + SupportedLocale type
+- [ ] 03-03-accept-language-matcher-PLAN.md — matchAcceptLanguage helper (hand-rolled, RFC 4647 § 3.4)
+- [ ] 03-04-intl-formatter-helpers-PLAN.md — formatNumber/formatCurrency/formatDate/formatList/relativeFromNow
+
+**Wave 3** *(blocked on Wave 2)*
+- [ ] 03-05-validate-shape-refactor-PLAN.md — validate() devuelve details.fields flat object (path.join("."))
+- [ ] 03-06-dbuser-locale-extension-PLAN.md — DBUser.locale field + schema enum + variant updates
+- [ ] 03-07-intl-server-queries-PLAN.md — getUserLocale/getRequestLocale/getLocale chain
+
+**Wave 4** *(blocked on Wave 3)*
+- [ ] 03-08-next-intl-plugin-wire-PLAN.md — next.config.ts wrapper + src/i18n/request.ts
+- [ ] 03-09-set-locale-action-PLAN.md — setLocale server action + validator + revalidatePath
+
+**Wave 5** *(blocked on Wave 4)*
+- [ ] 03-10-provider-mount-and-augmentation-PLAN.md — NextIntlClientProvider in layout + IntlMessages augmentation
+- [ ] 03-11-messages-catalogs-PLAN.md — messages/en.json + messages/es.json seeded
+- [ ] 03-12-locale-switcher-agents-and-smoke-PLAN.md — LocaleSwitcher component + AGENTS.md i18n section + smoke-check extensions
 
 ### Phase 4: Theming (CSS vars + Tailwind 4)
 **Goal:** El usuario puede alternar entre tema claro/oscuro/system con persistencia en cookie y sin flash de pantalla blanca en navegaciones SSR.

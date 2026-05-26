@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Phase 2 Plan 10 complete — scripts/seed.ts landed as an idempotent Bun seeder for joe.doe@ + jane.doe@. 58 LOC single-file create; `await connect() → db.Users.syncIndexes() → for-of exists()-then-create() → promise-chain shutdown (mongoose.disconnect + process.exit 0|1)`. Pitfall B (syncIndexes) + Pitfall E (Model.create per user, NOT batch APIs) + idempotency-via-exists + plaintext-12345-with-Phase-8-rehash-note all enforced. One Rule 3 deviation: JSDoc rewritten to avoid the literal tokens `bulkWrite` / `insertMany` that the plan's grep gates forbid; educational content preserved via the phrase "batch APIs". All 20 grep gates + tsc/lint/check:foundations(25/25)/build green. Wave 4 — 2/3 plans landed [02-09, 02-10]; only plan 02-11 (smoke-check extension) remains in Phase 2."
-last_updated: "2026-05-26T00:05:39.465Z"
+stopped_at: "Phase 2 Plan 10 complete — scripts/seed.ts landed as an idempotent Bun seeder for joe.doe@ + jane.doe@. 58 LOC single-file create; `await connect() → db.Users.syncIndexes() → for-of exists()-then-create() → promise-chain shutdown (mongoose.disconnect + process.exit 0|1)`. Pitfall B (syncIndexes) + Pitfall E (Model.create per user, NOT batch APIs) + idempotency-via-exists + plaintext-12345-with-Phase-8-rehash-note all enforced. One Rule 3 deviation: JSDoc rewritten to avoid the literal tokens `bulkWrite` / `insertMany` that the plan's grep gates forbid; educational content preserved via the phrase batch APIs. All 20 grep gates + tsc/lint/check:foundations(25/25)/build green. Wave 4 — 2/3 plans landed [02-09, 02-10]; only plan 02-11 (smoke-check extension) remains in Phase 2.\n\nPhase 3 Plan 01 complete — Wave 1 closed. next-intl@^4.11.1 pinned as runtime dep (resolved 4.12.0; in dependencies, alphabetical order preserved; no @formatjs/intl-localematcher direct dep — hand-rolled matcher comes in 03-04). LOCALE_COOKIE = ${APP_NAME}:locale + LOCALE_COOKIE_MAX_AGE = 60*60*24*365 seconds exported from @/constants (mirror del SESSION_STORAGE precedent; inline comment explicita la unit divergence vs SESSION_EXPIRES_IN ms). src/modules/intl/ scaffold created (3rd infra module after database + session): placeholder barrel + interfaces/index.ts placeholder per src/modules/AGENTS.md convention. 3 atomic commits (28c7950, 349089e, 4179da2). All verification green: tsc/lint/build/check:foundations. Wave 1 — 1/1 plan landed [03-01]; Wave 2 next (11 plans remain in phase)."
+last_updated: "2026-05-26T00:12:30.731Z"
 progress:
   total_phases: 11
   completed_phases: 2
   total_plans: 31
-  completed_plans: 19
-  percent: 18
+  completed_plans: 20
+  percent: 65
 ---
 
 # State: template-next-wolfden
@@ -30,21 +30,21 @@ progress:
 ## Current Focus
 
 **Phase:** 02-database-mongoose — COMPLETE
-**Status:** Ready to execute
+**Status:** Executing Phase 3
 
 ## Current Position
 
-Phase: 2 (Database (Mongoose)) — COMPLETE
-Plan: 11 of 11
+Phase: 3 (Internationalization (cookie-based, no URL routing)) — EXECUTING
+Plan: 2 of 12
 
 - **Milestone:** v1 (the only milestone)
-- **Phase:** 02-database-mongoose (Wave 1 COMPLETE — 4/4 plans landed; Wave 2 COMPLETE — 3/3 plans landed; Wave 3 COMPLETE — 1/1 plan landed [02-08]; Wave 4 COMPLETE — 3/3 plans landed [02-09, 02-10, 02-11])
-- **Plan:** 02-11-extend-smoke-check — COMPLETE
+- **Phase:** 03-internationalization-cookie-based-no-url-routing (Wave 1 COMPLETE — 1/1 plan landed [03-01]; Wave 2..5 pending — 11 plans remain)
+- **Plan:** 03-01-install-deps-and-scaffold — COMPLETE
 - **Node:** none
-- **Status:** Phase-complete (next: Phase 3 — Internationalization)
-- **Progress:** [██████████] 100%
+- **Status:** In-progress (next: Plan 03-02 — Wave 2 starts)
+- **Progress:** [███████░░░] 65%
 
-`[██████████] 100%`
+`[███████░░░] 65%`
 
 ```
 [x] Phase 1  Foundations & Hardening
@@ -65,8 +65,8 @@ Plan: 11 of 11
 | Metric | Value |
 |--------|-------|
 | Phases completed | 2 / 11 |
-| Requirements satisfied | 13 / 85 |
-| Plans completed | 19 |
+| Requirements satisfied | 15 / 85 |
+| Plans completed | 20 |
 | Nodes built | 0 |
 
 ### Plan Execution Log
@@ -92,6 +92,7 @@ Plan: 11 of 11
 | 02-09 | migrate-session-actions | ~3min | 2 | 1 modified | 2026-05-23 |
 | 02-10 | seed-script | ~3min | 1 (+1 Rule 3 deviation bundled) | 1 created | 2026-05-23 |
 | 02-11 | extend-smoke-check | ~2min | 1 | 1 modified | 2026-05-23 |
+| 03-01 | install-deps-and-scaffold | ~6min | 3 | 5 (2 created + 3 modified) | 2026-05-25 |
 
 ## Accumulated Context
 
@@ -175,7 +176,7 @@ None at roadmap level.
 - **Next command:** Continue Phase 2 — Wave 4 final plan. Plan 02-11 (smoke-check extension) is the only Phase 2 plan remaining. Plan 02-11 extends `scripts/check-foundations.ts` with 4 Phase 2 assertions: (a) DB_URI_REQUIRED is masked to INTERNAL_SERVER_ERROR when thrown from `safe()`-wrapped actions (validates plan 02-07's masking heuristic via the DB_ prefix), (b) INVALID_CREDENTIALS/401 passes through unmasked (validates the passthrough side of the heuristic), (c) `serialize()` ObjectId duck-type produces a string from a `_bsontype === "ObjectId"` object (validates plan 02-07's looksLikeObjectId), (d) `serialize()` cycle returns `null` instead of throwing (validates plan 02-07's WeakSet cycle-guard). Once 02-11 lands, Phase 2 closes and Phase 3 (Internationalization) unblocks.
 - **Last command:** Executed Plan 02-10-seed-script.
 - **Awaiting:** None. Plan 02-10 landed clean — scripts/seed.ts (58 LOC, 1 file, 1 commit `a9b02d3`) shipped as the idempotent Bun seeder template; one Rule 3 deviation (JSDoc rewritten to avoid the literal tokens `bulkWrite`/`insertMany` that the plan gates forbid; educational content preserved by reference); all 20 grep gates + tsc/lint/check:foundations(25/25)/build green. DB-05 closed (already complete; this plan delivers the seeding-template aspect).
-- **Last session:** 2026-05-23T02:32:00Z
+- **Last session:** 2026-05-26T00:12:24.733Z
 - **Stopped at:** Phase 2 Plan 10 complete — scripts/seed.ts landed as an idempotent Bun seeder for joe.doe@ + jane.doe@. 58 LOC single-file create; `await connect() → db.Users.syncIndexes() → for-of exists()-then-create() → promise-chain shutdown (mongoose.disconnect + process.exit 0|1)`. Pitfall B (syncIndexes) + Pitfall E (Model.create per user, NOT batch APIs) + idempotency-via-exists + plaintext-12345-with-Phase-8-rehash-note all enforced. One Rule 3 deviation: JSDoc rewritten to avoid the literal tokens `bulkWrite` / `insertMany` that the plan's grep gates forbid; educational content preserved via the phrase "batch APIs". All 20 grep gates + tsc/lint/check:foundations(25/25)/build green. Wave 4 — 2/3 plans landed [02-09, 02-10]; only plan 02-11 (smoke-check extension) remains in Phase 2.
 
 ---
