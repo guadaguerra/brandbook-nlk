@@ -3,7 +3,9 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from "@/constants";
+import { NODE_ENV } from "@/constants/environments";
 import { db } from "@/modules/database";
+import { connect } from "@/modules/database/connect";
 import { authorization } from "@/modules/session/server/queries";
 import { Exception } from "@/services/exception";
 import { Logger } from "@/services/logger";
@@ -22,6 +24,9 @@ export const setLocale = safe(async (body: SetLocaleBody) => {
 		cookieStore.set(LOCALE_COOKIE, data.locale, {
 			maxAge: LOCALE_COOKIE_MAX_AGE,
 			httpOnly: false,
+			// WR-04 fix: Next 16 NO setea Secure auto basado en NODE_ENV. En prod
+			// HTTPS-only forzamos secure; en dev sobre localhost HTTP queda false.
+			secure: NODE_ENV === "production",
 			sameSite: "lax",
 			path: "/",
 		});
@@ -31,6 +36,10 @@ export const setLocale = safe(async (body: SetLocaleBody) => {
 		// poblará real). El branch NO entra en Phase 3 (authorization() mock devuelve null).
 		const [authError, auth] = await authorization();
 		if (!authError && auth) {
+			// CR-02 fix: connect() antes de tocar `db` — invariant Phase 2 "connect-before-DB".
+			// Dormant en Phase 3 (auth null), pero Phase 8 active este branch y la falta de
+			// connect explotaba en runtime sin warning previo.
+			await connect();
 			await db.Users.findOneAndUpdate({ uid: auth.userId }, { locale: data.locale });
 		}
 
