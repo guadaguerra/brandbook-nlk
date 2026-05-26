@@ -108,7 +108,7 @@ Plans:
 - [x] 03-01-install-deps-and-scaffold-PLAN.md — next-intl@^4.11.1 install + LOCALE_COOKIE/LOCALE_COOKIE_MAX_AGE constants + src/modules/intl/ barrel scaffold (Wave 1, I18N-01/02) ✓ Completed 2026-05-25 (commits: `28c7950`, `349089e`, `4179da2`)
 
 **Wave 2** *(blocked on Wave 1)*
-- [ ] 03-02-intl-constants-and-types-PLAN.md — SUPPORTED_LOCALES + DEFAULT_LOCALE + SupportedLocale type
+- [x] 03-02-intl-constants-and-types-PLAN.md — SUPPORTED_LOCALES + DEFAULT_LOCALE + SupportedLocale type
 - [ ] 03-03-accept-language-matcher-PLAN.md — matchAcceptLanguage helper (hand-rolled, RFC 4647 § 3.4)
 - [ ] 03-04-intl-formatter-helpers-PLAN.md — formatNumber/formatCurrency/formatDate/formatList/relativeFromNow
 
