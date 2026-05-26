@@ -182,6 +182,46 @@ No hay store global. Cada módulo crea su store con `createStore` + Context Prov
     ```
 - Mensajes = claves i18n (`"auth.email.required"`), nunca strings finales.
 
+### i18n (next-intl 4, cookie-based)
+
+El módulo `src/modules/intl/` es infra (mirror de `database/` y `session/`). Provee resolución de locale, traducción client-side y formatters locale-aware.
+
+**Resolution order** (priority alto→bajo):
+1. `getUserLocale()` — preferencia stored en `user.locale` (session activa)
+2. Cookie `${APP_NAME}:locale` — preferencia persistida del browser
+3. `Accept-Language` header — matcher hand-rolled (`matchAcceptLanguage`)
+4. `DEFAULT_LOCALE` (`"en"`)
+
+**Cookie:** `${APP_NAME}:locale`, TTL 1 año, sameSite lax, httpOnly false, path /. Constants en `@/constants` (`LOCALE_COOKIE`, `LOCALE_COOKIE_MAX_AGE`).
+
+**Locales soportados:** `en`, `es` (constants en `src/modules/intl/constants/locales.ts`). Sumar uno requiere agregar a `SUPPORTED_LOCALES` + crear `messages/<locale>.json` con la misma shape que `en.json`.
+
+**Convenciones de traducción:**
+
+- **Zod messages = i18n keys** (`"auth.email.required"`, `"errors.internal"`). NUNCA strings finales al usuario.
+- **`validate()` devuelve `details.fields: Record<string, string>`** con dot-path keys (`"email"`, `"user.address.street"`) y values = i18n keys. El frontend resuelve con `useTranslations()`.
+- **NO traducir server-side** antes de devolver al cliente. Las keys quedan crudas; el client renderea con i18n.
+- **`services/` NO importa de `modules/intl/`** — eslint-plugin-boundaries lo bloquea. Si necesitás traducir en services, devolvé la key cruda y deja que el caller traduzca.
+
+**Patterns:**
+
+- Server components / actions: `import { getLocale, getTranslations } from "next-intl/server"; const t = await getTranslations("auth")`
+- Client components: `import { useLocale, useTranslations } from "next-intl"; const t = useTranslations("auth")`
+- Formatters: `import { formatCurrency, formatDate, relativeFromNow } from "@/modules/intl"; formatCurrency(value, "USD", locale)`
+- Change locale: `import { setLocale } from "@/modules/intl"` (server action — invalida cache via `revalidatePath("/", "layout")`)
+
+**Anti-patterns:**
+
+- ❌ Traducir server-side en validate(): rompe boundary, complica testing
+- ❌ Hardcodear strings UI en componentes: usá `t("namespace.key")`
+- ❌ Mount manual de `<NextIntlClientProvider>` fuera de `src/app/layout.tsx`
+- ❌ Importar `next-intl` desde `src/services/*`
+- ❌ Catalogos con secrets/PII/internal codes (`messages/*.json` es public)
+
+**Turbopack HMR caveat (D-51):** next.js issue #91768 (abierta 2026-03-21) hace que solo la primera edición a `messages/*.json` triggee HMR en dev mode. Workaround: `bun dev --turbo=false` (o `next dev --webpack`) para hot-reload completo de catalogos. Production build no afectado. Cuando Next 16 / next-intl resuelvan el issue, removerse el workaround.
+
+**Type-safety:** `src/types/intl.d.ts` augmenta `IntlMessages` con `typeof messagesEn`. `useTranslations("auth.email").t("required")` autocompleta + valida en compile time.
+
 ### Errores
 
 - Lanzá siempre `Exception`, nunca `Error` crudo.
