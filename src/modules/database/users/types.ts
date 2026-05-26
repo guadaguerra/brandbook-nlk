@@ -1,3 +1,4 @@
+import type { SupportedLocale } from "@/modules/intl/constants/locales";
 import type { DBCommonEnable, DBCommonID, DBCommonMetadata } from "../types/common";
 
 export type DBUser = DBCommonID &
@@ -11,6 +12,8 @@ export type DBUser = DBCommonID &
 		password: string;
 		/** URL de la imagen de perfil; `null` por default hasta que el user suba avatar. */
 		avatar: string | null;
+		/** Preferencia de locale del usuario. `null`/`undefined` = no configurado, cae al cookie/Accept-Language. */
+		locale?: SupportedLocale;
 	};
 
 /** Client-facing User — sin `_id` ni `password`. Lo que ven los consumidores fuera de `database/`. */
