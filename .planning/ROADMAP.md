@@ -118,7 +118,7 @@ Plans:
 - [x] 03-07-intl-server-queries-PLAN.md — getUserLocale/getRequestLocale/getLocale chain ✓ Completed 2026-05-26 (commit: `7a01f92`)
 
 **Wave 4** *(blocked on Wave 3)*
-- [ ] 03-08-next-intl-plugin-wire-PLAN.md — next.config.ts wrapper + src/i18n/request.ts
+- [x] 03-08-next-intl-plugin-wire-PLAN.md — next.config.ts wrapper + src/i18n/request.ts
 - [ ] 03-09-set-locale-action-PLAN.md — setLocale server action + validator + revalidatePath
 
 **Wave 5** *(blocked on Wave 4)*
