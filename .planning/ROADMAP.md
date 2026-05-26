@@ -123,7 +123,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4)*
 - [x] 03-10-provider-mount-and-augmentation-PLAN.md — NextIntlClientProvider in layout + IntlMessages augmentation
-- [ ] 03-11-messages-catalogs-PLAN.md — messages/en.json + messages/es.json seeded
+- [x] 03-11-messages-catalogs-PLAN.md — messages/en.json + messages/es.json seeded ✓ Completed 2026-05-26 (commits: `10d7d6e`, `e0ebf9e`)
 - [ ] 03-12-locale-switcher-agents-and-smoke-PLAN.md — LocaleSwitcher component + AGENTS.md i18n section + smoke-check extensions
 
 ### Phase 4: Theming (CSS vars + Tailwind 4)
@@ -233,7 +233,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundations & Hardening | 8/8 | Complete | 2026-05-10 |
 | 2. Database (Mongoose) | 11/11 | Complete | 2026-05-22 |
-| 3. Internationalization | 10/12 | In Progress | - |
+| 3. Internationalization | 11/12 | In Progress | - |
 | 4. Theming | 0/? | Not started | - |
 | 5. Adapters & Observability Hooks | 0/? | Not started | - |
 | 6. UI Primitives & Toast | 0/? | Not started | - |
