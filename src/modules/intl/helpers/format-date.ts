@@ -48,17 +48,20 @@ export function formatDateTime(value: Date | string, locale: SupportedLocale, op
 	return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", ...options }).format(date);
 }
 
-/** Formatea tiempo relativo. Wrapper puro — el caller calcula el diff. */
-export function formatRelativeTime(value: number, unit: Intl.RelativeTimeFormatUnit, locale: SupportedLocale, options?: Intl.RelativeTimeFormatOptions): string {
-	return new Intl.RelativeTimeFormat(locale, options).format(value, unit);
-}
-
 /**
- * Calcula diff vs ahora y elige unit automáticamente. "hace 3 días" / "3 days ago".
+ * Formatea tiempo relativo a partir de una Date / ISO string.
+ * Calcula el diff vs ahora y elige unit automáticamente:
+ *   - 3 días en pasado: "hace 3 días" / "3 days ago"
+ *   - 5 minutos en futuro: "en 5 minutos" / "in 5 minutes"
+ *
  * Invalid Date input → devuelve "" (CR-01 fix: el original crasheaba con TypeError porque
  * `NaN < threshold` siempre es false y `UNITS.find(...)!` retornaba undefined.)
+ *
+ * Nota: el wrapper puro `(value: number, unit) => ...` se dropeó — no había caso real
+ * donde el caller quiere elegir manualmente la unit. Si en el futuro hace falta,
+ * exponer `formatRelativeTimeRaw` como helper específico.
  */
-export function relativeFromNow(date: Date | string, locale: SupportedLocale, options?: Intl.RelativeTimeFormatOptions): string {
+export function formatRelativeTime(date: Date | string, locale: SupportedLocale, options?: Intl.RelativeTimeFormatOptions): string {
 	const target = toValidDate(date);
 	if (!target) return "";
 

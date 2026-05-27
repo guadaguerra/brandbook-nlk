@@ -22,7 +22,7 @@ import { DBCollection } from "@/modules/database";
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE } from "@/modules/intl/constants/locales";
 import { matchAcceptLanguage } from "@/modules/intl/helpers/accept-language";
 import { formatNumber, formatCurrency } from "@/modules/intl/helpers/format-number";
-import { formatDate, formatTime, formatDateTime, relativeFromNow } from "@/modules/intl/helpers/format-date";
+import { formatDate, formatTime, formatDateTime, formatRelativeTime } from "@/modules/intl/helpers/format-date";
 import { Exception, ExceptionCode } from "@/services/exception";
 import { Logger } from "@/services/logger";
 import { safe } from "@/services/safe";
@@ -232,18 +232,18 @@ assert(enKeys.includes("errors.locale_invalid"), "Phase 3 (D-49) — errors.loca
 assert(enKeys.includes("db.uri.required"), "Phase 3 — db.uri.required está en catalog");
 
 // 20. Phase 3 post-review (CR-01) — Date formatters tolerate Invalid Date input.
-// Pre-fix: relativeFromNow crasheaba con TypeError porque UNITS.find(...)! retornaba undefined
-// para NaN diff. formatDate/Time/DateTime tiraban RangeError de Intl.DateTimeFormat.
-// Post-fix: todas devuelven "" graceful en lugar de crashear.
+// Pre-fix: formatRelativeTime (entonces relativeFromNow) crasheaba con TypeError porque
+// UNITS.find(...)! retornaba undefined para NaN diff. formatDate/Time/DateTime tiraban
+// RangeError de Intl.DateTimeFormat. Post-fix: todas devuelven "" graceful.
 assert(formatDate("not-a-date", "en") === "", "Phase 3 post-review (CR-01) — formatDate(Invalid) devuelve ''");
 assert(formatTime("not-a-date", "en") === "", "Phase 3 post-review (CR-01) — formatTime(Invalid) devuelve ''");
 assert(formatDateTime("not-a-date", "en") === "", "Phase 3 post-review (CR-01) — formatDateTime(Invalid) devuelve ''");
-assert(relativeFromNow("not-a-date", "en") === "", "Phase 3 post-review (CR-01) — relativeFromNow(Invalid) devuelve '' (no TypeError)");
+assert(formatRelativeTime("not-a-date", "en") === "", "Phase 3 post-review (CR-01) — formatRelativeTime(Invalid) devuelve '' (no TypeError)");
 
 // 21. Phase 3 post-review (CR-01) — Valid Date input sigue funcionando post-fix.
 const threeDaysAgo = new Date(Date.now() - 3 * 86400 * 1000);
-const rfn = relativeFromNow(threeDaysAgo, "es");
-assert(typeof rfn === "string" && rfn.length > 0, "Phase 3 post-review (CR-01) — relativeFromNow(valid Date) sigue devolviendo string no-vacío");
+const frt = formatRelativeTime(threeDaysAgo, "es");
+assert(typeof frt === "string" && frt.length > 0, "Phase 3 post-review (CR-01) — formatRelativeTime(valid Date) sigue devolviendo string no-vacío");
 
 logger.info("All foundations checks passed.");
 process.exit(0);
