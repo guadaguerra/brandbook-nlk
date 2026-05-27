@@ -8,3 +8,4 @@ export { getLocale, getUserLocale, getRequestLocale } from "./server/queries";
 export { setLocale } from "./server/actions";
 export type { SetLocaleBody } from "./server/validator";
 export { LocaleSwitcher } from "./components/locale-switcher";
+export * from "./hooks";
