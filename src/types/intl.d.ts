@@ -1,7 +1,7 @@
 /**
  * Augmentación global de next-intl `IntlMessages` (D-48).
  *
- * Usa `messages/en.json` como source-of-truth de la SHAPE de las keys.
+ * Usa `src/modules/intl/locales/en.json` como source-of-truth de la SHAPE.
  * Esto da autocomplete + compile-time check sobre las keys en:
  *   - useTranslations("auth.email").t("required")  ✓ ok
  *   - useTranslations("auth.email").t("typo")      ✗ compile error
@@ -13,7 +13,7 @@
  *
  * NO importar este archivo desde código — es .d.ts, augmenta globals al type-check.
  */
-import type messagesEn from "../../messages/en.json";
+import type messagesEn from "../modules/intl/locales/en.json";
 
 declare global {
 	// eslint-disable-next-line @typescript-eslint/no-empty-object-type

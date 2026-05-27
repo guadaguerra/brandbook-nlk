@@ -219,14 +219,14 @@ assert(detailsFields?.name === "auth.name.required", "Phase 3 (D-14) — fields.
 assert(!("params" in (validateError?.details ?? {})), "Phase 3 (D-14) — details NO contiene .params (shape antiguo retirado)");
 
 // 19. Phase 3 — catalogs en.json + es.json tienen IDENTICAL key structure (deep equality).
-const en = (await import("../messages/en.json")).default as Record<string, unknown>;
-const es = (await import("../messages/es.json")).default as Record<string, unknown>;
+const en = (await import("../src/modules/intl/locales/en.json")).default as Record<string, unknown>;
+const es = (await import("../src/modules/intl/locales/es.json")).default as Record<string, unknown>;
 function flattenKeys(obj: Record<string, unknown>, prefix = ""): string[] {
 	return Object.entries(obj).flatMap(([k, v]) => (typeof v === "object" && v !== null ? flattenKeys(v as Record<string, unknown>, prefix + k + ".") : [prefix + k]));
 }
 const enKeys = flattenKeys(en).sort();
 const esKeys = flattenKeys(es).sort();
-assert(JSON.stringify(enKeys) === JSON.stringify(esKeys), "Phase 3 (D-36) — messages/en.json y messages/es.json tienen IDENTICAL key shape");
+assert(JSON.stringify(enKeys) === JSON.stringify(esKeys), "Phase 3 (D-36) — intl/locales/en.json y intl/locales/es.json tienen IDENTICAL key shape");
 assert(enKeys.includes("errors.internal"), "Phase 3 (D-38) — errors.internal está en catalog");
 assert(enKeys.includes("errors.locale_invalid"), "Phase 3 (D-49) — errors.locale_invalid está en catalog");
 assert(enKeys.includes("db.uri.required"), "Phase 3 — db.uri.required está en catalog");
