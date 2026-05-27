@@ -184,7 +184,26 @@ No hay store global. Cada módulo crea su store con `createStore` + Context Prov
 
 ### i18n (next-intl 4, cookie-based)
 
-El módulo `src/modules/intl/` es infra (mirror de `database/` y `session/`). Provee resolución de locale, traducción client-side y formatters locale-aware.
+El módulo `src/modules/intl/` es infra (mirror de `database/` y `session/`). Provee resolución de locale, traducción client-side, formatters locale-aware, y hooks que bindean el locale activo automáticamente.
+
+**Structure (TODO i18n vive bajo el módulo):**
+
+```
+src/modules/intl/
+├── request.ts                 # next-intl entry point (createNextIntlPlugin apunta acá)
+├── locales/                   # catálogos de traducción
+│   ├── en.json
+│   └── es.json
+├── server/                    # getLocale, getUserLocale, setLocale, validator
+├── components/                # <LocaleSwitcher /> y componentes futuros
+├── hooks/                     # useTypedLocale + useFormat* hooks
+├── helpers/                   # matchAcceptLanguage + 11 formatters puros
+├── constants/                 # SUPPORTED_LOCALES, DEFAULT_LOCALE
+├── types/                     # SupportedLocale literal union
+└── index.ts                   # barrel público
+```
+
+Convención del template: **NO existe `src/i18n/`** (la default convention de next-intl). Consolidado bajo el módulo para que toda la i18n viva en un único lugar — pago en custom path via `createNextIntlPlugin("./src/modules/intl/request.ts")`.
 
 **Resolution order** (priority alto→bajo):
 1. `getUserLocale()` — preferencia stored en `user.locale` (session activa)
@@ -192,9 +211,9 @@ El módulo `src/modules/intl/` es infra (mirror de `database/` y `session/`). Pr
 3. `Accept-Language` header — matcher hand-rolled (`matchAcceptLanguage`)
 4. `DEFAULT_LOCALE` (`"en"`)
 
-**Cookie:** `${APP_NAME}:locale`, TTL 1 año, sameSite lax, httpOnly false, path /. Constants en `@/constants` (`LOCALE_COOKIE`, `LOCALE_COOKIE_MAX_AGE`).
+**Cookie:** `${APP_NAME}:locale`, TTL 1 año, sameSite lax, httpOnly false, secure en prod, path /. Constants en `@/constants` (`LOCALE_COOKIE`, `LOCALE_COOKIE_MAX_AGE`).
 
-**Locales soportados:** `en`, `es` (constants en `src/modules/intl/constants/locales.ts`). Sumar uno requiere agregar a `SUPPORTED_LOCALES` + crear `messages/<locale>.json` con la misma shape que `en.json`.
+**Locales soportados:** `en`, `es` (constants en `src/modules/intl/constants/locales.ts`). Sumar uno requiere: (1) agregar a `SUPPORTED_LOCALES`, (2) crear `src/modules/intl/locales/<locale>.json` con la misma shape que `en.json`.
 
 **Convenciones de traducción:**
 
@@ -203,12 +222,36 @@ El módulo `src/modules/intl/` es infra (mirror de `database/` y `session/`). Pr
 - **NO traducir server-side** antes de devolver al cliente. Las keys quedan crudas; el client renderea con i18n.
 - **`services/` NO importa de `modules/intl/`** — eslint-plugin-boundaries lo bloquea. Si necesitás traducir en services, devolvé la key cruda y deja que el caller traduzca.
 
-**Patterns:**
+**Patterns — Server:**
 
-- Server components / actions: `import { getLocale, getTranslations } from "next-intl/server"; const t = await getTranslations("auth")`
-- Client components: `import { useLocale, useTranslations } from "next-intl"; const t = useTranslations("auth")`
-- Formatters: `import { formatCurrency, formatDate, relativeFromNow } from "@/modules/intl"; formatCurrency(value, "USD", locale)`
+- Translations: `import { getTranslations } from "next-intl/server"; const t = await getTranslations("auth")`
+- Locale resolution: `import { getLocale } from "@/modules/intl/server/queries"`
+- Formatters puros: `import { formatCurrency, formatDate } from "@/modules/intl"; formatCurrency(value, "USD", locale)`
+
+**Patterns — Client:**
+
+- Translations: `import { useTranslations } from "next-intl"; const t = useTranslations("auth")`
+- Locale tipado: `import { useTypedLocale } from "@/modules/intl"; const locale = useTypedLocale()` ← devuelve `SupportedLocale`, no `string`
+- **Format hooks** (locale bindeado auto): `import { useFormatCurrency } from "@/modules/intl"; const fc = useFormatCurrency(); fc(99.95, "USD")`
 - Change locale: `import { setLocale } from "@/modules/intl"` (server action — invalida cache via `revalidatePath("/", "layout")`)
+
+**Formatters disponibles (11 helpers puros + 11 hooks):**
+
+| Function | Hook | Ejemplo |
+|---|---|---|
+| `formatNumber` | `useFormatNumber` | `1234567 → "1,234,567"` |
+| `formatCurrency` | `useFormatCurrency` | `99.95, "USD" → "$99.95"` |
+| `formatPercent` | `useFormatPercent` | `0.125 → "12.5%"` |
+| `formatCompact` | `useFormatCompact` | `1234567 → "1.2M"` |
+| `formatUnit` | `useFormatUnit` | `15, "kilometer" → "15 km"` |
+| `formatByte` | `useFormatByte` | `2_500_000 → "2.5 MB"` |
+| `formatDate` | `useFormatDate` | medium style |
+| `formatTime` | `useFormatTime` | short style |
+| `formatDateTime` | `useFormatDateTime` | medium + short |
+| `formatRelativeTime` | `useFormatRelativeTime` | `date → "hace 3 días"` (auto-calc) |
+| `formatList` | `useFormatList` | `["A","B","C"] → "A, B y C"` |
+
+Helpers puros aceptan `locale` como parámetro explícito (server / utility code). Hooks bindean al provider activo (client components).
 
 **Anti-patterns:**
 
@@ -216,9 +259,10 @@ El módulo `src/modules/intl/` es infra (mirror de `database/` y `session/`). Pr
 - ❌ Hardcodear strings UI en componentes: usá `t("namespace.key")`
 - ❌ Mount manual de `<NextIntlClientProvider>` fuera de `src/app/layout.tsx`
 - ❌ Importar `next-intl` desde `src/services/*`
-- ❌ Catalogos con secrets/PII/internal codes (`messages/*.json` es public)
+- ❌ Catalogos con secrets/PII/internal codes (`locales/*.json` es public)
+- ❌ Usar `useLocale() as SupportedLocale` cast — preferí `useTypedLocale()`
 
-**Turbopack HMR caveat (D-51):** next.js issue #91768 (abierta 2026-03-21) hace que solo la primera edición a `messages/*.json` triggee HMR en dev mode. Workaround: `bun dev --turbo=false` (o `next dev --webpack`) para hot-reload completo de catalogos. Production build no afectado. Cuando Next 16 / next-intl resuelvan el issue, removerse el workaround.
+**Turbopack HMR caveat (D-51):** next.js issue #91768 (abierta 2026-03-21) hace que solo la primera edición a `locales/*.json` triggee HMR en dev mode. Workaround: `bun dev --turbo=false` (o `next dev --webpack`) para hot-reload completo de catalogos. Production build no afectado. Cuando Next 16 / next-intl resuelvan el issue, removerse el workaround.
 
 **Type-safety:** `src/types/intl.d.ts` augmenta `IntlMessages` con `typeof messagesEn`. `useTranslations("auth.email").t("required")` autocompleta + valida en compile time.
 
