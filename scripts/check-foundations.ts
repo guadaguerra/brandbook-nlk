@@ -21,7 +21,7 @@ import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from "@/constants";
 import { DBCollection } from "@/modules/database";
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE } from "@/modules/intl/constants/locales";
 import { matchAcceptLanguage } from "@/modules/intl/helpers/accept-language";
-import { formatNumber, formatCurrency } from "@/modules/intl/helpers/format-number";
+import { formatNumber, formatCurrency, formatCompact, formatUnit, formatByte } from "@/modules/intl/helpers/format-number";
 import { formatDate, formatTime, formatDateTime, formatRelativeTime } from "@/modules/intl/helpers/format-date";
 import { Exception, ExceptionCode } from "@/services/exception";
 import { Logger } from "@/services/logger";
@@ -244,6 +244,21 @@ assert(formatRelativeTime("not-a-date", "en") === "", "Phase 3 post-review (CR-0
 const threeDaysAgo = new Date(Date.now() - 3 * 86400 * 1000);
 const frt = formatRelativeTime(threeDaysAgo, "es");
 assert(typeof frt === "string" && frt.length > 0, "Phase 3 post-review (CR-01) — formatRelativeTime(valid Date) sigue devolviendo string no-vacío");
+
+// 22. Phase 3 post-change — formatCompact abrevia números grandes en notación compacta.
+assert(formatCompact(1234567, "en") === "1.2M", "Phase 3 post-change — formatCompact(1234567,'en') === '1.2M'");
+assert(formatCompact(1500, "en").toUpperCase().includes("K"), "Phase 3 post-change — formatCompact(1500,'en') incluye 'K' (thousands)");
+assert(formatCompact(1234567, "es").includes("M"), "Phase 3 post-change — formatCompact(1234567,'es') incluye 'M' (millones)");
+
+// 23. Phase 3 post-change — formatUnit formatea con units CLDR.
+assert(formatUnit(15, "kilometer", "en") === "15 km", "Phase 3 post-change — formatUnit(15,'kilometer','en') === '15 km'");
+assert(formatUnit(2, "hour", "en", { unitDisplay: "long" }).includes("hour"), "Phase 3 post-change — formatUnit con unitDisplay:'long' incluye 'hour'");
+
+// 24. Phase 3 post-change — formatByte auto-selecciona unit por magnitud (SI 1000-based).
+assert(formatByte(500, "en").includes("byte"), "Phase 3 post-change — formatByte(500) usa unit 'byte'");
+assert(formatByte(1024, "en").includes("kB"), "Phase 3 post-change — formatByte(1024) salta a kB");
+assert(formatByte(2_500_000, "en").includes("MB"), "Phase 3 post-change — formatByte(2_500_000) salta a MB");
+assert(formatByte(5_000_000_000, "es").includes("GB"), "Phase 3 post-change — formatByte(5_000_000_000) salta a GB");
 
 logger.info("All foundations checks passed.");
 process.exit(0);
