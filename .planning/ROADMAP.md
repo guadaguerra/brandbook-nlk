@@ -161,7 +161,7 @@ Plans:
 **Wave 6 — Gap closure (parallel; no inter-plan file overlap)** *(blocked on Wave 5 completion; closes G-01..G-04 from 04-VERIFICATION.md + 04-REVIEW.md fold-ins)*
 - [x] 04-09-theme-folder-convention-and-script-hardening-PLAN.md — Move `src/modules/theme/client/` → `components/` (G-01), delete `src/modules/theme/interfaces/` (G-02), update barrel + `src/modules/AGENTS.md` forbidding both; fold in CR-01 (XSS hardening of `theme-script.tsx`), WR-01 (drop `useCallback`), WR-03 (DOM-derived `systemTheme` initializer) on the moved files (Wave 6, THEME-02)
 - [x] 04-10-globals-scss-migration-PLAN.md — Rename `src/app/globals.css` → `globals.scss` (G-03), install `sass` devDep, retarget `src/app/layout.tsx` import + `scripts/check-foundations.ts` invariants 28-30 + `AGENTS.md` Theming subsection (Wave 6, THEME-01)
-- [ ] 04-11-theme-review-foldins-PLAN.md — WR-02 try/catch + error surface on `<ThemeToggle />`, WR-04 `z.enum` mutable-tuple cast on `SetThemeBody`, WR-05 consolidated JSDoc on `setTheme` cookie write (Wave 6, THEME-02 + THEME-04)
+- [x] 04-11-theme-review-foldins-PLAN.md — WR-02 try/catch + error surface on `<ThemeToggle />`, WR-04 `z.enum` mutable-tuple cast on `SetThemeBody`, WR-05 consolidated JSDoc on `setTheme` cookie write (Wave 6, THEME-02 + THEME-04)
 
 **Wave 7 — Gap closure (depends on 04-10 SCSS rename)** *(blocked on Wave 6 plan 04-10)*
 - [ ] 04-12-brand-foreground-light-dark-tokens-PLAN.md — Add flat `--color-light` / `--color-dark` anchors in `@theme inline` (G-04); rewire `--color-{primary,secondary,accent}-foreground` to derive from them per contrast in both `:root[data-theme="light"]` and `:root[data-theme="dark"]` blocks; document the rule + anti-pattern in `AGENTS.md` Theming subsection (Wave 7, THEME-01)
