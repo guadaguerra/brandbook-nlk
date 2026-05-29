@@ -145,11 +145,11 @@ Plans:
 - [x] 04-03-globals-css-rewrite-PLAN.md — Rewrite `src/app/globals.css` with `@theme inline` (brand scale 50..950 + flat feedback/surface + danger naming + oklch) + `[data-theme="dark"]` overrides; drop `@media (prefers-color-scheme: dark)` cascade (Wave 1, THEME-01)
 
 **Wave 2** *(blocked on Wave 1 completion of Plans 01 + 02)*
-- [ ] 04-04-server-queries-and-action-PLAN.md — `src/modules/theme/server/{queries.ts, actions.ts}`: getUserTheme/getRequestTheme (safe-wrapped) + getTheme orchestrator + setTheme action (validate → cookie write → opportunistic dot-notation Mongo sync → revalidatePath) (Wave 2, THEME-02)
+- [x] 04-04-server-queries-and-action-PLAN.md — `src/modules/theme/server/{queries.ts, actions.ts}`: getUserTheme/getRequestTheme (safe-wrapped) + getTheme orchestrator + setTheme action (validate → cookie write → opportunistic dot-notation Mongo sync → revalidatePath) (Wave 2, THEME-02)
 
 **Wave 3** *(blocked on Wave 2 + Plan 02)*
 - [ ] 04-05-client-provider-hook-script-toggle-PLAN.md — `src/modules/theme/{client/provider.tsx, client/theme-script.tsx, hooks/use-theme.ts, components/theme-toggle.tsx, index.ts}`: ThemeProvider with matchMedia listener + DOM sync + optimistic setTheme, ThemeScript inline (server component), useTheme hook, ThemeToggle component, module barrel (Wave 3, THEME-02 + THEME-04)
-- [ ] 04-06-dbuser-preferences-refactor-PLAN.md — Refactor DBUser to `preferences?: { locale?, theme? }` subdoc (types.ts + model.ts with `_id: false` + `default: () => ({})`); migrate Phase 3 `setLocale` to dot-notation `"preferences.locale"` and `getUserLocale` TODO to `user.preferences?.locale` (Wave 3, THEME-02; touches Phase 2/3 territory)
+- [x] 04-06-dbuser-preferences-refactor-PLAN.md — Refactor DBUser to `preferences?: { locale?, theme? }` subdoc (types.ts + model.ts with `_id: false` + `default: () => ({})`); migrate Phase 3 `setLocale` to dot-notation `"preferences.locale"` and `getUserLocale` TODO to `user.preferences?.locale` (Wave 3, THEME-02; touches Phase 2/3 territory)
 
 **Wave 4** *(keystone — blocked on Waves 1-3)*
 - [ ] 04-07-root-layout-mount-PLAN.md — Mount in `src/app/layout.tsx`: `await getTheme()` server-side + `<html data-theme={theme !== "system" ? theme : undefined}>` + `<head><ThemeScript /></head>` + `<ThemeProvider theme={theme}>` wrapping `<Session>` inside `<NextIntlClientProvider>` (Wave 4, THEME-02 + THEME-03)
