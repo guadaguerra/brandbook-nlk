@@ -294,13 +294,13 @@ assert(
 	"Phase 4 (D-21) — @/modules/theme barrel expone getTheme/setTheme/useTheme/ThemeProvider/ThemeScript/ThemeToggle/getUserTheme/getRequestTheme",
 );
 
-// 28. Phase 4 — globals.css content shape (THEME-01 + D-09 + D-17).
-const css = await readFile("src/app/globals.css", "utf8");
-assert(/@theme inline\s*\{/.test(css), "Phase 4 (THEME-01, D-09) — globals.css contiene bloque @theme inline");
-assert(/\[data-theme="dark"\]/.test(css), 'Phase 4 (THEME-01, D-09) — globals.css contiene selector [data-theme="dark"]');
+// 28. Phase 4 — globals.scss content shape (THEME-01 + D-09 + D-17).
+const scss = await readFile("src/app/globals.scss", "utf8");
+assert(/@theme inline\s*\{/.test(scss), "Phase 4 (THEME-01, D-09) — globals.scss contiene bloque @theme inline");
+assert(/\[data-theme="dark"\]/.test(scss), 'Phase 4 (THEME-01, D-09) — globals.scss contiene selector [data-theme="dark"]');
 // NOTA: chequeamos que NO exista la at-rule activa (`@media (...) {`), permitiendo
 // menciones en comentarios JSDoc-style que documentan el rechazo del pattern.
-assert(!/@media \(prefers-color-scheme: dark\)\s*\{/.test(css), "Phase 4 (D-17) — globals.css NO contiene @media (prefers-color-scheme: dark) cascade activa");
+assert(!/@media \(prefers-color-scheme: dark\)\s*\{/.test(scss), "Phase 4 (D-17) — globals.scss NO contiene @media (prefers-color-scheme: dark) cascade activa");
 
 // 29. Phase 4 — anti-patterns: no tailwind.config.{js,ts,mjs}.
 const hasTailwindConfigJs = existsSync("tailwind.config.js");
