@@ -277,6 +277,8 @@ El módulo `src/modules/theme/` es infra (mirror de `database/`, `session/`, `in
 - Flat para surface (`background`, `foreground`, `muted`, `border`, `ring`, `card`, `popover`) + sus `*-foreground`.
 - Color format: **`oklch(L C H)`** — Tailwind 4 idiomatic, percepción uniforme + gama amplia.
 
+**Foreground anchors:** el bloque `@theme inline` declara dos colores planos extra — `--color-light` (near-white, `oklch(0.98 0 0)`) y `--color-dark` (near-black, `oklch(0.15 0.02 250)`) — que son **las únicas dos fuentes válidas** para cualquier `--color-<brand>-foreground` (primary/secondary/accent). La elección es **contrast-driven** contra el stop activo del alias: si el brand alias activo es oscuro (mid-dark L), su foreground = `var(--color-light)`; si es claro (mid-light L), su foreground = `var(--color-dark)`. Ejemplo trabajado: en light theme `--color-primary` apunta a `--color-primary-600` (mid-dark) → `--color-primary-foreground: var(--color-light)`. En dark theme `--color-primary` apunta a `--color-primary-400` (mid-light) → `--color-primary-foreground: var(--color-dark)`. Misma lógica para secondary y accent. **NUNCA** derivar el foreground del propio scale (`var(--color-<brand>-50)`) — falla a contraste cuando el alias también se sienta en un stop claro (D-G04). Source of truth: `src/app/globals.scss`, bloque `@theme inline` + ambos `:root[data-theme="..."]`.
+
 **Dark mode strategy:** selector `[data-theme="dark"]` en `<html>`. **NO clase `.dark`** (rechazada — choca con el patrón canonical de Tailwind 4). **NO `@media (prefers-color-scheme: dark)` cascade** — el inline script resuelve `system` y setea `data-theme` ANTES del primer paint, así la cascade vive en un único selector.
 
 **Cookie:** nombre `${APP_NAME}:theme` (constante `THEME_STORAGE` en `@/constants`), valores `"light" | "dark" | "system"`, TTL 1 año (`THEME_STORAGE_MAX_AGE = 60 * 60 * 24 * 365`), attrs `{ httpOnly: false, sameSite: "lax", secure: NODE_ENV === "production", path: "/" }`. Mirror del precedent Phase 3 `LOCALE_COOKIE`. `httpOnly: false` es deliberado — el inline script + el provider client-side leen el valor.
@@ -327,6 +329,7 @@ return (
 - ❌ Leer `process.env` fuera de `src/constants/environments.ts` — `THEME_STORAGE` se importa desde `@/constants`.
 - ❌ Reemplazar el subdoc `preferences` completo (`{ preferences: { theme: "dark" } }`) — clobberea sibling fields. SIEMPRE dot-notation atómica.
 - ❌ Settear `data-theme="system"` en `<html>` — la convención es omitir el attr cuando es `system` para que el inline script lo resuelva.
+- ❌ Definir `--color-<brand>-foreground` como `var(--color-<brand>-50)` o cualquier stop de la propia escala brand — el foreground debe venir de `--color-light` / `--color-dark` por contraste (D-G04). La excepción es feedback flat (`success`/`warning`/`danger`/`info`) que conserva sus pares `*-foreground` definidos directamente en oklch.
 
 ### Errores
 
