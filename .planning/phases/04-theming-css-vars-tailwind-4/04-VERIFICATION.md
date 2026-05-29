@@ -1,8 +1,8 @@
 ---
 phase: 04-theming-css-vars-tailwind-4
 verified: 2026-05-29T00:00:00Z
-status: human_needed
-score: 8/9 must-haves verified (1 deferred to Phase 9 per D-45)
+status: gaps_found
+score: 8/9 must-haves verified mechanically, but 4 convention/structure gaps reported during human review (1 deferred to Phase 9 per D-45)
 overrides_applied: 0
 re_verification:
   previous_status: none
@@ -172,13 +172,65 @@ All 5 declared requirement IDs from Phase 4 PLAN frontmatter are accounted for (
 
 ### Gaps Summary
 
-**No code-level gaps.** Every PLAN frontmatter must-have lands as expected; the barrel exports all expected symbols; the keystone integration in `src/app/layout.tsx` wires server-resolved theme → conditional `data-theme` → `<ThemeScript />` first child of `<head>` → `<ThemeProvider>` wrapping `<Session>`. Smoke harness (94 assertions, 11 Phase 4-specific) passes; `bun run build` passes.
+**Status revised to `gaps_found` after human review (2026-05-29).** The mechanical wiring of Phase 4 is sound (build green, 94 smoke assertions pass, all SCs except visual UAT verified), but four convention / structural gaps were raised by the project owner during verification. These are blocking the phase goal of *"convenciones tan claras y replicables que cualquier IA escribe código indistinguible del que escribiría el dueño"* (PROJECT.md core value) and must be closed before Phase 4 can be marked complete.
 
-**Open items (non-blocking):**
+#### Gap G-01 — `src/modules/theme/client/` folder must be renamed to `components/`
 
-- **Visual UAT (SCs #1, #2, #3)** — must be confirmed by a human in a real browser. Phase 4 ships the mechanics correctly; only visual perception remains.
+- **Where:** `src/modules/theme/client/provider.tsx`, `src/modules/theme/client/theme-script.tsx`.
+- **Rule violated:** `src/modules/AGENTS.md` does not list `client/` as a canonical module folder. The intl module uses `components/` (e.g. `src/modules/intl/components/locale-switcher.tsx`) regardless of `"use client"` directive.
+- **Owner feedback:** "Por que los provider.tsx y theme-script.tsx están en client, deberían estar en components. Te paso lo mismo en la fase anterior." Recurring miss — same feedback was raised against Phase 3 work.
+- **Fix scope:**
+  1. Rename `src/modules/theme/client/` → `src/modules/theme/components/`.
+  2. Update import paths in `src/modules/theme/index.ts` (barrel) and `src/app/layout.tsx` (consumer).
+  3. Re-run `bun run build` + `bun run check:foundations`.
+  4. Add a note to `src/modules/AGENTS.md` explicitly forbidding `client/` so the convention is documented.
+
+#### Gap G-02 — `src/modules/theme/interfaces/` must be removed; standardize on `types/`
+
+- **Where:** `src/modules/theme/interfaces/index.ts` (empty placeholder).
+- **Rule violated:** Modules must pick one of `interfaces/` or `types/`, never both. Project convention is `types/` (per `src/modules/intl/types/` and `src/modules/session/types/`).
+- **Owner feedback:** "En el modulo de theme tambien agregaste interfaces y types. Es o una o la otra, la nomenclatura general es types."
+- **Fix scope:**
+  1. Delete `src/modules/theme/interfaces/` entirely.
+  2. If the placeholder was meant to host future component-prop interfaces, those go in `src/modules/theme/types/` next to existing `theme.ts`.
+  3. Update `src/modules/AGENTS.md` to forbid `interfaces/` explicitly.
+  4. Re-run smoke gate.
+
+#### Gap G-03 — `src/app/globals.css` should be `globals.scss`
+
+- **Where:** `src/app/globals.css`.
+- **Rule:** Project preference is SCSS for global stylesheets. Even if rarely edited, when edits happen the file should be SCSS so nesting / variables / mixins are available.
+- **Owner feedback:** "Definamos el css como scss. Es poco probable que se toque css, pero si se va a hacer. Al menos hacerlo con scss."
+- **Fix scope:**
+  1. `git mv src/app/globals.css src/app/globals.scss`.
+  2. Update import in `src/app/layout.tsx` from `./globals.css` → `./globals.scss`.
+  3. `bun add -D sass` (Next 16 auto-detects the Sass loader when `sass` is installed).
+  4. Verify Tailwind 4's `@import "tailwindcss";` and `@theme inline { … }` block still compile under Sass preprocessing.
+  5. Update `scripts/check-foundations.ts` invariants 28-30 to read `src/app/globals.scss`.
+  6. Update `AGENTS.md` theming subsection: replace `globals.css` references with `globals.scss`.
+  7. Re-run `bun run build` + smoke gate.
+
+#### Gap G-04 — Brand `*-foreground` tokens must derive from a `--color-light` / `--color-dark` pair, not from the lightest stop of the scale
+
+- **Where:** `src/app/globals.css` (lines around 64-69 — alias block) and the `[data-theme="dark"]` override.
+- **Rule violated:** Currently `--color-primary-foreground: var(--color-primary-50)` — i.e. the lightest stop of the same brand scale. The owner's intended model is:
+  - Define a flat `--color-light` (close to white) and `--color-dark` (close to black) in `@theme inline`.
+  - For each brand alias like `--color-primary: var(--color-primary-600)`, the foreground should be either `--color-light` or `--color-dark`, chosen so the text-on-brand pair has visible contrast against the *chosen* `--color-primary` stop (not the brand's own lightest tone, which has poor contrast when the brand stop is also light).
+  - Same logic for `--color-secondary-foreground` and `--color-accent-foreground`.
+- **Owner feedback:** "Está mal planteado el foreground de los brands color. Estás tomando su valor mínimo de color `--color-primary-foreground: var(--color-primary-50)`. Esto en realidad debería ser definido por un light o dark definidos en el css. Ej: Si nosotros definimos a `--color-primary-600` como el `--color-primary`, su color de foreground debe ser `--color-light` o `--color-dark` en función de si tiene un contraste visible."
+- **Fix scope:**
+  1. In `@theme inline`, add `--color-light: oklch(<near-white>);` and `--color-dark: oklch(<near-black>);`.
+  2. For each brand family (primary, secondary, accent), set `--color-<brand>-foreground` to whichever of `--color-light` / `--color-dark` yields visible contrast against the *active* `--color-<brand>` value — both in the light and dark theme blocks.
+  3. Document the rule in `AGENTS.md` theming subsection.
+  4. Update VALIDATION.md / `check-foundations.ts` if any token names changed.
+
+---
+
+#### Open items (still non-blocking, surface in REVIEW.md):
+
+- **Visual UAT (SCs #1, #2, #3)** — must be confirmed by a human in a real browser AFTER gap closure lands (visual outcomes may shift with the SCSS migration + foreground recompute).
 - **SC #5 (`/settings/theme`)** — explicitly deferred to Phase 9 per D-45/D-46. Toggle shipped exportable; mount in Phase 9.
-- **REVIEW findings (1 CR, 5 WR, 4 IN)** — improvements (XSS hardening, React Compiler alignment, hydration-time provider state, toggle error UX, validator typing). All non-blocking; should be addressed in a follow-up polishing plan or rolled into Phase 5 prep.
+- **REVIEW findings (1 CR, 5 WR, 4 IN)** — improvements (XSS hardening, React Compiler alignment, hydration-time provider state, toggle error UX, validator typing). These should be rolled into the same gap-closure plan that addresses G-01..G-04, since the affected files (`provider.tsx`, `theme-script.tsx`) are moving anyway under G-01.
 
 **Deferred LINT-01 from `deferred-items.md`** (`src/types/intl.d.ts:16:29` boundaries violation, pre-existing from Phase 3) is unrelated to Phase 4 scope; not a gap against Phase 4 goal.
 
