@@ -4,13 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Phase 4 context gathered
-last_updated: "2026-05-29T21:04:11.009Z"
+last_updated: "2026-05-29T21:30:29.749Z"
 progress:
   total_phases: 11
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 43
-  completed_plans: 41
-  percent: 95
+  completed_plans: 43
+  percent: 100
 ---
 
 # State: template-next-wolfden
@@ -42,7 +42,7 @@ Plan: 1 of 8
 - **Plan:** 03-12-locale-switcher-agents-and-smoke — COMPLETE
 - **Node:** none
 - **Status:** Phase 3 done. Next: spawn verifier for Phase 3, then start Phase 4 (Theming).
-- **Progress:** [██████████] 95%
+- **Progress:** [██████████] 100%
 
 `[█████████░] 91%`
 
@@ -79,6 +79,7 @@ Plan: 1 of 8
 | Phase 03 P12 | ~6min | 3 tasks (+1 Rule 1 bundled in Task 3) tasks | 1 created + 3 modified files |
 | Phase 04 P10 | ~6min | 3 tasks | 5 files |
 | Phase 04 P11 | ~6min | 3 tasks | 3 files |
+| Phase 04 P12 | 8min | 2 tasks | 2 files |
 
 ### Plan Execution Log
 
@@ -206,7 +207,7 @@ None at roadmap level.
 - **Next command:** Phase 3 is **DONE** (12/12 plans). Recommended next: spawn the Phase 3 verifier + code-reviewer, then open Phase 4 (Theming) using the same primitives this phase established (server-resolved root layout context + cookie + opportunistic user sync + `revalidatePath("/", "layout")` as the final step). The smoke check (`bun run check:foundations`) is the regression net; expect 63 OK assertions.
 - **Last command:** Executed Plan 03-12-locale-switcher-agents-and-smoke.
 - **Awaiting:** None. Plan 03-12 landed clean — `<LocaleSwitcher />` standalone client component lives at `src/modules/intl/client/locale-switcher.tsx` (re-exported from `@/modules/intl`), AGENTS.md gained the `### i18n (next-intl 4, cookie-based)` section with resolution order + conventions + anti-patterns + Turbopack HMR caveat (D-51 / Next issue #91768 workaround `bun dev --turbo=false`), and `scripts/check-foundations.ts` extended with 22 Phase 3 assertions (total 63 OK). Three atomic commits (`f9f9d61`, `a277a3e`, `2b80a2f`), one deviation auto-fixed (Rule 1 — bumped formatNumber test value 1234.56 → 1234567.89 because CLDR `es` inherits minimumGroupingDigits=2 from Spain, in-line comment captures the rule). All gates green: `npx tsc --noEmit` exit 0, `bun lint` exit 0 (only pre-existing boundaries v5→v6 deprecation warnings), `bun run build` exit 0, `bun run check:foundations` exit 0 with 63 OK. I18N-05 and I18N-06 closed.
-- **Last session:** 2026-05-29T21:03:49.372Z
+- **Last session:** 2026-05-29T21:30:06.197Z
 - **Stopped at:** Phase 4 context gathered
 
 ---

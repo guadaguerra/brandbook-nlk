@@ -164,7 +164,7 @@ Plans:
 - [x] 04-11-theme-review-foldins-PLAN.md — WR-02 try/catch + error surface on `<ThemeToggle />`, WR-04 `z.enum` mutable-tuple cast on `SetThemeBody`, WR-05 consolidated JSDoc on `setTheme` cookie write (Wave 6, THEME-02 + THEME-04)
 
 **Wave 7 — Gap closure (depends on 04-10 SCSS rename)** *(blocked on Wave 6 plan 04-10)*
-- [ ] 04-12-brand-foreground-light-dark-tokens-PLAN.md — Add flat `--color-light` / `--color-dark` anchors in `@theme inline` (G-04); rewire `--color-{primary,secondary,accent}-foreground` to derive from them per contrast in both `:root[data-theme="light"]` and `:root[data-theme="dark"]` blocks; document the rule + anti-pattern in `AGENTS.md` Theming subsection (Wave 7, THEME-01)
+- [x] 04-12-brand-foreground-light-dark-tokens-PLAN.md — Add flat `--color-light` / `--color-dark` anchors in `@theme inline` (G-04); rewire `--color-{primary,secondary,accent}-foreground` to derive from them per contrast in both `:root[data-theme="light"]` and `:root[data-theme="dark"]` blocks; document the rule + anti-pattern in `AGENTS.md` Theming subsection (Wave 7, THEME-01)
 
 ### Phase 5: Adapters & Observability Hooks
 **Goal:** Cualquier proyecto consumidor puede enchufar Resend/Mailgun/Nodemailer (email), S3/UploadThing/Vercel Blob (uploads) y Sentry/Axiom (error tracking) sin que la plantilla mencione ningún SDK específico; los logs y exceptions cargan automáticamente un correlation-id por request.
