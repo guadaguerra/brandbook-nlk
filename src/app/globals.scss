@@ -1,29 +1,11 @@
 @import "tailwindcss";
 
-/* ============================================================================
- * Tokens — Tailwind 4 @theme inline.
- * ----------------------------------------------------------------------------
- * Single source of truth para todos los colores semánticos del template.
- * - Brand scale 50..950 para primary, secondary y accent. La escala es la
- *   MISMA en light y dark; lo que cambia entre temas es la indirección del
- *   alias semántico. Ver D-06.
- * - Feedback flat para success, warning, danger e info. Tokens directos en
- *   oklch. Naming es danger, NUNCA destructive. Ver D-08.
- * - Surface flat para background, foreground, muted, border, ring, card y
- *   popover. Los valores definidos acá son los DEFAULTS de light theme; dark
- *   los pisa en el bloque :root data-theme dark más abajo.
- *
- * Todos los valores usan formato oklch con L, C y H separados por espacios.
- * Ver D-04, idiomatic Tailwind 4. NO hex, NO rgb, NO hsl. Sin at-media
- * prefers-color-scheme dark: la resolución de "system" la hace el inline
- * script en head. Ver D-17.
- *
- * Los oklch que ship con la plantilla son PLACEHOLDERS visualmente
- * distinguibles. Ver D-05. Cada proyecto consumidor reemplaza los triples
- * con su paleta real.
- * ========================================================================== */
+/*
+ * Theme tokens. Rationale, naming convention, dark-mode strategy y
+ * anti-patterns viven en AGENTS.md, seccion Theming.
+ */
 @theme inline {
-	/* ----- Brand scale primary. Hue ~250, azul ------------------------------ */
+	/* Brand primary */
 	--color-primary-50: oklch(0.97 0.013 250);
 	--color-primary-100: oklch(0.93 0.032 250);
 	--color-primary-200: oklch(0.88 0.062 250);
@@ -36,7 +18,7 @@
 	--color-primary-900: oklch(0.39 0.141 250);
 	--color-primary-950: oklch(0.25 0.092 250);
 
-	/* ----- Brand scale secondary. Hue ~220, slate --------------------------- */
+	/* Brand secondary */
 	--color-secondary-50: oklch(0.97 0.008 220);
 	--color-secondary-100: oklch(0.93 0.015 220);
 	--color-secondary-200: oklch(0.87 0.025 220);
@@ -49,7 +31,7 @@
 	--color-secondary-900: oklch(0.25 0.035 220);
 	--color-secondary-950: oklch(0.17 0.022 220);
 
-	/* ----- Brand scale accent. Hue ~290, violet ----------------------------- */
+	/* Brand accent */
 	--color-accent-50: oklch(0.97 0.015 290);
 	--color-accent-100: oklch(0.93 0.035 290);
 	--color-accent-200: oklch(0.87 0.07 290);
@@ -62,16 +44,11 @@
 	--color-accent-900: oklch(0.34 0.14 290);
 	--color-accent-950: oklch(0.22 0.09 290);
 
-	/* ----- Foreground anchors. Ver D-G04 ------------------------------------ */
-	/* Dos colores planos, claro y oscuro, que se eligen como brand foreground
-	 * de cualquier alias en función del contraste contra el stop activo.
-	 * Sustituye el patrón anterior brand foreground apuntando al stop 50, que
-	 * rompía en stops de brillo similar. color-dark reutiliza el triple del
-	 * surface color-foreground light para coherencia visual. */
+	/* Foreground anchors */
 	--color-light: oklch(0.98 0 0);
 	--color-dark: oklch(0.15 0.02 250);
 
-	/* ----- Semantic brand aliases. LIGHT defaults; dark los pisa ------------ */
+	/* Brand aliases. Light defaults */
 	--color-primary: var(--color-primary-600);
 	--color-primary-foreground: var(--color-light);
 	--color-secondary: var(--color-secondary-600);
@@ -79,7 +56,7 @@
 	--color-accent: var(--color-accent-600);
 	--color-accent-foreground: var(--color-light);
 
-	/* ----- Feedback flat. Ver D-02. Naming danger, NO destructive. Ver D-08 - */
+	/* Feedback flat */
 	--color-success: oklch(0.65 0.18 145);
 	--color-success-foreground: oklch(0.98 0.02 145);
 	--color-warning: oklch(0.78 0.16 85);
@@ -89,7 +66,7 @@
 	--color-info: oklch(0.68 0.15 230);
 	--color-info-foreground: oklch(0.98 0.02 230);
 
-	/* ----- Surface flat. LIGHT defaults; dark los pisa ---------------------- */
+	/* Surface flat. Light defaults */
 	--color-background: oklch(1 0 0);
 	--color-foreground: oklch(0.15 0.02 250);
 	--color-muted: oklch(0.96 0.005 250);
@@ -102,11 +79,7 @@
 	--color-popover-foreground: oklch(0.15 0.02 250);
 }
 
-/* ============================================================================
- * Light theme — fallback :root + explicit data-theme light.
- * Re-afirma los aliases semánticos para dejar el contrato visible. Los valores
- * surface ya viven en at-theme inline como defaults; no hace falta repetirlos.
- * ========================================================================== */
+/* Light theme. Re-afirma los aliases brand */
 :root,
 :root[data-theme="light"] {
 	--color-primary: var(--color-primary-600);
@@ -117,12 +90,7 @@
 	--color-accent-foreground: var(--color-light);
 }
 
-/* ============================================================================
- * Dark theme — la escala brand NO cambia. Ver D-06. Cambian los aliases, que
- * apuntan a stops más claros, y los surface tokens, con overrides directos en
- * oklch. Valores visualmente distinguibles del light para validar el flow.
- * Ver D-05.
- * ========================================================================== */
+/* Dark theme. Aliases brand apuntan a stops mas claros; surface override */
 :root[data-theme="dark"] {
 	--color-primary: var(--color-primary-400);
 	--color-primary-foreground: var(--color-dark);
@@ -143,10 +111,6 @@
 	--color-popover-foreground: oklch(0.96 0.005 250);
 }
 
-/* ============================================================================
- * Default surface paint — el body sigue al theme activo via los tokens.
- * Font system queda fuera de Phase 4. Se incorpora en una fase posterior.
- * ========================================================================== */
 body {
 	background: var(--color-background);
 	color: var(--color-foreground);

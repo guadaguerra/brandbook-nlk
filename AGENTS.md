@@ -270,7 +270,11 @@ Helpers puros aceptan `locale` como parámetro explícito (server / utility code
 
 El módulo `src/modules/theme/` es infra (mirror de `database/`, `session/`, `intl/`). Provee resolución del modo activo (`light | dark | system`), persistencia vía cookie, sync opportunístico con `db.Users.preferences.theme`, y un `<ThemeScript />` que resuelve `system` antes del primer paint para evitar el flash blanco en SSR con dark.
 
-**Sistema de tokens:** todos los tokens viven en `src/app/globals.scss` dentro de un bloque `@theme inline { ... }` (Tailwind 4 es CSS-first, **NO existe `tailwind.config.{js,ts,mjs}`**). El stylesheet global se preprocesa con Sass — `sass` está listado como devDependency y Next 16 detecta el loader automáticamente; Tailwind 4 (`@import "tailwindcss";` + `@theme inline`) y las at-rules transitan opacas a través del Sass loader sin cambios. Naming:
+**Sistema de tokens:** todos los tokens viven en `src/app/globals.scss` dentro de un bloque `@theme inline { ... }` (Tailwind 4 es CSS-first, **NO existe `tailwind.config.{js,ts,mjs}`**). El stylesheet global se preprocesa con Sass — `sass` está listado como devDependency y Next 16 detecta el loader automáticamente; Tailwind 4 (`@import "tailwindcss";` + `@theme inline`) y las at-rules transitan opacas a través del Sass loader sin cambios.
+
+**Documentación inline mínima:** el archivo `src/app/globals.scss` deliberadamente lleva comentarios cortos de una línea por sección (`/* Brand primary */`, `/* Foreground anchors */`, `/* Surface flat. Light defaults */`), sin párrafos de rationale embebidos. El parser interno del Tailwind CSS IntelliSense (vscode-tailwindcss 0.14.x) desincroniza dentro de comentarios `/* … */` multilinea que contienen ciertos patrones (paréntesis con `:`, `oklch(L C H)`, backticks con selectores) y emite falsos `css-lcurlyexpected` en cascada. El rationale completo (naming, contrast rule, dark-mode strategy, anti-patterns, D-NN refs) vive en esta subsección de AGENTS.md — esta es la fuente canónica que los agentes y consumidores deben leer antes de tocar el stylesheet. Cualquier comentario nuevo en `globals.scss` se mantiene en una sola línea sin esos patrones.
+
+Naming:
 
 - Brand scale `50..950` para `primary`, `secondary`, `accent` (paleta multinivel).
 - Flat para feedback (`success`, `warning`, `danger`, `info`) + sus `*-foreground`. Convención: **`danger`** — evitamos el alias destructive de shadcn/Radix.
