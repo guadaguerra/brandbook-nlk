@@ -16,6 +16,8 @@
  *   0 — todas las invariantes pasaron.
  *   1 — al menos una invariante falló (la primera falla aborta el script).
  */
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { z } from "zod";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, THEME_STORAGE, THEME_STORAGE_MAX_AGE } from "@/constants";
 import { DBCollection } from "@/modules/database";
@@ -293,7 +295,7 @@ assert(
 );
 
 // 28. Phase 4 — globals.css content shape (THEME-01 + D-09 + D-17).
-const css = await Bun.file("src/app/globals.css").text();
+const css = await readFile("src/app/globals.css", "utf8");
 assert(/@theme inline\s*\{/.test(css), "Phase 4 (THEME-01, D-09) — globals.css contiene bloque @theme inline");
 assert(/\[data-theme="dark"\]/.test(css), 'Phase 4 (THEME-01, D-09) — globals.css contiene selector [data-theme="dark"]');
 // NOTA: chequeamos que NO exista la at-rule activa (`@media (...) {`), permitiendo
@@ -301,27 +303,27 @@ assert(/\[data-theme="dark"\]/.test(css), 'Phase 4 (THEME-01, D-09) — globals.
 assert(!/@media \(prefers-color-scheme: dark\)\s*\{/.test(css), "Phase 4 (D-17) — globals.css NO contiene @media (prefers-color-scheme: dark) cascade activa");
 
 // 29. Phase 4 — anti-patterns: no tailwind.config.{js,ts,mjs}.
-const hasTailwindConfigJs = await Bun.file("tailwind.config.js").exists();
-const hasTailwindConfigTs = await Bun.file("tailwind.config.ts").exists();
-const hasTailwindConfigMjs = await Bun.file("tailwind.config.mjs").exists();
+const hasTailwindConfigJs = existsSync("tailwind.config.js");
+const hasTailwindConfigTs = existsSync("tailwind.config.ts");
+const hasTailwindConfigMjs = existsSync("tailwind.config.mjs");
 assert(!hasTailwindConfigJs && !hasTailwindConfigTs && !hasTailwindConfigMjs, "Phase 4 (THEME-01) — no existe tailwind.config.{js,ts,mjs}");
 
 // 30. Phase 4 — anti-pattern: next-themes no instalado.
-const pkg = JSON.parse(await Bun.file("package.json").text()) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+const pkg = JSON.parse(await readFile("package.json", "utf8")) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
 assert(!JSON.stringify(pkg.dependencies ?? {}).includes("next-themes") && !JSON.stringify(pkg.devDependencies ?? {}).includes("next-themes"), "Phase 4 (THEME-01) — no se instaló next-themes");
 
 // 31. Phase 4 — stub removal: environments.ts no contiene THEME_STORAGE.
-const envSrc = await Bun.file("src/constants/environments.ts").text();
+const envSrc = await readFile("src/constants/environments.ts", "utf8");
 assert(!envSrc.includes("THEME_STORAGE"), "Phase 4 (THEME-05, RESEARCH OQ4) — environments.ts no contiene stub THEME_STORAGE");
 
 // 32. Phase 4 — dot-notation refactor (Plan 06): setLocale escribe "preferences.locale".
-const setLocaleSrc = await Bun.file("src/modules/intl/server/actions.ts").text();
+const setLocaleSrc = await readFile("src/modules/intl/server/actions.ts", "utf8");
 assert(setLocaleSrc.includes('"preferences.locale": data.locale'), "Phase 4 (D-50) — setLocale usa dot-notation 'preferences.locale'");
 // NOTA: chequeamos el shape flat sólo dentro del findOneAndUpdate (el `return { locale: data.locale }` es shape legítimo de retorno público).
 assert(!/findOneAndUpdate\([^)]*,\s*\{\s*locale:\s*data\.locale\s*\}/.test(setLocaleSrc), "Phase 4 (D-50) — setLocale ya NO usa el shape flat { locale: data.locale } en findOneAndUpdate");
 
 // 33. Phase 4 — getUserLocale referencia preferences?.locale.
-const getUserLocaleSrc = await Bun.file("src/modules/intl/server/queries.ts").text();
+const getUserLocaleSrc = await readFile("src/modules/intl/server/queries.ts", "utf8");
 assert(getUserLocaleSrc.includes("preferences?.locale"), "Phase 4 (D-51) — getUserLocale TODO referencia user.preferences?.locale");
 
 // 34. Phase 4 — SetThemeBody validator behavior (D-32 + D-53).
