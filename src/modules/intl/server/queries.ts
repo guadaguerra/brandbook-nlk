@@ -9,11 +9,11 @@ import { matchAcceptLanguage } from "../helpers/accept-language";
 const logger = new Logger("intl/queries");
 
 /**
- * Lee `user.locale` desde la session si existe. Phase 3 mock siempre devuelve null;
+ * Lee `user.preferences.locale` desde la session si existe. Phase 3 mock siempre devuelve null;
  * Phase 8 (auth real) lo populará leyendo la cookie de sesión + hydratando User desde db.
  */
 export const getUserLocale = safe(async (): Promise<SupportedLocale | null> => {
-	// TODO Phase 8: const [err, auth] = await authorization(); if (auth?.user.locale) return auth.user.locale;
+	// TODO Phase 8: const [err, auth] = await authorization(); if (auth?.user.preferences?.locale) return auth.user.preferences.locale;
 	return null;
 });
 

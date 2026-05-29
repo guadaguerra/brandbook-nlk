@@ -31,7 +31,7 @@ export const setLocale = safe(async (body: SetLocaleBody) => {
 			path: "/",
 		});
 
-		// Opportunistic sync: si hay session activa, persiste user.locale en DB.
+		// Opportunistic sync: si hay session activa, persiste user.preferences.locale en DB.
 		// `auth.userId` mapea al `uid` del User (current AuthPayload mock; Phase 8 lo
 		// poblará real). El branch NO entra en Phase 3 (authorization() mock devuelve null).
 		const [authError, auth] = await authorization();
@@ -40,7 +40,10 @@ export const setLocale = safe(async (body: SetLocaleBody) => {
 			// Dormant en Phase 3 (auth null), pero Phase 8 active este branch y la falta de
 			// connect explotaba en runtime sin warning previo.
 			await connect();
-			await db.Users.findOneAndUpdate({ uid: auth.userId }, { locale: data.locale });
+			// Dot-notation atomic field operator (D-50): escribe SOLO preferences.locale sin
+			// clobberear preferences.theme. NUNCA usar `{ preferences: { locale: ... } }` —
+			// eso reemplazaría el subdoc completo y mataría un setTheme concurrente.
+			await db.Users.findOneAndUpdate({ uid: auth.userId }, { "preferences.locale": data.locale });
 		}
 
 		revalidatePath("/", "layout");
