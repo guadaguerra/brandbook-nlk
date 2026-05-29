@@ -53,6 +53,17 @@ src/modules/tasks/
 
 No todos los módulos necesitan colección **e** individual. Si sólo manejás una entidad (como `session`), tendrás un solo store, un provider, y los hooks que correspondan a sus slices (ej: `use-auth`, `use-user`).
 
+### Carpetas NO permitidas
+
+La lista canónica anterior es exhaustiva: las únicas carpetas permitidas dentro de un módulo son `server/`, `store/`, `components/`, `hooks/`, `types/`, y carpetas leaf específicas que ya usa la infra existente como `constants/` y `locales/`. Cualquier otra carpeta es violación de convención.
+
+Casos específicos prohibidos:
+
+- **`client/`** — NO usar. Cualquier component cliente (con `"use client"`) vive en `components/`. El mirror canónico es `src/modules/intl/components/locale-switcher.tsx`. NO usar `client/` aunque el archivo sea exclusivamente client-side — la carpeta indica rol semántico (UI component), no runtime.
+- **`interfaces/`** — NO usar. La convención del template para tipos es `types/`. Tener `interfaces/` y `types/` en paralelo crea dos sources of truth para el mismo concepto y rompe la promesa de auditoría por inspección.
+
+Contexto histórico: el módulo `theme` shipped en Phase 4 creó por error ambas carpetas (`client/` y `interfaces/`). La regla se aplicó retroactivamente vía gap-closure (Phase 4 Plan 04-09) para evitar drift; este documento la deja explícita para que el mismo feedback del dueño no recurra en futuros módulos.
+
 ---
 
 ## Convenciones por carpeta
@@ -307,3 +318,4 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 - [ ] Toda action/query que requiera usuario autenticado llama a `authorization()` **antes** de validar el body.
 - [ ] Cero imports a otros módulos de dominio. Imports a módulos de infraestructura (`database/`, `session/`) sí están permitidos.
 - [ ] Integrado en `app/` (layout o página) — nunca auto-montado desde otro módulo.
+- [ ] Cero carpetas `client/` o `interfaces/` — components viven en `components/` (con o sin `"use client"`); tipos viven en `types/`.
