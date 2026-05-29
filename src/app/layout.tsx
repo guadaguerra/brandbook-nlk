@@ -2,7 +2,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { Session } from "@/modules/session/components/session";
 import { getTheme, ThemeProvider, ThemeScript } from "@/modules/theme";
-import "./globals.css";
+import "./globals.scss";
 
 /**
  * Root layout — async server component.
