@@ -1,28 +1,46 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { Session } from "@/modules/session/components/session";
+import { getTheme, ThemeProvider, ThemeScript } from "@/modules/theme";
 import "./globals.css";
 
 /**
  * Root layout — async server component.
  *
- * Mount order (outer → inner):
+ * Mount order (outer → inner, D-42):
  *   NextIntlClientProvider (locale + messages para client components)
- *     → Session (auth context para client components)
- *       → children
+ *     → ThemeProvider (tema resuelto server-side hidratado en client context)
+ *       → Session (auth context para client components)
+ *         → children
  *
  * El <html lang={locale}> refleja el locale resuelto por getRequestConfig
  * (D-27, D-50). NO hardcodear lang aquí — el server resuelve por request.
+ *
+ * Tema (D-13, D-14, D-29):
+ *   - `getTheme()` resuelve la preferencia server-side (user.preferences.theme →
+ *     cookie THEME_STORAGE → DEFAULT_THEME).
+ *   - `<html data-theme={theme !== "system" ? theme : undefined}>` setea el
+ *     atributo solo cuando la preferencia es explícita. Cuando es `"system"`,
+ *     React omite el atributo (D-29) y el inline `<ThemeScript />` lo resuelve
+ *     vía `matchMedia` antes del primer paint — sin hydration mismatch.
+ *   - `<ThemeScript />` se monta como primer child de `<head>` para que el
+ *     parser HTML lo ejecute síncrono antes de cualquier stylesheet (D-14).
  */
 export default async function RootLayout({ children }: LayoutProps<"/">) {
 	const locale = await getLocale();
 	const messages = await getMessages();
+	const theme = await getTheme();
 
 	return (
-		<html lang={locale}>
+		<html lang={locale} data-theme={theme !== "system" ? theme : undefined}>
+			<head>
+				<ThemeScript />
+			</head>
 			<body>
 				<NextIntlClientProvider locale={locale} messages={messages}>
-					<Session>{children}</Session>
+					<ThemeProvider theme={theme}>
+						<Session>{children}</Session>
+					</ThemeProvider>
 				</NextIntlClientProvider>
 			</body>
 		</html>
