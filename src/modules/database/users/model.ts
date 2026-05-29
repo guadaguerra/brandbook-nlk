@@ -5,6 +5,7 @@ import { defineModel } from "@/modules/database/helpers";
 import { autoIncrement } from "@/modules/database/plugins/auto-increment";
 import { softDelete } from "@/modules/database/plugins/soft-delete";
 import { SUPPORTED_LOCALES } from "@/modules/intl/constants/locales";
+import { THEME_MODES } from "@/modules/theme/constants/themes";
 import { DBCollection } from "../collection";
 import type { DBUser } from "./types";
 
@@ -38,7 +39,14 @@ const userSchema = new Schema<DBUser>(
 		avatar: { type: String, default: null },
 		isEnabled: { type: Boolean, default: true },
 		deletedAt: { type: Date, default: null },
-		locale: { type: String, enum: SUPPORTED_LOCALES, default: null },
+		preferences: {
+			type: {
+				locale: { type: String, enum: SUPPORTED_LOCALES, default: null },
+				theme: { type: String, enum: THEME_MODES, default: null },
+			},
+			default: () => ({}),
+			_id: false,
+		},
 	},
 	{
 		timestamps: true,
