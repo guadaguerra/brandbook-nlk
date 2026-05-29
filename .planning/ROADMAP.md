@@ -13,7 +13,7 @@
 - [x] **Phase 1: Foundations & Hardening** — Arreglar bugs latentes, agregar codemods Next 16, declarar env vars / exception codes / boundaries antes de construir nada encima.
 - [x] **Phase 2: Database (Mongoose)** — Reemplazar el mock por Mongoose real conservando el contrato `db` y la registry `DBCollection`.
 - [x] **Phase 3: Internationalization (cookie-based, no URL routing)** — next-intl integrado por cookie + Accept-Language, sin segmentos `/[locale]/`.
-- [ ] **Phase 4: Theming (CSS vars + Tailwind 4)** — Dark/light mode vía `@theme` tokens + cookie + SSR sin flicker.
+- [x] **Phase 4: Theming (CSS vars + Tailwind 4)** — Dark/light mode vía `@theme` tokens + cookie + SSR sin flicker.
 - [ ] **Phase 5: Adapters & Observability Hooks** — `EmailService`/`UploadService` con mocks default, hooks de `Logger`/`Exception` para transports remotos, correlation ID via `AsyncLocalStorage`.
 - [ ] **Phase 6: UI Primitives & Toast** — Button/Link/overlays/feedback/navigation primitives + sistema de toast montado en root layout.
 - [ ] **Phase 7: Forms + Form Fields** — Sistema de forms Zustand+Zod custom, bridge a Exception fields, primitives `Input`/`Textarea`/`Select`/`Checkbox`/`Radio` + composición.

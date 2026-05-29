@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 4 context gathered
+stopped_at: Phase 4 complete (12/12 plans, gates green)
 last_updated: "2026-05-29T21:30:29.749Z"
 progress:
   total_phases: 11
@@ -29,28 +29,28 @@ progress:
 
 ## Current Focus
 
-**Phase:** 03-internationalization-cookie-based-no-url-routing — COMPLETE
-**Status:** Ready to execute
+**Phase:** 04-theming-css-vars-tailwind-4 — COMPLETE
+**Status:** Ready to advance to Phase 5
 
 ## Current Position
 
-Phase: 04 (theming-css-vars-tailwind-4) — EXECUTING
-Plan: 1 of 8
+Phase: 04 (theming-css-vars-tailwind-4) — COMPLETE
+Plan: 12 of 12
 
 - **Milestone:** v1 (the only milestone)
-- **Phase:** 03-internationalization-cookie-based-no-url-routing (Waves 1..5 closed; verifier + code reviewer pending)
-- **Plan:** 03-12-locale-switcher-agents-and-smoke — COMPLETE
+- **Phase:** 04-theming-css-vars-tailwind-4 (12/12 plans, all Wave 6 + 7 gap closures landed: G-01..G-04 + WR-01..05 + CR-01)
+- **Plan:** 04-12-brand-foreground-light-dark-tokens — COMPLETE
 - **Node:** none
-- **Status:** Phase 3 done. Next: spawn verifier for Phase 3, then start Phase 4 (Theming).
+- **Status:** Phase 4 done. Gates green: `bun run build` exit 0, `bun run check:foundations` exit 0. Next: advance to Phase 5 (Adapters & Observability Hooks).
 - **Progress:** [██████████] 100%
 
-`[█████████░] 91%`
+`[██████████] 100%`
 
 ```
 [x] Phase 1  Foundations & Hardening
 [x] Phase 2  Database (Mongoose)
 [x] Phase 3  Internationalization
-[ ] Phase 4  Theming
+[x] Phase 4  Theming
 [ ] Phase 5  Adapters & Observability Hooks
 [ ] Phase 6  UI Primitives & Toast
 [ ] Phase 7  Forms + Form Fields
