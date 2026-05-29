@@ -140,9 +140,9 @@ Plans:
 Plans:
 
 **Wave 1**
-- [ ] 04-01-constants-and-env-stub-PLAN.md — THEME_STORAGE + THEME_STORAGE_MAX_AGE derived constants in `src/constants/index.ts` + drop unused env stub at `src/constants/environments.ts:11` (Wave 1, THEME-05)
-- [ ] 04-02-theme-module-scaffold-PLAN.md — `src/modules/theme/{constants/themes.ts, types/theme.ts, server/validator.ts, interfaces/index.ts}` scaffold: THEME_MODES, ThemeMode, DEFAULT_THEME, SetThemeBody zod with i18n key (Wave 1, THEME-02)
-- [ ] 04-03-globals-css-rewrite-PLAN.md — Rewrite `src/app/globals.css` with `@theme inline` (brand scale 50..950 + flat feedback/surface + danger naming + oklch) + `[data-theme="dark"]` overrides; drop `@media (prefers-color-scheme: dark)` cascade (Wave 1, THEME-01)
+- [x] 04-01-constants-and-env-stub-PLAN.md — THEME_STORAGE + THEME_STORAGE_MAX_AGE derived constants in `src/constants/index.ts` + drop unused env stub at `src/constants/environments.ts:11` (Wave 1, THEME-05)
+- [x] 04-02-theme-module-scaffold-PLAN.md — `src/modules/theme/{constants/themes.ts, types/theme.ts, server/validator.ts, interfaces/index.ts}` scaffold: THEME_MODES, ThemeMode, DEFAULT_THEME, SetThemeBody zod with i18n key (Wave 1, THEME-02)
+- [x] 04-03-globals-css-rewrite-PLAN.md — Rewrite `src/app/globals.css` with `@theme inline` (brand scale 50..950 + flat feedback/surface + danger naming + oklch) + `[data-theme="dark"]` overrides; drop `@media (prefers-color-scheme: dark)` cascade (Wave 1, THEME-01)
 
 **Wave 2** *(blocked on Wave 1 completion of Plans 01 + 02)*
 - [ ] 04-04-server-queries-and-action-PLAN.md — `src/modules/theme/server/{queries.ts, actions.ts}`: getUserTheme/getRequestTheme (safe-wrapped) + getTheme orchestrator + setTheme action (validate → cookie write → opportunistic dot-notation Mongo sync → revalidatePath) (Wave 2, THEME-02)
