@@ -136,7 +136,26 @@ Plans:
   3. Sin cookie de tema y con `prefers-color-scheme: dark` en el OS, el primer render usa tema oscuro vía inline script antes del primer paint.
   4. Cambiar un token semántico en `@theme` (ej `--color-primary`) actualiza visualmente todas las superficies que usan utilidades Tailwind derivadas sin tocar componentes.
   5. `/settings/theme` permite cambiar tema con la misma UI que el toggle de la topbar y persiste igual.
-**Plans**: TBD
+**Plans:** 8 plans (5 waves)
+Plans:
+
+**Wave 1**
+- [ ] 04-01-constants-and-env-stub-PLAN.md — THEME_STORAGE + THEME_STORAGE_MAX_AGE derived constants in `src/constants/index.ts` + drop unused env stub at `src/constants/environments.ts:11` (Wave 1, THEME-05)
+- [ ] 04-02-theme-module-scaffold-PLAN.md — `src/modules/theme/{constants/themes.ts, types/theme.ts, server/validator.ts, interfaces/index.ts}` scaffold: THEME_MODES, ThemeMode, DEFAULT_THEME, SetThemeBody zod with i18n key (Wave 1, THEME-02)
+- [ ] 04-03-globals-css-rewrite-PLAN.md — Rewrite `src/app/globals.css` with `@theme inline` (brand scale 50..950 + flat feedback/surface + danger naming + oklch) + `[data-theme="dark"]` overrides; drop `@media (prefers-color-scheme: dark)` cascade (Wave 1, THEME-01)
+
+**Wave 2** *(blocked on Wave 1 completion of Plans 01 + 02)*
+- [ ] 04-04-server-queries-and-action-PLAN.md — `src/modules/theme/server/{queries.ts, actions.ts}`: getUserTheme/getRequestTheme (safe-wrapped) + getTheme orchestrator + setTheme action (validate → cookie write → opportunistic dot-notation Mongo sync → revalidatePath) (Wave 2, THEME-02)
+
+**Wave 3** *(blocked on Wave 2 + Plan 02)*
+- [ ] 04-05-client-provider-hook-script-toggle-PLAN.md — `src/modules/theme/{client/provider.tsx, client/theme-script.tsx, hooks/use-theme.ts, components/theme-toggle.tsx, index.ts}`: ThemeProvider with matchMedia listener + DOM sync + optimistic setTheme, ThemeScript inline (server component), useTheme hook, ThemeToggle component, module barrel (Wave 3, THEME-02 + THEME-04)
+- [ ] 04-06-dbuser-preferences-refactor-PLAN.md — Refactor DBUser to `preferences?: { locale?, theme? }` subdoc (types.ts + model.ts with `_id: false` + `default: () => ({})`); migrate Phase 3 `setLocale` to dot-notation `"preferences.locale"` and `getUserLocale` TODO to `user.preferences?.locale` (Wave 3, THEME-02; touches Phase 2/3 territory)
+
+**Wave 4** *(keystone — blocked on Waves 1-3)*
+- [ ] 04-07-root-layout-mount-PLAN.md — Mount in `src/app/layout.tsx`: `await getTheme()` server-side + `<html data-theme={theme !== "system" ? theme : undefined}>` + `<head><ThemeScript /></head>` + `<ThemeProvider theme={theme}>` wrapping `<Session>` inside `<NextIntlClientProvider>` (Wave 4, THEME-02 + THEME-03)
+
+**Wave 5** *(docs + invariants — blocked on all prior waves)*
+- [ ] 04-08-i18n-agents-and-smoke-PLAN.md — Add `errors.theme_invalid` + `settings.theme.{title,light,dark,system}` to en/es catalogs; add "theming" subsection to AGENTS.md (D-56); extend `scripts/check-foundations.ts` with Phase 4 invariants from VALIDATION.md (Wave 5, THEME-01 + THEME-02 + THEME-04 + THEME-05)
 
 ### Phase 5: Adapters & Observability Hooks
 **Goal:** Cualquier proyecto consumidor puede enchufar Resend/Mailgun/Nodemailer (email), S3/UploadThing/Vercel Blob (uploads) y Sentry/Axiom (error tracking) sin que la plantilla mencione ningún SDK específico; los logs y exceptions cargan automáticamente un correlation-id por request.
