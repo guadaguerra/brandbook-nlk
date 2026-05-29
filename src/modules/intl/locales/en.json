@@ -32,7 +32,8 @@
 	},
 	"errors": {
 		"internal": "Something went wrong, please try again",
-		"locale_invalid": "Invalid locale"
+		"locale_invalid": "Invalid locale",
+		"theme_invalid": "Invalid theme"
 	},
 	"ui": {
 		"button": {
@@ -42,6 +43,12 @@
 	"settings": {
 		"language": {
 			"title": "Language"
+		},
+		"theme": {
+			"title": "Theme",
+			"light": "Light",
+			"dark": "Dark",
+			"system": "System"
 		}
 	}
 }

@@ -17,12 +17,15 @@
  *   1 — al menos una invariante falló (la primera falla aborta el script).
  */
 import { z } from "zod";
-import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from "@/constants";
+import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, THEME_STORAGE, THEME_STORAGE_MAX_AGE } from "@/constants";
 import { DBCollection } from "@/modules/database";
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE } from "@/modules/intl/constants/locales";
 import { matchAcceptLanguage } from "@/modules/intl/helpers/accept-language";
 import { formatNumber, formatCurrency, formatCompact, formatUnit, formatByte } from "@/modules/intl/helpers/format-number";
 import { formatDate, formatTime, formatDateTime, formatRelativeTime } from "@/modules/intl/helpers/format-date";
+import { THEME_MODES, DEFAULT_THEME } from "@/modules/theme/constants/themes";
+import { ThemeProvider, ThemeScript, ThemeToggle, useTheme, getTheme, getUserTheme, getRequestTheme, setTheme } from "@/modules/theme";
+import { SetThemeBody } from "@/modules/theme/server/validator";
 import { Exception, ExceptionCode } from "@/services/exception";
 import { Logger } from "@/services/logger";
 import { safe } from "@/services/safe";
@@ -259,6 +262,84 @@ assert(formatByte(500, "en").includes("byte"), "Phase 3 post-change — formatBy
 assert(formatByte(1024, "en").includes("kB"), "Phase 3 post-change — formatByte(1024) salta a kB");
 assert(formatByte(2_500_000, "en").includes("MB"), "Phase 3 post-change — formatByte(2_500_000) salta a MB");
 assert(formatByte(5_000_000_000, "es").includes("GB"), "Phase 3 post-change — formatByte(5_000_000_000) salta a GB");
+
+// =============================================================================
+// Phase 4 — Theming (CSS vars + Tailwind 4)
+// =============================================================================
+
+// 25. Phase 4 — THEME_STORAGE constant derivado de APP_NAME.
+assert(typeof THEME_STORAGE === "string" && THEME_STORAGE.endsWith(":theme"), "Phase 4 (D-10) — THEME_STORAGE derivado de APP_NAME y termina en :theme");
+assert(typeof THEME_STORAGE_MAX_AGE === "number" && THEME_STORAGE_MAX_AGE === 60 * 60 * 24 * 365, "Phase 4 (D-10) — THEME_STORAGE_MAX_AGE === 1 año en seconds");
+
+// 26. Phase 4 — THEME_MODES + DEFAULT_THEME exposed by theme constants.
+assert(Array.isArray(THEME_MODES) && THEME_MODES.length === 3, "Phase 4 (D-20) — THEME_MODES tiene 3 modos");
+assert(
+	(THEME_MODES as readonly string[]).includes("light") && (THEME_MODES as readonly string[]).includes("dark") && (THEME_MODES as readonly string[]).includes("system"),
+	"Phase 4 (D-20) — THEME_MODES contiene light, dark, system",
+);
+assert(DEFAULT_THEME === "system", "Phase 4 (D-20) — DEFAULT_THEME === 'system'");
+
+// 27. Phase 4 — @/modules/theme barrel expone todos los símbolos públicos.
+assert(
+	typeof getTheme === "function" &&
+		typeof setTheme === "function" &&
+		typeof useTheme === "function" &&
+		typeof ThemeProvider === "function" &&
+		typeof ThemeScript === "function" &&
+		typeof ThemeToggle === "function" &&
+		typeof getUserTheme === "function" &&
+		typeof getRequestTheme === "function",
+	"Phase 4 (D-21) — @/modules/theme barrel expone getTheme/setTheme/useTheme/ThemeProvider/ThemeScript/ThemeToggle/getUserTheme/getRequestTheme",
+);
+
+// 28. Phase 4 — globals.css content shape (THEME-01 + D-09 + D-17).
+const css = await Bun.file("src/app/globals.css").text();
+assert(/@theme inline\s*\{/.test(css), "Phase 4 (THEME-01, D-09) — globals.css contiene bloque @theme inline");
+assert(/\[data-theme="dark"\]/.test(css), 'Phase 4 (THEME-01, D-09) — globals.css contiene selector [data-theme="dark"]');
+// NOTA: chequeamos que NO exista la at-rule activa (`@media (...) {`), permitiendo
+// menciones en comentarios JSDoc-style que documentan el rechazo del pattern.
+assert(!/@media \(prefers-color-scheme: dark\)\s*\{/.test(css), "Phase 4 (D-17) — globals.css NO contiene @media (prefers-color-scheme: dark) cascade activa");
+
+// 29. Phase 4 — anti-patterns: no tailwind.config.{js,ts,mjs}.
+const hasTailwindConfigJs = await Bun.file("tailwind.config.js").exists();
+const hasTailwindConfigTs = await Bun.file("tailwind.config.ts").exists();
+const hasTailwindConfigMjs = await Bun.file("tailwind.config.mjs").exists();
+assert(!hasTailwindConfigJs && !hasTailwindConfigTs && !hasTailwindConfigMjs, "Phase 4 (THEME-01) — no existe tailwind.config.{js,ts,mjs}");
+
+// 30. Phase 4 — anti-pattern: next-themes no instalado.
+const pkg = JSON.parse(await Bun.file("package.json").text()) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+assert(!JSON.stringify(pkg.dependencies ?? {}).includes("next-themes") && !JSON.stringify(pkg.devDependencies ?? {}).includes("next-themes"), "Phase 4 (THEME-01) — no se instaló next-themes");
+
+// 31. Phase 4 — stub removal: environments.ts no contiene THEME_STORAGE.
+const envSrc = await Bun.file("src/constants/environments.ts").text();
+assert(!envSrc.includes("THEME_STORAGE"), "Phase 4 (THEME-05, RESEARCH OQ4) — environments.ts no contiene stub THEME_STORAGE");
+
+// 32. Phase 4 — dot-notation refactor (Plan 06): setLocale escribe "preferences.locale".
+const setLocaleSrc = await Bun.file("src/modules/intl/server/actions.ts").text();
+assert(setLocaleSrc.includes('"preferences.locale": data.locale'), "Phase 4 (D-50) — setLocale usa dot-notation 'preferences.locale'");
+// NOTA: chequeamos el shape flat sólo dentro del findOneAndUpdate (el `return { locale: data.locale }` es shape legítimo de retorno público).
+assert(!/findOneAndUpdate\([^)]*,\s*\{\s*locale:\s*data\.locale\s*\}/.test(setLocaleSrc), "Phase 4 (D-50) — setLocale ya NO usa el shape flat { locale: data.locale } en findOneAndUpdate");
+
+// 33. Phase 4 — getUserLocale referencia preferences?.locale.
+const getUserLocaleSrc = await Bun.file("src/modules/intl/server/queries.ts").text();
+assert(getUserLocaleSrc.includes("preferences?.locale"), "Phase 4 (D-51) — getUserLocale TODO referencia user.preferences?.locale");
+
+// 34. Phase 4 — SetThemeBody validator behavior (D-32 + D-53).
+const okThemeParse = await SetThemeBody.safeParseAsync({ theme: "dark" });
+assert(okThemeParse.success === true, "Phase 4 (D-32) — SetThemeBody acepta theme: dark");
+const badThemeParse = await SetThemeBody.safeParseAsync({ theme: "invalid" });
+assert(badThemeParse.success === false, "Phase 4 (D-32) — SetThemeBody rechaza theme: invalid");
+assert(
+	badThemeParse.success === false && badThemeParse.error.issues[0].message === "errors.theme_invalid",
+	"Phase 4 (D-32, D-53) — SetThemeBody surfaces i18n key errors.theme_invalid",
+);
+
+// 35. Phase 4 — catalog deltas: nuevos keys presentes en en + es.
+assert(enKeys.includes("errors.theme_invalid") && esKeys.includes("errors.theme_invalid"), "Phase 4 (D-53) — errors.theme_invalid presente en en + es");
+assert(enKeys.includes("settings.theme.title") && esKeys.includes("settings.theme.title"), "Phase 4 (D-54) — settings.theme.title presente en en + es");
+assert(enKeys.includes("settings.theme.light") && esKeys.includes("settings.theme.light"), "Phase 4 (D-54) — settings.theme.light presente en en + es");
+assert(enKeys.includes("settings.theme.dark") && esKeys.includes("settings.theme.dark"), "Phase 4 (D-54) — settings.theme.dark presente en en + es");
+assert(enKeys.includes("settings.theme.system") && esKeys.includes("settings.theme.system"), "Phase 4 (D-54) — settings.theme.system presente en en + es");
 
 logger.info("All foundations checks passed.");
 process.exit(0);
