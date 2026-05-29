@@ -21,13 +21,28 @@ export const setTheme = safe(async (body: SetThemeBody) => {
 		if (error) throw error;
 
 		const cookieStore = await cookies();
+		/**
+		 * Postura de seguridad del cookie write (WR-05 — consolidación de los cuatro knobs).
+		 *
+		 * - `httpOnly: false` — Intencional. El inline `<ThemeScript />` lee `document.cookie`
+		 *   client-side antes del primer paint para resolver `theme === "system"` via
+		 *   `matchMedia` y evitar FOUC (D-31). Un cookie httpOnly no es legible desde JS,
+		 *   rompería ese contrato. El valor es un enum estricto (`SetThemeBody`), no input
+		 *   libre — el reader client-side no consume contenido untrusted.
+		 * - `sameSite: "lax"` — Default correcto para una preferencia UI top-level. Next 16
+		 *   ya cubre CSRF a nivel server action (origin + action-signature verification);
+		 *   `strict` rompería el toggle sobre cross-origin top-level navigation (deep links
+		 *   externos). La defensa CSRF vive en la action signature, no en la cookie.
+		 * - `secure: NODE_ENV === "production"` — Forza HTTPS-only en deploy productivo;
+		 *   en dev sobre localhost HTTP queda false a propósito para que el toggle funcione
+		 *   sin proxy TLS. Next 16 NO deriva Secure automático del entorno (mirror intl WR-04).
+		 * - `domain` omitido — Scope al host actual. Correcto para v1 (sin layout multi-
+		 *   subdomain). Si un consumer monta `*.app.example.com`, deberá pasar
+		 *   `domain: ".example.com"` desde una capa de override; v1 no expone ese knob.
+		 */
 		cookieStore.set(THEME_STORAGE, data.theme, {
 			maxAge: THEME_STORAGE_MAX_AGE,
-			// D-31: httpOnly false intencional — el inline <ThemeScript /> de Plan 05
-			// lee la cookie client-side via document.cookie para evitar FOUC.
 			httpOnly: false,
-			// Mirror intl WR-04: Next 16 NO setea Secure auto basado en NODE_ENV. En prod
-			// HTTPS-only forzamos secure; en dev sobre localhost HTTP queda false.
 			secure: NODE_ENV === "production",
 			sameSite: "lax",
 			path: "/",
