@@ -1,7 +1,7 @@
 "use client";
 
 import { use } from "react";
-import { ThemeContext } from "../client/provider";
+import { ThemeContext } from "../components/provider";
 
 export function useTheme() {
 	const ctx = use(ThemeContext);
