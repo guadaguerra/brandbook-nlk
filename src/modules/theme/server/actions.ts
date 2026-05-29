@@ -22,27 +22,28 @@ export const setTheme = safe(async (body: SetThemeBody) => {
 
 		const cookieStore = await cookies();
 		/**
-		 * Postura de seguridad del cookie write (WR-05 — consolidación de los cuatro knobs).
+		 * Postura de seguridad del cookie write.
 		 *
-		 * - `httpOnly: false` — Intencional. El inline `<ThemeScript />` lee `document.cookie`
-		 *   client-side antes del primer paint para resolver `theme === "system"` via
-		 *   `matchMedia` y evitar FOUC (D-31). Un cookie httpOnly no es legible desde JS,
-		 *   rompería ese contrato. El valor es un enum estricto (`SetThemeBody`), no input
-		 *   libre — el reader client-side no consume contenido untrusted.
-		 * - `sameSite: "lax"` — Default correcto para una preferencia UI top-level. Next 16
-		 *   ya cubre CSRF a nivel server action (origin + action-signature verification);
-		 *   `strict` rompería el toggle sobre cross-origin top-level navigation (deep links
-		 *   externos). La defensa CSRF vive en la action signature, no en la cookie.
-		 * - `secure: NODE_ENV === "production"` — Forza HTTPS-only en deploy productivo;
-		 *   en dev sobre localhost HTTP queda false a propósito para que el toggle funcione
-		 *   sin proxy TLS. Next 16 NO deriva Secure automático del entorno (mirror intl WR-04).
-		 * - `domain` omitido — Scope al host actual. Correcto para v1 (sin layout multi-
-		 *   subdomain). Si un consumer monta `*.app.example.com`, deberá pasar
-		 *   `domain: ".example.com"` desde una capa de override; v1 no expone ese knob.
+		 * - httpOnly true. La cookie se lee exclusivamente server-side via cookies()
+		 *   de Next 16 dentro de getTheme(). El client recibe el theme resuelto como
+		 *   prop del ThemeProvider y no necesita acceso directo a document.cookie.
+		 *   Marcar httpOnly bloquea lectura desde JS, cortando una clase de XSS
+		 *   token-stealing aunque el value sea un enum cerrado.
+		 * - sameSite lax. Default correcto para una preferencia UI top-level. Next 16
+		 *   cubre CSRF a nivel server action via origin + action-signature
+		 *   verification. strict rompería el toggle sobre cross-origin top-level
+		 *   navigation, ej. deep links externos.
+		 * - secure derivado de NODE_ENV. Forza HTTPS-only en deploy productivo. En dev
+		 *   sobre localhost HTTP queda false a proposito para que el toggle funcione
+		 *   sin proxy TLS. Next 16 NO deriva Secure automatico del entorno, mirror
+		 *   intl WR-04.
+		 * - domain omitido. Scope al host actual. Correcto para v1, sin layout multi
+		 *   subdomain. Si un consumer monta star.app.example.com debera pasar
+		 *   domain .example.com desde una capa de override; v1 no expone ese knob.
 		 */
 		cookieStore.set(THEME_STORAGE, data.theme, {
 			maxAge: THEME_STORAGE_MAX_AGE,
-			httpOnly: false,
+			httpOnly: true,
 			secure: NODE_ENV === "production",
 			sameSite: "lax",
 			path: "/",

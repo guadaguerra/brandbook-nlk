@@ -283,9 +283,15 @@ Naming:
 
 **Foreground anchors:** el bloque `@theme inline` declara dos colores planos extra — `--color-light` (near-white, `oklch(0.98 0 0)`) y `--color-dark` (near-black, `oklch(0.15 0.02 250)`) — que son **las únicas dos fuentes válidas** para cualquier `--color-<brand>-foreground` (primary/secondary/accent). La elección es **contrast-driven** contra el stop activo del alias: si el brand alias activo es oscuro (mid-dark L), su foreground = `var(--color-light)`; si es claro (mid-light L), su foreground = `var(--color-dark)`. Ejemplo trabajado: en light theme `--color-primary` apunta a `--color-primary-600` (mid-dark) → `--color-primary-foreground: var(--color-light)`. En dark theme `--color-primary` apunta a `--color-primary-400` (mid-light) → `--color-primary-foreground: var(--color-dark)`. Misma lógica para secondary y accent. **NUNCA** derivar el foreground del propio scale (`var(--color-<brand>-50)`) — falla a contraste cuando el alias también se sienta en un stop claro (D-G04). Source of truth: `src/app/globals.scss`, bloque `@theme inline` + ambos `:root[data-theme="..."]`.
 
-**Dark mode strategy:** selector `[data-theme="dark"]` en `<html>`. **NO clase `.dark`** (rechazada — choca con el patrón canonical de Tailwind 4). **NO `@media (prefers-color-scheme: dark)` cascade** — el inline script resuelve `system` y setea `data-theme` ANTES del primer paint, así la cascade vive en un único selector.
+**Dark mode strategy — CSS-first, sin script pre-paint.** El dark mode se resuelve enteramente en CSS:
 
-**Cookie:** nombre `${APP_NAME}:theme` (constante `THEME_STORAGE` en `@/constants`), valores `"light" | "dark" | "system"`, TTL 1 año (`THEME_STORAGE_MAX_AGE = 60 * 60 * 24 * 365`), attrs `{ httpOnly: false, sameSite: "lax", secure: NODE_ENV === "production", path: "/" }`. Mirror del precedent Phase 3 `LOCALE_COOKIE`. `httpOnly: false` es deliberado — el inline script + el provider client-side leen el valor.
+1. `[data-theme="dark"]` en `<html>` overridea con los dark tokens. Selector explícito para preferencia "light"/"dark".
+2. `@media (prefers-color-scheme: dark)` GATED por `:root:not([data-theme])` aplica los dark tokens cuando el server omite el attr (caso `theme === "system"`). El gate evita que el media query pise la preferencia explícita del usuario.
+3. `color-scheme: light | dark | light dark` se declara en cada root selector para que el browser pinte UI nativo (scrollbars, autofill, form controls) acorde al tema activo.
+
+**NO clase `.dark`** — choca con el patrón canónico Tailwind 4. **NO inline `<script>` pre-paint** — fue parte del template anterior, retirado: el script mutaba `data-theme` y `style.colorScheme` antes de la hidratación → causaba hydration mismatch en cada render y obligaba a `suppressHydrationWarning` (anti-patrón que silencia mismatches reales en `<html>`). CSS resuelve "system" nativamente sin costar JS en el critical path y sin warnings que enmascarar. **NO `suppressHydrationWarning` en `<html>`** salvo casos donde la divergencia server↔client es genuina e inevitable (ej. `formatRelativeTime` que computa "hace 1s" en server y "hace 3s" en client).
+
+**Cookie:** nombre `${APP_NAME}:theme` (constante `THEME_STORAGE` en `@/constants`), valores `"light" | "dark" | "system"`, TTL 1 año (`THEME_STORAGE_MAX_AGE = 60 * 60 * 24 * 365`), attrs `{ httpOnly: true, sameSite: "lax", secure: NODE_ENV === "production", path: "/" }`. La cookie se lee solo server-side (vía `cookies()` de Next 16 en `getTheme()`); el client recibe el theme resuelto como prop del `ThemeProvider` y no toca `document.cookie`. `httpOnly: true` corta una clase de XSS token-stealing aunque el value sea un enum cerrado.
 
 **Resolution order** (priority alto→bajo):
 
@@ -298,18 +304,15 @@ Naming:
 ```tsx
 const theme = await getTheme();
 return (
-    <html data-theme={theme !== "system" ? theme : undefined} suppressHydrationWarning>
-        <head>
-            <ThemeScript />
-        </head>
+    <html data-theme={theme !== "system" ? theme : undefined}>
         <body>{children}</body>
     </html>
 );
 ```
 
-- Cuando `theme === "system"`, el attr `data-theme` se **omite** (no se setea a `"system"`) — el inline script lo resuelve via `matchMedia` antes del primer paint.
-- `<ThemeScript />` es un server component que renderea un inline `<script>` en `<head>` (antes de `<body>`). El script lee la cookie por regex, evalúa `matchMedia` si el valor es `system` o ausente, y hace `document.documentElement.setAttribute("data-theme", resolved)` + `documentElement.style.colorScheme = resolved` antes del primer paint.
-- **`suppressHydrationWarning` en `<html>` es OBLIGATORIO** y deliberado. El inline script muta `data-theme` y `style.colorScheme` antes de que React hidrate — esa mutación es por diseño (FOUC avoidance). Sin la flag, React reporta cada diff como hydration mismatch (caso `system` siempre, caso `light`/`dark` también porque server NO emite `style.colorScheme`). La supresión es scope-limitada a las props directas de `<html>`; NO propaga a children, por lo que los warnings reales en `<body>` y descendientes siguen siendo visibles. Patrón industria (next-themes, shadcn, theme-ui).
+- Cuando `theme === "light"`/`"dark"`, el server emite `data-theme="X"` → CSS aplica los tokens correspondientes desde el primer paint.
+- Cuando `theme === "system"`, el attr se **omite** → CSS `@media (prefers-color-scheme: dark)` (gated por `:root:not([data-theme])` en `globals.scss`) resuelve el modo desde la preferencia del browser, también en el primer paint.
+- **Cero JS en el critical path. Cero hydration mismatch.** Server y client renderean exactamente lo mismo. El `ThemeProvider` client-side mantiene el sync con `matchMedia` para cambios en vivo de la preferencia del OS cuando `theme === "system"` (D-38), y para el `setTheme` optimista del toggle. Ninguno de esos effects corre pre-hidratación.
 
 **Patterns — Server:**
 
@@ -330,10 +333,11 @@ return (
 - ❌ Crear `tailwind.config.{js,ts,mjs}` — Tailwind 4 es CSS-first, los tokens viven en `@theme inline`.
 - ❌ Instalar `next-themes` — el módulo `theme` cubre el caso con cero vendor lock-in.
 - ❌ Usar clase `.dark` para dark mode — el selector canónico del template es `[data-theme="dark"]`.
-- ❌ Cascade vía `@media (prefers-color-scheme: dark)` — el inline script resuelve `system` y el CSS sólo reacciona al attr.
+- ❌ Reintroducir un inline `<script>` pre-paint para resolver el tema — fue retirado del template porque mutaba `data-theme`/`style.colorScheme` antes de hidratar y forzaba `suppressHydrationWarning`. CSS `@media (prefers-color-scheme: dark)` resuelve `system` nativamente sin JS.
+- ❌ Agregar `suppressHydrationWarning` a `<html>` o `<body>` "para silenciar warnings" — silencia mismatches reales que indican bugs. La flag solo es válida cuando la divergencia server↔client es **genuina e inevitable** (ej. `formatRelativeTime` que computa "hace 1s" en server y "hace 3s" en client; valores derivados de `Date.now()`/`Math.random()`). Para esos casos, aplicarla en el nodo más profundo posible — nunca en `<html>` salvo que el caller sea explícitamente eso.
 - ❌ Leer `process.env` fuera de `src/constants/environments.ts` — `THEME_STORAGE` se importa desde `@/constants`.
 - ❌ Reemplazar el subdoc `preferences` completo (`{ preferences: { theme: "dark" } }`) — clobberea sibling fields. SIEMPRE dot-notation atómica.
-- ❌ Settear `data-theme="system"` en `<html>` — la convención es omitir el attr cuando es `system` para que el inline script lo resuelva.
+- ❌ Settear `data-theme="system"` en `<html>` — la convención es omitir el attr cuando es `system` para que el CSS `@media` lo resuelva.
 - ❌ Definir `--color-<brand>-foreground` como `var(--color-<brand>-50)` o cualquier stop de la propia escala brand — el foreground debe venir de `--color-light` / `--color-dark` por contraste (D-G04). La excepción es feedback flat (`success`/`warning`/`danger`/`info`) que conserva sus pares `*-foreground` definidos directamente en oklch.
 
 ### Errores

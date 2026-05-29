@@ -26,7 +26,7 @@ import { matchAcceptLanguage } from "@/modules/intl/helpers/accept-language";
 import { formatNumber, formatCurrency, formatCompact, formatUnit, formatByte } from "@/modules/intl/helpers/format-number";
 import { formatDate, formatTime, formatDateTime, formatRelativeTime } from "@/modules/intl/helpers/format-date";
 import { THEME_MODES, DEFAULT_THEME } from "@/modules/theme/constants/themes";
-import { ThemeProvider, ThemeScript, ThemeToggle, useTheme, getTheme, getUserTheme, getRequestTheme, setTheme } from "@/modules/theme";
+import { ThemeProvider, ThemeToggle, useTheme, getTheme, getUserTheme, getRequestTheme, setTheme } from "@/modules/theme";
 import { SetThemeBody } from "@/modules/theme/server/validator";
 import { Exception, ExceptionCode } from "@/services/exception";
 import { Logger } from "@/services/logger";
@@ -287,20 +287,21 @@ assert(
 		typeof setTheme === "function" &&
 		typeof useTheme === "function" &&
 		typeof ThemeProvider === "function" &&
-		typeof ThemeScript === "function" &&
 		typeof ThemeToggle === "function" &&
 		typeof getUserTheme === "function" &&
 		typeof getRequestTheme === "function",
-	"Phase 4 (D-21) — @/modules/theme barrel expone getTheme/setTheme/useTheme/ThemeProvider/ThemeScript/ThemeToggle/getUserTheme/getRequestTheme",
+	"Phase 4 (D-21) — @/modules/theme barrel expone getTheme/setTheme/useTheme/ThemeProvider/ThemeToggle/getUserTheme/getRequestTheme",
 );
 
-// 28. Phase 4 — globals.scss content shape (THEME-01 + D-09 + D-17).
+// 28. Phase 4 — globals.scss CSS-first dark mode strategy.
+// El template resuelve dark mode con CSS plano: @media (prefers-color-scheme: dark)
+// gated por :root:not([data-theme]) para "system", + [data-theme="dark"] override
+// para preferencia explícita. Sin inline script, sin hydration mismatch.
 const scss = await readFile("src/app/globals.scss", "utf8");
-assert(/@theme inline\s*\{/.test(scss), "Phase 4 (THEME-01, D-09) — globals.scss contiene bloque @theme inline");
-assert(/\[data-theme="dark"\]/.test(scss), 'Phase 4 (THEME-01, D-09) — globals.scss contiene selector [data-theme="dark"]');
-// NOTA: chequeamos que NO exista la at-rule activa (`@media (...) {`), permitiendo
-// menciones en comentarios JSDoc-style que documentan el rechazo del pattern.
-assert(!/@media \(prefers-color-scheme: dark\)\s*\{/.test(scss), "Phase 4 (D-17) — globals.scss NO contiene @media (prefers-color-scheme: dark) cascade activa");
+assert(/@theme inline\s*\{/.test(scss), "Phase 4 (THEME-01) — globals.scss contiene bloque @theme inline");
+assert(/\[data-theme="dark"\]/.test(scss), 'Phase 4 (THEME-01) — globals.scss contiene selector [data-theme="dark"] para override explícito');
+assert(/@media\s*\(prefers-color-scheme:\s*dark\)\s*\{[\s\S]*?:root:not\(\[data-theme\]\)/.test(scss), 'Phase 4 — globals.scss contiene @media (prefers-color-scheme: dark) gated por :root:not([data-theme]) para resolver theme=system');
+assert(/color-scheme:\s*(light|dark|light dark)/.test(scss), "Phase 4 — globals.scss declara color-scheme en root selectors para native UI (scrollbars, form controls)");
 
 // 29. Phase 4 — anti-patterns: no tailwind.config.{js,ts,mjs}.
 const hasTailwindConfigJs = existsSync("tailwind.config.js");
@@ -336,11 +337,15 @@ assert(
 	"Phase 4 (D-32, D-53) — SetThemeBody surfaces i18n key errors.theme_invalid",
 );
 
-// 35. Phase 4 — layout.tsx debe llevar suppressHydrationWarning en <html>.
-// El inline <ThemeScript /> muta data-theme y style.colorScheme antes de la
-// hidratación; sin la flag, React 19 reporta hydration mismatch en cada paint.
+// 35. Phase 4 — layout.tsx debe ser CSS-first dark mode (sin inline script,
+// sin suppressHydrationWarning). El attr data-theme solo se emite cuando la
+// preferencia es explícita ("light"|"dark"); para "system" se omite y CSS
+// resuelve via @media. Cualquier futuro refactor que reintroduzca un script
+// pre-paint o suprima warnings de hidratación debe tripear este gate.
 const layoutSrc = await readFile("src/app/layout.tsx", "utf8");
-assert(/<html[^>]*\bsuppressHydrationWarning\b/.test(layoutSrc), "Phase 4 (D-14, theme FOUC) — <html> lleva suppressHydrationWarning para el inline ThemeScript");
+assert(!/ThemeScript/.test(layoutSrc), "Phase 4 — layout.tsx NO importa ni monta <ThemeScript /> (dark mode es CSS-first)");
+assert(!/suppressHydrationWarning/.test(layoutSrc), "Phase 4 — layout.tsx NO usa suppressHydrationWarning (no hay mutación pre-hidratación)");
+assert(/data-theme=\{[^}]*theme[^}]*!==[^}]*"system"[^}]*\?[^}]*theme[^}]*:[^}]*undefined[^}]*\}/.test(layoutSrc), 'Phase 4 (D-29) — layout.tsx setea data-theme solo cuando theme !== "system"');
 
 // 36. Phase 4 — catalog deltas: nuevos keys presentes en en + es.
 assert(enKeys.includes("errors.theme_invalid") && esKeys.includes("errors.theme_invalid"), "Phase 4 (D-53) — errors.theme_invalid presente en en + es");

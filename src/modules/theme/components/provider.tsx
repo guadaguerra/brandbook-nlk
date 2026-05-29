@@ -21,52 +21,50 @@ type ThemeProviderProps = {
 };
 
 /**
- * Puente entre el tema resuelto server-side y el árbol cliente.
+ * Bridge entre el tema resuelto server-side y el árbol cliente.
  *
- * Diseño:
- *   - El listener de `matchMedia('(prefers-color-scheme: dark)')` queda SIEMPRE montado
- *     (D-38): el `systemTheme` se mantiene actualizado aunque el usuario tenga una
- *     preferencia explícita, habilitando UI tipo "System (currently: dark)" sin remount.
- *   - El effect de DOM sync (D-39) cubre dos casos en uno: cambio explícito de `theme`
- *     y swap del OS cuando la preferencia activa es `"system"`.
- *   - `setTheme` aplica update optimista local + rollback si el server action falla
- *     (D-40), re-throwing el error para que la UI lo capture.
- *   - `setTheme` se declara como función plana dentro del componente — React Compiler
- *     memoiza la closure automáticamente (AGENTS.md Stack table: "no manual useMemo/
- *     wiring esperado"). Wiring manual contradice la convención y produce
- *     doble-memoization bajo el compiler (WR-01 closure).
- *   - El lazy initializer de `systemTheme` lee `document.documentElement` (single source
- *     of truth ya seteada por <ThemeScript /> antes del primer paint), evitando la
- *     hydration-time drift que produciría leer `window.matchMedia` durante SSR (WR-03).
- *     El branch SSR retorna `"light"` (estable, igual al fallback del inline script);
- *     el effect post-mount lo refresca al valor real apenas el cliente toma control.
+ * Estrategia (D-13, D-14, D-38, D-39, D-40):
+ *   - El theme inicial viene del server. Cookie + user preference resueltos
+ *     en getTheme(). Mantiene consistencia SSR-client en el primer render.
+ *   - Listener de matchMedia siempre montado. systemTheme se mantiene
+ *     actualizado aunque la preferencia activa sea explícita, habilitando
+ *     UI tipo "System (actualmente: dark)" sin remount.
+ *   - El effect de DOM sync setea data-theme SOLO para preferencias
+ *     explícitas. Cuando theme === "system" remueve el attr y delega al CSS
+ *     `@media (prefers-color-scheme: dark)` en globals.scss. Esto mantiene
+ *     server y client perfectamente alineados — server tampoco emite attr
+ *     en "system" — cero hydration mismatch.
+ *   - setTheme aplica update optimista local + rollback si el server action
+ *     falla. Re-throw para que la UI lo capture.
  *
- * NOTA: el inline `<ThemeScript />` ya seteó `data-theme` + `color-scheme` antes del
- * primer paint; el effect 2 solo refresca cuando el cliente cambia el resolved.
+ * SSR safety: systemTheme inicia en "light" en server porque matchMedia no
+ * existe. El effect mount inicial lo refresca al valor real apenas el
+ * cliente toma control. Consumidores que leen systemTheme directamente, ej.
+ * un toggle con indicador "actualmente", ven el flip post-mount — es UX
+ * correcto, no FOUC: el paint inicial ya está pintado por el CSS @media.
  */
 export function ThemeProvider({ theme: initial, children }: ThemeProviderProps) {
 	const [theme, setThemeState] = useState<ThemeMode>(initial);
-	const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() => {
-		if (typeof document !== "undefined") {
-			const current = document.documentElement.getAttribute("data-theme");
-			if (current === "dark" || current === "light") return current;
-		}
-		return "light";
-	});
+	const [systemTheme, setSystemTheme] = useState<ResolvedTheme>("light");
 	const resolvedTheme: ResolvedTheme = theme === "system" ? systemTheme : theme;
 
 	useEffect(() => {
 		const mq = window.matchMedia("(prefers-color-scheme: dark)");
-		const handler = (e: MediaQueryListEvent) => setSystemTheme(e.matches ? "dark" : "light");
+		const update = (matches: boolean) => setSystemTheme(matches ? "dark" : "light");
+		update(mq.matches);
+		const handler = (e: MediaQueryListEvent) => update(e.matches);
 		mq.addEventListener("change", handler);
 		return () => mq.removeEventListener("change", handler);
 	}, []);
 
 	useEffect(() => {
 		const html = document.documentElement;
-		html.setAttribute("data-theme", resolvedTheme);
-		html.style.colorScheme = resolvedTheme;
-	}, [resolvedTheme]);
+		if (theme === "system") {
+			html.removeAttribute("data-theme");
+		} else {
+			html.setAttribute("data-theme", theme);
+		}
+	}, [theme]);
 
 	async function setTheme(next: ThemeMode) {
 		if (!THEME_MODES.includes(next)) return;
