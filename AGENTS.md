@@ -298,7 +298,7 @@ Naming:
 ```tsx
 const theme = await getTheme();
 return (
-    <html data-theme={theme !== "system" ? theme : undefined}>
+    <html data-theme={theme !== "system" ? theme : undefined} suppressHydrationWarning>
         <head>
             <ThemeScript />
         </head>
@@ -307,8 +307,9 @@ return (
 );
 ```
 
-- Cuando `theme === "system"`, el attr `data-theme` se **omite** (no se setea a `"system"`) — evita hydration mismatch con el valor real que el inline script resuelve client-side.
-- `<ThemeScript />` es un server component que renderea un inline `<script>` en `<head>` (antes de `<body>`). El script lee la cookie por regex, evalúa `matchMedia` si el valor es `system` o ausente, y hace `document.documentElement.setAttribute("data-theme", resolved)` antes del primer paint.
+- Cuando `theme === "system"`, el attr `data-theme` se **omite** (no se setea a `"system"`) — el inline script lo resuelve via `matchMedia` antes del primer paint.
+- `<ThemeScript />` es un server component que renderea un inline `<script>` en `<head>` (antes de `<body>`). El script lee la cookie por regex, evalúa `matchMedia` si el valor es `system` o ausente, y hace `document.documentElement.setAttribute("data-theme", resolved)` + `documentElement.style.colorScheme = resolved` antes del primer paint.
+- **`suppressHydrationWarning` en `<html>` es OBLIGATORIO** y deliberado. El inline script muta `data-theme` y `style.colorScheme` antes de que React hidrate — esa mutación es por diseño (FOUC avoidance). Sin la flag, React reporta cada diff como hydration mismatch (caso `system` siempre, caso `light`/`dark` también porque server NO emite `style.colorScheme`). La supresión es scope-limitada a las props directas de `<html>`; NO propaga a children, por lo que los warnings reales en `<body>` y descendientes siguen siendo visibles. Patrón industria (next-themes, shadcn, theme-ui).
 
 **Patterns — Server:**
 

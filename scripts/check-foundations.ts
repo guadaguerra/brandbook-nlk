@@ -336,7 +336,13 @@ assert(
 	"Phase 4 (D-32, D-53) — SetThemeBody surfaces i18n key errors.theme_invalid",
 );
 
-// 35. Phase 4 — catalog deltas: nuevos keys presentes en en + es.
+// 35. Phase 4 — layout.tsx debe llevar suppressHydrationWarning en <html>.
+// El inline <ThemeScript /> muta data-theme y style.colorScheme antes de la
+// hidratación; sin la flag, React 19 reporta hydration mismatch en cada paint.
+const layoutSrc = await readFile("src/app/layout.tsx", "utf8");
+assert(/<html[^>]*\bsuppressHydrationWarning\b/.test(layoutSrc), "Phase 4 (D-14, theme FOUC) — <html> lleva suppressHydrationWarning para el inline ThemeScript");
+
+// 36. Phase 4 — catalog deltas: nuevos keys presentes en en + es.
 assert(enKeys.includes("errors.theme_invalid") && esKeys.includes("errors.theme_invalid"), "Phase 4 (D-53) — errors.theme_invalid presente en en + es");
 assert(enKeys.includes("settings.theme.title") && esKeys.includes("settings.theme.title"), "Phase 4 (D-54) — settings.theme.title presente en en + es");
 assert(enKeys.includes("settings.theme.light") && esKeys.includes("settings.theme.light"), "Phase 4 (D-54) — settings.theme.light presente en en + es");

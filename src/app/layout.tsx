@@ -22,9 +22,15 @@ import "./globals.scss";
  *   - `<html data-theme={theme !== "system" ? theme : undefined}>` setea el
  *     atributo solo cuando la preferencia es explícita. Cuando es `"system"`,
  *     React omite el atributo (D-29) y el inline `<ThemeScript />` lo resuelve
- *     vía `matchMedia` antes del primer paint — sin hydration mismatch.
+ *     vía `matchMedia` antes del primer paint.
  *   - `<ThemeScript />` se monta como primer child de `<head>` para que el
  *     parser HTML lo ejecute síncrono antes de cualquier stylesheet (D-14).
+ *   - `suppressHydrationWarning` en `<html>` es deliberado: el script pre-paint
+ *     muta `data-theme` y `style.colorScheme` antes de que React hidrate, por
+ *     diseño. Sin la flag, React reporta los diffs introducidos por el script
+ *     como hydration mismatch. La supresión es scope-limitada a las props
+ *     directas de `<html>` (no propaga a children). Patrón industria
+ *     (next-themes, shadcn) para inline-script-pre-paint.
  */
 export default async function RootLayout({ children }: LayoutProps<"/">) {
 	const locale = await getLocale();
@@ -32,7 +38,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 	const theme = await getTheme();
 
 	return (
-		<html lang={locale} data-theme={theme !== "system" ? theme : undefined}>
+		<html lang={locale} data-theme={theme !== "system" ? theme : undefined} suppressHydrationWarning>
 			<head>
 				<ThemeScript />
 			</head>
