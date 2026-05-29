@@ -136,7 +136,7 @@ Plans:
   3. Sin cookie de tema y con `prefers-color-scheme: dark` en el OS, el primer render usa tema oscuro vía inline script antes del primer paint.
   4. Cambiar un token semántico en `@theme` (ej `--color-primary`) actualiza visualmente todas las superficies que usan utilidades Tailwind derivadas sin tocar componentes.
   5. `/settings/theme` permite cambiar tema con la misma UI que el toggle de la topbar y persiste igual.
-**Plans:** 8 plans (5 waves)
+**Plans:** 12 plans (7 waves)
 Plans:
 
 **Wave 1**
@@ -156,6 +156,15 @@ Plans:
 
 **Wave 5** *(docs + invariants — blocked on all prior waves)*
 - [x] 04-08-i18n-agents-and-smoke-PLAN.md — Add `errors.theme_invalid` + `settings.theme.{title,light,dark,system}` to en/es catalogs; add "theming" subsection to AGENTS.md (D-56); extend `scripts/check-foundations.ts` with Phase 4 invariants from VALIDATION.md (Wave 5, THEME-01 + THEME-02 + THEME-04 + THEME-05)
+
+
+**Wave 6 — Gap closure (parallel; no inter-plan file overlap)** *(blocked on Wave 5 completion; closes G-01..G-04 from 04-VERIFICATION.md + 04-REVIEW.md fold-ins)*
+- [ ] 04-09-theme-folder-convention-and-script-hardening-PLAN.md — Move `src/modules/theme/client/` → `components/` (G-01), delete `src/modules/theme/interfaces/` (G-02), update barrel + `src/modules/AGENTS.md` forbidding both; fold in CR-01 (XSS hardening of `theme-script.tsx`), WR-01 (drop `useCallback`), WR-03 (DOM-derived `systemTheme` initializer) on the moved files (Wave 6, THEME-02)
+- [ ] 04-10-globals-scss-migration-PLAN.md — Rename `src/app/globals.css` → `globals.scss` (G-03), install `sass` devDep, retarget `src/app/layout.tsx` import + `scripts/check-foundations.ts` invariants 28-30 + `AGENTS.md` Theming subsection (Wave 6, THEME-01)
+- [ ] 04-11-theme-review-foldins-PLAN.md — WR-02 try/catch + error surface on `<ThemeToggle />`, WR-04 `z.enum` mutable-tuple cast on `SetThemeBody`, WR-05 consolidated JSDoc on `setTheme` cookie write (Wave 6, THEME-02 + THEME-04)
+
+**Wave 7 — Gap closure (depends on 04-10 SCSS rename)** *(blocked on Wave 6 plan 04-10)*
+- [ ] 04-12-brand-foreground-light-dark-tokens-PLAN.md — Add flat `--color-light` / `--color-dark` anchors in `@theme inline` (G-04); rewire `--color-{primary,secondary,accent}-foreground` to derive from them per contrast in both `:root[data-theme="light"]` and `:root[data-theme="dark"]` blocks; document the rule + anti-pattern in `AGENTS.md` Theming subsection (Wave 7, THEME-01)
 
 ### Phase 5: Adapters & Observability Hooks
 **Goal:** Cualquier proyecto consumidor puede enchufar Resend/Mailgun/Nodemailer (email), S3/UploadThing/Vercel Blob (uploads) y Sentry/Axiom (error tracking) sin que la plantilla mencione ningún SDK específico; los logs y exceptions cargan automáticamente un correlation-id por request.
