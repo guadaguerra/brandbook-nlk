@@ -35,7 +35,7 @@
 
 ### Theming (CSS vars + Tailwind 4)
 
-- [ ] **THEME-01**: `src/app/globals.css` define tokens semánticos (`--color-primary`, `--color-bg`, etc.) dentro de `@theme` y overrides para `[data-theme="dark"]` (sin `tailwind.config.js`, sin `next-themes`).
+- [x] **THEME-01**: `src/app/globals.css` define tokens semánticos (`--color-primary`, `--color-bg`, etc.) dentro de `@theme` y overrides para `[data-theme="dark"]` (sin `tailwind.config.js`, sin `next-themes`).
 - [ ] **THEME-02**: Módulo `src/modules/theme/` con `server/queries.ts` (lee cookie), `server/actions.ts` (setea cookie), `client/provider.tsx`, `components/theme-toggle.tsx`, `hooks/use-theme.ts`.
 - [ ] **THEME-03**: SSR sin flicker: el `<html>` se renderiza con `data-theme="..."` leído de cookie en el server. Inline script en `<head>` solo para resolver `system` antes del primer paint.
 - [ ] **THEME-04**: Theme switcher visible en topbar dashboard y en `/settings/theme`.
@@ -205,7 +205,7 @@ Cuál fase cubre cuál requirement — esta tabla se llena durante la creación 
 | I18N-04 | Phase 3 | Complete |
 | I18N-05 | Phase 3 | Complete |
 | I18N-06 | Phase 3 | Complete |
-| THEME-01 | Phase 4 | Pending |
+| THEME-01 | Phase 4 | Complete |
 | THEME-02 | Phase 4 | Pending |
 | THEME-03 | Phase 4 | Pending |
 | THEME-04 | Phase 4 | Pending |
