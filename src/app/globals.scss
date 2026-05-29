@@ -60,13 +60,22 @@
 	--color-accent-900: oklch(0.34 0.14 290);
 	--color-accent-950: oklch(0.22 0.09 290);
 
+	/* ----- Foreground anchors (D-G04) --------------------------------------- */
+	/* Dos colores planos (claro + oscuro) que se eligen como `*-foreground` de
+	 * cualquier brand alias en función del contraste contra el stop activo.
+	 * Sustituye el patrón anterior `var(--color-<brand>-50)` que rompía en stops
+	 * de brillo similar. `--color-dark` reutiliza el triple del surface
+	 * `--color-foreground` light para coherencia visual. */
+	--color-light: oklch(0.98 0 0);
+	--color-dark: oklch(0.15 0.02 250);
+
 	/* ----- Semantic brand aliases (LIGHT defaults; dark los pisa) ----------- */
 	--color-primary: var(--color-primary-600);
-	--color-primary-foreground: var(--color-primary-50);
+	--color-primary-foreground: var(--color-light);
 	--color-secondary: var(--color-secondary-600);
-	--color-secondary-foreground: var(--color-secondary-50);
+	--color-secondary-foreground: var(--color-light);
 	--color-accent: var(--color-accent-600);
-	--color-accent-foreground: var(--color-accent-50);
+	--color-accent-foreground: var(--color-light);
 
 	/* ----- Feedback flat (D-02; naming `danger` NO `destructive` D-08) ------ */
 	--color-success: oklch(0.65 0.18 145);
@@ -99,11 +108,11 @@
 :root,
 :root[data-theme="light"] {
 	--color-primary: var(--color-primary-600);
-	--color-primary-foreground: var(--color-primary-50);
+	--color-primary-foreground: var(--color-light);
 	--color-secondary: var(--color-secondary-600);
-	--color-secondary-foreground: var(--color-secondary-50);
+	--color-secondary-foreground: var(--color-light);
 	--color-accent: var(--color-accent-600);
-	--color-accent-foreground: var(--color-accent-50);
+	--color-accent-foreground: var(--color-light);
 }
 
 /* ============================================================================
@@ -113,11 +122,11 @@
  * ========================================================================== */
 :root[data-theme="dark"] {
 	--color-primary: var(--color-primary-400);
-	--color-primary-foreground: var(--color-primary-950);
+	--color-primary-foreground: var(--color-dark);
 	--color-secondary: var(--color-secondary-400);
-	--color-secondary-foreground: var(--color-secondary-950);
+	--color-secondary-foreground: var(--color-dark);
 	--color-accent: var(--color-accent-400);
-	--color-accent-foreground: var(--color-accent-950);
+	--color-accent-foreground: var(--color-dark);
 
 	--color-background: oklch(0.13 0.02 250);
 	--color-foreground: oklch(0.96 0.005 250);
