@@ -266,6 +266,68 @@ Helpers puros aceptan `locale` como parámetro explícito (server / utility code
 
 **Type-safety:** `src/types/intl.d.ts` augmenta `IntlMessages` con `typeof messagesEn`. `useTranslations("auth.email").t("required")` autocompleta + valida en compile time.
 
+### Theming (CSS vars + Tailwind 4)
+
+El módulo `src/modules/theme/` es infra (mirror de `database/`, `session/`, `intl/`). Provee resolución del modo activo (`light | dark | system`), persistencia vía cookie, sync opportunístico con `db.Users.preferences.theme`, y un `<ThemeScript />` que resuelve `system` antes del primer paint para evitar el flash blanco en SSR con dark.
+
+**Sistema de tokens:** todos los tokens viven en `src/app/globals.css` dentro de un bloque `@theme inline { ... }` (Tailwind 4 es CSS-first, **NO existe `tailwind.config.{js,ts,mjs}`**). Naming:
+
+- Brand scale `50..950` para `primary`, `secondary`, `accent` (paleta multinivel).
+- Flat para feedback (`success`, `warning`, `danger`, `info`) + sus `*-foreground`. Convención: **`danger`** — evitamos el alias destructive de shadcn/Radix.
+- Flat para surface (`background`, `foreground`, `muted`, `border`, `ring`, `card`, `popover`) + sus `*-foreground`.
+- Color format: **`oklch(L C H)`** — Tailwind 4 idiomatic, percepción uniforme + gama amplia.
+
+**Dark mode strategy:** selector `[data-theme="dark"]` en `<html>`. **NO clase `.dark`** (rechazada — choca con el patrón canonical de Tailwind 4). **NO `@media (prefers-color-scheme: dark)` cascade** — el inline script resuelve `system` y setea `data-theme` ANTES del primer paint, así la cascade vive en un único selector.
+
+**Cookie:** nombre `${APP_NAME}:theme` (constante `THEME_STORAGE` en `@/constants`), valores `"light" | "dark" | "system"`, TTL 1 año (`THEME_STORAGE_MAX_AGE = 60 * 60 * 24 * 365`), attrs `{ httpOnly: false, sameSite: "lax", secure: NODE_ENV === "production", path: "/" }`. Mirror del precedent Phase 3 `LOCALE_COOKIE`. `httpOnly: false` es deliberado — el inline script + el provider client-side leen el valor.
+
+**Resolution order** (priority alto→bajo):
+
+1. `getUserTheme()` — `user.preferences.theme` (session activa)
+2. Cookie `${APP_NAME}:theme`
+3. `DEFAULT_THEME` (`"system"`) — el browser resuelve a `light`/`dark` via `matchMedia("(prefers-color-scheme: dark)")`
+
+**SSR pattern (`src/app/layout.tsx`):**
+
+```tsx
+const theme = await getTheme();
+return (
+    <html data-theme={theme !== "system" ? theme : undefined}>
+        <head>
+            <ThemeScript />
+        </head>
+        <body>{children}</body>
+    </html>
+);
+```
+
+- Cuando `theme === "system"`, el attr `data-theme` se **omite** (no se setea a `"system"`) — evita hydration mismatch con el valor real que el inline script resuelve client-side.
+- `<ThemeScript />` es un server component que renderea un inline `<script>` en `<head>` (antes de `<body>`). El script lee la cookie por regex, evalúa `matchMedia` si el valor es `system` o ausente, y hace `document.documentElement.setAttribute("data-theme", resolved)` antes del primer paint.
+
+**Patterns — Server:**
+
+- Resolution: `import { getTheme, getUserTheme, getRequestTheme } from "@/modules/theme"`
+- Mutation: `import { setTheme } from "@/modules/theme"` — server action: validate → cookie write → opportunistic `db.Users.findOneAndUpdate({ uid }, { "preferences.theme": data.theme })` (dot-notation) → `revalidatePath("/", "layout")`.
+
+**Patterns — Client:**
+
+- Hook: `import { useTheme } from "@/modules/theme"` → devuelve `{ theme, resolvedTheme, systemTheme, setTheme }` (provider-bound, optimistic + rollback).
+- Toggle: `import { ThemeToggle } from "@/modules/theme"` — `<select>` mínimo que consume `useTheme` + `useTranslations("settings.theme")`. Wrap visual diferido a Phase 6 UI primitives.
+
+**DBUser shape:** `preferences?: { locale?: SupportedLocale; theme?: ThemeMode }` subdoc Mongo-idiomatic (con `_id: false` en el schema). **NO usar shape flat** `user.locale` / `user.theme` — invertiría la convención y rompería composición. Las writes en `setLocale` y `setTheme` usan **dot-notation** (`"preferences.locale"`, `"preferences.theme"`) para evitar clobbering atómico entre sibling fields (un `setTheme` concurrente NO debe pisar `preferences.locale`).
+
+**i18n keys:** `errors.theme_invalid` (zod) y `settings.theme.{title,light,dark,system}` (toggle) viven en ambos catalogs. Type-safety vía `src/types/intl.d.ts` aplica automáticamente — `useTranslations("settings.theme").t("light")` autocompleta.
+
+**Anti-patterns:**
+
+- ❌ Crear `tailwind.config.{js,ts,mjs}` — Tailwind 4 es CSS-first, los tokens viven en `@theme inline`.
+- ❌ Instalar `next-themes` — el módulo `theme` cubre el caso con cero vendor lock-in.
+- ❌ Usar clase `.dark` para dark mode — el selector canónico del template es `[data-theme="dark"]`.
+- ❌ Cascade vía `@media (prefers-color-scheme: dark)` — el inline script resuelve `system` y el CSS sólo reacciona al attr.
+- ❌ Leer `process.env` fuera de `src/constants/environments.ts` — `THEME_STORAGE` se importa desde `@/constants`.
+- ❌ Reemplazar el subdoc `preferences` completo (`{ preferences: { theme: "dark" } }`) — clobberea sibling fields. SIEMPRE dot-notation atómica.
+- ❌ Settear `data-theme="system"` en `<html>` — la convención es omitir el attr cuando es `system` para que el inline script lo resuelva.
+
 ### Errores
 
 - Lanzá siempre `Exception`, nunca `Error` crudo.
