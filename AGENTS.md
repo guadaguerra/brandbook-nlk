@@ -270,7 +270,7 @@ Helpers puros aceptan `locale` como parámetro explícito (server / utility code
 
 El módulo `src/modules/theme/` es infra (mirror de `database/`, `session/`, `intl/`). Provee resolución del modo activo (`light | dark | system`), persistencia vía cookie, sync opportunístico con `db.Users.preferences.theme`, y un `<ThemeScript />` que resuelve `system` antes del primer paint para evitar el flash blanco en SSR con dark.
 
-**Sistema de tokens:** todos los tokens viven en `src/app/globals.css` dentro de un bloque `@theme inline { ... }` (Tailwind 4 es CSS-first, **NO existe `tailwind.config.{js,ts,mjs}`**). Naming:
+**Sistema de tokens:** todos los tokens viven en `src/app/globals.scss` dentro de un bloque `@theme inline { ... }` (Tailwind 4 es CSS-first, **NO existe `tailwind.config.{js,ts,mjs}`**). El stylesheet global se preprocesa con Sass — `sass` está listado como devDependency y Next 16 detecta el loader automáticamente; Tailwind 4 (`@import "tailwindcss";` + `@theme inline`) y las at-rules transitan opacas a través del Sass loader sin cambios. Naming:
 
 - Brand scale `50..950` para `primary`, `secondary`, `accent` (paleta multinivel).
 - Flat para feedback (`success`, `warning`, `danger`, `info`) + sus `*-foreground`. Convención: **`danger`** — evitamos el alias destructive de shadcn/Radix.
