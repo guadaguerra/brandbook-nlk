@@ -152,7 +152,7 @@ Plans:
 - [x] 04-06-dbuser-preferences-refactor-PLAN.md — Refactor DBUser to `preferences?: { locale?, theme? }` subdoc (types.ts + model.ts with `_id: false` + `default: () => ({})`); migrate Phase 3 `setLocale` to dot-notation `"preferences.locale"` and `getUserLocale` TODO to `user.preferences?.locale` (Wave 3, THEME-02; touches Phase 2/3 territory)
 
 **Wave 4** *(keystone — blocked on Waves 1-3)*
-- [ ] 04-07-root-layout-mount-PLAN.md — Mount in `src/app/layout.tsx`: `await getTheme()` server-side + `<html data-theme={theme !== "system" ? theme : undefined}>` + `<head><ThemeScript /></head>` + `<ThemeProvider theme={theme}>` wrapping `<Session>` inside `<NextIntlClientProvider>` (Wave 4, THEME-02 + THEME-03)
+- [x] 04-07-root-layout-mount-PLAN.md — Mount in `src/app/layout.tsx`: `await getTheme()` server-side + `<html data-theme={theme !== "system" ? theme : undefined}>` + `<head><ThemeScript /></head>` + `<ThemeProvider theme={theme}>` wrapping `<Session>` inside `<NextIntlClientProvider>` (Wave 4, THEME-02 + THEME-03)
 
 **Wave 5** *(docs + invariants — blocked on all prior waves)*
 - [ ] 04-08-i18n-agents-and-smoke-PLAN.md — Add `errors.theme_invalid` + `settings.theme.{title,light,dark,system}` to en/es catalogs; add "theming" subsection to AGENTS.md (D-56); extend `scripts/check-foundations.ts` with Phase 4 invariants from VALIDATION.md (Wave 5, THEME-01 + THEME-02 + THEME-04 + THEME-05)
