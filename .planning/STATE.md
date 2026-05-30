@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Ready to advance to Phase 5
+status: executing
 stopped_at: Phase 5 context gathered
-last_updated: "2026-05-30T03:34:10.047Z"
+last_updated: "2026-05-30T04:35:13.573Z"
 progress:
   total_phases: 11
   completed_phases: 4
-  total_plans: 43
+  total_plans: 51
   completed_plans: 43
-  percent: 100
+  percent: 84
 ---
 
 # State: template-next-wolfden
@@ -29,20 +29,24 @@ progress:
 
 ## Current Focus
 
-**Phase:** 04-theming-css-vars-tailwind-4 — COMPLETE
-**Status:** Ready to advance to Phase 5
+**Phase:** 05-adapters-observability-hooks — PLANNED
+**Status:** Ready to execute (8 plans across 5 waves)
 
 ## Current Position
 
-Phase: 04 (theming-css-vars-tailwind-4) — COMPLETE
-Plan: 12 of 12
+Phase: 05 (adapters-observability-hooks) — PLANNED
+Plan: 0 of 8
 
 - **Milestone:** v1 (the only milestone)
-- **Phase:** 04-theming-css-vars-tailwind-4 (12/12 plans, all Wave 6 + 7 gap closures landed: G-01..G-04 + WR-01..05 + CR-01)
-- **Plan:** 04-12-brand-foreground-light-dark-tokens — COMPLETE
+- **Phase:** 05-adapters-observability-hooks (0/8 plans, planning complete 2026-05-30)
+- **Plan:** 05-01-foundations-correlation-codes-i18n — pending execute
 - **Node:** none
-- **Status:** Phase 4 done. Gates green: `bun run build` exit 0, `bun run check:foundations` exit 0. Next: advance to Phase 5 (Adapters & Observability Hooks).
-- **Progress:** [██████████] 100%
+- **Status:** Phase 5 planned (RESEARCH + VALIDATION + PATTERNS + 8 PLANs committed). Critical override applied: CONTEXT D-33 verbatim (`correlation.run` wrap in `proxy.ts`) is **superseded** by RESEARCH §Pattern 3 — Next 16 does not propagate ALS from proxy to downstream handlers (vercel/next.js #67305, #69298; proxy.md line 19). The bridge moves to `safe.ts` reading `await headers()` and wrapping the work in `correlation.run`. Next: `/clear` + `/gsd-execute-phase 5`.
+- **Progress:** [▱▱▱▱▱▱▱▱▱▱] 0%
+
+### Open Override
+
+- **Phase 5 decision-coverage gate** — `passed: false (covered: 11/51)`. Override accepted 2026-05-30: plans cite ~44 D-NN ids in body text (verified via grep `D-[0-9]+`) and the planner ran a full multi-source audit before returning. The strict gate matcher under-counts free-text cites vs the `**D-NN**:` literal-anchor format. `/gsd-verify-work` will re-surface uncovered decisions if any executor drift occurs.
 
 `[██████████] 100%`
 
