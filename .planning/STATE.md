@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Phase 4 complete (12/12 plans, gates green)
-last_updated: "2026-05-29T21:30:29.749Z"
+status: Ready to advance to Phase 5
+stopped_at: Phase 5 context gathered
+last_updated: "2026-05-30T03:34:10.047Z"
 progress:
   total_phases: 11
   completed_phases: 4
@@ -207,8 +207,8 @@ None at roadmap level.
 - **Next command:** Phase 3 is **DONE** (12/12 plans). Recommended next: spawn the Phase 3 verifier + code-reviewer, then open Phase 4 (Theming) using the same primitives this phase established (server-resolved root layout context + cookie + opportunistic user sync + `revalidatePath("/", "layout")` as the final step). The smoke check (`bun run check:foundations`) is the regression net; expect 63 OK assertions.
 - **Last command:** Executed Plan 03-12-locale-switcher-agents-and-smoke.
 - **Awaiting:** None. Plan 03-12 landed clean — `<LocaleSwitcher />` standalone client component lives at `src/modules/intl/client/locale-switcher.tsx` (re-exported from `@/modules/intl`), AGENTS.md gained the `### i18n (next-intl 4, cookie-based)` section with resolution order + conventions + anti-patterns + Turbopack HMR caveat (D-51 / Next issue #91768 workaround `bun dev --turbo=false`), and `scripts/check-foundations.ts` extended with 22 Phase 3 assertions (total 63 OK). Three atomic commits (`f9f9d61`, `a277a3e`, `2b80a2f`), one deviation auto-fixed (Rule 1 — bumped formatNumber test value 1234.56 → 1234567.89 because CLDR `es` inherits minimumGroupingDigits=2 from Spain, in-line comment captures the rule). All gates green: `npx tsc --noEmit` exit 0, `bun lint` exit 0 (only pre-existing boundaries v5→v6 deprecation warnings), `bun run build` exit 0, `bun run check:foundations` exit 0 with 63 OK. I18N-05 and I18N-06 closed.
-- **Last session:** 2026-05-29T21:30:06.197Z
-- **Stopped at:** Phase 4 context gathered
+- **Last session:** 2026-05-30T03:34:10.036Z
+- **Stopped at:** Phase 5 context gathered
 
 ---
 
