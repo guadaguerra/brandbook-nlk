@@ -225,7 +225,7 @@ Plans:
 - [x] 06-06-PLAN.md — interactive primitives on Base UI: Modal/Dialog/Sheet/Popover (UI-05) + Tooltip/Menu/Tabs/Pagination (UI-09)
 
 **Wave 4** *(blocked on Wave 3 Pagination)*
-- [ ] 06-07-PLAN.md — Table flat compound + paginable composition (UI-07)
+- [x] 06-07-PLAN.md — Table flat compound + paginable composition (UI-07)
 
 **Wave 5** *(integration + verification gate — blocked on all primitives)*
 - [ ] 06-08-PLAN.md — mount ToastProvider in root layout + dev-only `/showcase` route (full matrix light+dark; phase gate, has checkpoint)
