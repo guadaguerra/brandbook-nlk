@@ -21,6 +21,7 @@
 - [ ] **Phase 9: Pages, Layouts & Templates** — Páginas de auth, layout autenticado (dashboard), settings como CRUD reference, plantillas `error/loading/not-found/global-error`.
 - [ ] **Phase 10: Testing (Vitest + Playwright)** — Setup completo + unit tests sobre primitives críticos + E2E del flujo sign-in y sign-up.
 - [ ] **Phase 11: DevX + SEO + Security + Observability** — Husky/lint-staged/commitlint, `.vscode`, `.env.example`, sitemap/robots/og, CSP headers, `/api/health`, bundle analyzer.
+- [ ] **Phase 12: Database/storage adapter factory** — Generalizar `src/modules/database` detrás del patrón adapter+factory de `email`/`upload` (`getDatabaseService()` + drivers, mock default). Bonus: Supabase/Firebase como storage adapter alternativo a S3.
 
 ---
 
@@ -274,6 +275,18 @@ Plans:
 
 ---
 
+### Phase 12: Database/storage adapter factory
+**Goal:** Generalizar `src/modules/database` detrás del mismo patrón adapter+factory que `email`/`upload` en Phase 5, de modo que un consumer pueda enchufar Mongoose / Supabase / Firebase como base de datos sin tocar call sites — vía una registry `getDatabaseService()` con drivers (mock default). Estabilizar el contrato de la registry `db` y exponerlo como factory. Bonus: Supabase/Firebase pueden actuar también como STORAGE adapter (alternativa a AWS S3) reusando el módulo `upload`.
+**Depends on:** Phase 2 (Database/Mongoose — el contrato `db` y la registry `DBCollection` son el seam a generalizar), Phase 5 (precedente adapter+factory de `email`/`upload`).
+**Requirements:** TBD
+**Notes:**
+- Hoy `database` es un mock mongoose-ish en memoria; el contrato es el seam estable.
+- Mirror del precedente Phase 5 (`email`/`upload`): módulo server-only, registración eager del mock, `getXService()` siempre invocable.
+- Prerequisito para las partes database/storage de la Phase 999.2 (backlog).
+**Plans**: TBD
+
+---
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -289,6 +302,7 @@ Plans:
 | 9. Pages, Layouts & Templates | 0/? | Not started | - |
 | 10. Testing | 0/? | Not started | - |
 | 11. DevX + SEO + Security + Observability | 0/? | Not started | - |
+| 12. Database/storage adapter factory | 0/? | Not started | - |
 
 ---
 
@@ -345,20 +359,6 @@ Phases that can plan directly (standard patterns documented in ARCHITECTURE.md /
 
 ## Backlog
 
-### Phase 999.1: Database/storage adapter factory (pluggable Mongoose/Supabase/Firebase) (BACKLOG)
-
-**Goal:** Generalize `src/modules/database` behind the same adapter+factory pattern used by `email`/`upload` in Phase 5, so a consumer can plug Mongoose / Supabase / Firebase as the database without changing call sites — via a `getDatabaseService()` registry with drivers (mock default). Stabilize the `db` registry contract and expose it as a factory. Bonus: Supabase/Firebase can also act as a STORAGE adapter (alternative to AWS S3) reusing the `upload` module.
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd-review-backlog when ready)
-
-Notes:
-- Today `database` is a mongoose-ish in-memory mock; the contract is the stable seam.
-- Mirrors Phase 5 adapter precedent (`email`/`upload`): server-only module, eager mock registration, `getXService()` always callable.
-- Prerequisite for the database/storage parts of Phase 999.2.
-
 ### Phase 999.2: Setup scaffolding script — select service stack & strip unused (BACKLOG)
 
 **Goal:** A setup/scaffolding CLI (create-* style) that lets the user pick their service combination and configures everything, removing unused adapters to leave a clean base. Choices: Database (Mongoose | Supabase | Firebase), Storage (AWS S3 | Supabase | Firebase), Email (AWS SES | Supabase | Firebase). Supports combinations (even two databases, or one). The script wires env vars + driver registration in each factory and DELETES the non-selected adapters/service code.
@@ -369,7 +369,7 @@ Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
 
 Notes:
-- Depends on all service modules (database/upload/email) living behind the factory pattern — Phase 999.1 is a prerequisite for the DB/storage portion.
+- Depends on all service modules (database/upload/email) living behind the factory pattern — Phase 12 (promoted from 999.1) is a prerequisite for the DB/storage portion.
 
 ---
 
