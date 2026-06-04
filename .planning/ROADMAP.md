@@ -221,8 +221,8 @@ Plans:
 - [x] 06-04-PLAN.md — `src/modules/toast/` on Base UI Toast (D-25, no Zustand) — ToastProvider/Toaster/useToast (UI-06)
 
 **Wave 3** *(primitives — blocked on Wave 2; parallel, no file overlap)*
-- [ ] 06-05-PLAN.md — presentational Server primitives: Card, Badge, Alert, Skeleton, Kbd, EmptyState, Avatar, Breadcrumb (UI-07 Card / UI-08 / UI-09 presentational)
-- [ ] 06-06-PLAN.md — interactive primitives on Base UI: Modal/Dialog/Sheet/Popover (UI-05) + Tooltip/Menu/Tabs/Pagination (UI-09)
+- [x] 06-05-PLAN.md — presentational Server primitives: Card, Badge, Alert, Skeleton, Kbd, EmptyState, Avatar, Breadcrumb (UI-07 Card / UI-08 / UI-09 presentational)
+- [x] 06-06-PLAN.md — interactive primitives on Base UI: Modal/Dialog/Sheet/Popover (UI-05) + Tooltip/Menu/Tabs/Pagination (UI-09)
 
 **Wave 4** *(blocked on Wave 3 Pagination)*
 - [ ] 06-07-PLAN.md — Table flat compound + paginable composition (UI-07)
