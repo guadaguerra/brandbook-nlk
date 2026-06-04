@@ -42,6 +42,29 @@
 	"ui": {
 		"button": {
 			"loading": "Loading..."
+		},
+		"close": "Close",
+		"dismiss": "Dismiss",
+		"loading": "Loading…",
+		"empty": {
+			"title": "Nothing here yet",
+			"body": "There's nothing to show right now. Once data is added, it'll appear here."
+		},
+		"error": {
+			"generic": "Something went wrong. Please try again."
+		},
+		"toast": {
+			"success": "Success",
+			"error": "Error",
+			"warning": "Warning",
+			"info": "Info"
+		},
+		"pagination": {
+			"previous": "Previous page",
+			"next": "Next page"
+		},
+		"breadcrumb": {
+			"label": "breadcrumb"
 		}
 	},
 	"settings": {

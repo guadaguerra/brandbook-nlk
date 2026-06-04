@@ -77,6 +77,70 @@
 	--color-card-foreground: oklch(0.15 0.02 250);
 	--color-popover: oklch(1 0 0);
 	--color-popover-foreground: oklch(0.15 0.02 250);
+
+	/* Radii */
+	--radius-sm: 6px;
+	--radius-md: 8px;
+	--radius-lg: 12px;
+	--radius-xl: 16px;
+	--radius-full: 9999px;
+
+	/* Spacing */
+	--spacing-xs: 4px;
+	--spacing-sm: 8px;
+	--spacing-md: 16px;
+	--spacing-lg: 24px;
+	--spacing-xl: 32px;
+	--spacing-2xl: 48px;
+	--spacing-3xl: 64px;
+
+	/* Typography sizes */
+	--text-body: 16px;
+	--text-label: 14px;
+	--text-heading: 20px;
+	--text-display: 28px;
+
+	/* Typography weights */
+	--font-weight-regular: 400;
+	--font-weight-medium: 500;
+	--font-weight-semibold: 600;
+
+	/* Motion durations */
+	--duration-fast: 120ms;
+	--duration-base: 200ms;
+	--duration-slow: 320ms;
+
+	/* Motion easings */
+	--ease-standard: cubic-bezier(0.2, 0, 0, 1);
+	--ease-emphasized: cubic-bezier(0.3, 0, 0, 1);
+
+	/* Elevation */
+	--shadow-sm: 0 1px 3px oklch(0.15 0.02 250 / 0.12), 0 1px 2px oklch(0.15 0.02 250 / 0.08);
+	--shadow-md: 0 4px 6px oklch(0.15 0.02 250 / 0.1), 0 2px 4px oklch(0.15 0.02 250 / 0.08);
+	--shadow-lg: 0 10px 15px oklch(0.15 0.02 250 / 0.1), 0 4px 6px oklch(0.15 0.02 250 / 0.06);
+
+	/* Per-variant color slots. Primary defaults */
+	--ui-bg: var(--color-primary);
+	--ui-fg: var(--color-primary-foreground);
+	--ui-border: var(--color-primary);
+	--ui-ring: var(--color-ring);
+}
+
+/* Color variant re-pointing blocks */
+.color-primary { --ui-bg: var(--color-primary); --ui-fg: var(--color-primary-foreground); --ui-border: var(--color-primary); }
+.color-secondary { --ui-bg: var(--color-secondary); --ui-fg: var(--color-secondary-foreground); --ui-border: var(--color-secondary); }
+.color-success { --ui-bg: var(--color-success); --ui-fg: var(--color-success-foreground); --ui-border: var(--color-success); }
+.color-warning { --ui-bg: var(--color-warning); --ui-fg: var(--color-warning-foreground); --ui-border: var(--color-warning); }
+.color-danger { --ui-bg: var(--color-danger); --ui-fg: var(--color-danger-foreground); --ui-border: var(--color-danger); }
+.color-info { --ui-bg: var(--color-info); --ui-fg: var(--color-info-foreground); --ui-border: var(--color-info); }
+
+/* Reduced motion safety net */
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
 }
 
 /* Light theme. Default + explicit data-theme light */
