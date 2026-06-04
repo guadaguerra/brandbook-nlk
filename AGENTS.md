@@ -340,6 +340,52 @@ return (
 - ❌ Settear `data-theme="system"` en `<html>` — la convención es omitir el attr cuando es `system` para que el CSS `@media` lo resuelva.
 - ❌ Definir `--color-<brand>-foreground` como `var(--color-<brand>-50)` o cualquier stop de la propia escala brand — el foreground debe venir de `--color-light` / `--color-dark` por contraste (D-G04). La excepción es feedback flat (`success`/`warning`/`danger`/`info`) que conserva sus pares `*-foreground` definidos directamente en oklch.
 
+### UI Primitives (`src/components/` + `src/modules/toast/`)
+
+Phase 6 materializó el substrate de styling que consumen todos los primitives. La fuente de verdad es esta sección; `globals.scss` lleva solo una línea de comentario por sección.
+
+**Cuatro familias de tokens** (D-23, placeholder-style — estructura locked, valores swappables por el proyecto consumidor):
+
+- **radii** — `--radius-{sm,md,lg,xl,full}` (6px / 8px / 12px / 16px / 9999px). Controlan border-radius de todos los primitives.
+- **spacing** — `--spacing-{xs,sm,md,lg,xl,2xl,3xl}` (4px → 64px, escala de 8 puntos). Semántica: `xs` = icon gaps; `sm` = badges/compact; `md` = default element; `lg/xl` = section/modal; `2xl/3xl` = layout/showcase.
+- **typography** — `--text-{body,label,heading,display}` (16px / 14px / 20px / 28px) + `--font-weight-{regular,medium,semibold}` (400 / 500 / 600). Decisión Dimension-4 resuelta: ver párrafo de pesos abajo.
+- **motion** — `--duration-{fast,base,slow}` (120ms / 200ms / 320ms) + `--ease-{standard,emphasized}`. Todos los overlays, toasts y skeletons consumen estos tokens; se zeroan bajo `prefers-reduced-motion` (D-05).
+- **elevation** (D-23 discretion) — `--shadow-{sm,md,lg}`. Para Popover / Menu / Modal / Toast lift y Card hover.
+
+**Decisión de pesos tipográficos (Dimension-4 FLAG resuelto):** tres pesos en uso activo, no dos. `--font-weight-regular` (400) es el peso estructural de body copy; `--font-weight-semibold` (600) es el peso estructural de headings y display. `--font-weight-medium` (500) está formalmente sancionado como un tercer peso **reservado exclusivamente para dense control labels**: Button/Link/Tabs/Menu item labels, Badge, Kbd — contextos donde 400 queda débil y 600 queda demasiado heavy en labels cortos de 12-14px. No es un peso libre de uso general; cualquier nuevo uso de 500 fuera de ese conjunto de controls debe justificarse aquí. Colapsar Label/Badge/Kbd a 400 (opción alternativa) fue descartado porque en la escala de 14px/12px la diferencia de legibilidad entre 400 y 500 es visible y el dueño priorizó polish moderno.
+
+**Capa de color por-variante — por qué CSS vars, no compoundVariants (D-09):** los primitivos exponen dos ejes ortogonales `variant` (solid/outline/soft/text) y `color` (primary/secondary/success/warning/danger/info). Con `compoundVariants` de CVA eso sería ~4×6 = 24 entradas por primitive, y agregar un color nuevo requeriría tocar cada variant en cada primitive. La solución: el prop `color` establece cuatro CSS custom props semánticas — `--ui-bg`, `--ui-fg`, `--ui-border`, `--ui-ring` — apuntando al token oklch correcto; el prop `variant` consume esas vars. El resultado es una matriz lineal: agregar un color = una clase `.color-<name>` en `globals.scss`; agregar una variant = un nuevo bloque CVA por primitive. Los selectores `.color-{primary,secondary,success,warning,danger,info}` viven en `globals.scss` y re-apuntan `--ui-bg/fg/border` a los roles oklch correctos. `--ui-ring` siempre es `var(--color-ring)` (focus ring uniforme en todos los focusables, D-20).
+
+**Contrato común de props (D-20) — molde que TODOS los primitives deben replicar exactamente:**
+
+- Props extienden el elemento nativo: `ComponentProps<"button"> & { variant?: ...; size?: ...; color?: ... }`.
+- **`ref` como prop** (React 19 — no usar `forwardRef`). El React Compiler maneja memoización; no agregar `useMemo`/`useCallback` manualmente.
+- `...props` spread en el root element (aria-label, data-*, handlers pasan solos al DOM).
+- `className` se mergea con `cn(xxxVariants({ variant, size }), className)` — el override del consumidor gana vía tailwind-merge.
+- **Focus-visible ring** parejo en todos los focusables vía `--color-ring` (no redefinir por primitive).
+
+**RSC vs client component (D-21):** solo los primitives interactivos llevan `"use client"` (Button, Link, Modal/Dialog/Sheet/Popover, Tooltip, Menu/Dropdown, Tabs, Pagination, Toast). Los presentacionales son Server Components (Card, Badge, Skeleton, Spinner, Alert, EmptyState, Kbd, Avatar, Breadcrumb). Esto minimiza bundle JS (prioridad "siempre liviano").
+
+**Regla de iconos (D-24):** `lucide-react` con named imports directos (`import { X } from "lucide-react"`). Un registry dinámico `name → componente` es prohibido — mete los ~1500 iconos al bundle. Si se crea un `<Icon/>` wrapper, recibe el componente de icono como prop (sizing/currentColor consistente), nunca un string de lookup.
+
+**Estructura de componentes:**
+
+- Folder-per-primitive: `src/components/button/` con `button.tsx` + `button.variants.ts` (CVA) + `index.ts` re-export (D-16).
+- Import por sub-path (`@/components/button`) — sin barrel monolítico `@/components` (D-17, tree-shaking).
+- Compound components = flat named exports (`CardHeader`, no `<Card.Header>`) (D-18).
+
+**Módulo toast (`src/modules/toast/`):** quinto módulo de infra. Registrado en `eslint.config.mjs` `boundaries/elements` ANTES del catch-all domain. Estructura mirror de `theme/`/`session/`/`intl/`: `components/`, `hooks/`, `constants/`, `types/`, `index.ts`. Construido sobre el Toast primitive de Base UI (`@base-ui/react`) envuelto detrás de `@/modules/toast/` — mismo principio de lock-in detrás de adapter que D-01. `<ToastProvider>` se monta en root layout; `useToast()` consume vía Context y lanza error si se usa fuera del provider. Ver `src/modules/AGENTS.md` para la estructura interna.
+
+**Anti-patterns:**
+
+- ❌ Usar `compoundVariants` para cruzar variant × color — el cruce es lineal vía `--ui-*` CSS vars.
+- ❌ Agregar `useMemo`/`useCallback` manualmente en primitives — el React Compiler lo hace.
+- ❌ Usar `forwardRef` — React 19 acepta `ref` como prop directa.
+- ❌ Usar `--font-weight-medium` (500) fuera del conjunto de control labels — peso reservado, no de uso general.
+- ❌ Crear barrel `@/components/index.ts` — rompe tree-shaking. Import por sub-path siempre.
+- ❌ Importar Base UI o lucide directamente en páginas/módulos — siempre a través de `@/components/*`.
+- ❌ Definir `--ui-ring` en un `.color-*` block — el ring siempre viene de `var(--color-ring)` global.
+
 ### Adapters (`src/modules/email/` + `src/modules/upload/`)
 
 Las dos primeras infra modules de adapter pattern. La plantilla provee la interfaz tipada + un mock default; el consumer registra un adapter real desde `instrumentation.ts` (Next 16 entry point que corre antes de cualquier request). Vendor lock-in queda en código del consumer, no de la plantilla.
