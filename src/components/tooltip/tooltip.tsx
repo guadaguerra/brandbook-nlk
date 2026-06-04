@@ -1,0 +1,43 @@
+"use client";
+import * as React from "react";
+import { Tooltip } from "@base-ui/react/tooltip";
+import { cn } from "@/components/_lib/cn";
+
+// Tooltip hover/focus con delay, ESC close, CSS fade + reduced-motion via Base UI (D-01).
+// Base UI importado SOLO acá — consumidores importan @/components/tooltip.
+
+// Provider de delay de grupo — envolver la app (o sección) para compartir delay entre tooltips.
+export function TooltipProvider(props: React.ComponentProps<typeof Tooltip.Provider>) {
+	return <Tooltip.Provider {...props} />;
+}
+
+export function TooltipRoot(props: React.ComponentProps<typeof Tooltip.Root>) {
+	return <Tooltip.Root {...props} />;
+}
+
+export function TooltipTrigger({ className, ...props }: React.ComponentProps<typeof Tooltip.Trigger>) {
+	return <Tooltip.Trigger className={cn(className)} {...props} />;
+}
+
+export function TooltipContent({ className, ...props }: React.ComponentProps<typeof Tooltip.Positioner>) {
+	return (
+		<Tooltip.Portal>
+			<Tooltip.Positioner className="z-50" {...props}>
+				<Tooltip.Popup
+					className={cn(
+						"rounded-[--radius-sm] bg-[--color-foreground] text-[--color-background]",
+						"px-[--spacing-sm] py-[--spacing-xs] text-[--text-label] shadow-[--shadow-sm]",
+						"max-w-xs leading-snug",
+						// Animación enter/exit
+						"transition-[opacity,transform] duration-[--duration-fast] ease-[--ease-standard]",
+						"data-[starting-style]:opacity-0 data-[starting-style]:scale-95",
+						"data-[ending-style]:opacity-0 data-[ending-style]:scale-95",
+						// Degrade reduced-motion
+						"motion-reduce:transition-none motion-reduce:data-[starting-style]:scale-100 motion-reduce:data-[ending-style]:scale-100",
+						className,
+					)}
+				/>
+			</Tooltip.Positioner>
+		</Tooltip.Portal>
+	);
+}
