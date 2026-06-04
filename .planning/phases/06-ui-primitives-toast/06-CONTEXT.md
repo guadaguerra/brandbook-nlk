@@ -227,6 +227,16 @@ None pendientes de scope creep — la discusión se mantuvo dentro del dominio d
 
 </deferred>
 
+<post_research_overrides>
+## Post-Research Decision Overrides (2026-06-03)
+
+Research (06-RESEARCH.md) surfaced two material facts that changed the basis of locked decisions. The owner resolved both before planning:
+
+- **D-25 (supersedes D-14, adjusts D-12):** El toast se construye sobre el **Toast primitive de Base UI** (`@base-ui/react`), envuelto detrás de `@/modules/toast/` — mismo principio que D-01 (Base UI como motor headless de TODOS los overlays). **NO usa Zustand.** Base UI ya provee su propio sistema de contexto/manager (`createToastManager`, `toast.promise`, stacking, swipe, pause-on-hover), igual que Dropdown/Menu/etc. no usan Zustand. La prioridad es **coherencia con el resto de los componentes UI basados en Base UI**, no espejar el store de theme/session. Se mantiene de D-12: `<ToastProvider>`/`<Toaster/>` montado en root layout y `useToast()` consumido sin que el consumidor monte nada. El API de D-13 (métodos por tipo + base + `toast.promise`) se cumple mapeando sobre el toast manager de Base UI.
+- **D-26 (refuerza UI-02):** Habilitar **`typedRoutes: true`** en `next.config.ts` para que el `href` tipado del `Link` primitive se enforce de verdad. Cambio de una línea en la config base.
+
+</post_research_overrides>
+
 ---
 
 *Phase: 6-UI Primitives & Toast*
