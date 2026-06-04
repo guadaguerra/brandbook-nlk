@@ -1,22 +1,51 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { nanoid } from "nanoid";
+import { CORRELATION_HEADER, CORRELATION_ID_LENGTH } from "@/constants";
 
 /**
- * Proxy de Next.js 16 (rename del archivo deprecado de Next ≤15).
+ * Proxy de Next.js 16 — activo desde Phase 5 (observability / ADPT-07).
  *
- * Hoy es un pass-through. Las fases siguientes le agregan lógica:
- *   - Phase 3 (i18n): negociación de locale via cookie + `Accept-Language`.
- *   - Phase 5 (observability): wrapper de correlation-id con `AsyncLocalStorage`.
+ * Por cada request:
+ *   1. Lee `x-request-id` inbound. Si matchea `/^[\w-]{1,128}$/` (sanity)
+ *      lo reusa; sino genera `nanoid(12)` URL-safe.
+ *   2. Lo escribe a los request headers via `NextResponse.next({ request:
+ *      { headers: requestHeaders } })`. Next 16 encodea esto como
+ *      `x-middleware-override-headers` internally; downstream server
+ *      actions / route handlers / RSC lo leen con `await headers()`.
+ *   3. Lo escribe al response header `x-request-id: <id>` — habilita que
+ *      LBs / CDNs / dev tools logueen el MISMO id que la app.
  *
- * Runtime: Node.js por default. NO exportar `runtime` — Next 16 lanza error si lo declarás
- * (ref: node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md:215-225).
+ * NO usa `correlation.run` acá — RESEARCH §Pattern 3 + §Pitfall 1.
+ * El ALS scope NO propaga proxy → server actions en Next 16 (issues
+ * vercel/next.js#67305, #69298, + proxy.md línea 19: "Proxy is meant
+ * to be invoked separately of your render code"). El scope se
+ * re-establece en `src/services/safe.ts` leyendo el header inyectado.
  *
- * Sin `matcher` por ahora — corre para TODAS las requests.
+ * Runtime: Node.js por default. NO exportar `runtime` — Next 16 lanza
+ * error (ref: node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md:215-225).
  *
- * Restricciones de imports: NUNCA importar librerías nativas pesadas (password-hashing,
- * image-processing, etc.) — el proxy se ejecuta en cada request y pagás la latencia
- * inmediatamente. Auth real (verify password) vive en server actions, no acá.
+ * Sin `matcher` — corre para TODAS las requests (Phase 1 D-13 carry-forward).
+ *
+ * Restricciones de imports: NUNCA librerías nativas pesadas (argon2,
+ * bcrypt, sharp). Corre en cada request → la latencia se paga inmediato.
+ * Auth real (verify password) vive en server actions, no acá.
  */
-export function proxy(_request: NextRequest) {
-	return NextResponse.next();
+
+const INBOUND_REGEX = /^[\w-]{1,128}$/;
+
+export function proxy(request: NextRequest) {
+	const inbound = request.headers.get(CORRELATION_HEADER);
+	const id = inbound && INBOUND_REGEX.test(inbound) ? inbound : nanoid(CORRELATION_ID_LENGTH);
+
+	// Clone request headers and overwrite x-request-id so downstream
+	// server actions / route handlers / RSC see the SAME id via
+	// `await headers()` (next/headers). Verified upstream pattern at
+	// proxy.md:387-395 (Setting Headers).
+	const requestHeaders = new Headers(request.headers);
+	requestHeaders.set(CORRELATION_HEADER, id);
+
+	const response = NextResponse.next({ request: { headers: requestHeaders } });
+	response.headers.set(CORRELATION_HEADER, id);
+	return response;
 }

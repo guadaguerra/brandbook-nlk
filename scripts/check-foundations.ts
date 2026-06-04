@@ -19,7 +19,7 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
-import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, THEME_STORAGE, THEME_STORAGE_MAX_AGE } from "@/constants";
+import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, THEME_STORAGE, THEME_STORAGE_MAX_AGE, CORRELATION_HEADER, CORRELATION_ID_LENGTH } from "@/constants";
 import { DBCollection } from "@/modules/database";
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE } from "@/modules/intl/constants/locales";
 import { matchAcceptLanguage } from "@/modules/intl/helpers/accept-language";
@@ -28,8 +28,14 @@ import { formatDate, formatTime, formatDateTime, formatRelativeTime } from "@/mo
 import { THEME_MODES, DEFAULT_THEME } from "@/modules/theme/constants/themes";
 import { ThemeProvider, ThemeToggle, useTheme, getTheme, getUserTheme, getRequestTheme, setTheme } from "@/modules/theme";
 import { SetThemeBody } from "@/modules/theme/server/validator";
+import { getEmailService, registerEmailDriver, MOCK_DRIVER as EMAIL_MOCK_DRIVER } from "@/modules/email";
+import type { EmailTemplate, EmailService } from "@/modules/email";
+import { getUploadService, registerUploadDriver } from "@/modules/upload";
+import type { UploadService } from "@/modules/upload";
 import { Exception, ExceptionCode } from "@/services/exception";
+import { correlation } from "@/services/correlation";
 import { Logger } from "@/services/logger";
+import type { LogEntry } from "@/services/logger";
 import { safe } from "@/services/safe";
 import { serialize } from "@/services/serialize";
 import { validate } from "@/services/validate";
@@ -353,6 +359,200 @@ assert(enKeys.includes("settings.theme.title") && esKeys.includes("settings.them
 assert(enKeys.includes("settings.theme.light") && esKeys.includes("settings.theme.light"), "Phase 4 (D-54) — settings.theme.light presente en en + es");
 assert(enKeys.includes("settings.theme.dark") && esKeys.includes("settings.theme.dark"), "Phase 4 (D-54) — settings.theme.dark presente en en + es");
 assert(enKeys.includes("settings.theme.system") && esKeys.includes("settings.theme.system"), "Phase 4 (D-54) — settings.theme.system presente en en + es");
+
+// =============================================================================
+// Phase 5 — Adapters & Observability Hooks (ADPT-01..07)
+// =============================================================================
+
+// D-51 #1 — getEmailService + getUploadService return mocks without throwing (ADPT-01 + ADPT-03).
+const emailSvc = getEmailService();
+assert(typeof emailSvc?.send === "function", "Phase 5 (D-51 #1) — getEmailService() returns mock by default sans throw");
+const uploadSvc = getUploadService();
+assert(typeof uploadSvc?.put === "function", "Phase 5 (D-51 #1) — getUploadService() returns mock by default sans throw");
+
+// D-51 #2 — registerEmailDriver cache bust: re-register 'mock' driver triggers Logger.warn
+// and busts cache so next getEmailService() returns the new driver (ADPT-02 + T-V10).
+// Capture warn entries in a separate array to avoid capturedFromOnLog being overwritten
+// by assert()'s own logger.info() call between registration and assertion.
+const emailWarnEntries: LogEntry[] = [];
+const unsubLogger2 = Logger.onLog((entry) => { if (entry.level === "warn") emailWarnEntries.push(entry); });
+const fakeEmailSvc = { send: async () => ({ id: "fake-1" }) } as unknown as EmailService;
+registerEmailDriver(EMAIL_MOCK_DRIVER, () => fakeEmailSvc);
+const resolvedEmailSvc = getEmailService();
+unsubLogger2();
+assert(resolvedEmailSvc === fakeEmailSvc, "Phase 5 (D-51 #2) — registerEmailDriver overrides existing 'mock' and busts cache; next getEmailService() returns new driver");
+const emailOverrideWarn = emailWarnEntries.find((e) => e.tag === "email/factory" && /already registered/.test(String(e.messages?.[0])));
+assert(
+	emailOverrideWarn !== undefined,
+	"Phase 5 (D-51 #2 + T-V10) — re-register fires Logger.warn (auditable override)",
+);
+
+// Restore original mock for downstream invariants.
+// Exception to D-48: direct mock import is allowed ONLY in this smoke script for post-override restoration. Production code MUST use getEmailService().
+const { mockEmailService } = await import("../src/modules/email/server/adapters/mock");
+registerEmailDriver(EMAIL_MOCK_DRIVER, () => mockEmailService);
+
+// D-51 #2 — registerUploadDriver cache bust mirror (ADPT-04 + T-V10).
+const uploadWarnEntries: LogEntry[] = [];
+const unsubLoggerUpload = Logger.onLog((entry) => { if (entry.level === "warn") uploadWarnEntries.push(entry); });
+const fakeUploadSvc = { put: async () => ({ url: "fake://url", key: "fake-key" }), delete: async () => {} } as unknown as UploadService;
+registerUploadDriver("mock", () => fakeUploadSvc);
+const resolvedUploadSvc = getUploadService();
+unsubLoggerUpload();
+assert(resolvedUploadSvc === fakeUploadSvc, "Phase 5 (D-51 #2) — registerUploadDriver overrides existing 'mock' and busts cache; next getUploadService() returns new driver");
+const uploadOverrideWarn = uploadWarnEntries.find((e) => e.tag === "upload/factory" && /already registered/.test(String(e.messages?.[0])));
+assert(
+	uploadOverrideWarn !== undefined,
+	"Phase 5 (D-51 #2 + T-V10) — upload re-register fires Logger.warn (auditable override)",
+);
+
+// Restore original upload mock.
+const { mockUploadService } = await import("../src/modules/upload/server/adapters/mock");
+registerUploadDriver("mock", () => mockUploadService);
+
+// D-51 #3 + #4 — Logger.onLog receives entries + unsubscribe removes handler (ADPT-05).
+// Using an array to avoid TS control-flow narrowing to 'never' on the null guard.
+const captured3Entries: LogEntry[] = [];
+const off3 = Logger.onLog((e) => { captured3Entries.push(e); });
+new Logger("smoke-test").info("hello", { foo: 1 });
+const captured3 = captured3Entries[0];
+assert(
+	captured3 !== undefined && captured3.level === "info" && captured3.tag === "smoke-test" && Array.isArray(captured3.messages) && captured3.messages.length === 2,
+	"Phase 5 (D-51 #3) — Logger.onLog handler receives entry with {level, tag, timestamp, messages}",
+);
+assert(captured3 !== undefined && captured3.timestamp instanceof Date, "Phase 5 (D-51 #3) — LogEntry.timestamp is a Date");
+off3();
+const captured3AfterUnsub: LogEntry[] = [];
+const off3Check = Logger.onLog((e) => { captured3AfterUnsub.push(e); });
+// Note: off3 already called above; now testing that off3 removed the first handler.
+// We register a second handler to verify the first is gone, but we need a simpler check:
+// just log again and see if captured3Entries grew (it shouldn't since off3 was called).
+const captured3Len = captured3Entries.length;
+new Logger("smoke-test").info("after-unsub");
+off3Check();
+assert(captured3Entries.length === captured3Len, "Phase 5 (D-51 #4) — Logger.onLog returned unsubscribe removes handler from registry");
+
+// D-51 #5 — Exception.onReport fires for EMAIL_SEND_FAILED + EMAIL_DRIVER_NOT_REGISTERED, both via safe() catch (ADPT-06 + D-29).
+const reportedExceptions: { code: string; context: { source: string; correlationId?: string } }[] = [];
+const offReport = Exception.onReport((exc, ctx) => {
+	reportedExceptions.push({ code: String(exc.code), context: { source: ctx.source, correlationId: ctx.correlationId } });
+});
+
+// EMAIL_SEND_FAILED (visible 424, _FAILED suffix → shouldReport via suffix branch).
+const failingEmailAction = safe(async () => {
+	throw new Exception("EMAIL_SEND_FAILED", 424, { message: "errors.email_send_failed" });
+});
+await failingEmailAction();
+
+// EMAIL_DRIVER_NOT_REGISTERED (sensitive 500, EMAIL_DRIVER_ prefix → shouldReport via isSensitive).
+const failingDriverAction = safe(async () => {
+	throw new Exception("EMAIL_DRIVER_NOT_REGISTERED", 500, { driver: "nonexistent" });
+});
+await failingDriverAction();
+
+assert(
+	reportedExceptions.some((r) => r.code === "EMAIL_SEND_FAILED" && r.context.source === "safe-catch"),
+	"Phase 5 (D-51 #5) — Exception.onReport fires for EMAIL_SEND_FAILED (visible business failure, _FAILED suffix)",
+);
+assert(
+	reportedExceptions.some((r) => r.code === "EMAIL_DRIVER_NOT_REGISTERED" && r.context.source === "safe-catch"),
+	"Phase 5 (D-51 #5) — Exception.onReport fires for EMAIL_DRIVER_NOT_REGISTERED with REAL code (dispatch BEFORE masking, D-29 ordering)",
+);
+
+// D-51 #6 — Exception.onReport does NOT fire for WRONG_CREDENTIALS (ADPT-06 negative).
+const beforeCount = reportedExceptions.length;
+const wrongCredsAction = safe(async () => {
+	throw new Exception("WRONG_CREDENTIALS", 401, { message: "auth.wrong_credentials" });
+});
+await wrongCredsAction();
+assert(reportedExceptions.length === beforeCount, "Phase 5 (D-51 #6) — Exception.onReport does NOT fire for WRONG_CREDENTIALS (4xx, no _FAILED suffix, not sensitive)");
+offReport();
+
+// D-51 #7 — correlation.run produces LogEntry with correlationId (ADPT-07).
+const scopedEntries: LogEntry[] = [];
+const offScope = Logger.onLog((e) => { if (e.tag === "smoke-test") scopedEntries.push(e); });
+correlation.run("X-abc-test", () => new Logger("smoke-test").info("scoped"));
+offScope();
+const withScopeEntry = scopedEntries[0];
+assert(withScopeEntry !== undefined && withScopeEntry.correlationId === "X-abc-test", "Phase 5 (D-51 #7) — correlation.run scope produces LogEntry with correlationId");
+
+// D-51 #8 — outside correlation.run, correlationId is undefined (ADPT-07).
+const unscopedEntries: LogEntry[] = [];
+const offNoScope = Logger.onLog((e) => { if (e.tag === "smoke-test") unscopedEntries.push(e); });
+new Logger("smoke-test").info("unscoped");
+offNoScope();
+const noScopeEntry = unscopedEntries[0];
+assert(noScopeEntry !== undefined && noScopeEntry.correlationId === undefined, "Phase 5 (D-51 #8) — outside correlation.run, LogEntry.correlationId is undefined");
+
+// D-51 #9 — two parallel correlation.run blocks don't contaminate (ADPT-07 + Success #5 + T-V5 ALS contamination).
+const captureA: string[] = [];
+const captureB: string[] = [];
+const offA = Logger.onLog((e) => { if (e.tag === "scope-a") captureA.push(e.correlationId ?? "(none)"); });
+const offB = Logger.onLog((e) => { if (e.tag === "scope-b") captureB.push(e.correlationId ?? "(none)"); });
+
+await Promise.all([
+	correlation.run("ID-A", async () => {
+		await new Promise<void>((resolve) => setImmediate(resolve));
+		new Logger("scope-a").info("from-A");
+	}),
+	correlation.run("ID-B", async () => {
+		await new Promise<void>((resolve) => setImmediate(resolve));
+		new Logger("scope-b").info("from-B");
+	}),
+]);
+
+assert(captureA.every((id) => id === "ID-A") && captureA.length > 0, "Phase 5 (D-51 #9) — parallel correlation.run('ID-A', ...) yields ONLY 'ID-A' in scope-a entries");
+assert(captureB.every((id) => id === "ID-B") && captureB.length > 0, "Phase 5 (D-51 #9) — parallel correlation.run blocks are ALS-isolated, no contamination (T-V5)");
+offA();
+offB();
+
+// D-51 #10 — EMAIL_SEND_FAILED status 424 visible; EMAIL_DRIVER_NOT_REGISTERED status 500 masked (D-30 status table).
+const sendFailedResult = await safe(async () => { throw new Exception("EMAIL_SEND_FAILED", 424, { message: "errors.email_send_failed" }); })();
+assert(sendFailedResult[0]?.code === "EMAIL_SEND_FAILED" && sendFailedResult[0]?.status === 424, "Phase 5 (D-51 #10) — EMAIL_SEND_FAILED status 424 is VISIBLE to client (not masked)");
+
+const driverNotRegResult = await safe(async () => { throw new Exception("EMAIL_DRIVER_NOT_REGISTERED", 500, { driver: "x" }); })();
+assert(driverNotRegResult[0]?.code === "INTERNAL_SERVER_ERROR" && driverNotRegResult[0]?.status === 500, "Phase 5 (D-51 #10) — EMAIL_DRIVER_NOT_REGISTERED is MASKED to INTERNAL_SERVER_ERROR/500");
+
+// Wave-0 A — Exception constructor reads correlation.get() and writes details.correlationId (RESEARCH Wave-0 A).
+const exWithId = correlation.run("ctor-abc", () => new Exception("USER_NOT_FOUND", 404));
+assert((exWithId.details as { correlationId?: string } | undefined)?.correlationId === "ctor-abc", "Phase 5 (Wave-0 A) — Exception constructor reads correlation.get() and writes to details.correlationId");
+
+// Wave-0 B — outside scope, constructor omits the key (RESEARCH Wave-0 B).
+const exNoId = new Exception("USER_NOT_FOUND", 404);
+assert(exNoId.details === undefined || !("correlationId" in (exNoId.details ?? {})), "Phase 5 (Wave-0 B) — outside correlation.run, new Exception() does NOT add correlationId to details");
+
+// Wave-0 C — Exception.from preserves existing correlationId (round-trip safety, RESEARCH Wave-0 C).
+// The inboundId in the primitive wins over the active ALS scope id.
+const exRehydrated = correlation.run("OUTER", () => Exception.from({ code: "USER_NOT_FOUND", status: 404, details: { correlationId: "INNER-from-network" } }));
+assert((exRehydrated.details as { correlationId?: string } | undefined)?.correlationId === "INNER-from-network", "Phase 5 (Wave-0 C) — Exception.from preserves serialized details.correlationId (existing wins over active scope)");
+
+// Wave-0 D — nanoid(12) matches inbound regex (RESEARCH Wave-0 D + T-V5 shared accept-shape).
+const { nanoid } = await import("nanoid");
+const generated = nanoid(CORRELATION_ID_LENGTH);
+const INBOUND_REGEX = /^[\w-]{1,128}$/;
+assert(INBOUND_REGEX.test(generated), "Phase 5 (Wave-0 D + T-V5) — nanoid(CORRELATION_ID_LENGTH) output matches inbound x-request-id regex /^[\\w-]{1,128}$/");
+assert(generated.length === CORRELATION_ID_LENGTH, "Phase 5 (Wave-0 D) — nanoid(CORRELATION_ID_LENGTH) produces exactly CORRELATION_ID_LENGTH chars");
+
+// Wave-0 E — discriminated-union compile-only assertion (RESEARCH Wave-0 E).
+// tsc validates at build time; bun runtime is a no-op.
+// EmailTemplate is imported at top-level — extract + assign validates the union shape at compile time.
+const _emailUnionCheck: Extract<EmailTemplate, { template: "_placeholder" }>["data"] = {} as Record<string, never>;
+void _emailUnionCheck;
+assert(true, "Phase 5 (Wave-0 E) — EmailTemplate discriminated union resolves _placeholder data to Record<string, never> (compile-only)");
+
+// Wave-0 F — module barrel side-effect registers mock driver on import (RESEARCH Wave-0 F + T-V10).
+// Barrels were already imported at top of file; side-effects ran at import time.
+// Verify both registries have the 'mock' entry by checking same-instance caching.
+const first = getEmailService();
+const second = getEmailService();
+assert(first === second, "Phase 5 (Wave-0 F) — importing @/modules/email side-effect registered mock; getEmailService() returns cached same instance");
+const uploadFirst = getUploadService();
+const uploadSecond = getUploadService();
+assert(uploadFirst === uploadSecond, "Phase 5 (Wave-0 F) — importing @/modules/upload side-effect registered mock; getUploadService() returns cached same instance");
+
+// CORRELATION_HEADER constant check — ensures D-34 constants are exported (ADPT-07).
+assert(CORRELATION_HEADER === "x-request-id", "Phase 5 (D-34) — CORRELATION_HEADER === 'x-request-id'");
+assert(typeof CORRELATION_ID_LENGTH === "number" && CORRELATION_ID_LENGTH === 12, "Phase 5 (D-34) — CORRELATION_ID_LENGTH === 12");
 
 logger.info("All foundations checks passed.");
 process.exit(0);

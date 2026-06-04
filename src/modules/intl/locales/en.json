@@ -31,9 +31,13 @@
 		}
 	},
 	"errors": {
+		"email_send_failed": "Email could not be sent",
 		"internal": "Something went wrong, please try again",
+		"invalid_mime_type": "File type not allowed",
 		"locale_invalid": "Invalid locale",
-		"theme_invalid": "Invalid theme"
+		"theme_invalid": "Invalid theme",
+		"upload_failed": "Upload failed",
+		"upload_too_large": "File is too large"
 	},
 	"ui": {
 		"button": {

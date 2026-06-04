@@ -340,6 +340,109 @@ return (
 - ❌ Settear `data-theme="system"` en `<html>` — la convención es omitir el attr cuando es `system` para que el CSS `@media` lo resuelva.
 - ❌ Definir `--color-<brand>-foreground` como `var(--color-<brand>-50)` o cualquier stop de la propia escala brand — el foreground debe venir de `--color-light` / `--color-dark` por contraste (D-G04). La excepción es feedback flat (`success`/`warning`/`danger`/`info`) que conserva sus pares `*-foreground` definidos directamente en oklch.
 
+### Adapters (`src/modules/email/` + `src/modules/upload/`)
+
+Las dos primeras infra modules de adapter pattern. La plantilla provee la interfaz tipada + un mock default; el consumer registra un adapter real desde `instrumentation.ts` (Next 16 entry point que corre antes de cualquier request). Vendor lock-in queda en código del consumer, no de la plantilla.
+
+Patrones:
+
+- **Consumo desde server actions/queries:**
+  ```ts
+  import { getEmailService } from "@/modules/email";
+  import { getUploadService } from "@/modules/upload";
+
+  await getEmailService().send({ to, template: "verify-email", data: { token, name } });
+  const { url, key } = await getUploadService().put({ file: buffer, mime: "image/png", name: "avatar.png" });
+  ```
+- **Wire-up del consumer (`instrumentation.ts` del proyecto, NO ship en la plantilla):**
+  ```ts
+  export async function register() {
+      if (process.env.EMAIL_DRIVER === "resend") {
+          const { registerEmailDriver } = await import("@/modules/email");
+          const { createResendEmailService } = await import("./adapters/resend");
+          registerEmailDriver("resend", () => createResendEmailService());
+      }
+  }
+  ```
+- **Adapter implementer:** archivo nuevo en `src/modules/<adapter>/server/adapters/<vendor>.ts` del consumer. La plantilla no ship `renderTemplate` — cada adapter resuelve `template → payload` con su engine preferido (handlebars/mjml/react-email/inline). El subject lo deriva el adapter de `input.template`; el caller NO lo pasa.
+- **Mocks autoregistered eagerly desde el barrel** (CONTEXT D-17). `EMAIL_DRIVER`/`UPLOAD_DRIVER` unset → fallback a `"mock"` sin warning (es el comportamiento esperado en dev).
+- **Email types:** `EmailService.send` está typed por discriminated union sobre el literal `template` — Phase 8 (auth) extiende la unión con `verify-email` y `reset-password`. El `_placeholder` variant v1 es load-bearing (TS unions necesitan ≥1 variant).
+- **Upload types:** `PutInput = { file: Buffer, mime, name, key? }`. Buffer porque server actions corren Node runtime y los SDKs reales (S3, Vercel Blob, UploadThing) aceptan Buffer directamente. El helper `Buffer.from(await formFile.arrayBuffer())` vive en Phase 7/9.
+- **`PutInput.key` es server-side trusted.** Cuando viene de input de usuario, el server action DEBE omitirlo y dejar que `generateUploadKey(name)` autogenere — el regex sanitiza traversal chars. Para `key` proveído por el caller (admin/system), el mock confía en él. Phase 7/9 form helpers documentan esto.
+- **Mock filesystem writes son dev-only.** Vercel/Lambda con FS read-only fallan con `EMAIL_SEND_FAILED`/`UPLOAD_FAILED` (424) — degraded UX visible. El consumer DEBE registrar driver real en `instrumentation.ts` antes de deployar. La plantilla NO agrega fail-loud check (consumer decisión).
+
+Anti-patterns:
+
+- ❌ `import { mockEmailService } from "@/modules/email/server/adapters/mock"` — siempre vía `getEmailService()`. La única excepción es `scripts/check-foundations.ts` para tests de override; comentado inline.
+- ❌ Importar SDK de vendor (Resend, S3, UploadThing, Sentry, etc.) desde `src/modules/email/` o `src/modules/upload/` core. Esos imports viven en el archivo del adapter del consumer.
+- ❌ Asumir filesystem writable en producción — el consumer DEBE registrar driver real.
+- ❌ Re-exportar `generateUploadKey` desde el barrel sin razón — es internal del mock; consumers de S3/Blob suelen tener su propio scheme.
+- ❌ Sumar nuevos métodos a `EmailService`/`UploadService` sin extender los mocks Y documentar el pattern adapter implementer.
+
+### Observability (`Logger.onLog` + `Exception.onReport`)
+
+Hooks pub/sub para que el consumer enchufe transports remotos (Sentry, Axiom, Datadog, etc.) sin que la plantilla mencione ningún SDK. Los hooks son static methods con un registry array internamente; dispatch es fire-and-forget con per-handler try/catch.
+
+Patrones:
+
+- **`Logger.onLog(handler)`** — handler estructurado `(entry: LogEntry) => void | Promise<void>`. Devuelve un unsubscribe function. Cada log entry incluye `{ level, tag, timestamp, messages, correlationId? }`.
+- **`Exception.onReport(handler)`** — handler `(exception: ExceptionPrimitive, context: ExceptionReportContext) => void | Promise<void>`. Fire-and-forget desde safe()'s catch path. El context trae `{ source: "safe-catch", correlationId?, capturedAt }`.
+- **Masking vs reporting decoupling (D-28/D-29 — crítico):** el cliente ve solo lo no-sensible. El handler recibe el code REAL incluso si masked. El dispatch va ANTES del masking — un `EMAIL_DRIVER_NOT_REGISTERED` (sensible, masked al cliente como `INTERNAL_SERVER_ERROR/500`) llega al handler como `EMAIL_DRIVER_NOT_REGISTERED`, permitiendo agrupar en Sentry/Axiom por code real.
+- **`shouldReport(exc)`** (interno de `safe.ts`): true si `isSensitive(exc)` OR si `code.endsWith("_FAILED")`. Sensitive ⊆ report. `_FAILED` cubre business-failures user-visibles que el dueño igual quiere alertar (`EMAIL_SEND_FAILED`, `UPLOAD_FAILED`, futuros `STRIPE_PAYMENT_FAILED`, etc.).
+- **Wire-up del consumer (`instrumentation.ts`):**
+  ```ts
+  import { Logger } from "@/services/logger";
+  import { Exception } from "@/services/exception";
+
+  export async function register() {
+      const { initSentry } = await import("./observability/sentry");
+      initSentry();
+
+      Logger.onLog((entry) => {
+          if (entry.level === "error") sentryCaptureMessage(entry);
+      });
+
+      Exception.onReport((exc, ctx) => {
+          sentryCaptureException({ ...exc, ...ctx });
+      });
+  }
+  ```
+
+Anti-patterns:
+
+- ❌ `console.*` directo en `src/modules/` — siempre `new Logger("modulo/archivo")`. Si necesitás warning dentro de un handler (anti-recursion), entonces SÍ `console.warn` raw — los handlers NO deben re-entrar a `Logger`.
+- ❌ `await Logger.onLog(...)` — la función es síncrona y devuelve el unsubscribe directamente.
+- ❌ Handler que feedback al request flow (push a queue que el cliente lee) — leak codes enmascarados al cliente vía path side-channel.
+- ❌ Loguear secrets/PII en `LogEntry.messages` — el handler externo los va a transportar. El template NO redacta automáticamente (es responsabilidad del consumer-side handler — T-V8 RESEARCH §Security Domain).
+- ❌ Handler que muta `exception` o `context` — son arguments compartidos por todos los handlers en la cadena.
+- ❌ `Exception.onReport` desde el constructor — el dispatch SOLO vive en `safe.ts` catch (D-27). Construir una Exception sin throw (caso típico de `validate()` que devuelve tupla) NO dispara onReport.
+
+### Correlation-ID (ALS read-time inject)
+
+Cada request entra al sistema con un `x-request-id` — inbound respetado si pasa sanity regex `/^[\w-]{1,128}$/`, sino generado con `nanoid(12)`. El id se auto-inyecta en cada `LogEntry` y en cada `Exception.details` sin que el caller toque nada. Coverage cross-system (LBs, CDNs, downstream services) vía el response header `x-request-id`.
+
+Patrones:
+
+- **Primitive:** `src/services/correlation.ts` exporta `correlation = { run<T>(id, fn) → T, get() → string | undefined }`. ALS singleton internamente (`AsyncLocalStorage<{ id }>`).
+- **Inversión de dependencia (CONTEXT D-36, integración Wave 2/3):** `correlation.ts` es server-only (`node:async_hooks`). `Logger` y `Exception` NO lo importan directamente — ambos exponen `static setCorrelationReader(reader: () => string | undefined)` y leen el id vía ese reader. `correlation.ts` se auto-registra como side-effect de módulo: `Logger.setCorrelationReader(correlation.get); Exception.setCorrelationReader(correlation.get);`. En el cliente el reader queda en su default no-op y `node:async_hooks` nunca entra al bundle.
+- **Auto-inject:**
+  - `Logger.emit()` lee `Logger.correlationReader()` al construir cada `LogEntry` (plan 05-02).
+  - El `Exception` constructor lee `Exception.correlationReader()` y escribe `details.correlationId` cuando hay scope activo (plan 05-03). Round-trip safety: si el payload entrante YA trae un `correlationId` (caso `Exception.from(primitive)`), preserva el existente — el id del request original gana sobre el id del request actual.
+- **Header bridge (RESEARCH §Pattern 3 — supersedes CONTEXT D-33):** `src/proxy.ts` genera/sanitiza el id y lo escribe a los request headers via `NextResponse.next({ request: { headers: requestHeaders } })`. `src/services/safe.ts` lee el header con `await headers()` y wrappea la función del caller en `correlation.run(id, work)`. Toda función `safe()`-wrappeada gana el scope automáticamente.
+- **Behavior fuera de scope:** scripts (`bun run scripts/seed.ts`, `check-foundations.ts`), `generateStaticParams`, build time → `correlation.get()` devuelve `undefined`. Field omitido en `LogEntry`. `Exception.details` sin la key. CERO error, CERO warning.
+- **Opt-in para background tasks:** `correlation.run("bg-" + nanoid(), () => job())` — el caller wrappea explícitamente para agrupar logs.
+- **Response header:** `x-request-id: <id>` siempre en la response — LBs/CDNs/dev tools loguean el mismo id que la app.
+
+Anti-patterns:
+
+- ❌ **`correlation.run` desde `src/proxy.ts`** — el ALS scope NO propaga a Server Actions / Route Handlers / RSC en Next 16 (vercel/next.js#67305 + #69298 + proxy.md línea 19: "Proxy is meant to be invoked separately of your render code"). El wrap vive en `safe.ts` leyendo el header inyectado. Bug latente si reaparece esa wiring.
+- ❌ Llamar `correlation.run` manualmente dentro de un module — `safe()` ya lo hace. La excepción es background tasks que opt-in explícitamente.
+- ❌ Asumir que `correlation.get()` siempre tiene id. Scripts y RSC fuera de safe() devuelven `undefined`. Usar nullable handling.
+- ❌ Reusar el correlation-id como session token o auth — no es secreto, no es authorization. Solo observability/tracing.
+- ❌ Loguear el id en plain text en stdout esperando que aparezca — el `console.*` format actual NO incluye el id; el dueño lo ve solo a través de `Logger.onLog(handler)` que stringifica el `LogEntry` completo.
+- ❌ Inbound `x-request-id` sin sanitización — el regex rechaza non-`[\w-]` y length > 128 para prevenir header poisoning (T-V5 RESEARCH §Security Domain).
+- ❌ Importar `correlation.ts` directamente desde `Logger` o `Exception` — rompe el bundle del cliente porque `node:async_hooks` no está disponible en browsers. Siempre usar el reader-injection pattern (`setCorrelationReader`).
+
 ### Errores
 
 - Lanzá siempre `Exception`, nunca `Error` crudo.

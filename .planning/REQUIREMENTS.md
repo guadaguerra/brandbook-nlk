@@ -75,13 +75,13 @@
 
 ### Adapters (Email, Upload, Error Tracking)
 
-- [ ] **ADPT-01**: Interfaz `EmailService` en `src/services/email.ts` con métodos `send(to, template, data)`. Implementación default es mock que loguea con `Logger`.
-- [ ] **ADPT-02**: Factory `getEmailService()` lee `EMAIL_DRIVER` env y devuelve la implementación; cada proyecto enchufa Resend/Mailgun/Nodemailer detrás de la interfaz.
-- [ ] **ADPT-03**: Interfaz `UploadService` en `src/services/upload.ts` con métodos `put(file, key)` y `getUrl(key)`. Mock default escribe a `public/uploads/` y devuelve URL local.
-- [ ] **ADPT-04**: Factory `getUploadService()` lee `UPLOAD_DRIVER` env y devuelve la implementación; cada proyecto enchufa S3/UploadThing/Vercel Blob.
-- [ ] **ADPT-05**: `Logger` expone hook `logger.onLog(handler)` para registro de transports remotos. Sin SDK shipped.
-- [ ] **ADPT-06**: `Exception` expone hook `Exception.onReport(handler)` para reportar a un error tracker (Sentry/etc.) sin atar la plantilla a ningún vendor.
-- [ ] **ADPT-07**: Request-correlation ID generado en `proxy.ts`, propagado via `AsyncLocalStorage`, incluido automáticamente en `Logger` y en `Exception.details`.
+- [x] **ADPT-01**: Interfaz `EmailService` en `src/services/email.ts` con métodos `send(to, template, data)`. Implementación default es mock que loguea con `Logger`.
+- [x] **ADPT-02**: Factory `getEmailService()` lee `EMAIL_DRIVER` env y devuelve la implementación; cada proyecto enchufa Resend/Mailgun/Nodemailer detrás de la interfaz.
+- [x] **ADPT-03**: Interfaz `UploadService` en `src/services/upload.ts` con métodos `put(file, key)` y `getUrl(key)`. Mock default escribe a `public/uploads/` y devuelve URL local.
+- [x] **ADPT-04**: Factory `getUploadService()` lee `UPLOAD_DRIVER` env y devuelve la implementación; cada proyecto enchufa S3/UploadThing/Vercel Blob.
+- [x] **ADPT-05**: `Logger` expone hook `logger.onLog(handler)` para registro de transports remotos. Sin SDK shipped.
+- [x] **ADPT-06**: `Exception` expone hook `Exception.onReport(handler)` para reportar a un error tracker (Sentry/etc.) sin atar la plantilla a ningún vendor.
+- [x] **ADPT-07**: Request-correlation ID generado en `proxy.ts`, propagado via `AsyncLocalStorage`, incluido automáticamente en `Logger` y en `Exception.details`.
 
 ### Pages & Layouts
 
@@ -233,13 +233,13 @@ Cuál fase cubre cuál requirement — esta tabla se llena durante la creación 
 | AUTH-08 | Phase 8 | Pending |
 | AUTH-09 | Phase 8 | Pending |
 | AUTH-10 | Phase 8 | Pending |
-| ADPT-01 | Phase 5 | Pending |
-| ADPT-02 | Phase 5 | Pending |
-| ADPT-03 | Phase 5 | Pending |
-| ADPT-04 | Phase 5 | Pending |
-| ADPT-05 | Phase 5 | Pending |
-| ADPT-06 | Phase 5 | Pending |
-| ADPT-07 | Phase 5 | Pending |
+| ADPT-01 | Phase 5 | Complete |
+| ADPT-02 | Phase 5 | Complete |
+| ADPT-03 | Phase 5 | Complete |
+| ADPT-04 | Phase 5 | Complete |
+| ADPT-05 | Phase 5 | Complete |
+| ADPT-06 | Phase 5 | Complete |
+| ADPT-07 | Phase 5 | Complete |
 | PAGE-01 | Phase 9 | Pending |
 | PAGE-02 | Phase 9 | Pending |
 | PAGE-03 | Phase 9 | Pending |

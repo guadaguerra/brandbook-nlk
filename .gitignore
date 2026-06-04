@@ -43,3 +43,6 @@ next-env.d.ts
 
 # docker compose mongo volume
 .docker/
+
+# dev mocks (email outbox + uploads) — Phase 5 D-44
+/.dev/

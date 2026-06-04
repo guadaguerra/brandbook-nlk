@@ -31,9 +31,13 @@
 		}
 	},
 	"errors": {
+		"email_send_failed": "El email no pudo ser enviado",
 		"internal": "Algo salió mal, intentá de nuevo",
+		"invalid_mime_type": "Tipo de archivo no permitido",
 		"locale_invalid": "Idioma inválido",
-		"theme_invalid": "Tema inválido"
+		"theme_invalid": "Tema inválido",
+		"upload_failed": "La subida falló",
+		"upload_too_large": "El archivo es demasiado grande"
 	},
 	"ui": {
 		"button": {

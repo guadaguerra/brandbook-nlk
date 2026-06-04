@@ -25,6 +25,14 @@ export enum ExceptionCode {
 	// Phase 2 (D-25) — disparado por connect.ts cuando MONGODB_URI falta.
 	// Será enmascarado por safe.ts (prefijo DB_ → SENSITIVE_PREFIXES, plan 02-08).
 	DB_URI_REQUIRED = "DB_URI_REQUIRED",
+
+	// Phase 5 (D-30) — adapter + observability codes.
+	EMAIL_SEND_FAILED = "EMAIL_SEND_FAILED",
+	EMAIL_DRIVER_NOT_REGISTERED = "EMAIL_DRIVER_NOT_REGISTERED",
+	UPLOAD_FAILED = "UPLOAD_FAILED",
+	UPLOAD_DRIVER_NOT_REGISTERED = "UPLOAD_DRIVER_NOT_REGISTERED",
+	UPLOAD_TOO_LARGE = "UPLOAD_TOO_LARGE",
+	INVALID_MIME_TYPE = "INVALID_MIME_TYPE",
 }
 
 export type ExceptionPrimitive = {
@@ -32,6 +40,18 @@ export type ExceptionPrimitive = {
 	status: number;
 	details?: Record<string, unknown>;
 };
+
+/** Contexto entregado a los handlers de onReport por cada excepción capturada en safe(). */
+export interface ExceptionReportContext {
+	correlationId?: string;
+	source: "safe-catch"; // v1 only safe(); v2 may add "manual-throw" (CONTEXT D-27)
+	capturedAt: Date;
+}
+
+export type ExceptionReportHandler = (
+	exception: ExceptionPrimitive,
+	context: ExceptionReportContext,
+) => void | Promise<void>;
 
 /**
  * Type guard que valida que `code` es un valor propio de `ExceptionCode` (no una
@@ -43,13 +63,61 @@ const isKnownExceptionCode = (code: unknown): code is ExceptionCode =>
 	typeof code === "string" && (Object.values(ExceptionCode) as string[]).includes(code);
 
 export class Exception extends Error {
+	public details?: Record<string, unknown>;
+
+	private static reportHandlers: ExceptionReportHandler[] = [];
+
+	// Phase 5 — el correlation-id se lee vía este reader inyectado, NO importando
+	// `correlation` directamente: `Exception` vive en el grafo del cliente (el store
+	// zustand de session importa la clase), y `correlation.ts` depende de
+	// `node:async_hooks` (server-only). El módulo server-only `correlation.ts` se
+	// auto-registra acá vía `setCorrelationReader`; en el cliente el reader queda en
+	// su default no-op y `node:async_hooks` nunca entra al bundle.
+	private static correlationReader: () => string | undefined = () => undefined;
+
+	static setCorrelationReader(reader: () => string | undefined): void {
+		Exception.correlationReader = reader;
+	}
+
+	static onReport(handler: ExceptionReportHandler): () => void {
+		Exception.reportHandlers.push(handler);
+		return () => {
+			Exception.reportHandlers = Exception.reportHandlers.filter((h) => h !== handler);
+		};
+	}
+
+	static dispatchReport(exception: ExceptionPrimitive, context: ExceptionReportContext): void {
+		for (const handler of Exception.reportHandlers) {
+			try {
+				const result = handler(exception, context);
+				if (result instanceof Promise) {
+					result.catch((err) => console.warn("[Exception.onReport handler rejected]", err));
+				}
+			} catch (err) {
+				console.warn("[Exception.onReport handler threw]", err);
+			}
+		}
+	}
+
 	constructor(
 		public code: ExceptionCode | keyof typeof ExceptionCode = "INTERNAL_SERVER_ERROR",
 		public status: number = 500,
-		public details?: Record<string, unknown>,
+		details?: Record<string, unknown>,
 	) {
 		super(code);
 		this.name = code;
+
+		// Phase 5 (D-36) — auto-inject correlation-id cuando un scope ALS está activo.
+		// Round-trip safety (RESEARCH Wave-0 C): si el payload entrante YA trae un
+		// correlationId (caso típico: Exception.from(primitive) reconstruyendo desde
+		// un envelope que ya cruzó la red), preservamos el existente — el id del
+		// request original gana sobre el id del request actual del client.
+		const inboundId = typeof details?.correlationId === "string" ? details.correlationId : undefined;
+		const activeId = Exception.correlationReader();
+		const finalId = inboundId ?? activeId;
+		this.details = finalId !== undefined
+			? { ...details, correlationId: finalId }
+			: details;
 	}
 
 	static from = (error: unknown) => {

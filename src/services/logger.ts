@@ -1,10 +1,39 @@
-type Message = Message[] | string | number | object | boolean | undefined | null | Error | unknown;
-
 type LoggerOptions = {
 	supportColors?: boolean;
 };
 
+type LogLevel = "log" | "info" | "warn" | "error";
+
+export interface LogEntry {
+	level: LogLevel;
+	tag: string;
+	timestamp: Date;
+	messages: unknown[];
+	correlationId?: string;
+}
+
+export type LogHandler = (entry: LogEntry) => void | Promise<void>;
+
 export class Logger {
+	private static handlers: LogHandler[] = [];
+
+	// Phase 5 — correlation-id vía reader inyectado en vez de importar `correlation`
+	// directamente: `Logger` puede terminar en el grafo del cliente y `correlation.ts`
+	// depende de `node:async_hooks` (server-only). `correlation.ts` se auto-registra
+	// vía `setCorrelationReader`; en cliente el reader queda no-op.
+	private static correlationReader: () => string | undefined = () => undefined;
+
+	static setCorrelationReader(reader: () => string | undefined): void {
+		Logger.correlationReader = reader;
+	}
+
+	static onLog(handler: LogHandler): () => void {
+		Logger.handlers.push(handler);
+		return () => {
+			Logger.handlers = Logger.handlers.filter((h) => h !== handler);
+		};
+	}
+
 	private supportColors: boolean;
 
 	constructor(
@@ -14,66 +43,63 @@ export class Logger {
 		this.supportColors = options.supportColors ?? false;
 	}
 
-	public blue = (message: string | number) => (this.supportColors ? `${message}` : `\x1b[34m${message}\x1b[0m`);
-	public red = (message: string | number) => (this.supportColors ? `${message}` : `\x1b[31m${message}\x1b[0m`);
-	public green = (message: string | number) => (this.supportColors ? `${message}` : `\x1b[32m${message}\x1b[0m`);
-	public yellow = (message: string | number) => (this.supportColors ? `${message}` : `\x1b[33m${message}\x1b[0m`);
-	public cyan = (message: string | number) => (this.supportColors ? `${message}` : `\x1b[36m${message}\x1b[0m`);
-	public magenta = (message: string | number) => (this.supportColors ? `${message}` : `\x1b[35m${message}\x1b[0m`);
-	public gray = (message: string | number) => (this.supportColors ? `${message}` : `\x1b[90m${message}\x1b[0m`);
-	public white = (message: string | number) => (this.supportColors ? `${message}` : `\x1b[37m${message}\x1b[0m`);
+	public blue = (message: string | number) => (this.supportColors ? `\x1b[34m${message}\x1b[0m` : `${message}`);
+	public red = (message: string | number) => (this.supportColors ? `\x1b[31m${message}\x1b[0m` : `${message}`);
+	public green = (message: string | number) => (this.supportColors ? `\x1b[32m${message}\x1b[0m` : `${message}`);
+	public yellow = (message: string | number) => (this.supportColors ? `\x1b[33m${message}\x1b[0m` : `${message}`);
+	public cyan = (message: string | number) => (this.supportColors ? `\x1b[36m${message}\x1b[0m` : `${message}`);
+	public magenta = (message: string | number) => (this.supportColors ? `\x1b[35m${message}\x1b[0m` : `${message}`);
+	public gray = (message: string | number) => (this.supportColors ? `\x1b[90m${message}\x1b[0m` : `${message}`);
+	public white = (message: string | number) => (this.supportColors ? `\x1b[37m${message}\x1b[0m` : `${message}`);
 
-	public log(...message: Message[]) {
-		const type = this.green("LOG").padEnd(this.supportColors ? 0 : 13);
-		const date = new Date().toLocaleString().padEnd(this.supportColors ? 0 : 10);
-		const service = this.green(`[${this.service}]`).padEnd(this.supportColors ? 0 : 10);
+	private emit(level: LogLevel, ...messages: unknown[]): void {
+		const entry: LogEntry = {
+			level,
+			tag: this.service,
+			timestamp: new Date(),
+			messages,
+			correlationId: Logger.correlationReader(),
+		};
 
-		message = message.map((message) => {
-			if (typeof message === "string") return this.green(message);
-			return message;
-		});
+		// 1. Console output first — preserves existing dev UX exactly.
+		const date = entry.timestamp.toLocaleString().padEnd(this.supportColors ? 0 : 10);
+		const service = (level === "log" ? this.green(`[${this.service}]`) : level === "info" ? this.blue(`[${this.service}]`) : level === "warn" ? this.yellow(`[${this.service}]`) : this.red(`[${this.service}]`)).padEnd(this.supportColors ? 0 : 10);
 
-		console.log(`${type} - ${date} - ${service}`, ...message);
+		if (level === "log") {
+			const type = this.green("LOG").padEnd(this.supportColors ? 0 : 13);
+			const coloredMessages = messages.map((m) => (typeof m === "string" ? this.green(m) : m));
+			console.log(`${type} - ${date} - ${service}`, ...coloredMessages);
+		} else if (level === "info") {
+			const type = this.blue("INFO").padEnd(this.supportColors ? 0 : 13);
+			const coloredMessages = messages.map((m) => (typeof m === "string" ? this.blue(m) : m));
+			console.info(`${type} - ${date} - ${service}`, ...coloredMessages);
+		} else if (level === "warn") {
+			const type = this.yellow("WARN").padEnd(this.supportColors ? 0 : 13);
+			const coloredMessages = messages.map((m) => (typeof m === "string" ? this.yellow(m) : m));
+			console.warn(`${type} - ${date} - ${service}`, ...coloredMessages);
+		} else {
+			const type = this.red("ERROR").padEnd(this.supportColors ? 0 : 13);
+			const coloredMessages = messages.map((m) => (typeof m === "string" ? this.red(m) : m));
+			console.error(`${type} - ${date} - ${service}`, ...coloredMessages);
+		}
+
+		// 2. Dispatch handlers after console — fire-and-forget, per-handler isolation.
+		for (const handler of Logger.handlers) {
+			try {
+				const result = handler(entry);
+				if (result instanceof Promise) {
+					result.catch((err) => console.warn("[logger.onLog handler rejected]", err));
+				}
+			} catch (err) {
+				console.warn("[logger.onLog handler threw]", err);
+			}
+		}
 	}
 
-	public error(...message: Message[]) {
-		const type = this.red("ERROR").padEnd(this.supportColors ? 0 : 13);
-		const date = new Date().toLocaleString().padEnd(this.supportColors ? 0 : 10);
-		const service = this.red(`[${this.service}]`).padEnd(this.supportColors ? 0 : 10);
-
-		message = message.map((message) => {
-			if (typeof message === "string") return this.red(message);
-			return message;
-		});
-
-		console.error(`${type} - ${date} - ${service}`, ...message);
-	}
-
-	public warn(...message: Message[]) {
-		const type = this.yellow("WARN").padEnd(this.supportColors ? 0 : 13);
-		const date = new Date().toLocaleString().padEnd(this.supportColors ? 0 : 10);
-		const service = this.yellow(`[${this.service}]`).padEnd(this.supportColors ? 0 : 10);
-
-		message = message.map((message) => {
-			if (typeof message === "string") return this.yellow(message);
-			return message;
-		});
-
-		console.warn(`${type} - ${date} - ${service}`, ...message);
-	}
-
-	public info(...message: Message[]) {
-		const type = this.blue("INFO").padEnd(this.supportColors ? 0 : 13);
-		const date = new Date().toLocaleString().padEnd(this.supportColors ? 0 : 10);
-		const service = this.blue(`[${this.service}]`).padEnd(this.supportColors ? 0 : 10);
-
-		message = message.map((message) => {
-			if (typeof message === "string") return this.blue(message);
-			return message;
-		});
-
-		console.info(`${type} - ${date} - ${service}`, ...message);
-	}
+	public log(...messages: unknown[]) { this.emit("log", ...messages); }
+	public info(...messages: unknown[]) { this.emit("info", ...messages); }
+	public warn(...messages: unknown[]) { this.emit("warn", ...messages); }
+	public error(...messages: unknown[]) { this.emit("error", ...messages); }
 
 	public timer(label: string) {
 		const type = this.cyan("TIME").padEnd(this.supportColors ? 0 : 13);

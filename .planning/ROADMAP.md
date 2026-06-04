@@ -14,7 +14,7 @@
 - [x] **Phase 2: Database (Mongoose)** — Reemplazar el mock por Mongoose real conservando el contrato `db` y la registry `DBCollection`.
 - [x] **Phase 3: Internationalization (cookie-based, no URL routing)** — next-intl integrado por cookie + Accept-Language, sin segmentos `/[locale]/`.
 - [x] **Phase 4: Theming (CSS vars + Tailwind 4)** — Dark/light mode vía `@theme` tokens + cookie + SSR sin flicker.
-- [ ] **Phase 5: Adapters & Observability Hooks** — `EmailService`/`UploadService` con mocks default, hooks de `Logger`/`Exception` para transports remotos, correlation ID via `AsyncLocalStorage`.
+- [x] **Phase 5: Adapters & Observability Hooks** — `EmailService`/`UploadService` con mocks default, hooks de `Logger`/`Exception` para transports remotos, correlation ID via `AsyncLocalStorage`. (completed 2026-06-04)
 - [ ] **Phase 6: UI Primitives & Toast** — Button/Link/overlays/feedback/navigation primitives + sistema de toast montado en root layout.
 - [ ] **Phase 7: Forms + Form Fields** — Sistema de forms Zustand+Zod custom, bridge a Exception fields, primitives `Input`/`Textarea`/`Select`/`Checkbox`/`Radio` + composición.
 - [ ] **Phase 8: Authentication (server side)** — Auth custom (argon2id + jose JWT + cookie), todas las server actions de session + rate-limit.
@@ -176,26 +176,26 @@ Plans:
   3. Lo mismo aplica para `uploadService.put(...)`: el mock guarda en `public/uploads/` y devuelve URL local; cambiar el driver no rompe consumidores.
   4. `logger.onLog(handler)` recibe cada entry con correlation-id incluido; igualmente `Exception.onReport(handler)` se dispara cuando un `safe()` captura una `Exception`.
   5. Dos requests concurrentes generan correlation-ids distintos y los logs/exceptions de cada uno son trazables vía ese id (propagado por `AsyncLocalStorage`).
-**Plans:** 8 plans (5 waves)
+**Plans:** 8/8 plans complete
 Plans:
 
 **Wave 1**
-- [ ] 05-01-PLAN.md — correlation primitive + 6 ExceptionCodes + CORRELATION_HEADER constants + 4 i18n keys + /.dev/ gitignore (Wave 1, ADPT-07; foundations for entire phase — pure additions)
+- [x] 05-01-PLAN.md — correlation primitive + 6 ExceptionCodes + CORRELATION_HEADER constants + 4 i18n keys + /.dev/ gitignore (Wave 1, ADPT-07; foundations for entire phase — pure additions)
 
 **Wave 2** *(blocked on 05-01)*
-- [ ] 05-02-PLAN.md — Logger.emit() + onLog static + LogEntry/LogHandler types + correlation auto-inject + supportColors flag fix fold-in (Wave 2, ADPT-05 + ADPT-07)
-- [ ] 05-03-PLAN.md — Exception.onReport + dispatchReport static + constructor reads correlation.get() with round-trip safety (Wave 2, ADPT-06 + ADPT-07)
+- [x] 05-02-PLAN.md — Logger.emit() + onLog static + LogEntry/LogHandler types + correlation auto-inject + supportColors flag fix fold-in (Wave 2, ADPT-05 + ADPT-07)
+- [x] 05-03-PLAN.md — Exception.onReport + dispatchReport static + constructor reads correlation.get() with round-trip safety (Wave 2, ADPT-06 + ADPT-07)
 
 **Wave 3** *(blocked on 05-01 + 05-03; parallel — separate files)*
-- [ ] 05-04-PLAN.md — safe.ts masking-vs-reporting decoupling (shouldReport) + ALS bridge via headers() + dispatchReport BEFORE masking (Wave 3, ADPT-06 + ADPT-07; RESEARCH §Pattern 3 supersedes CONTEXT D-33 wiring)
-- [ ] 05-05-PLAN.md — proxy.ts activation: nanoid(12) gen + inbound x-request-id regex sanity + NextResponse.next({ request: { headers } }) propagation + response header (Wave 3, ADPT-07; RESEARCH §Pattern 3 — NO correlation.run wrap here)
+- [x] 05-04-PLAN.md — safe.ts masking-vs-reporting decoupling (shouldReport) + ALS bridge via headers() + dispatchReport BEFORE masking (Wave 3, ADPT-06 + ADPT-07; RESEARCH §Pattern 3 supersedes CONTEXT D-33 wiring)
+- [x] 05-05-PLAN.md — proxy.ts activation: nanoid(12) gen + inbound x-request-id regex sanity + NextResponse.next({ request: { headers } }) propagation + response header (Wave 3, ADPT-07; RESEARCH §Pattern 3 — NO correlation.run wrap here)
 
 **Wave 4** *(blocked on Waves 1-2; parallel — separate modules)*
-- [ ] 05-06-PLAN.md — src/modules/email/ infra module scaffold (6 files): barrel + factory + mock + types + drivers constant. Mock writes .dev/email-outbox/<ts>-<to>-<id>.json (Wave 4, ADPT-01 + ADPT-02)
-- [ ] 05-07-PLAN.md — src/modules/upload/ infra module scaffold (6 files) + src/app/api/dev/uploads/[...key]/route.ts dev-only handler with NODE_ENV guard + path-traversal sanitization (Wave 4, ADPT-03 + ADPT-04)
+- [x] 05-06-PLAN.md — src/modules/email/ infra module scaffold (6 files): barrel + factory + mock + types + drivers constant. Mock writes .dev/email-outbox/<ts>-<to>-<id>.json (Wave 4, ADPT-01 + ADPT-02)
+- [x] 05-07-PLAN.md — src/modules/upload/ infra module scaffold (6 files) + src/app/api/dev/uploads/[...key]/route.ts dev-only handler with NODE_ENV guard + path-traversal sanitization (Wave 4, ADPT-03 + ADPT-04)
 
 **Wave 5** *(blocked on Waves 1-4; closure)*
-- [ ] 05-08-PLAN.md — scripts/check-foundations.ts extension: 10 D-51 invariants + 6 RESEARCH Wave-0 A-F invariants; AGENTS.md three new sub-sections (Adapters / Observability / Correlation-ID per D-48/D-49/D-50) with the RESEARCH §Pitfall 1 override documented prominently (Wave 5, validates ADPT-01..07)
+- [x] 05-08-PLAN.md — scripts/check-foundations.ts extension: 10 D-51 invariants + 6 RESEARCH Wave-0 A-F invariants; AGENTS.md three new sub-sections (Adapters / Observability / Correlation-ID per D-48/D-49/D-50) with the RESEARCH §Pitfall 1 override documented prominently (Wave 5, validates ADPT-01..07)
 
 ### Phase 6: UI Primitives & Toast
 **Goal:** El template provee los building blocks de UI sin estado de form (button/link/overlay/feedback/navigation) y un sistema de toast accionable desde cualquier client component, con look-and-feel coherente y theme-aware.
@@ -282,7 +282,7 @@ Plans:
 | 2. Database (Mongoose) | 11/11 | Complete | 2026-05-22 |
 | 3. Internationalization | 12/12 | Complete | 2026-05-26 |
 | 4. Theming | 0/? | Not started | - |
-| 5. Adapters & Observability Hooks | 0/? | Not started | - |
+| 5. Adapters & Observability Hooks | 8/8 | Complete   | 2026-06-04 |
 | 6. UI Primitives & Toast | 0/? | Not started | - |
 | 7. Forms + Form Fields | 0/? | Not started | - |
 | 8. Authentication (server side) | 0/? | Not started | - |
