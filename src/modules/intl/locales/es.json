@@ -42,6 +42,29 @@
 	"ui": {
 		"button": {
 			"loading": "Cargando..."
+		},
+		"close": "Cerrar",
+		"dismiss": "Descartar",
+		"loading": "Cargando…",
+		"empty": {
+			"title": "Nada por aquí todavía",
+			"body": "No hay nada que mostrar por ahora. Una vez que se agreguen datos, aparecerán acá."
+		},
+		"error": {
+			"generic": "Algo salió mal. Inténtalo de nuevo."
+		},
+		"toast": {
+			"success": "Éxito",
+			"error": "Error",
+			"warning": "Advertencia",
+			"info": "Información"
+		},
+		"pagination": {
+			"previous": "Página anterior",
+			"next": "Página siguiente"
+		},
+		"breadcrumb": {
+			"label": "breadcrumb"
 		}
 	},
 	"settings": {
