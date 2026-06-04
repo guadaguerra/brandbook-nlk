@@ -11,7 +11,7 @@ import { cn } from "@/components/_lib/cn";
 
 export type SheetSide = "left" | "right" | "top" | "bottom";
 
-export interface SheetProps extends React.ComponentProps<typeof Drawer.Root> {}
+export type SheetProps = React.ComponentProps<typeof Drawer.Root>;
 
 export function Sheet(props: SheetProps) {
 	return <Drawer.Root {...props} />;
