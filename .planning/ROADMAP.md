@@ -217,8 +217,8 @@ Plans:
 - [x] 06-02-PLAN.md — extend globals.scss with radii/spacing/typography/motion tokens + per-variant `--ui-*` color layer (D-09) + reduced-motion (D-05) + ui.* i18n keys + AGENTS.md UI section
 
 **Wave 2** *(reference mold + toast — blocked on Wave 1)*
-- [ ] 06-03-PLAN.md — Button + Link reference mold (UI-01/02) + Spinner; CVA + `--ui-*` color axis, common prop contract D-20
-- [ ] 06-04-PLAN.md — `src/modules/toast/` on Base UI Toast (D-25, no Zustand) — ToastProvider/Toaster/useToast (UI-06)
+- [x] 06-03-PLAN.md — Button + Link reference mold (UI-01/02) + Spinner; CVA + `--ui-*` color axis, common prop contract D-20
+- [x] 06-04-PLAN.md — `src/modules/toast/` on Base UI Toast (D-25, no Zustand) — ToastProvider/Toaster/useToast (UI-06)
 
 **Wave 3** *(primitives — blocked on Wave 2; parallel, no file overlap)*
 - [ ] 06-05-PLAN.md — presentational Server primitives: Card, Badge, Alert, Skeleton, Kbd, EmptyState, Avatar, Breadcrumb (UI-07 Card / UI-08 / UI-09 presentational)
