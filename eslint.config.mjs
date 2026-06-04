@@ -50,7 +50,8 @@ const eslintConfig = defineConfig([
 						{ from: "services", allow: ["services", "constants", "types"] },
 						// constants/types son leaves.
 						{ from: "constants", allow: ["constants", "types"] },
-						{ from: "types", allow: ["types"] },
+						// types puede importar infra para augmentar tipos globales (ej. IntlMessages de en.json).
+						{ from: "types", allow: ["types", "infra"] },
 					],
 				},
 			],
