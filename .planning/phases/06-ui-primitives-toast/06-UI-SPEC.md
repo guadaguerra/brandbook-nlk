@@ -1,10 +1,11 @@
 ---
 phase: 6
 slug: ui-primitives-toast
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: 2026-06-03
+reviewed_at: 2026-06-03
 ---
 
 # Phase 6 — UI Design Contract
@@ -248,11 +249,11 @@ A dev-only route under `src/app/` (e.g. `(dev)/showcase`) renders every primitiv
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [ ] Dimension 4 Typography: FLAG — 3 weight values (400/500/600) in active per-primitive use vs. "2 structural weights" prose. Non-blocking. Planner must decide at plan time: (a) collapse Label/Badge/Kbd to 400, keep 600 for Heading/Display (strict 2-weight), or (b) formally sanction 500 as a third weight for dense control labels with documented rationale.
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-06-03 (5/6 PASS, 1 non-blocking FLAG — resolve Dimension 4 weight decision during planning)
