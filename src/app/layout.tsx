@@ -2,6 +2,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { Session } from "@/modules/session/components/session";
 import { getTheme, ThemeProvider } from "@/modules/theme";
+import { ToastProvider } from "@/modules/toast";
 import "./globals.scss";
 
 /**
@@ -11,7 +12,8 @@ import "./globals.scss";
  *   NextIntlClientProvider, locale + messages para client components
  *     ThemeProvider, tema resuelto server-side hidratado en client context
  *       Session, auth context para client components
- *         children
+ *         ToastProvider, toasts accesibles desde cualquier client component (D-12, D-25)
+ *           children
  *
  * El <html lang={locale}> refleja el locale resuelto por getRequestConfig.
  * Ver D-27, D-50. NO hardcodear lang aquí — el server resuelve por request.
@@ -26,6 +28,12 @@ import "./globals.scss";
  *   - Cero JS pre-hidratación. Cero hydration mismatch. El client provider
  *     mantiene el sync con `matchMedia` para cambios de preferencia OS en
  *     vivo cuando theme === "system".
+ *
+ * Toast (D-12, D-25):
+ *   - ToastProvider monta el Toaster internamente — el consumidor solo llama
+ *     useToast() sin montar nada. Se ubica dentro de Session para que la
+ *     sesión esté disponible en acciones de toast; intl queda más externo para
+ *     que los strings de toast sean traducibles via useTranslations().
  */
 export default async function RootLayout({ children }: LayoutProps<"/">) {
 	const locale = await getLocale();
@@ -37,7 +45,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 			<body>
 				<NextIntlClientProvider locale={locale} messages={messages}>
 					<ThemeProvider theme={theme}>
-						<Session>{children}</Session>
+						<Session>
+							<ToastProvider>{children}</ToastProvider>
+						</Session>
 					</ThemeProvider>
 				</NextIntlClientProvider>
 			</body>
