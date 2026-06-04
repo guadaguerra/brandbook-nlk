@@ -228,7 +228,7 @@ Plans:
 - [x] 06-07-PLAN.md — Table flat compound + paginable composition (UI-07)
 
 **Wave 5** *(integration + verification gate — blocked on all primitives)*
-- [ ] 06-08-PLAN.md — mount ToastProvider in root layout + dev-only `/showcase` route (full matrix light+dark; phase gate, has checkpoint)
+- [x] 06-08-PLAN.md — mount ToastProvider in root layout + dev-only `/showcase` route (full matrix light+dark; phase gate, has checkpoint)
 
 ### Phase 7: Forms + Form Fields
 **Goal:** Cualquier formulario del template usa un store Zustand creado por `createFormStore(schema, action, initial)`, sus campos consumen un hook unificado `useFormField`, y los errores que tira el server action (validation + business) caen al field correcto traducidos al locale activo.
