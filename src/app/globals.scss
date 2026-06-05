@@ -4,7 +4,7 @@
  * Theme tokens. Rationale, naming convention, dark-mode strategy y
  * anti-patterns viven en AGENTS.md, seccion Theming.
  */
-@theme inline {
+@theme {
 	/* Brand primary */
 	--color-primary-50: oklch(0.97 0.013 250);
 	--color-primary-100: oklch(0.93 0.032 250);
