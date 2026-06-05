@@ -44,23 +44,25 @@ export function SheetContent({ className, side = "right", children, ...props }: 
 					"motion-reduce:transition-none",
 				)}
 			/>
-			<Drawer.Popup
-				className={cn(
-					"fixed z-50",
-					"bg-popover text-popover-foreground shadow-lg",
-					"overflow-auto p-lg",
-					// Animación de slide — data-[starting-style]/data-[ending-style] applica el translate inicial/final
-					"transition-transform duration-(--duration-base) ease-(--ease-emphasized)",
-					// Degrade reduced-motion
-					"motion-reduce:transition-none",
-					// Variante lateral
-					sideClasses[side],
-					className,
-				)}
-				{...props}
-			>
-				{children}
-			</Drawer.Popup>
+			<Drawer.Viewport className="fixed inset-0 z-50">
+				<Drawer.Popup
+					className={cn(
+						"absolute",
+						"bg-popover text-popover-foreground shadow-lg",
+						"overflow-auto p-lg",
+						// Animación de slide — data-[starting-style]/data-[ending-style] applica el translate inicial/final
+						"transition-transform duration-(--duration-base) ease-(--ease-emphasized)",
+						// Degrade reduced-motion
+						"motion-reduce:transition-none",
+						// Variante lateral
+						sideClasses[side],
+						className,
+					)}
+					{...props}
+				>
+					{children}
+				</Drawer.Popup>
+			</Drawer.Viewport>
 		</Drawer.Portal>
 	);
 }

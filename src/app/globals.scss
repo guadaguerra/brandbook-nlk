@@ -143,9 +143,9 @@
 	}
 }
 
-/* Light theme. Default + explicit data-theme light */
+/* Light theme. Default + explicit data-theme light (un-rooted so nested subtrees re-theme) */
 :root,
-:root[data-theme="light"] {
+[data-theme="light"] {
 	color-scheme: light;
 	--color-primary: var(--color-primary-600);
 	--color-primary-foreground: var(--color-light);
@@ -153,6 +153,17 @@
 	--color-secondary-foreground: var(--color-light);
 	--color-accent: var(--color-accent-600);
 	--color-accent-foreground: var(--color-light);
+
+	--color-background: oklch(1 0 0);
+	--color-foreground: oklch(0.15 0.02 250);
+	--color-muted: oklch(0.96 0.005 250);
+	--color-muted-foreground: oklch(0.45 0.02 250);
+	--color-border: oklch(0.9 0.01 250);
+	--color-ring: oklch(0.63 0.237 250);
+	--color-card: oklch(1 0 0);
+	--color-card-foreground: oklch(0.15 0.02 250);
+	--color-popover: oklch(1 0 0);
+	--color-popover-foreground: oklch(0.15 0.02 250);
 }
 
 /*
@@ -184,7 +195,7 @@
 	}
 }
 
-:root[data-theme="dark"] {
+[data-theme="dark"] {
 	color-scheme: dark;
 	--color-primary: var(--color-primary-400);
 	--color-primary-foreground: var(--color-dark);
