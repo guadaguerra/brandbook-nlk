@@ -25,10 +25,10 @@ export function PopoverContent({ className, children, ...props }: React.Componen
 			>
 				<Popover.Popup
 					className={cn(
-						"rounded-[--radius-md] bg-[--color-popover] text-[--color-popover-foreground]",
-						"p-[--spacing-md] shadow-[--shadow-md] border border-[--color-border]",
+						"rounded-md bg-popover text-popover-foreground",
+						"p-md shadow-md border border-border",
 						// Animación enter/exit
-						"transition-[opacity,transform] duration-[--duration-base] ease-[--ease-emphasized]",
+						"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",
 						"data-[starting-style]:opacity-0 data-[starting-style]:scale-95",
 						"data-[ending-style]:opacity-0 data-[ending-style]:scale-95",
 						// Degrade reduced-motion
@@ -46,7 +46,7 @@ export function PopoverContent({ className, children, ...props }: React.Componen
 export function PopoverTitle({ className, ...props }: React.ComponentProps<typeof Popover.Title>) {
 	return (
 		<Popover.Title
-			className={cn("text-[--text-label] font-[--font-weight-semibold] leading-snug mb-[--spacing-xs]", className)}
+			className={cn("text-label font-semibold leading-snug mb-xs", className)}
 			{...props}
 		/>
 	);
@@ -55,7 +55,7 @@ export function PopoverTitle({ className, ...props }: React.ComponentProps<typeo
 export function PopoverDescription({ className, ...props }: React.ComponentProps<typeof Popover.Description>) {
 	return (
 		<Popover.Description
-			className={cn("text-[--text-label] text-[--color-muted-foreground] leading-relaxed", className)}
+			className={cn("text-label text-muted-foreground leading-relaxed", className)}
 			{...props}
 		/>
 	);
@@ -67,9 +67,9 @@ export function PopoverClose({ className, ...props }: React.ComponentProps<typeo
 		<Popover.Close
 			aria-label={props["aria-label"] ?? t("close")}
 			className={cn(
-				"inline-flex items-center justify-center rounded-[--radius-sm] p-[--spacing-xs]",
-				"transition-opacity duration-[--duration-fast] opacity-70 hover:opacity-100",
-				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--color-ring]",
+				"inline-flex items-center justify-center rounded-sm p-xs",
+				"transition-opacity duration-(--duration-fast) opacity-70 hover:opacity-100",
+				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 				"motion-reduce:transition-none",
 				className,
 			)}

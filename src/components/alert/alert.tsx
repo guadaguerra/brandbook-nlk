@@ -26,9 +26,9 @@ export function Alert({ className, variant, color = "danger", title, icon, ref, 
 		>
 			{/* Icon slot: receives a lucide component per D-24 */}
 			{icon && <span className="mt-0.5 shrink-0">{icon}</span>}
-			<div className="flex flex-col gap-[--spacing-xs]">
-				{title && <p className="text-[--text-label] font-[--font-weight-semibold]">{title}</p>}
-				{children && <p className="text-[--text-label] font-[--font-weight-regular]">{children}</p>}
+			<div className="flex flex-col gap-xs">
+				{title && <p className="text-label font-semibold">{title}</p>}
+				{children && <p className="text-label font-regular">{children}</p>}
 			</div>
 		</div>
 	);

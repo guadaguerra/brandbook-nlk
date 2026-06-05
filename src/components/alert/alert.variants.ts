@@ -6,14 +6,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 export const alertVariants = cva(
 	// Base: layout, radius, border, padding
-	"relative flex w-full items-start gap-[--spacing-sm] rounded-[--radius-lg] border px-[--spacing-md] py-[--spacing-sm]",
+	"relative flex w-full items-start gap-sm rounded-lg border px-md py-sm",
 	{
 		variants: {
 			variant: {
 				// Color axis flows through --ui-* CSS vars; .color-{name} blocks re-point them.
-				solid: "border-[--ui-bg] bg-[--ui-bg] text-[--ui-fg]",
-				soft: "border-[--ui-bg]/25 bg-[--ui-bg]/10 text-[--ui-bg]",
-				outline: "border-[--ui-border] bg-transparent text-[--ui-bg]",
+				solid: "border-(--ui-bg) bg-(--ui-bg) text-(--ui-fg)",
+				soft: "border-(--ui-bg)/25 bg-(--ui-bg)/10 text-(--ui-bg)",
+				outline: "border-(--ui-border) bg-transparent text-(--ui-bg)",
 			},
 		},
 		defaultVariants: { variant: "soft" },

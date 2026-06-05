@@ -46,3 +46,6 @@ next-env.d.ts
 
 # dev mocks (email outbox + uploads) — Phase 5 D-44
 /.dev/
+
+# claude code local tooling (settings.local.json, transient agent worktrees)
+.claude/

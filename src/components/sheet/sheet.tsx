@@ -39,7 +39,7 @@ export function SheetContent({ className, side = "right", children, ...props }: 
 			<Drawer.Backdrop
 				className={cn(
 					"fixed inset-0 bg-black/40",
-					"transition-opacity duration-[--duration-base] ease-[--ease-standard]",
+					"transition-opacity duration-(--duration-base) ease-(--ease-standard)",
 					"data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
 					"motion-reduce:transition-none",
 				)}
@@ -47,10 +47,10 @@ export function SheetContent({ className, side = "right", children, ...props }: 
 			<Drawer.Popup
 				className={cn(
 					"fixed z-50",
-					"bg-[--color-popover] text-[--color-popover-foreground] shadow-[--shadow-lg]",
-					"overflow-auto p-[--spacing-lg]",
+					"bg-popover text-popover-foreground shadow-lg",
+					"overflow-auto p-lg",
 					// Animación de slide — data-[starting-style]/data-[ending-style] applica el translate inicial/final
-					"transition-transform duration-[--duration-base] ease-[--ease-emphasized]",
+					"transition-transform duration-(--duration-base) ease-(--ease-emphasized)",
 					// Degrade reduced-motion
 					"motion-reduce:transition-none",
 					// Variante lateral
@@ -68,7 +68,7 @@ export function SheetContent({ className, side = "right", children, ...props }: 
 export function SheetTitle({ className, ...props }: React.ComponentProps<typeof Drawer.Title>) {
 	return (
 		<Drawer.Title
-			className={cn("text-[--text-heading] font-[--font-weight-semibold] leading-tight mb-[--spacing-sm]", className)}
+			className={cn("text-heading font-semibold leading-tight mb-sm", className)}
 			{...props}
 		/>
 	);
@@ -77,7 +77,7 @@ export function SheetTitle({ className, ...props }: React.ComponentProps<typeof 
 export function SheetDescription({ className, ...props }: React.ComponentProps<typeof Drawer.Description>) {
 	return (
 		<Drawer.Description
-			className={cn("text-[--text-label] text-[--color-muted-foreground] leading-relaxed", className)}
+			className={cn("text-label text-muted-foreground leading-relaxed", className)}
 			{...props}
 		/>
 	);
@@ -89,9 +89,9 @@ export function SheetClose({ className, ...props }: React.ComponentProps<typeof 
 		<Drawer.Close
 			aria-label={props["aria-label"] ?? t("close")}
 			className={cn(
-				"inline-flex items-center justify-center rounded-[--radius-sm] p-[--spacing-xs]",
-				"transition-opacity duration-[--duration-fast] opacity-70 hover:opacity-100",
-				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--color-ring]",
+				"inline-flex items-center justify-center rounded-sm p-xs",
+				"transition-opacity duration-(--duration-fast) opacity-70 hover:opacity-100",
+				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 				"motion-reduce:transition-none",
 				className,
 			)}
@@ -106,10 +106,10 @@ export function SheetCloseButton({ className, ...props }: Omit<React.ComponentPr
 		<Drawer.Close
 			aria-label={t("close")}
 			className={cn(
-				"absolute top-[--spacing-md] right-[--spacing-md]",
-				"inline-flex items-center justify-center rounded-[--radius-sm] p-[--spacing-xs]",
-				"transition-opacity duration-[--duration-fast] opacity-70 hover:opacity-100",
-				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--color-ring]",
+				"absolute top-md right-md",
+				"inline-flex items-center justify-center rounded-sm p-xs",
+				"transition-opacity duration-(--duration-fast) opacity-70 hover:opacity-100",
+				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 				"motion-reduce:transition-none",
 				className,
 			)}

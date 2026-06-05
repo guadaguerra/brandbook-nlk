@@ -35,7 +35,7 @@ export function Toaster() {
 		<Toast.Viewport
 			className={[
 				// Posición: bottom-right en desktop, top full-width en mobile
-				"fixed z-50 flex flex-col-reverse gap-[--spacing-sm] p-[--spacing-md]",
+				"fixed z-50 flex flex-col-reverse gap-sm p-md",
 				"bottom-0 right-0 w-full sm:max-w-sm sm:w-auto",
 			].join(" ")}
 		>
@@ -53,32 +53,32 @@ export function Toaster() {
 						className={[
 							colorClass,
 							// Layout y superficie
-							"relative flex min-w-[280px] max-w-full items-start gap-[--spacing-sm]",
-							"rounded-[--radius-md] border border-[--ui-border]/20 bg-[--ui-bg] p-[--spacing-md]",
-							"text-[--ui-fg] shadow-[--shadow-md]",
+							"relative flex min-w-[280px] max-w-full items-start gap-sm",
+							"rounded-md border border-(--ui-border)/20 bg-(--ui-bg) p-md",
+							"text-(--ui-fg) shadow-md",
 							// Animación CSS-first off data-* de Base UI
-							"transition-[opacity,transform] duration-[--duration-base] ease-[--ease-emphasized]",
+							"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",
 							"data-[starting-style]:opacity-0 data-[starting-style]:translate-y-2",
 							"data-[ending-style]:opacity-0 data-[ending-style]:translate-y-2",
 							// Degrade reduced-motion
 							"motion-reduce:transition-none motion-reduce:data-[starting-style]:translate-y-0 motion-reduce:data-[ending-style]:translate-y-0",
 						].join(" ")}
 					>
-						<div className="flex min-w-0 flex-1 flex-col gap-[--spacing-xs]">
-							<Toast.Title className="text-[--text-label] font-[--font-weight-medium] leading-snug">{title}</Toast.Title>
+						<div className="flex min-w-0 flex-1 flex-col gap-xs">
+							<Toast.Title className="text-label font-medium leading-snug">{title}</Toast.Title>
 							{toast.description && (
-								<Toast.Description className="text-[--text-label] font-[--font-weight-regular] opacity-85 leading-snug">{toast.description}</Toast.Description>
+								<Toast.Description className="text-label font-regular opacity-85 leading-snug">{toast.description}</Toast.Description>
 							)}
 							{toast.actionProps && (
 								<Toast.Action
 									{...toast.actionProps}
-									className="mt-[--spacing-xs] self-start text-[--text-label] font-[--font-weight-medium] underline underline-offset-2 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--color-ring]"
+									className="mt-xs self-start text-label font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 								/>
 							)}
 						</div>
 						<Toast.Close
 							aria-label={t("dismiss")}
-							className="flex shrink-0 items-center justify-center rounded-[--radius-sm] p-[--spacing-xs] opacity-70 transition-opacity duration-[--duration-fast] hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--color-ring] motion-reduce:transition-none"
+							className="flex shrink-0 items-center justify-center rounded-sm p-xs opacity-70 transition-opacity duration-(--duration-fast) hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
 						>
 							<X className="size-4" aria-hidden />
 						</Toast.Close>

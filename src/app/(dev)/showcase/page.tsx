@@ -33,13 +33,13 @@ import {
 // Section wrapper: renders content in both [data-theme="light"] and [data-theme="dark"].
 function ThemePair({ children }: { children: React.ReactNode }) {
 	return (
-		<div className="grid grid-cols-2 gap-[--spacing-md]">
-			<div data-theme="light" className="rounded-[--radius-lg] border border-[--color-border] bg-[--color-background] p-[--spacing-lg]">
-				<p className="mb-[--spacing-md] text-[--text-label] font-[--font-weight-medium] text-[--color-muted-foreground]">Light</p>
+		<div className="grid grid-cols-2 gap-md">
+			<div data-theme="light" className="rounded-lg border border-border bg-background p-lg">
+				<p className="mb-md text-label font-medium text-muted-foreground">Light</p>
 				{children}
 			</div>
-			<div data-theme="dark" className="rounded-[--radius-lg] border border-[--color-border] bg-[--color-background] p-[--spacing-lg]">
-				<p className="mb-[--spacing-md] text-[--text-label] font-[--font-weight-medium] text-[--color-muted-foreground]">Dark</p>
+			<div data-theme="dark" className="rounded-lg border border-border bg-background p-lg">
+				<p className="mb-md text-label font-medium text-muted-foreground">Dark</p>
 				{children}
 			</div>
 		</div>
@@ -47,12 +47,12 @@ function ThemePair({ children }: { children: React.ReactNode }) {
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-	return <h2 className="text-[--text-heading] font-[--font-weight-semibold] text-[--color-foreground] mb-[--spacing-md]">{children}</h2>;
+	return <h2 className="text-heading font-semibold text-foreground mb-md">{children}</h2>;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
 	return (
-		<section className="mb-[--spacing-3xl]">
+		<section className="mb-3xl">
 			<SectionTitle>{title}</SectionTitle>
 			{children}
 		</section>
@@ -63,10 +63,10 @@ export default async function ShowcasePage() {
 	const t = await getTranslations("ui");
 
 	return (
-		<main className="max-w-7xl mx-auto px-[--spacing-xl] py-[--spacing-3xl]">
-			<div className="mb-[--spacing-3xl]">
-				<h1 className="text-[--text-display] font-[--font-weight-semibold] text-[--color-foreground] mb-[--spacing-sm]">UI Primitives Showcase</h1>
-				<p className="text-[--text-body] text-[--color-muted-foreground]">
+		<main className="max-w-7xl mx-auto px-xl py-3xl">
+			<div className="mb-3xl">
+				<h1 className="text-display font-semibold text-foreground mb-sm">UI Primitives Showcase</h1>
+				<p className="text-body text-muted-foreground">
 					Dev-only route — full variant × color × size × state matrix in light and dark. Not linked in production navigation.
 				</p>
 			</div>
@@ -74,8 +74,8 @@ export default async function ShowcasePage() {
 			{/* ── Toast ─────────────────────────────────────────────────────────── */}
 			<Section title="Toast (useToast — no consumer provider needed)">
 				<Card>
-					<CardContent className="pt-[--spacing-lg]">
-						<p className="text-[--text-label] text-[--color-muted-foreground] mb-[--spacing-md]">
+					<CardContent className="pt-lg">
+						<p className="text-label text-muted-foreground mb-md">
 							ToastProvider is in root layout. useToast() works anywhere — click to fire each type.
 						</p>
 						<ToastSection />
@@ -102,13 +102,13 @@ export default async function ShowcasePage() {
 				<ThemePair>
 					<Card>
 						<CardHeader>
-							<p className="text-[--text-heading] font-[--font-weight-semibold] text-[--color-card-foreground]">Card title</p>
-							<p className="text-[--text-label] text-[--color-muted-foreground]">Card description</p>
+							<p className="text-heading font-semibold text-card-foreground">Card title</p>
+							<p className="text-label text-muted-foreground">Card description</p>
 						</CardHeader>
 						<CardContent>
-							<p className="text-[--text-body] text-[--color-card-foreground]">Card content — body text inside the card surface.</p>
+							<p className="text-body text-card-foreground">Card content — body text inside the card surface.</p>
 						</CardContent>
-						<CardFooter className="gap-[--spacing-sm]">
+						<CardFooter className="gap-sm">
 							<Button color="primary" size="sm">Save</Button>
 							<Button color="secondary" variant="outline" size="sm">Cancel</Button>
 						</CardFooter>
@@ -119,7 +119,7 @@ export default async function ShowcasePage() {
 			{/* ── Badge ─────────────────────────────────────────────────────────── */}
 			<Section title="Badge — color axis">
 				<ThemePair>
-					<div className="flex flex-wrap gap-[--spacing-sm]">
+					<div className="flex flex-wrap gap-sm">
 						{(["primary", "secondary", "success", "warning", "danger"] as const).map((color) => (
 							<Badge key={color} color={color}>
 								{color}
@@ -137,7 +137,7 @@ export default async function ShowcasePage() {
 			{/* ── Alert ─────────────────────────────────────────────────────────── */}
 			<Section title="Alert — color axis">
 				<ThemePair>
-					<div className="flex flex-col gap-[--spacing-md]">
+					<div className="flex flex-col gap-md">
 						<Alert color="danger" icon={<AlertCircle className="size-4" aria-hidden />} title="Error">
 							{t("error.generic")}
 						</Alert>
@@ -157,13 +157,13 @@ export default async function ShowcasePage() {
 			{/* ── Spinner ───────────────────────────────────────────────────────── */}
 			<Section title="Spinner">
 				<ThemePair>
-					<div className="flex flex-wrap items-end gap-[--spacing-md]">
-						<Spinner size="sm" className="text-[--color-primary]" />
-						<Spinner size="md" className="text-[--color-primary]" />
-						<Spinner size="lg" className="text-[--color-primary]" />
-						<Spinner size="md" className="text-[--color-success]" />
-						<Spinner size="md" className="text-[--color-warning]" />
-						<Spinner size="md" className="text-[--color-danger]" />
+					<div className="flex flex-wrap items-end gap-md">
+						<Spinner size="sm" className="text-primary" />
+						<Spinner size="md" className="text-primary" />
+						<Spinner size="lg" className="text-primary" />
+						<Spinner size="md" className="text-success" />
+						<Spinner size="md" className="text-warning" />
+						<Spinner size="md" className="text-danger" />
 					</div>
 				</ThemePair>
 			</Section>
@@ -171,13 +171,13 @@ export default async function ShowcasePage() {
 			{/* ── Skeleton ──────────────────────────────────────────────────────── */}
 			<Section title="Skeleton — shimmer (motion-reduce: no animation)">
 				<ThemePair>
-					<div className="flex flex-col gap-[--spacing-sm]">
+					<div className="flex flex-col gap-sm">
 						<Skeleton className="h-4 w-3/4" />
 						<Skeleton className="h-4 w-1/2" />
 						<Skeleton className="h-4 w-5/6" />
-						<div className="flex gap-[--spacing-sm] mt-[--spacing-sm]">
-							<Skeleton className="size-10 rounded-[--radius-full]" />
-							<div className="flex flex-col gap-[--spacing-xs] flex-1">
+						<div className="flex gap-sm mt-sm">
+							<Skeleton className="size-10 rounded-full" />
+							<div className="flex flex-col gap-xs flex-1">
 								<Skeleton className="h-3 w-1/3" />
 								<Skeleton className="h-3 w-2/3" />
 							</div>
@@ -189,13 +189,13 @@ export default async function ShowcasePage() {
 			{/* ── Kbd ───────────────────────────────────────────────────────────── */}
 			<Section title="Kbd — keyboard key labels">
 				<ThemePair>
-					<div className="flex flex-wrap gap-[--spacing-sm] items-center">
+					<div className="flex flex-wrap gap-sm items-center">
 						<Kbd>⌘</Kbd>
 						<Kbd>K</Kbd>
-						<span className="text-[--text-label] text-[--color-muted-foreground]">or</span>
+						<span className="text-label text-muted-foreground">or</span>
 						<Kbd>Ctrl</Kbd>
 						<Kbd>P</Kbd>
-						<span className="text-[--text-label] text-[--color-muted-foreground]">to open palette</span>
+						<span className="text-label text-muted-foreground">to open palette</span>
 					</div>
 				</ThemePair>
 			</Section>
@@ -215,7 +215,7 @@ export default async function ShowcasePage() {
 			{/* ── Avatar ────────────────────────────────────────────────────────── */}
 			<Section title="Avatar — image + initials fallback">
 				<ThemePair>
-					<div className="flex flex-wrap gap-[--spacing-md] items-center">
+					<div className="flex flex-wrap gap-md items-center">
 						{/* Sizes with initials fallback */}
 						<Avatar alt="John Doe" name="John Doe" size="sm" />
 						<Avatar alt="Alice Smith" name="Alice Smith" size="md" />
@@ -298,13 +298,13 @@ export default async function ShowcasePage() {
 
 			{/* ── Overlays ──────────────────────────────────────────────────────── */}
 			<Section title="Overlays — focus-trap, ESC, click-outside, focus-restore">
-				<div className="flex flex-wrap gap-[--spacing-md]">
+				<div className="flex flex-wrap gap-md">
 					<ModalDemo />
 					<DialogDemo />
 					<SheetDemo />
 					<PopoverDemo />
 				</div>
-				<p className="mt-[--spacing-md] text-[--text-label] text-[--color-muted-foreground]">
+				<p className="mt-md text-label text-muted-foreground">
 					Each overlay: Tab cycles inside (focus-trapped), ESC closes, clicking backdrop closes, focus returns to trigger.
 				</p>
 			</Section>
@@ -316,7 +316,7 @@ export default async function ShowcasePage() {
 
 			{/* ── Menu ──────────────────────────────────────────────────────────── */}
 			<Section title="Menu / Dropdown — arrow-key nav + focus-trap">
-				<div className="flex flex-wrap gap-[--spacing-md]">
+				<div className="flex flex-wrap gap-md">
 					<MenuDemo />
 					<MenuWithIconsDemo />
 				</div>

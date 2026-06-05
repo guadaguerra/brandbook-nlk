@@ -23,7 +23,7 @@ export function DialogBackdrop({ className, ...props }: React.ComponentProps<typ
 		<Dialog.Backdrop
 			className={cn(
 				"fixed inset-0 bg-black/40",
-				"transition-opacity duration-[--duration-base] ease-[--ease-standard]",
+				"transition-opacity duration-(--duration-base) ease-(--ease-standard)",
 				"data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
 				"motion-reduce:transition-none",
 				className,
@@ -42,10 +42,10 @@ export function DialogContent({ className, children, ...props }: React.Component
 					// Posición centrada
 					"fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50",
 					// Superficie
-					"w-full max-w-lg rounded-[--radius-lg] bg-[--color-popover] p-[--spacing-lg] shadow-[--shadow-lg]",
-					"text-[--color-popover-foreground]",
+					"w-full max-w-lg rounded-lg bg-popover p-lg shadow-lg",
+					"text-popover-foreground",
 					// Animación enter/exit
-					"transition-[opacity,transform] duration-[--duration-base] ease-[--ease-emphasized]",
+					"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",
 					"data-[starting-style]:opacity-0 data-[starting-style]:scale-95",
 					"data-[ending-style]:opacity-0 data-[ending-style]:scale-95",
 					// Degrade reduced-motion
@@ -63,7 +63,7 @@ export function DialogContent({ className, children, ...props }: React.Component
 export function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog.Title>) {
 	return (
 		<Dialog.Title
-			className={cn("text-[--text-heading] font-[--font-weight-semibold] leading-tight mb-[--spacing-sm]", className)}
+			className={cn("text-heading font-semibold leading-tight mb-sm", className)}
 			{...props}
 		/>
 	);
@@ -72,7 +72,7 @@ export function DialogTitle({ className, ...props }: React.ComponentProps<typeof
 export function DialogDescription({ className, ...props }: React.ComponentProps<typeof Dialog.Description>) {
 	return (
 		<Dialog.Description
-			className={cn("text-[--text-label] text-[--color-muted-foreground] leading-relaxed", className)}
+			className={cn("text-label text-muted-foreground leading-relaxed", className)}
 			{...props}
 		/>
 	);
@@ -84,9 +84,9 @@ export function DialogClose({ className, ...props }: React.ComponentProps<typeof
 		<Dialog.Close
 			aria-label={props["aria-label"] ?? t("close")}
 			className={cn(
-				"inline-flex items-center justify-center rounded-[--radius-sm] p-[--spacing-xs]",
-				"transition-opacity duration-[--duration-fast] opacity-70 hover:opacity-100",
-				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--color-ring]",
+				"inline-flex items-center justify-center rounded-sm p-xs",
+				"transition-opacity duration-(--duration-fast) opacity-70 hover:opacity-100",
+				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 				"motion-reduce:transition-none",
 				className,
 			)}
@@ -103,10 +103,10 @@ export function DialogCloseButton({ className, ...props }: Omit<React.ComponentP
 		<Dialog.Close
 			aria-label={t("close")}
 			className={cn(
-				"absolute top-[--spacing-md] right-[--spacing-md]",
-				"inline-flex items-center justify-center rounded-[--radius-sm] p-[--spacing-xs]",
-				"transition-opacity duration-[--duration-fast] opacity-70 hover:opacity-100",
-				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--color-ring]",
+				"absolute top-md right-md",
+				"inline-flex items-center justify-center rounded-sm p-xs",
+				"transition-opacity duration-(--duration-fast) opacity-70 hover:opacity-100",
+				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 				"motion-reduce:transition-none",
 				className,
 			)}

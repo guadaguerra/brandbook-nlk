@@ -8,20 +8,20 @@ export function Card({ className, ref, ...props }: React.ComponentProps<"div">) 
 	return (
 		<div
 			ref={ref}
-			className={cn("rounded-[--radius-lg] border border-[--color-border] bg-[--color-card] text-[--color-card-foreground] shadow-[--shadow-sm]", className)}
+			className={cn("rounded-lg border border-border bg-card text-card-foreground shadow-sm", className)}
 			{...props}
 		/>
 	);
 }
 
 export function CardHeader({ className, ref, ...props }: React.ComponentProps<"div">) {
-	return <div ref={ref} className={cn("flex flex-col gap-[--spacing-xs] p-[--spacing-lg]", className)} {...props} />;
+	return <div ref={ref} className={cn("flex flex-col gap-xs p-lg", className)} {...props} />;
 }
 
 export function CardContent({ className, ref, ...props }: React.ComponentProps<"div">) {
-	return <div ref={ref} className={cn("px-[--spacing-lg] pb-[--spacing-lg]", className)} {...props} />;
+	return <div ref={ref} className={cn("px-lg pb-lg", className)} {...props} />;
 }
 
 export function CardFooter({ className, ref, ...props }: React.ComponentProps<"div">) {
-	return <div ref={ref} className={cn("flex items-center px-[--spacing-lg] pb-[--spacing-lg]", className)} {...props} />;
+	return <div ref={ref} className={cn("flex items-center px-lg pb-lg", className)} {...props} />;
 }

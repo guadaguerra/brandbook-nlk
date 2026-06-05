@@ -24,14 +24,14 @@ export function BreadcrumbList({ className, ref, ...props }: React.ComponentProp
 	return (
 		<ol
 			ref={ref}
-			className={cn("flex flex-wrap items-center gap-[--spacing-xs] text-[--text-label] text-[--color-muted-foreground]", className)}
+			className={cn("flex flex-wrap items-center gap-xs text-label text-muted-foreground", className)}
 			{...props}
 		/>
 	);
 }
 
 export function BreadcrumbItem({ className, ref, ...props }: React.ComponentProps<"li">) {
-	return <li ref={ref} className={cn("inline-flex items-center gap-[--spacing-xs]", className)} {...props} />;
+	return <li ref={ref} className={cn("inline-flex items-center gap-xs", className)} {...props} />;
 }
 
 export function BreadcrumbLink({ className, ref, ...props }: React.ComponentProps<"a">) {
@@ -39,7 +39,7 @@ export function BreadcrumbLink({ className, ref, ...props }: React.ComponentProp
 		<a
 			ref={ref}
 			className={cn(
-				"transition-colors duration-[--duration-fast] hover:text-[--color-foreground] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--color-ring] rounded-[--radius-sm] motion-reduce:transition-none",
+				"transition-colors duration-(--duration-fast) hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm motion-reduce:transition-none",
 				className,
 			)}
 			{...props}
@@ -49,7 +49,7 @@ export function BreadcrumbLink({ className, ref, ...props }: React.ComponentProp
 
 export function BreadcrumbSeparator({ className, ref, children, ...props }: React.ComponentProps<"span">) {
 	return (
-		<span ref={ref} role="presentation" aria-hidden="true" className={cn("text-[--color-muted-foreground]", className)} {...props}>
+		<span ref={ref} role="presentation" aria-hidden="true" className={cn("text-muted-foreground", className)} {...props}>
 			{children ?? "/"}
 		</span>
 	);
@@ -61,7 +61,7 @@ export function BreadcrumbPage({ className, ref, ...props }: React.ComponentProp
 		<span
 			ref={ref}
 			aria-current="page"
-			className={cn("font-[--font-weight-medium] text-[--color-foreground]", className)}
+			className={cn("font-medium text-foreground", className)}
 			{...props}
 		/>
 	);

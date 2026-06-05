@@ -49,7 +49,7 @@ export function Pagination({ page, totalPages, onPageChange, siblingCount = 1, c
 	return (
 		<nav
 			aria-label="pagination"
-			className={cn(color, "flex items-center gap-[--spacing-xs]", className)}
+			className={cn(color, "flex items-center gap-xs", className)}
 			{...props}
 		>
 			{/* Prev */}
@@ -69,7 +69,7 @@ export function Pagination({ page, totalPages, onPageChange, siblingCount = 1, c
 					<span
 						key={`dots-${idx}`}
 						aria-hidden
-						className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[--text-label] text-[--color-muted-foreground] select-none"
+						className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-label text-muted-foreground select-none"
 					>
 						&hellip;
 					</span>

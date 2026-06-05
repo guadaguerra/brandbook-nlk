@@ -51,7 +51,7 @@ export function PaginatedTable({
 	}
 
 	return (
-		<div className={cn("flex flex-col gap-[--spacing-md]", className)}>
+		<div className={cn("flex flex-col gap-md", className)}>
 			{children}
 			{totalPages > 1 && (
 				<div className="flex justify-end">

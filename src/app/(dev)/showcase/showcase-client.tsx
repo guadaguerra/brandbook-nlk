@@ -47,7 +47,7 @@ export function ToastSection() {
 	}
 
 	return (
-		<div className="flex flex-wrap gap-[--spacing-sm]">
+		<div className="flex flex-wrap gap-sm">
 			<Button onClick={fireSuccess} color="success" variant="solid" size="md" leadingIcon={<CheckCircle className="size-4" aria-hidden />}>
 				Success
 			</Button>
@@ -82,12 +82,12 @@ export function ButtonMatrix() {
 	}
 
 	return (
-		<div className="space-y-[--spacing-lg]">
+		<div className="space-y-lg">
 			{/* Variant × Color grid */}
 			{VARIANTS.map((variant) => (
-				<div key={variant} className="space-y-[--spacing-sm]">
-					<p className="text-[--text-label] font-[--font-weight-medium] text-[--color-muted-foreground] capitalize">{variant}</p>
-					<div className="flex flex-wrap gap-[--spacing-sm]">
+				<div key={variant} className="space-y-sm">
+					<p className="text-label font-medium text-muted-foreground capitalize">{variant}</p>
+					<div className="flex flex-wrap gap-sm">
 						{COLORS.map((color) => (
 							<Button key={color} variant={variant} color={color} size="md">
 								{color}
@@ -98,9 +98,9 @@ export function ButtonMatrix() {
 			))}
 
 			{/* Size axis */}
-			<div className="space-y-[--spacing-sm]">
-				<p className="text-[--text-label] font-[--font-weight-medium] text-[--color-muted-foreground]">Sizes</p>
-				<div className="flex flex-wrap items-end gap-[--spacing-sm]">
+			<div className="space-y-sm">
+				<p className="text-label font-medium text-muted-foreground">Sizes</p>
+				<div className="flex flex-wrap items-end gap-sm">
 					{SIZES.map((size) => (
 						<Button key={size} size={size} color="primary">
 							{size}
@@ -110,9 +110,9 @@ export function ButtonMatrix() {
 			</div>
 
 			{/* States: disabled + loading + icons */}
-			<div className="space-y-[--spacing-sm]">
-				<p className="text-[--text-label] font-[--font-weight-medium] text-[--color-muted-foreground]">States</p>
-				<div className="flex flex-wrap gap-[--spacing-sm]">
+			<div className="space-y-sm">
+				<p className="text-label font-medium text-muted-foreground">States</p>
+				<div className="flex flex-wrap gap-sm">
 					<Button disabled color="primary">
 						Disabled
 					</Button>
@@ -141,9 +141,9 @@ export function ButtonMatrix() {
 
 export function LinkMatrix() {
 	return (
-		<div className="space-y-[--spacing-md]">
+		<div className="space-y-md">
 			{VARIANTS.map((variant) => (
-				<div key={variant} className="flex flex-wrap gap-[--spacing-sm]">
+				<div key={variant} className="flex flex-wrap gap-sm">
 					{COLORS.map((color) => (
 						<Link key={color} href="/" variant={variant} color={color} size="md">
 							{color}
@@ -164,7 +164,7 @@ export function ModalDemo() {
 			<ModalContent>
 				<ModalTitle>Modal title</ModalTitle>
 				<ModalDescription>Focus is trapped. Tab cycles inside. ESC closes. Clicking backdrop closes. Focus restores to trigger on close.</ModalDescription>
-				<div className="mt-[--spacing-md] flex justify-end gap-[--spacing-sm]">
+				<div className="mt-md flex justify-end gap-sm">
 					<DialogClose render={<Button variant="outline" color="secondary">Cancel</Button>} />
 					<DialogClose render={<Button color="primary">Confirm</Button>} />
 				</div>
@@ -181,7 +181,7 @@ export function DialogDemo() {
 				<DialogCloseButton />
 				<DialogTitle>Dialog title</DialogTitle>
 				<DialogDescription>Confirm/cancel layout. Focus trapped, ESC closes, backdrop closes, focus restored.</DialogDescription>
-				<div className="mt-[--spacing-md] flex justify-end gap-[--spacing-sm]">
+				<div className="mt-md flex justify-end gap-sm">
 					<DialogClose render={<Button variant="outline" color="secondary">Cancel</Button>} />
 					<DialogClose render={<Button color="danger">Delete</Button>} />
 				</div>
@@ -208,7 +208,7 @@ export function PopoverDemo() {
 		<PopoverRoot>
 			<PopoverTrigger render={<Button color="secondary" variant="outline">Open Popover</Button>} />
 			<PopoverContent>
-				<PopoverClose className="absolute top-[--spacing-xs] right-[--spacing-xs]" />
+				<PopoverClose className="absolute top-xs right-xs" />
 				<PopoverTitle>Popover title</PopoverTitle>
 				<PopoverDescription>Anchored to the trigger. ESC and click-outside close it.</PopoverDescription>
 			</PopoverContent>
@@ -219,7 +219,7 @@ export function PopoverDemo() {
 export function TooltipDemo() {
 	return (
 		<TooltipProvider>
-			<div className="flex flex-wrap gap-[--spacing-md]">
+			<div className="flex flex-wrap gap-md">
 				<TooltipRoot>
 					<TooltipTrigger render={<Button color="primary" variant="text">Hover/focus me</Button>} />
 					<TooltipContent>This is a tooltip. ESC closes it.</TooltipContent>
@@ -245,7 +245,7 @@ export function MenuDemo() {
 				</MenuGroup>
 				<MenuSeparator />
 				<MenuGroup>
-					<MenuItem className="color-danger text-[--ui-bg]">Delete</MenuItem>
+					<MenuItem className="color-danger text-(--ui-bg)">Delete</MenuItem>
 				</MenuGroup>
 			</MenuContent>
 		</MenuRoot>
@@ -260,16 +260,16 @@ export function MenuWithIconsDemo() {
 				<MenuGroupLabel>File</MenuGroupLabel>
 				<MenuGroup>
 					<MenuItem>
-						<Layers className="size-4 mr-[--spacing-xs]" aria-hidden />
+						<Layers className="size-4 mr-xs" aria-hidden />
 						New project
 					</MenuItem>
 					<MenuItem>
-						<Navigation2 className="size-4 mr-[--spacing-xs]" aria-hidden />
+						<Navigation2 className="size-4 mr-xs" aria-hidden />
 						Open recent
 					</MenuItem>
 				</MenuGroup>
 				<MenuSeparator />
-				<MenuItem className="color-danger text-[--ui-bg]">Delete project</MenuItem>
+				<MenuItem className="color-danger text-(--ui-bg)">Delete project</MenuItem>
 			</MenuContent>
 		</MenuRoot>
 	);
@@ -287,13 +287,13 @@ export function TabsDemo() {
 				<TabsIndicator />
 			</TabsList>
 			<TabsPanel value="tab1">
-				<p className="text-[--text-body] text-[--color-muted-foreground]">Tab 1 content — active indicator underline uses accent.</p>
+				<p className="text-body text-muted-foreground">Tab 1 content — active indicator underline uses accent.</p>
 			</TabsPanel>
 			<TabsPanel value="tab2">
-				<p className="text-[--text-body] text-[--color-muted-foreground]">Tab 2 content — arrow keys navigate between tabs.</p>
+				<p className="text-body text-muted-foreground">Tab 2 content — arrow keys navigate between tabs.</p>
 			</TabsPanel>
 			<TabsPanel value="tab3">
-				<p className="text-[--text-body] text-[--color-muted-foreground]">Tab 3 (unreachable — disabled).</p>
+				<p className="text-body text-muted-foreground">Tab 3 (unreachable — disabled).</p>
 			</TabsPanel>
 		</TabsRoot>
 	);
@@ -304,8 +304,8 @@ export function TabsDemo() {
 export function PaginationDemo() {
 	const [page, setPage] = React.useState(3);
 	return (
-		<div className="flex flex-col gap-[--spacing-sm]">
-			<p className="text-[--text-label] text-[--color-muted-foreground]">Current page: {page} / 10</p>
+		<div className="flex flex-col gap-sm">
+			<p className="text-label text-muted-foreground">Current page: {page} / 10</p>
 			<Pagination page={page} totalPages={10} onPageChange={setPage} />
 		</div>
 	);

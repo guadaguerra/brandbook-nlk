@@ -6,20 +6,20 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 export const badgeVariants = cva(
 	// Base: layout, font, radius, transition
-	"inline-flex items-center justify-center gap-[--spacing-xs] rounded-[--radius-full] " +
-		"font-[--font-weight-medium] text-[--text-label] transition-colors duration-[--duration-fast] ease-[--ease-standard] " +
+	"inline-flex items-center justify-center gap-xs rounded-full " +
+		"font-medium text-label transition-colors duration-(--duration-fast) ease-(--ease-standard) " +
 		"motion-reduce:transition-none",
 	{
 		variants: {
 			variant: {
 				// Color axis flows through --ui-* CSS vars; .color-{name} blocks re-point them.
-				solid: "bg-[--ui-bg] text-[--ui-fg]",
-				soft: "bg-[--ui-bg]/15 text-[--ui-bg]",
-				outline: "border border-[--ui-border] text-[--ui-bg] bg-transparent",
+				solid: "bg-(--ui-bg) text-(--ui-fg)",
+				soft: "bg-(--ui-bg)/15 text-(--ui-bg)",
+				outline: "border border-(--ui-border) text-(--ui-bg) bg-transparent",
 			},
 			size: {
-				sm: "px-[--spacing-xs] py-0.5",
-				md: "px-[--spacing-sm] py-1",
+				sm: "px-xs py-0.5",
+				md: "px-sm py-1",
 			},
 		},
 		defaultVariants: { variant: "solid", size: "md" },

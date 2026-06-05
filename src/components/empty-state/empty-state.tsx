@@ -15,17 +15,17 @@ export type EmptyStateProps = React.ComponentProps<"div"> & {
 
 export function EmptyState({ className, icon, heading, body, action, ref, children, ...props }: EmptyStateProps) {
 	return (
-		<div ref={ref} className={cn("flex flex-col items-center justify-center gap-[--spacing-md] py-[--spacing-2xl] text-center", className)} {...props}>
+		<div ref={ref} className={cn("flex flex-col items-center justify-center gap-md py-2xl text-center", className)} {...props}>
 			{/* Icon slot: receives a lucide component per D-24, with muted foreground coloring */}
-			{icon && <span className="text-[--color-muted-foreground] [&>svg]:size-12">{icon}</span>}
-			<div className="flex flex-col gap-[--spacing-xs]">
-				{heading && <p className="text-[--text-heading] font-[--font-weight-semibold] text-[--color-foreground]">{heading}</p>}
-				{body && <p className="text-[--text-body] font-[--font-weight-regular] text-[--color-muted-foreground]">{body}</p>}
+			{icon && <span className="text-muted-foreground [&>svg]:size-12">{icon}</span>}
+			<div className="flex flex-col gap-xs">
+				{heading && <p className="text-heading font-semibold text-foreground">{heading}</p>}
+				{body && <p className="text-body font-regular text-muted-foreground">{body}</p>}
 				{/* Fallback children for custom layouts */}
 				{!heading && !body && children}
 			</div>
 			{/* Action slot: renders a Button/Link composed by the caller */}
-			{action && <div className="mt-[--spacing-xs]">{action}</div>}
+			{action && <div className="mt-xs">{action}</div>}
 		</div>
 	);
 }

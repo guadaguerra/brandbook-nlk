@@ -21,12 +21,12 @@ export function MenuContent({ className, ...props }: React.ComponentProps<typeof
 			<Menu.Positioner className="z-50" {...props}>
 				<Menu.Popup
 					className={cn(
-						"min-w-[8rem] overflow-hidden rounded-[--radius-md]",
-						"bg-[--color-popover] text-[--color-popover-foreground]",
-						"border border-[--color-border] shadow-[--shadow-md]",
-						"py-[--spacing-xs]",
+						"min-w-[8rem] overflow-hidden rounded-md",
+						"bg-popover text-popover-foreground",
+						"border border-border shadow-md",
+						"py-xs",
 						// Animación enter/exit
-						"transition-[opacity,transform] duration-[--duration-base] ease-[--ease-emphasized]",
+						"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",
 						"data-[starting-style]:opacity-0 data-[starting-style]:scale-95",
 						"data-[ending-style]:opacity-0 data-[ending-style]:scale-95",
 						// Degrade reduced-motion
@@ -44,10 +44,10 @@ export function MenuItem({ className, ...props }: React.ComponentProps<typeof Me
 		<Menu.Item
 			className={cn(
 				"relative flex cursor-default select-none items-center",
-				"px-[--spacing-md] py-[--spacing-xs] text-[--text-label]",
-				"outline-none transition-colors duration-[--duration-fast]",
+				"px-md py-xs text-label",
+				"outline-none transition-colors duration-(--duration-fast)",
 				// Estado highlight usa el color del --ui-bg axis (accent = primary por default)
-				"data-[highlighted]:bg-[--ui-bg]/10 data-[highlighted]:text-[--ui-bg]",
+				"data-[highlighted]:bg-(--ui-bg)/10 data-[highlighted]:text-(--ui-bg)",
 				"data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
 				"motion-reduce:transition-none",
 				className,
@@ -58,7 +58,7 @@ export function MenuItem({ className, ...props }: React.ComponentProps<typeof Me
 }
 
 export function MenuSeparator({ className, ...props }: React.ComponentProps<"div">) {
-	return <div role="separator" aria-orientation="horizontal" className={cn("-mx-[--spacing-xs] my-[--spacing-xs] h-px bg-[--color-border]", className)} {...props} />;
+	return <div role="separator" aria-orientation="horizontal" className={cn("-mx-xs my-xs h-px bg-border", className)} {...props} />;
 }
 
 export function MenuGroup({ className, ...props }: React.ComponentProps<typeof Menu.Group>) {
@@ -68,7 +68,7 @@ export function MenuGroup({ className, ...props }: React.ComponentProps<typeof M
 export function MenuGroupLabel({ className, ...props }: React.ComponentProps<typeof Menu.GroupLabel>) {
 	return (
 		<Menu.GroupLabel
-			className={cn("px-[--spacing-md] py-[--spacing-xs] text-[--text-label] font-[--font-weight-medium] text-[--color-muted-foreground]", className)}
+			className={cn("px-md py-xs text-label font-medium text-muted-foreground", className)}
 			{...props}
 		/>
 	);

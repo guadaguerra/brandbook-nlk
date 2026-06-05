@@ -1,7 +1,7 @@
 "use client";
-import { createContext } from "react";
-import { Toast } from "@base-ui/react/toast";
 import type { ToastManager } from "@base-ui/react/toast";
+import { Toast } from "@base-ui/react/toast";
+import { createContext } from "react";
 
 // Re-export del tipo del manager para uso interno en el módulo.
 export type { ToastManager };

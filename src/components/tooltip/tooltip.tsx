@@ -25,11 +25,11 @@ export function TooltipContent({ className, ...props }: React.ComponentProps<typ
 			<Tooltip.Positioner className="z-50" {...props}>
 				<Tooltip.Popup
 					className={cn(
-						"rounded-[--radius-sm] bg-[--color-foreground] text-[--color-background]",
-						"px-[--spacing-sm] py-[--spacing-xs] text-[--text-label] shadow-[--shadow-sm]",
+						"rounded-sm bg-foreground text-background",
+						"px-sm py-xs text-label shadow-sm",
 						"max-w-xs leading-snug",
 						// Animación enter/exit
-						"transition-[opacity,transform] duration-[--duration-fast] ease-[--ease-standard]",
+						"transition-[opacity,transform] duration-(--duration-fast) ease-(--ease-standard)",
 						"data-[starting-style]:opacity-0 data-[starting-style]:scale-95",
 						"data-[ending-style]:opacity-0 data-[ending-style]:scale-95",
 						// Degrade reduced-motion

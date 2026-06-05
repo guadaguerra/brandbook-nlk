@@ -38,7 +38,7 @@ export function Avatar({ className, src, alt, name, size = "md", ref, ...props }
 		<span
 			ref={ref}
 			className={cn(
-				"relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[--radius-full] bg-[--color-muted] font-[--font-weight-medium] text-[--color-muted-foreground]",
+				"relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted font-medium text-muted-foreground",
 				sizeClasses[size],
 				className,
 			)}
