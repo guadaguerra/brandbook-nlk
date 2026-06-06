@@ -19,14 +19,14 @@ export function TooltipTrigger({ className, ...props }: React.ComponentProps<typ
 	return <Tooltip.Trigger className={cn(className)} {...props} />;
 }
 
-export function TooltipContent({ className, ...props }: React.ComponentProps<typeof Tooltip.Positioner>) {
+export function TooltipContent({ className, children, sideOffset = 6, ...props }: React.ComponentProps<typeof Tooltip.Positioner>) {
 	return (
 		<Tooltip.Portal>
-			<Tooltip.Positioner className="z-50" {...props}>
+			<Tooltip.Positioner className="z-50" sideOffset={sideOffset} {...props}>
 				<Tooltip.Popup
 					className={cn(
 						"rounded-sm bg-foreground text-background",
-						"px-sm py-xs text-label shadow-sm",
+						"px-sm py-xs text-label shadow-md",
 						"max-w-xs leading-snug",
 						// Animación enter/exit
 						"transition-[opacity,transform] duration-(--duration-fast) ease-(--ease-standard)",
@@ -36,7 +36,9 @@ export function TooltipContent({ className, ...props }: React.ComponentProps<typ
 						"motion-reduce:transition-none motion-reduce:data-[starting-style]:scale-100 motion-reduce:data-[ending-style]:scale-100",
 						className,
 					)}
-				/>
+				>
+					{children}
+				</Tooltip.Popup>
 			</Tooltip.Positioner>
 		</Tooltip.Portal>
 	);

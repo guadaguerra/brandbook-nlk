@@ -1,4 +1,5 @@
 "use client";
+import * as React from "react";
 import { Toast } from "@base-ui/react/toast";
 import { useTranslations } from "next-intl";
 import { X, CheckCircle2, XCircle, AlertTriangle, Info, type LucideIcon } from "lucide-react";
@@ -54,17 +55,19 @@ export function Toaster({ variant: defaultVariant, layout, position }: ToasterPr
 
 	return (
 		<Toast.Viewport className="toaster" data-layout={layout} data-position={position}>
-			{toasts.map((toast) => {
+			{toasts.map((toast, index) => {
 				const type = isToastType(toast.type) ? toast.type : "info";
 				const variant = (toast.data as { variant?: ToastVariant } | undefined)?.variant ?? defaultVariant;
 				const Icon = ICON[type];
 				const title = toast.title ?? tToast(type);
-				const iconColor = variant === "solid" ? "text-(--ui-fg)" : "text-(--ui-bg)";
+				const iconColor = variant === "solid" ? "text-(--ui-fg)" : "text-(--ui-text)";
 
 				return (
 					<Toast.Root
 						key={toast.id}
 						toast={toast}
+						// --stack-pos: 0 = newest = front (the toasts array is newest-first).
+						style={{ "--stack-pos": index } as React.CSSProperties}
 						className={cn("toast", COLOR_CLASS[type], VARIANT_CLASS[variant], "flex w-full items-start gap-sm rounded-lg p-md shadow-lg")}
 					>
 						<Icon className={cn("mt-0.5 size-5 shrink-0", iconColor)} aria-hidden />

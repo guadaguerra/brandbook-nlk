@@ -33,7 +33,17 @@ export function DialogBackdrop({ className, ...props }: React.ComponentProps<typ
 	);
 }
 
-export function DialogContent({ className, children, ...props }: React.ComponentProps<typeof Dialog.Popup>) {
+export type DialogSize = "sm" | "md" | "lg" | "xl" | "full";
+
+const DIALOG_SIZE: Record<DialogSize, string> = {
+	sm: "max-w-sm",
+	md: "max-w-md",
+	lg: "max-w-lg",
+	xl: "max-w-2xl",
+	full: "max-w-[calc(100vw-2rem)]",
+};
+
+export function DialogContent({ className, children, size = "md", ...props }: React.ComponentProps<typeof Dialog.Popup> & { size?: DialogSize }) {
 	return (
 		<Dialog.Portal>
 			<DialogBackdrop />
@@ -41,8 +51,9 @@ export function DialogContent({ className, children, ...props }: React.Component
 				className={cn(
 					// Posición centrada
 					"fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50",
-					// Superficie
-					"w-full max-w-lg rounded-lg bg-popover p-lg shadow-lg",
+					// Superficie. Ancho viewport-relative + cap por size (evita el colapso a min-content)
+					"w-[calc(100vw-2rem)] rounded-lg bg-popover p-lg shadow-xl",
+					DIALOG_SIZE[size],
 					"text-popover-foreground",
 					// Animación enter/exit
 					"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",

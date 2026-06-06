@@ -15,15 +15,15 @@ export function MenuTrigger({ className, ...props }: React.ComponentProps<typeof
 	return <Menu.Trigger className={cn(className)} {...props} />;
 }
 
-export function MenuContent({ className, ...props }: React.ComponentProps<typeof Menu.Positioner>) {
+export function MenuContent({ className, children, sideOffset = 6, ...props }: React.ComponentProps<typeof Menu.Positioner>) {
 	return (
 		<Menu.Portal>
-			<Menu.Positioner className="z-50" {...props}>
+			<Menu.Positioner className="z-50" sideOffset={sideOffset} {...props}>
 				<Menu.Popup
 					className={cn(
 						"min-w-[8rem] overflow-hidden rounded-md",
 						"bg-popover text-popover-foreground",
-						"border border-border shadow-md",
+						"border border-border shadow-lg",
 						"py-xs",
 						// Animación enter/exit
 						"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",
@@ -33,7 +33,9 @@ export function MenuContent({ className, ...props }: React.ComponentProps<typeof
 						"motion-reduce:transition-none motion-reduce:data-[starting-style]:scale-100 motion-reduce:data-[ending-style]:scale-100",
 						className,
 					)}
-				/>
+				>
+					{children}
+				</Menu.Popup>
 			</Menu.Positioner>
 		</Menu.Portal>
 	);
