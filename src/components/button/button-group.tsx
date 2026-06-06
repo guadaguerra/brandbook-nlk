@@ -1,4 +1,4 @@
-import { cn } from "@/components/_lib/cn";
+import { cn } from "@/helpers/cn";
 
 // ButtonGroup: agrupa botones contiguos con bordes compartidos (D-18 flat export, D-21 Server Component).
 // D-20: ComponentProps extension, ref-as-prop, ...props spread, cn() merge.
@@ -8,11 +8,7 @@ export function ButtonGroup({ className, ref, ...props }: React.ComponentProps<"
 	return (
 		<div
 			ref={ref}
-			className={cn(
-				"inline-flex items-center",
-				"[&>*]:rounded-none [&>*:first-child]:rounded-l-md [&>*:last-child]:rounded-r-md [&>*:not(:first-child)]:-ml-px",
-				className,
-			)}
+			className={cn("inline-flex items-center", "[&>*]:rounded-none [&>*:first-child]:rounded-l-md [&>*:last-child]:rounded-r-md [&>*:not(:first-child)]:-ml-px", className)}
 			{...props}
 		/>
 	);

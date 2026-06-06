@@ -1,7 +1,7 @@
 "use client";
-import * as React from "react";
 import { Pagination } from "@/components/pagination";
-import { cn } from "@/components/_lib/cn";
+import { cn } from "@/helpers/cn";
+import * as React from "react";
 
 // PaginatedTable: client wrapper that owns page state and composes the Pagination primitive.
 // The static table parts (Table/TableHead/TableBody/etc.) are Server Components — this wrapper

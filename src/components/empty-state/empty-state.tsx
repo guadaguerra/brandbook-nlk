@@ -1,4 +1,4 @@
-import { cn } from "@/components/_lib/cn";
+import { cn } from "@/helpers/cn";
 
 // EmptyState: icon + heading + body + action slot (D-21: Server Component, D-24: icon as component).
 // D-20: ComponentProps extension, ref-as-prop, ...props spread, cn() merge.

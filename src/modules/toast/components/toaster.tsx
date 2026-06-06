@@ -1,11 +1,10 @@
 "use client";
-import * as React from "react";
+import { cn } from "@/helpers/cn";
 import { Toast } from "@base-ui/react/toast";
+import { AlertTriangle, CheckCircle2, Info, X, XCircle, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { X, CheckCircle2, XCircle, AlertTriangle, Info, type LucideIcon } from "lucide-react";
-import { cn } from "@/components/_lib/cn";
-import type { ToastType } from "../constants/toast";
-import type { ToastVariant, ToastLayout, ToastPosition } from "../constants/toast";
+import * as React from "react";
+import type { ToastLayout, ToastPosition, ToastType, ToastVariant } from "../constants/toast";
 
 // tipo → clase de color (re-apunta --ui-bg/fg/border via globals.scss .color-* blocks).
 // error → danger (convención del template: "danger", no "destructive").

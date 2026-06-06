@@ -2,8 +2,8 @@
 
 import { Button, ButtonGroup } from "@/components/button";
 import { DialogClose, DialogCloseButton, DialogContent, DialogDescription, DialogRoot, DialogTitle, DialogTrigger } from "@/components/dialog";
+import { Dropdown, DropdownContent, DropdownGroup, DropdownItem, DropdownSeparator, DropdownTrigger } from "@/components/dropdown";
 import { Link } from "@/components/link";
-import { MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuRoot, MenuSeparator, MenuTrigger } from "@/components/menu";
 import { Pagination } from "@/components/pagination";
 import { PopoverClose, PopoverContent, PopoverDescription, PopoverRoot, PopoverTitle, PopoverTrigger } from "@/components/popover";
 import { Sheet, SheetCloseButton, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/sheet";
@@ -407,57 +407,55 @@ export function TooltipDemo() {
 	);
 }
 
-export function MenuDemo() {
+export function DropdownDemo() {
 	return (
-		<MenuRoot>
-			<MenuTrigger
+		<Dropdown>
+			<DropdownTrigger
 				render={
 					<Button color="secondary" variant="outline">
 						Open Menu
 					</Button>
 				}
 			/>
-			<MenuContent>
-				<MenuGroup>
-					<MenuGroupLabel>Actions</MenuGroupLabel>
-					<MenuItem>Edit</MenuItem>
-					<MenuItem>Duplicate</MenuItem>
-				</MenuGroup>
-				<MenuSeparator />
-				<MenuGroup>
-					<MenuItem className="color-danger text-(--ui-text)">Delete</MenuItem>
-				</MenuGroup>
-			</MenuContent>
-		</MenuRoot>
+			<DropdownContent>
+				<DropdownGroup label="Actions">
+					<DropdownItem>Edit</DropdownItem>
+					<DropdownItem>Duplicate</DropdownItem>
+				</DropdownGroup>
+				<DropdownSeparator />
+				<DropdownGroup>
+					<DropdownItem className="color-danger text-(--ui-text)">Delete</DropdownItem>
+				</DropdownGroup>
+			</DropdownContent>
+		</Dropdown>
 	);
 }
 
-export function MenuWithIconsDemo() {
+export function DropdownWithIconsDemo() {
 	return (
-		<MenuRoot>
-			<MenuTrigger
+		<Dropdown>
+			<DropdownTrigger
 				render={
 					<Button color="primary" variant="soft">
 						Menu with icons
 					</Button>
 				}
 			/>
-			<MenuContent variant="glass">
-				<MenuGroup>
-					<MenuGroupLabel>File</MenuGroupLabel>
-					<MenuItem>
+			<DropdownContent variant="glass">
+				<DropdownGroup label="File">
+					<DropdownItem>
 						<Layers className="size-4 mr-2xs" aria-hidden />
 						New project
-					</MenuItem>
-					<MenuItem>
+					</DropdownItem>
+					<DropdownItem>
 						<Navigation2 className="size-4 mr-2xs" aria-hidden />
 						Open recent
-					</MenuItem>
-				</MenuGroup>
-				<MenuSeparator />
-				<MenuItem className="color-danger text-(--ui-text)">Delete project</MenuItem>
-			</MenuContent>
-		</MenuRoot>
+					</DropdownItem>
+				</DropdownGroup>
+				<DropdownSeparator />
+				<DropdownItem className="color-danger text-(--ui-text)">Delete project</DropdownItem>
+			</DropdownContent>
+		</Dropdown>
 	);
 }
 

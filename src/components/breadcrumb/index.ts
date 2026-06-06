@@ -1,1 +1,6 @@
-export { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator, BreadcrumbPage } from "./breadcrumb";
+export { Breadcrumb } from "./breadcrumb";
+export { BreadcrumbItem } from "./breadcrumb-item";
+export { BreadcrumbLink } from "./breadcrumb-link";
+export { BreadcrumbList } from "./breadcrumb-list";
+export { BreadcrumbPage } from "./breadcrumb-page";
+export { BreadcrumbSeparator } from "./breadcrumb-separator";

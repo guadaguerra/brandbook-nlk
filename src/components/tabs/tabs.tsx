@@ -1,7 +1,7 @@
 "use client";
-import * as React from "react";
+import { cn } from "@/helpers/cn";
 import { Tabs } from "@base-ui/react/tabs";
-import { cn } from "@/components/_lib/cn";
+import * as React from "react";
 
 // Tabs con roving focus + panel association via Base UI (D-01).
 // Active indicator underline usa --color-primary (accent del sistema).
@@ -12,16 +12,7 @@ export function TabsRoot({ className, ...props }: React.ComponentProps<typeof Ta
 }
 
 export function TabsList({ className, ...props }: React.ComponentProps<typeof Tabs.List>) {
-	return (
-		<Tabs.List
-			className={cn(
-				"relative flex items-center gap-2xs",
-				"border-b border-border",
-				className,
-			)}
-			{...props}
-		/>
-	);
+	return <Tabs.List className={cn("relative flex items-center gap-2xs", "border-b border-border", className)} {...props} />;
 }
 
 export function TabsTrigger({ className, ...props }: React.ComponentProps<typeof Tabs.Tab>) {
@@ -63,14 +54,5 @@ export function TabsIndicator({ className, ...props }: React.ComponentProps<type
 }
 
 export function TabsPanel({ className, ...props }: React.ComponentProps<typeof Tabs.Panel>) {
-	return (
-		<Tabs.Panel
-			className={cn(
-				"mt-md outline-none",
-				"focus-visible:ring-2 focus-visible:ring-ring rounded-sm",
-				className,
-			)}
-			{...props}
-		/>
-	);
+	return <Tabs.Panel className={cn("mt-md outline-none", "focus-visible:ring-2 focus-visible:ring-ring rounded-sm", className)} {...props} />;
 }

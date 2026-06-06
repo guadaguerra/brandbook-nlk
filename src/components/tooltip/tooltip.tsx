@@ -1,6 +1,6 @@
 "use client";
-import { cn } from "@/components/_lib/cn";
 import { TOOLTIP_SURFACE, type OverlayVariant } from "@/components/_lib/overlay";
+import { cn } from "@/helpers/cn";
 import { Tooltip } from "@base-ui/react/tooltip";
 import * as React from "react";
 
@@ -37,7 +37,7 @@ export function TooltipContent({
 						TOOLTIP_SURFACE[variant],
 						"px-sm py-xs text-label",
 						// Ancho horizontal con piso para que no colapse a una tira vertical (no w-max)
-						"inline-block w-full min-w-max max-w-sm leading-snug",
+						"inline-block w-full min-w-content max-w-sm leading-snug",
 						// Animación enter/exit
 						"transition-[opacity,transform] duration-(--duration-fast) ease-(--ease-standard)",
 						"data-[starting-style]:opacity-0 data-[starting-style]:scale-95",

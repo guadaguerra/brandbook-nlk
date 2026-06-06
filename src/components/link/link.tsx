@@ -1,8 +1,8 @@
 "use client";
 
-import NextLink from "next/link";
-import { cn } from "@/components/_lib/cn";
 import { type UiColor } from "@/components/button/button.variants";
+import { cn } from "@/helpers/cn";
+import NextLink from "next/link";
 import { linkVariants, type LinkVariants } from "./link.variants";
 
 // LinkProps inherits href typing from ComponentProps<typeof NextLink> — NEVER redeclare href as string.
@@ -16,11 +16,5 @@ export type LinkProps = React.ComponentProps<typeof NextLink> & LinkVariants & {
 // T-06-05: when target="_blank" is used, rel="noopener noreferrer" should be set by the consumer.
 //          This component spreads ...props so the consumer can set rel; it does not strip it.
 export function Link({ className, size, color, ref, ...props }: LinkProps) {
-	return (
-		<NextLink
-			ref={ref}
-			className={cn(linkVariants({ size }), color && `color-${color}`, className)}
-			{...props}
-		/>
-	);
+	return <NextLink ref={ref} className={cn(linkVariants({ size }), color && `color-${color}`, className)} {...props} />;
 }

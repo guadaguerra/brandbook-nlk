@@ -1,10 +1,10 @@
 "use client";
-import * as React from "react";
-import { Popover } from "@base-ui/react/popover";
-import { useTranslations } from "next-intl";
-import { X } from "lucide-react";
-import { cn } from "@/components/_lib/cn";
 import { OVERLAY_SURFACE, type OverlayVariant } from "@/components/_lib/overlay";
+import { cn } from "@/helpers/cn";
+import { Popover } from "@base-ui/react/popover";
+import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import * as React from "react";
 
 // Popover anclado con click-outside + ESC via Base UI (D-01).
 // Base UI importado SOLO acá — consumidores importan @/components/popover.
@@ -17,14 +17,16 @@ export function PopoverTrigger({ className, ...props }: React.ComponentProps<typ
 	return <Popover.Trigger className={cn(className)} {...props} />;
 }
 
-export function PopoverContent({ className, children, variant = "solid", sideOffset = 6, ...props }: React.ComponentProps<typeof Popover.Positioner> & { variant?: OverlayVariant }) {
+export function PopoverContent({
+	className,
+	children,
+	variant = "solid",
+	sideOffset = 6,
+	...props
+}: React.ComponentProps<typeof Popover.Positioner> & { variant?: OverlayVariant }) {
 	return (
 		<Popover.Portal>
-			<Popover.Positioner
-				className="z-50"
-				sideOffset={sideOffset}
-				{...props}
-			>
+			<Popover.Positioner className="z-50" sideOffset={sideOffset} {...props}>
 				<Popover.Popup
 					className={cn(
 						// min-w piso (consistente con Menu) para evitar el shrink-to-fit del popup floating-ui
@@ -47,21 +49,11 @@ export function PopoverContent({ className, children, variant = "solid", sideOff
 }
 
 export function PopoverTitle({ className, ...props }: React.ComponentProps<typeof Popover.Title>) {
-	return (
-		<Popover.Title
-			className={cn("text-label font-semibold leading-snug mb-xs", className)}
-			{...props}
-		/>
-	);
+	return <Popover.Title className={cn("text-label font-semibold leading-snug mb-xs", className)} {...props} />;
 }
 
 export function PopoverDescription({ className, ...props }: React.ComponentProps<typeof Popover.Description>) {
-	return (
-		<Popover.Description
-			className={cn("text-label text-muted-foreground leading-relaxed", className)}
-			{...props}
-		/>
-	);
+	return <Popover.Description className={cn("text-label text-muted-foreground leading-relaxed", className)} {...props} />;
 }
 
 export function PopoverClose({ className, ...props }: React.ComponentProps<typeof Popover.Close>) {

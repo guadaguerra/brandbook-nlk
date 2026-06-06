@@ -1,4 +1,4 @@
-import { cn } from "@/components/_lib/cn";
+import { cn } from "@/helpers/cn";
 import { spinnerVariants, type SpinnerVariants } from "./spinner.variants";
 
 type SpinnerProps = React.ComponentProps<"svg"> & SpinnerVariants;

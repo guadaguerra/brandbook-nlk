@@ -1,10 +1,10 @@
 "use client";
-import * as React from "react";
-import { Drawer } from "@base-ui/react/drawer";
-import { useTranslations } from "next-intl";
-import { X } from "lucide-react";
-import { cn } from "@/components/_lib/cn";
 import { OVERLAY_SURFACE, type OverlayVariant } from "@/components/_lib/overlay";
+import { cn } from "@/helpers/cn";
+import { Drawer } from "@base-ui/react/drawer";
+import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import * as React from "react";
 
 // Sheet = side-anchored overlay usando Base UI Drawer (D-01).
 // Drawer provee focus-trap, ESC, click-outside, focus-restore y animación nativa de slide.
@@ -70,21 +70,11 @@ export function SheetContent({ className, side = "right", variant = "solid", chi
 }
 
 export function SheetTitle({ className, ...props }: React.ComponentProps<typeof Drawer.Title>) {
-	return (
-		<Drawer.Title
-			className={cn("text-heading font-semibold leading-tight mb-sm", className)}
-			{...props}
-		/>
-	);
+	return <Drawer.Title className={cn("text-heading font-semibold leading-tight mb-sm", className)} {...props} />;
 }
 
 export function SheetDescription({ className, ...props }: React.ComponentProps<typeof Drawer.Description>) {
-	return (
-		<Drawer.Description
-			className={cn("text-label text-muted-foreground leading-relaxed", className)}
-			{...props}
-		/>
-	);
+	return <Drawer.Description className={cn("text-label text-muted-foreground leading-relaxed", className)} {...props} />;
 }
 
 export function SheetClose({ className, ...props }: React.ComponentProps<typeof Drawer.Close>) {

@@ -2,34 +2,34 @@
 // Route group (dev) ensures this doesn't affect the URL path prefix.
 // Renders the full variant × color × size × state matrix in light + dark.
 
-import { getTranslations } from "next-intl/server";
-import { Package, Star, AlertCircle, Info } from "lucide-react";
-import { Button } from "@/components/button";
-import { Card, CardHeader, CardContent, CardFooter, type CardVariants } from "@/components/card";
-import { Badge } from "@/components/badge";
 import { Alert } from "@/components/alert";
+import { Avatar, AvatarGroup } from "@/components/avatar";
+import { Badge } from "@/components/badge";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/breadcrumb";
+import { Button } from "@/components/button";
+import { Card, CardContent, CardFooter, CardHeader, type CardVariants } from "@/components/card";
+import { EmptyState } from "@/components/empty-state";
+import { Kbd } from "@/components/kbd";
 import { Skeleton } from "@/components/skeleton";
 import { Spinner } from "@/components/spinner";
-import { Kbd } from "@/components/kbd";
-import { EmptyState } from "@/components/empty-state";
-import { Avatar, AvatarGroup } from "@/components/avatar";
-import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator, BreadcrumbPage } from "@/components/breadcrumb";
-import { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@/components/table";
+import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/table";
+import { AlertCircle, Info, Package, Star } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import {
-	ToastSection,
-	ButtonMatrix,
 	ButtonGroupDemo,
-	LinkMatrix,
+	ButtonMatrix,
 	DialogDemo,
 	DialogOutlineDemo,
-	SheetDemo,
+	DropdownDemo,
+	DropdownWithIconsDemo,
+	LinkMatrix,
+	PaginationDemo,
 	PopoverDemo,
 	PopoverOutlineDemo,
-	TooltipDemo,
-	MenuDemo,
-	MenuWithIconsDemo,
+	SheetDemo,
 	TabsDemo,
-	PaginationDemo,
+	ToastSection,
+	TooltipDemo,
 } from "./showcase-client";
 
 // Section wrapper: renders content in both [data-theme="light"] and [data-theme="dark"].
@@ -77,9 +77,7 @@ export default async function ShowcasePage() {
 			<Section title="Toast (useToast — no consumer provider needed)">
 				<Card>
 					<CardContent className="pt-lg">
-						<p className="text-label text-muted-foreground mb-md">
-							ToastProvider is in root layout. useToast() works anywhere — click to fire each type.
-						</p>
+						<p className="text-label text-muted-foreground mb-md">ToastProvider is in root layout. useToast() works anywhere — click to fire each type.</p>
 						<ToastSection />
 					</CardContent>
 				</Card>
@@ -120,8 +118,12 @@ export default async function ShowcasePage() {
 									<p className="text-body text-card-foreground">Body text inside the {variant} card surface.</p>
 								</CardContent>
 								<CardFooter className="gap-sm">
-									<Button color="primary" size="sm">Save</Button>
-									<Button color="secondary" variant="outline" size="sm">Cancel</Button>
+									<Button color="primary" size="sm">
+										Save
+									</Button>
+									<Button color="secondary" variant="outline" size="sm">
+										Cancel
+									</Button>
 								</CardFooter>
 							</Card>
 						))}
@@ -223,7 +225,11 @@ export default async function ShowcasePage() {
 						icon={<Package className="size-12" aria-hidden />}
 						heading={t("empty.title")}
 						body={t("empty.body")}
-						action={<Button color="primary" size="sm">Add item</Button>}
+						action={
+							<Button color="primary" size="sm">
+								Add item
+							</Button>
+						}
 					/>
 				</ThemePair>
 			</Section>
@@ -332,8 +338,8 @@ export default async function ShowcasePage() {
 					<PopoverOutlineDemo />
 				</div>
 				<p className="mt-md text-label text-muted-foreground">
-					Each overlay: Tab cycles inside (focus-trapped), ESC closes, clicking backdrop closes, focus returns to trigger.
-					Modal/Dialog demos carry long bodies and the Tooltip demo uses multi-word text to verify the width-collapse fix (Task 4).
+					Each overlay: Tab cycles inside (focus-trapped), ESC closes, clicking backdrop closes, focus returns to trigger. Modal/Dialog demos carry long bodies and the
+					Tooltip demo uses multi-word text to verify the width-collapse fix (Task 4).
 				</p>
 			</Section>
 
@@ -345,8 +351,8 @@ export default async function ShowcasePage() {
 			{/* ── Menu ──────────────────────────────────────────────────────────── */}
 			<Section title="Menu / Dropdown — arrow-key nav + focus-trap">
 				<div className="flex flex-wrap gap-md">
-					<MenuDemo />
-					<MenuWithIconsDemo />
+					<DropdownDemo />
+					<DropdownWithIconsDemo />
 				</div>
 			</Section>
 		</main>

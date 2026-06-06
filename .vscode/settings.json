@@ -11,6 +11,10 @@
 	"[sass]": {
 		"editor.defaultFormatter": "syler.sass-indented"
 	},
+	"tailwindCSS.experimental.classRegex": [
+		["cn\\(([^)]*)\\)", "(?:'|\"|`|\\()([^'\"`)]*)(?:'|\"|`|\\))"],
+		["cn\\(([^)]*)\\)", "(?:\\.\\w+\\s*=\\s*['\"]([^'\"]*)['\"])"]
+	],
 	"files.associations": {
 		"*.css": "tailwindcss"
 	}

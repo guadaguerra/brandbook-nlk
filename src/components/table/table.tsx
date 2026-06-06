@@ -1,5 +1,5 @@
+import { cn } from "@/helpers/cn";
 import * as React from "react";
-import { cn } from "@/components/_lib/cn";
 
 // Table: flat compound Server Components (D-18, D-21).
 // D-20: ComponentProps extension, ref-as-prop, ...props spread, cn() merge.
@@ -25,36 +25,15 @@ export function TableBody({ className, ref, ...props }: React.ComponentProps<"tb
 }
 
 export function TableRow({ className, ref, ...props }: React.ComponentProps<"tr">) {
-	return (
-		<tr
-			ref={ref}
-			className={cn("border-b border-border transition-colors even:bg-muted/50 hover:bg-muted", className)}
-			{...props}
-		/>
-	);
+	return <tr ref={ref} className={cn("border-b border-border transition-colors even:bg-muted/50 hover:bg-muted", className)} {...props} />;
 }
 
 export function TableHeaderCell({ className, ref, ...props }: React.ComponentProps<"th">) {
-	return (
-		<th
-			ref={ref}
-			className={cn(
-				"h-11 px-md text-left align-middle text-label font-semibold text-muted-foreground [&:has([role=checkbox])]:pr-0",
-				className,
-			)}
-			{...props}
-		/>
-	);
+	return <th ref={ref} className={cn("h-11 px-md text-left align-middle text-label font-semibold text-muted-foreground [&:has([role=checkbox])]:pr-0", className)} {...props} />;
 }
 
 export function TableCell({ className, ref, ...props }: React.ComponentProps<"td">) {
-	return (
-		<td
-			ref={ref}
-			className={cn("px-md py-sm align-middle font-regular [&:has([role=checkbox])]:pr-0", className)}
-			{...props}
-		/>
-	);
+	return <td ref={ref} className={cn("px-md py-sm align-middle font-regular [&:has([role=checkbox])]:pr-0", className)} {...props} />;
 }
 
 export function TableCaption({ className, ref, ...props }: React.ComponentProps<"caption">) {

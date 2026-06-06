@@ -1,5 +1,5 @@
-import { cn } from "@/components/_lib/cn";
 import { type UiColor } from "@/components/button/button.variants";
+import { cn } from "@/helpers/cn";
 import { alertVariants, type AlertVariants } from "./alert.variants";
 
 // Alert: color axis Server Component (D-21, D-09, T-06-10, T-06-11).
@@ -18,12 +18,7 @@ export type AlertProps = Omit<React.ComponentProps<"div">, "title"> &
 
 export function Alert({ className, variant, color = "danger", title, icon, ref, children, ...props }: AlertProps) {
 	return (
-		<div
-			ref={ref}
-			role="alert"
-			className={cn(alertVariants({ variant }), color && `color-${color}`, className)}
-			{...props}
-		>
+		<div ref={ref} role="alert" className={cn(alertVariants({ variant }), color && `color-${color}`, className)} {...props}>
 			{/* Icon slot: receives a lucide component per D-24 */}
 			{icon && <span className="mt-0.5 shrink-0">{icon}</span>}
 			<div className="flex flex-col gap-xs">

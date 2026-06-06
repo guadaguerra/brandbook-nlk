@@ -1,14 +1,14 @@
 "use client";
-import * as React from "react";
-import { Dialog } from "@base-ui/react/dialog";
-import { useTranslations } from "next-intl";
-import { X } from "lucide-react";
-import { cn } from "@/components/_lib/cn";
 import { OVERLAY_SURFACE, type OverlayVariant } from "@/components/_lib/overlay";
+import { cn } from "@/helpers/cn";
+import { Dialog } from "@base-ui/react/dialog";
+import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import * as React from "react";
 
 // Dialog.Root passthrough — controlado o incontrolado.
 export function DialogRoot(props: React.ComponentProps<typeof Dialog.Root>) {
-	return <Dialog.Root {...props} />;
+	return <Dialog.Root children {...props} />;
 }
 
 export function DialogTrigger({ className, ...props }: React.ComponentProps<typeof Dialog.Trigger>) {
@@ -59,7 +59,7 @@ export function DialogContent({
 					// Posición centrada
 					"fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50",
 					// Ancho en vw (inmune al containing-block del portal) capeado por DIALOG_SIZE; nunca colapsa a min-content
-					"w-[calc(100vw_-_2rem)] rounded-lg p-lg shadow-xl",
+					"w-full min-w-min rounded-lg p-lg shadow-xl",
 					DIALOG_SIZE[size],
 					OVERLAY_SURFACE[variant],
 					// Animación enter/exit
@@ -79,21 +79,11 @@ export function DialogContent({
 }
 
 export function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog.Title>) {
-	return (
-		<Dialog.Title
-			className={cn("text-heading font-semibold leading-tight mb-sm", className)}
-			{...props}
-		/>
-	);
+	return <Dialog.Title className={cn("text-heading font-semibold leading-tight mb-sm", className)} {...props} />;
 }
 
 export function DialogDescription({ className, ...props }: React.ComponentProps<typeof Dialog.Description>) {
-	return (
-		<Dialog.Description
-			className={cn("text-label text-muted-foreground leading-relaxed", className)}
-			{...props}
-		/>
-	);
+	return <Dialog.Description className={cn("text-label text-muted-foreground leading-relaxed", className)} {...props} />;
 }
 
 export function DialogClose({ className, ...props }: React.ComponentProps<typeof Dialog.Close>) {

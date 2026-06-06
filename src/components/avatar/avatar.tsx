@@ -1,4 +1,4 @@
-import { cn } from "@/components/_lib/cn";
+import { cn } from "@/helpers/cn";
 
 // Avatar: hand-rolled img + initials fallback (D-21: Server Component, Open Q4).
 // NOT Base UI Avatar — stays as a Server Component with zero client JS.

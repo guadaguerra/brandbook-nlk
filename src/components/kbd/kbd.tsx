@@ -1,4 +1,4 @@
-import { cn } from "@/components/_lib/cn";
+import { cn } from "@/helpers/cn";
 
 // Kbd: keyboard key label (D-21: Server Component).
 // D-20: ComponentProps extension, ref-as-prop, ...props spread, cn() merge.

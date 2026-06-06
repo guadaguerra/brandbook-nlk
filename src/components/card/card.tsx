@@ -1,4 +1,4 @@
-import { cn } from "@/components/_lib/cn";
+import { cn } from "@/helpers/cn";
 import { cardVariants, type CardVariants } from "./card.variants";
 
 // Card: flat compound Server Component (D-18, D-21).
@@ -8,17 +8,11 @@ import { cardVariants, type CardVariants } from "./card.variants";
 export type CardProps = React.ComponentProps<"div"> & CardVariants;
 
 export function Card({ className, variant, ref, ...props }: CardProps) {
-	return (
-		<div
-			ref={ref}
-			className={cn(cardVariants({ variant }), className)}
-			{...props}
-		/>
-	);
+	return <div ref={ref} className={cn(cardVariants({ variant }), className)} {...props} />;
 }
 
 export function CardHeader({ className, ref, ...props }: React.ComponentProps<"div">) {
-	return <div ref={ref} className={cn("flex flex-col gap-xs p-lg", className)} {...props} />;
+	return <header ref={ref} className={cn("flex flex-col gap-xs p-lg", className)} {...props} />;
 }
 
 export function CardContent({ className, ref, ...props }: React.ComponentProps<"div">) {
@@ -26,5 +20,5 @@ export function CardContent({ className, ref, ...props }: React.ComponentProps<"
 }
 
 export function CardFooter({ className, ref, ...props }: React.ComponentProps<"div">) {
-	return <div ref={ref} className={cn("flex items-center px-lg pb-lg", className)} {...props} />;
+	return <footer ref={ref} className={cn("flex items-center px-lg pb-lg", className)} {...props} />;
 }

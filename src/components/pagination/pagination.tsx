@@ -1,8 +1,8 @@
 "use client";
-import * as React from "react";
+import { cn } from "@/helpers/cn";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { cn } from "@/components/_lib/cn";
+import * as React from "react";
 import { paginationItemVariants } from "./pagination.variants";
 
 // Pagination hand-rolled (no Base UI per UI-SPEC — plain client component).
@@ -47,11 +47,7 @@ export function Pagination({ page, totalPages, onPageChange, siblingCount = 1, c
 	const pages = buildPageRange(page, totalPages, siblingCount);
 
 	return (
-		<nav
-			aria-label="pagination"
-			className={cn(color, "flex items-center gap-xs", className)}
-			{...props}
-		>
+		<nav aria-label="pagination" className={cn(color, "flex items-center gap-xs", className)} {...props}>
 			{/* Prev */}
 			<button
 				type="button"

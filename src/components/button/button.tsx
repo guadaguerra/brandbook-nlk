@@ -1,9 +1,9 @@
 "use client";
 
-import * as React from "react";
-import { useRender } from "@base-ui/react/use-render";
 import { Spinner } from "@/components/spinner";
-import { cn } from "@/components/_lib/cn";
+import { cn } from "@/helpers/cn";
+import { useRender } from "@base-ui/react/use-render";
+import * as React from "react";
 import { buttonVariants, type ButtonVariants, type UiColor } from "./button.variants";
 
 export type ButtonProps = React.ComponentProps<"button"> &
@@ -23,22 +23,7 @@ export type ButtonProps = React.ComponentProps<"button"> &
 // D-09: color maps to .color-{name} class that re-points --ui-* CSS vars.
 // D-19→polimorfismo: render-prop (useRender) habilitado por decisión del dueño; reemplaza el Link-como-botón separado.
 // iconOnly: cuando true el botón es cuadrado; el consumidor DEBE proveer aria-label (el icono no tiene texto).
-export function Button({
-	className,
-	variant,
-	size,
-	color,
-	loading,
-	disabled,
-	leadingIcon,
-	trailingIcon,
-	iconOnly,
-	fullWidth,
-	render,
-	ref,
-	children,
-	...props
-}: ButtonProps) {
+export function Button({ className, variant, size, color, loading, disabled, leadingIcon, trailingIcon, iconOnly, fullWidth, render, ref, children, ...props }: ButtonProps) {
 	return useRender({
 		render,
 		defaultTagName: "button",

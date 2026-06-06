@@ -1,0 +1,66 @@
+Observaciones:
+
+- Probablemente @src/components/\_lib/cn.ts se este vaya a utilizar en otras partes de la aplicacion, no solo en @src/components . Mudar funcion o a @services o creamos @helpers.
+- `cn(...inputs: ClassValue[])` ademas de agregarle tailwind marge, suelgo conbinarlo como un serializador del valor Ej:
+    - string -> string
+    - number -> "${number}"
+    - boolean -> string
+    - Array -> .join(" ") + iteracion sobre sus valores, se evalua de manera escalar
+    - undefined, null -> skip
+    - { [key: string]: boolean } -> key (si el valor es true)
+- La ruta donde vamos a documentar la UI que sea /ui y dentro subrutas para documentar los diferentes componentes que vayamos creando, ej: /ui/button, /ui/toast, etc. Podes dejarlo dentro de @app/(dev)/ui
+- Los componentes no estan utilizando `forwardedRef`, si alparecer injectan el ref por props, pero no se si eso es valido por React.
+- ![alt text](image.png) La idea es hacer una UI moderna, podemos discutir el estilo, pero no esto. Es cuadrado y sin vida. Puede que no estes captando correctamente las variables. Por que veo que pusiste clases.
+- Creo que debes aplicar en su mayoria la clases que tailwind tiene por defecto, con la excepcion de modificar el tema para que se adapte mas a nuestro modelo, Es decir, en el scss estableces las definiciones de cada uno. Ej:
+    - px-[--spacing-md] -> px-md,
+    - border-[--color-border] -> border-divider
+    - bg-[--color-popover] -> bg-popover
+    - text-[--color-popover-foreground] -> text-popover-foreground
+    - shadow-[--shadow-md] -> shadow-md
+    - {
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+      --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+
+                                              --color-popover: #ffffff;
+                                              --color-popover-foreground: #171717;
+
+                                              --color-divider: #e5e7eb;
+
+                                              --spacing-2xs: 0.5rem;
+                                              --spacing-xs: 0.75rem;
+                                              --spacing-sm: 1rem;
+                                              --spacing-md: 1.5rem;
+                                              --spacing-lg: 2rem;
+                                              --spacing-xl: 3rem;
+
+        }
+
+- Si UiColors se establece en button, pero se utiliza en otros componentes quiere decir que es un type mas global, debe estar en @types
+- Modula mas los componentes Ej:
+    - Breadcrumb en breadcrumb.tsx;
+    - BreadcrumbList en breadcrumb-list.tsx;
+- En @src/components/avatar
+    - Agregar `color` para definir el fondo y texto del avatar
+    - Agregar `variant` para definir el estilo del avatar.
+    - Agregar `rounded` para definir el tipo de rounded ej: `rounded-full` o `rounded-md`
+    - Agregar `hasStatus` para definir si el avatar tiene un estado.
+    - Agregar `status` para definir el estado del avatar. basado en `UiColors`
+    - Agregar `statusVariant` permite definir variantes UI para mostrar el estado `ring` | `badge`
+    - Agregar `icon`: (Si existe, ignora initials y pone el icon como fallback)
+    - Agregar `as` (Polymorphism) por defecto <img> o <Image> de next.
+- En breadcrumb hacemos lo siguente:
+    - `Breadcrumb` debe incluir `BreadcrumbList`.
+    - Agregar la prop `items` en `Breadcrumb` para definir los items del breadcrumb. A su vez `items` debe ser un array de objetos. y debemos poder enlazarlo con `children` es decir que puede ser React.ReactNode o una funcion `(item: T) => React.ReactNode`. Este es para cuando los items vienen de data.
+    - Agregar la prop `separator` en `Breadcrumb` para eliminar `BradcrumbSeparetor`. Este se puede calcular en `Breadcrumb` con la lista de `BreadcrumbItem`
+    - Agregar la prop `as` en `BreadcrumbItem` de esa manera podemos dehacernos de `BreadcrumbLink`.
+    - Agregar la prop `isCurrent` a `BreadcrumbItem` para identificar si es la pagina actual. Por defecto debemos tomar el ultimo en la lista.
+- En button
+    - Remplazamos `leadingIcon` por `startContent`
+    - Remplazamos `trailingIcon` por `endContent`
+    - Agregamos `onlyIcon` para indicar que el boton solo contiene un icono.
+    - Agregamos `fullWidth` para indicar que el boton ocupa todo el ancho disponible.
+    - Agregamos `rounded` para indicar el tipo de rounded ej: `rounded-full` o `rounded-md`
+    - Debemos crear `ButtonGroup`
+- En general todos los componentes que podamos reducir su esqueleto mejor. La idea es que al escribir la App no se vuelva una pesadilla poder leerlo.
