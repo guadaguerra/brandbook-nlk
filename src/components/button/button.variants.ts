@@ -5,7 +5,7 @@ export type UiColor = "primary" | "secondary" | "success" | "warning" | "danger"
 
 export const buttonVariants = cva(
 	// Base: layout, font, focus ring, transitions, disabled, reduced-motion
-	"inline-flex items-center justify-center gap-xs rounded-md " +
+	"inline-flex items-center justify-center gap-2xs rounded-md " +
 		"font-medium transition-colors duration-(--duration-fast) ease-(--ease-standard) " +
 		"outline-none focus-visible:ring-2 focus-visible:ring-ring " +
 		"disabled:opacity-50 disabled:pointer-events-none motion-reduce:transition-none",

@@ -78,21 +78,22 @@
 	--color-popover: oklch(1 0 0);
 	--color-popover-foreground: oklch(0.15 0.02 250);
 
-	/* Radii */
-	--radius-sm: 6px;
-	--radius-md: 8px;
-	--radius-lg: 12px;
-	--radius-xl: 16px;
+	/* Radii. Suave moderno */
+	--radius-sm: 8px;
+	--radius-md: 10px;
+	--radius-lg: 14px;
+	--radius-xl: 20px;
 	--radius-full: 9999px;
 
-	/* Spacing */
-	--spacing-xs: 4px;
-	--spacing-sm: 8px;
-	--spacing-md: 16px;
-	--spacing-lg: 24px;
-	--spacing-xl: 32px;
-	--spacing-2xl: 48px;
-	--spacing-3xl: 64px;
+	/* Spacing. Airy. 2xs = icon gaps */
+	--spacing-2xs: 0.25rem;
+	--spacing-xs: 0.5rem;
+	--spacing-sm: 0.75rem;
+	--spacing-md: 1rem;
+	--spacing-lg: 1.5rem;
+	--spacing-xl: 2rem;
+	--spacing-2xl: 3rem;
+	--spacing-3xl: 4rem;
 
 	/* Typography sizes */
 	--text-body: 16px;
@@ -114,10 +115,11 @@
 	--ease-standard: cubic-bezier(0.2, 0, 0, 1);
 	--ease-emphasized: cubic-bezier(0.3, 0, 0, 1);
 
-	/* Elevation */
-	--shadow-sm: 0 1px 3px oklch(0.15 0.02 250 / 0.12), 0 1px 2px oklch(0.15 0.02 250 / 0.08);
-	--shadow-md: 0 4px 6px oklch(0.15 0.02 250 / 0.1), 0 2px 4px oklch(0.15 0.02 250 / 0.08);
-	--shadow-lg: 0 10px 15px oklch(0.15 0.02 250 / 0.1), 0 4px 6px oklch(0.15 0.02 250 / 0.06);
+	/* Elevation. Modern layered */
+	--shadow-sm: 0 1px 2px oklch(0.15 0.02 250 / 0.06), 0 1px 3px oklch(0.15 0.02 250 / 0.1);
+	--shadow-md: 0 2px 4px oklch(0.15 0.02 250 / 0.06), 0 4px 12px oklch(0.15 0.02 250 / 0.1);
+	--shadow-lg: 0 4px 8px oklch(0.15 0.02 250 / 0.06), 0 12px 24px oklch(0.15 0.02 250 / 0.12);
+	--shadow-xl: 0 8px 16px oklch(0.15 0.02 250 / 0.08), 0 24px 48px oklch(0.15 0.02 250 / 0.16);
 
 	/* Per-variant color slots. Primary defaults */
 	--ui-bg: var(--color-primary);

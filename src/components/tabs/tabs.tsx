@@ -15,7 +15,7 @@ export function TabsList({ className, ...props }: React.ComponentProps<typeof Ta
 	return (
 		<Tabs.List
 			className={cn(
-				"relative flex items-center gap-xs",
+				"relative flex items-center gap-2xs",
 				"border-b border-border",
 				className,
 			)}

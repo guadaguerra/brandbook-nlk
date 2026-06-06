@@ -6,7 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 export const badgeVariants = cva(
 	// Base: layout, font, radius, transition
-	"inline-flex items-center justify-center gap-xs rounded-full " +
+	"inline-flex items-center justify-center gap-2xs rounded-full " +
 		"font-medium text-label transition-colors duration-(--duration-fast) ease-(--ease-standard) " +
 		"motion-reduce:transition-none",
 	{

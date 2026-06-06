@@ -24,14 +24,14 @@ export function BreadcrumbList({ className, ref, ...props }: React.ComponentProp
 	return (
 		<ol
 			ref={ref}
-			className={cn("flex flex-wrap items-center gap-xs text-label text-muted-foreground", className)}
+			className={cn("flex flex-wrap items-center gap-2xs text-label text-muted-foreground", className)}
 			{...props}
 		/>
 	);
 }
 
 export function BreadcrumbItem({ className, ref, ...props }: React.ComponentProps<"li">) {
-	return <li ref={ref} className={cn("inline-flex items-center gap-xs", className)} {...props} />;
+	return <li ref={ref} className={cn("inline-flex items-center gap-2xs", className)} {...props} />;
 }
 
 export function BreadcrumbLink({ className, ref, ...props }: React.ComponentProps<"a">) {
