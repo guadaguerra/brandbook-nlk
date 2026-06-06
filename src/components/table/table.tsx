@@ -11,7 +11,7 @@ import { cn } from "@/components/_lib/cn";
 export function Table({ className, ref, ...props }: React.ComponentProps<"table">) {
 	return (
 		<div className="w-full overflow-x-auto rounded-lg border border-border">
-			<table ref={ref} className={cn("w-full border-collapse text-[length:--text-label]", className)} {...props} />
+			<table ref={ref} className={cn("w-full border-collapse text-label", className)} {...props} />
 		</div>
 	);
 }
@@ -39,7 +39,7 @@ export function TableHeaderCell({ className, ref, ...props }: React.ComponentPro
 		<th
 			ref={ref}
 			className={cn(
-				"h-11 px-md text-left align-middle text-[length:--text-label] font-semibold text-muted-foreground [&:has([role=checkbox])]:pr-0",
+				"h-11 px-md text-left align-middle text-label font-semibold text-muted-foreground [&:has([role=checkbox])]:pr-0",
 				className,
 			)}
 			{...props}
@@ -58,5 +58,5 @@ export function TableCell({ className, ref, ...props }: React.ComponentProps<"td
 }
 
 export function TableCaption({ className, ref, ...props }: React.ComponentProps<"caption">) {
-	return <caption ref={ref} className={cn("mt-sm text-[length:--text-label] text-muted-foreground", className)} {...props} />;
+	return <caption ref={ref} className={cn("mt-sm text-label text-muted-foreground", className)} {...props} />;
 }

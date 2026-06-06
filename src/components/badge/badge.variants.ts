@@ -14,10 +14,10 @@ export const badgeVariants = cva(
 			variant: {
 				// Color axis flows through --ui-* CSS vars; .color-{name} blocks re-point them.
 				solid: "bg-(--ui-bg) text-(--ui-fg)",
-				soft: "bg-(--ui-bg)/15 text-(--ui-bg)",
-				outline: "border border-(--ui-border) text-(--ui-bg) bg-transparent",
+				soft: "bg-(--ui-bg)/15 text-(--ui-text)",
+				outline: "border border-(--ui-border) text-(--ui-text) bg-transparent",
 				// Glassmorphism: translucent color tint + backdrop blur + thin color border.
-				glass: "bg-(--ui-bg)/15 text-(--ui-bg) backdrop-blur-md border border-(--ui-bg)/25",
+				glass: "bg-(--ui-bg)/15 text-(--ui-text) backdrop-blur-md border border-(--ui-bg)/25",
 			},
 			size: {
 				sm: "px-xs py-0.5",

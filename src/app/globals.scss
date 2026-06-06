@@ -125,16 +125,17 @@
 	--ui-bg: var(--color-primary);
 	--ui-fg: var(--color-primary-foreground);
 	--ui-border: var(--color-primary);
+	--ui-text: var(--color-primary-text);
 	--ui-ring: var(--color-ring);
 }
 
-/* Color variant re-pointing blocks */
-.color-primary { --ui-bg: var(--color-primary); --ui-fg: var(--color-primary-foreground); --ui-border: var(--color-primary); }
-.color-secondary { --ui-bg: var(--color-secondary); --ui-fg: var(--color-secondary-foreground); --ui-border: var(--color-secondary); }
-.color-success { --ui-bg: var(--color-success); --ui-fg: var(--color-success-foreground); --ui-border: var(--color-success); }
-.color-warning { --ui-bg: var(--color-warning); --ui-fg: var(--color-warning-foreground); --ui-border: var(--color-warning); }
-.color-danger { --ui-bg: var(--color-danger); --ui-fg: var(--color-danger-foreground); --ui-border: var(--color-danger); }
-.color-info { --ui-bg: var(--color-info); --ui-fg: var(--color-info-foreground); --ui-border: var(--color-info); }
+/* Color variant re-pointing blocks. --ui-text = readable on-surface color (soft/outline/text/glass) */
+.color-primary { --ui-bg: var(--color-primary); --ui-fg: var(--color-primary-foreground); --ui-border: var(--color-primary); --ui-text: var(--color-primary-text); }
+.color-secondary { --ui-bg: var(--color-secondary); --ui-fg: var(--color-secondary-foreground); --ui-border: var(--color-secondary); --ui-text: var(--color-secondary-text); }
+.color-success { --ui-bg: var(--color-success); --ui-fg: var(--color-success-foreground); --ui-border: var(--color-success); --ui-text: var(--color-success-text); }
+.color-warning { --ui-bg: var(--color-warning); --ui-fg: var(--color-warning-foreground); --ui-border: var(--color-warning); --ui-text: var(--color-warning-text); }
+.color-danger { --ui-bg: var(--color-danger); --ui-fg: var(--color-danger-foreground); --ui-border: var(--color-danger); --ui-text: var(--color-danger-text); }
+.color-info { --ui-bg: var(--color-info); --ui-fg: var(--color-info-foreground); --ui-border: var(--color-info); --ui-text: var(--color-info-text); }
 
 /* Reduced motion safety net */
 @media (prefers-reduced-motion: reduce) {
@@ -149,6 +150,7 @@
 :root,
 [data-theme="light"] {
 	color-scheme: light;
+	color: var(--color-foreground);
 	--color-primary: var(--color-primary-600);
 	--color-primary-foreground: var(--color-light);
 	--color-secondary: var(--color-secondary-600);
@@ -166,6 +168,13 @@
 	--color-card-foreground: oklch(0.15 0.02 250);
 	--color-popover: oklch(1 0 0);
 	--color-popover-foreground: oklch(0.15 0.02 250);
+
+	--color-primary-text: var(--color-primary-700);
+	--color-secondary-text: var(--color-secondary-700);
+	--color-success-text: oklch(0.46 0.13 145);
+	--color-warning-text: oklch(0.42 0.09 85);
+	--color-danger-text: oklch(0.5 0.2 25);
+	--color-info-text: oklch(0.5 0.13 230);
 }
 
 /*
@@ -194,11 +203,19 @@
 		--color-card-foreground: oklch(0.96 0.005 250);
 		--color-popover: oklch(0.16 0.02 250);
 		--color-popover-foreground: oklch(0.96 0.005 250);
+
+		--color-primary-text: var(--color-primary-300);
+		--color-secondary-text: var(--color-secondary-300);
+		--color-success-text: oklch(0.8 0.16 145);
+		--color-warning-text: oklch(0.85 0.15 85);
+		--color-danger-text: oklch(0.75 0.18 25);
+		--color-info-text: oklch(0.8 0.13 230);
 	}
 }
 
 [data-theme="dark"] {
 	color-scheme: dark;
+	color: var(--color-foreground);
 	--color-primary: var(--color-primary-400);
 	--color-primary-foreground: var(--color-dark);
 	--color-secondary: var(--color-secondary-400);
@@ -216,6 +233,13 @@
 	--color-card-foreground: oklch(0.96 0.005 250);
 	--color-popover: oklch(0.16 0.02 250);
 	--color-popover-foreground: oklch(0.96 0.005 250);
+
+	--color-primary-text: var(--color-primary-300);
+	--color-secondary-text: var(--color-secondary-300);
+	--color-success-text: oklch(0.8 0.16 145);
+	--color-warning-text: oklch(0.85 0.15 85);
+	--color-danger-text: oklch(0.75 0.18 25);
+	--color-info-text: oklch(0.8 0.13 230);
 }
 
 body {
@@ -241,30 +265,31 @@ body {
 .toaster[data-layout="list"] { display: flex; flex-direction: column; gap: var(--spacing-sm); }
 .toaster[data-layout="list"][data-position^="bottom"] { flex-direction: column-reverse; }
 
-/* Stacked layout. Roots absolutely positioned; collapse behind frontmost, expand on hover/focus */
+/* Stacked layout. Newest (--stack-pos 0, set by Toaster) sits in front; older peek behind. Expand on hover */
 .toaster[data-layout="stacked"] .toast {
 	position: absolute;
 	left: 0;
 	right: 0;
+	z-index: calc(100 - var(--stack-pos));
 	transition: transform var(--duration-base) var(--ease-emphasized), opacity var(--duration-base) var(--ease-emphasized);
 }
 .toaster[data-layout="stacked"][data-position^="bottom"] .toast {
 	bottom: 0;
 	transform-origin: center bottom;
-	transform: translateY(calc(var(--toast-index) * -14px)) scale(calc(1 - 0.05 * var(--toast-index)));
+	transform: translateY(calc(var(--stack-pos) * -14px)) scale(calc(1 - 0.05 * var(--stack-pos)));
 }
 .toaster[data-layout="stacked"][data-position^="bottom"] .toast[data-expanded] {
-	transform: translateY(calc(var(--toast-offset-y) * -1px));
+	transform: translateY(calc(var(--stack-pos) * (var(--toast-height, 64px) + 12px) * -1));
 }
 .toaster[data-layout="stacked"][data-position^="top"] .toast {
 	top: 0;
 	transform-origin: center top;
-	transform: translateY(calc(var(--toast-index) * 14px)) scale(calc(1 - 0.05 * var(--toast-index)));
+	transform: translateY(calc(var(--stack-pos) * 14px)) scale(calc(1 - 0.05 * var(--stack-pos)));
 }
 .toaster[data-layout="stacked"][data-position^="top"] .toast[data-expanded] {
-	transform: translateY(calc(var(--toast-offset-y) * 1px));
+	transform: translateY(calc(var(--stack-pos) * (var(--toast-height, 64px) + 12px)));
 }
-.toaster[data-layout="stacked"] .toast:not([data-expanded]) { opacity: calc(1 - 0.18 * var(--toast-index)); }
+.toaster[data-layout="stacked"] .toast:not([data-expanded]) { opacity: calc(1 - 0.18 * var(--stack-pos)); }
 
 /* Enter/exit. Slide from the anchored edge; overrides the stack transform during transition */
 .toaster[data-position^="bottom"] .toast[data-starting-style],

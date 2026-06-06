@@ -12,10 +12,10 @@ export const alertVariants = cva(
 			variant: {
 				// Color axis flows through --ui-* CSS vars; .color-{name} blocks re-point them.
 				solid: "border-(--ui-bg) bg-(--ui-bg) text-(--ui-fg)",
-				soft: "border-(--ui-bg)/25 bg-(--ui-bg)/10 text-(--ui-bg)",
-				outline: "border-(--ui-border) bg-transparent text-(--ui-bg)",
+				soft: "border-(--ui-bg)/25 bg-(--ui-bg)/10 text-(--ui-text)",
+				outline: "border-(--ui-border) bg-transparent text-(--ui-text)",
 				// Glassmorphism: translucent color tint + backdrop blur + thin color border.
-				glass: "border-(--ui-bg)/25 bg-(--ui-bg)/10 text-(--ui-bg) backdrop-blur-md",
+				glass: "border-(--ui-bg)/25 bg-(--ui-bg)/10 text-(--ui-text) backdrop-blur-md",
 			},
 		},
 		defaultVariants: { variant: "soft" },

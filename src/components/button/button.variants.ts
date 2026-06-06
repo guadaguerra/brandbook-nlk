@@ -16,11 +16,11 @@ export const buttonVariants = cva(
 			variant: {
 				// Color axis flows through --ui-* CSS vars; .color-{name} blocks re-point them.
 				solid: "bg-(--ui-bg) text-(--ui-fg) shadow-sm hover:brightness-110 active:brightness-95",
-				outline: "border-2 border-(--ui-border) text-(--ui-bg) bg-transparent hover:bg-(--ui-bg)/10 active:bg-(--ui-bg)/20",
-				soft: "bg-(--ui-bg)/15 text-(--ui-bg) hover:bg-(--ui-bg)/25 active:bg-(--ui-bg)/30",
-				text: "text-(--ui-bg) bg-transparent hover:bg-(--ui-bg)/10 active:bg-(--ui-bg)/15",
+				outline: "border-2 border-(--ui-border) text-(--ui-text) bg-transparent hover:bg-(--ui-bg)/10 active:bg-(--ui-bg)/20",
+				soft: "bg-(--ui-bg)/15 text-(--ui-text) hover:bg-(--ui-bg)/25 active:bg-(--ui-bg)/30",
+				text: "text-(--ui-text) bg-transparent hover:bg-(--ui-bg)/10 active:bg-(--ui-bg)/15",
 				// Glassmorphism: translucent color tint + backdrop blur + thin color border.
-				glass: "bg-(--ui-bg)/15 text-(--ui-bg) backdrop-blur-md border border-(--ui-bg)/25 shadow-sm hover:bg-(--ui-bg)/25 active:bg-(--ui-bg)/30",
+				glass: "bg-(--ui-bg)/15 text-(--ui-text) backdrop-blur-md border border-(--ui-bg)/25 shadow-sm hover:bg-(--ui-bg)/25 active:bg-(--ui-bg)/30",
 			},
 			size: {
 				// Fixed heights for clear differentiation. lg/xl meet the 44px WCAG touch target;
