@@ -1,20 +1,19 @@
 "use client";
 
-import * as React from "react";
-import NextLink from "next/link";
-import { useTranslations } from "next-intl";
-import { CheckCircle, AlertCircle, AlertTriangle, Info, Loader2, Layers, Navigation2, Star, Heart, Settings, Plus, ExternalLink } from "lucide-react";
-import { useToast, TOAST_LAYOUTS, TOAST_POSITIONS } from "@/modules/toast";
 import { Button, ButtonGroup } from "@/components/button";
+import { DialogClose, DialogCloseButton, DialogContent, DialogDescription, DialogRoot, DialogTitle, DialogTrigger } from "@/components/dialog";
 import { Link } from "@/components/link";
-import { TabsRoot, TabsList, TabsTrigger, TabsIndicator, TabsPanel } from "@/components/tabs";
+import { MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuRoot, MenuSeparator, MenuTrigger } from "@/components/menu";
 import { Pagination } from "@/components/pagination";
-import { Modal, ModalTrigger, ModalContent, ModalTitle, ModalDescription } from "@/components/modal";
-import { DialogRoot, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogCloseButton, DialogClose } from "@/components/dialog";
-import { Sheet, SheetTrigger, SheetContent, SheetTitle, SheetDescription, SheetCloseButton } from "@/components/sheet";
-import { PopoverRoot, PopoverTrigger, PopoverContent, PopoverTitle, PopoverDescription, PopoverClose } from "@/components/popover";
-import { TooltipProvider, TooltipRoot, TooltipTrigger, TooltipContent } from "@/components/tooltip";
-import { MenuRoot, MenuTrigger, MenuContent, MenuItem, MenuSeparator, MenuGroup, MenuGroupLabel } from "@/components/menu";
+import { PopoverClose, PopoverContent, PopoverDescription, PopoverRoot, PopoverTitle, PopoverTrigger } from "@/components/popover";
+import { Sheet, SheetCloseButton, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/sheet";
+import { TabsIndicator, TabsList, TabsPanel, TabsRoot, TabsTrigger } from "@/components/tabs";
+import { TooltipContent, TooltipProvider, TooltipRoot, TooltipTrigger } from "@/components/tooltip";
+import { TOAST_LAYOUTS, TOAST_POSITIONS, useToast } from "@/modules/toast";
+import { AlertCircle, AlertTriangle, CheckCircle, ExternalLink, Heart, Info, Layers, Loader2, Navigation2, Plus, Settings, Star } from "lucide-react";
+import { useTranslations } from "next-intl";
+import NextLink from "next/link";
+import * as React from "react";
 
 // ─── Toast demos ──────────────────────────────────────────────────────────────
 
@@ -155,19 +154,10 @@ export function ButtonMatrix() {
 					<Button disabled color="primary">
 						Disabled
 					</Button>
-					<Button
-						loading={loadingKey === "primary-loading"}
-						color="primary"
-						onClick={() => handleLoadingClick("primary-loading")}
-					>
+					<Button loading={loadingKey === "primary-loading"} color="primary" onClick={() => handleLoadingClick("primary-loading")}>
 						{loadingKey === "primary-loading" ? "Loading..." : "Click to load"}
 					</Button>
-					<Button
-						loading={loadingKey === "danger-loading"}
-						color="danger"
-						variant="outline"
-						onClick={() => handleLoadingClick("danger-loading")}
-					>
+					<Button loading={loadingKey === "danger-loading"} color="danger" variant="outline" onClick={() => handleLoadingClick("danger-loading")}>
 						{loadingKey === "danger-loading" ? "Loading..." : "Danger load"}
 					</Button>
 				</div>
@@ -259,40 +249,33 @@ export function LinkMatrix() {
 
 // ─── Overlay demos ────────────────────────────────────────────────────────────
 
-// El cuerpo largo evidencia el fix de width-collapse (Task 4): el panel renderiza con ancho horizontal real,
+// El cuerpo largo evidencia el ancho real del panel: renderiza con ancho horizontal,
 // NO colapsado a una columna vertical de min-content.
-export function ModalDemo() {
-	return (
-		<Modal>
-			<ModalTrigger render={<Button color="primary">Open Modal</Button>} />
-			<ModalContent variant="glass">
-				<ModalTitle>Modal title</ModalTitle>
-				<ModalDescription>
-					Focus is trapped. Tab cycles inside. ESC closes. Clicking the backdrop closes the modal and focus restores to the trigger on close. This
-					paragraph is intentionally long so the centered panel clearly shows a real horizontal width instead of collapsing to a thin vertical sliver.
-				</ModalDescription>
-				<div className="mt-md flex justify-end gap-sm">
-					<DialogClose render={<Button variant="outline" color="secondary">Cancel</Button>} />
-					<DialogClose render={<Button color="primary">Confirm</Button>} />
-				</div>
-			</ModalContent>
-		</Modal>
-	);
-}
-
 export function DialogDemo() {
 	return (
 		<DialogRoot>
-			<DialogTrigger render={<Button color="secondary" variant="outline">Open Dialog</Button>} />
+			<DialogTrigger
+				render={
+					<Button color="secondary" variant="outline">
+						Open Dialog
+					</Button>
+				}
+			/>
 			<DialogContent>
 				<DialogCloseButton />
 				<DialogTitle>Dialog title</DialogTitle>
 				<DialogDescription>
-					Confirm/cancel layout. Focus is trapped, ESC closes, the backdrop closes, and focus is restored on close. The body text spans multiple lines to
-					demonstrate the panel keeps its horizontal width — the width-collapse bug is fixed.
+					Confirm/cancel layout. Focus is trapped, ESC closes, the backdrop closes, and focus is restored on close. The body text spans multiple lines to demonstrate the
+					panel keeps its horizontal width — the width-collapse bug is fixed.
 				</DialogDescription>
 				<div className="mt-md flex justify-end gap-sm">
-					<DialogClose render={<Button variant="outline" color="secondary">Cancel</Button>} />
+					<DialogClose
+						render={
+							<Button variant="outline" color="secondary">
+								Cancel
+							</Button>
+						}
+					/>
 					<DialogClose render={<Button color="danger">Delete</Button>} />
 				</div>
 			</DialogContent>
@@ -304,7 +287,13 @@ export function DialogDemo() {
 export function DialogOutlineDemo() {
 	return (
 		<DialogRoot>
-			<DialogTrigger render={<Button color="secondary" variant="text">Dialog (outline variant)</Button>} />
+			<DialogTrigger
+				render={
+					<Button color="secondary" variant="text">
+						Dialog (outline variant)
+					</Button>
+				}
+			/>
 			<DialogContent variant="outline">
 				<DialogCloseButton />
 				<DialogTitle>Outline dialog</DialogTitle>
@@ -322,7 +311,13 @@ export function DialogOutlineDemo() {
 export function SheetDemo() {
 	return (
 		<Sheet>
-			<SheetTrigger render={<Button color="secondary" variant="soft">Open Sheet (right)</Button>} />
+			<SheetTrigger
+				render={
+					<Button color="secondary" variant="soft">
+						Open Sheet (right)
+					</Button>
+				}
+			/>
 			<SheetContent side="right" variant="soft">
 				<SheetCloseButton />
 				<SheetTitle>Sheet title</SheetTitle>
@@ -335,7 +330,13 @@ export function SheetDemo() {
 export function PopoverDemo() {
 	return (
 		<PopoverRoot>
-			<PopoverTrigger render={<Button color="secondary" variant="outline">Open Popover</Button>} />
+			<PopoverTrigger
+				render={
+					<Button color="secondary" variant="outline">
+						Open Popover
+					</Button>
+				}
+			/>
 			<PopoverContent variant="glass">
 				<PopoverClose className="absolute top-xs right-xs" />
 				<PopoverTitle>Popover title</PopoverTitle>
@@ -348,7 +349,13 @@ export function PopoverDemo() {
 export function PopoverOutlineDemo() {
 	return (
 		<PopoverRoot>
-			<PopoverTrigger render={<Button color="secondary" variant="text">Popover (outline)</Button>} />
+			<PopoverTrigger
+				render={
+					<Button color="secondary" variant="text">
+						Popover (outline)
+					</Button>
+				}
+			/>
 			<PopoverContent variant="outline">
 				<PopoverClose className="absolute top-xs right-xs" />
 				<PopoverTitle>Outline popover</PopoverTitle>
@@ -364,16 +371,36 @@ export function TooltipDemo() {
 		<TooltipProvider>
 			<div className="flex flex-wrap gap-md">
 				<TooltipRoot>
-					<TooltipTrigger render={<Button color="primary" variant="text">Hover/focus me</Button>} />
+					<TooltipTrigger
+						render={
+							<Button color="primary" variant="text">
+								Hover/focus me
+							</Button>
+						}
+					/>
 					<TooltipContent>This is a tooltip with several words so it renders as a horizontal bubble. ESC closes it.</TooltipContent>
 				</TooltipRoot>
 				<TooltipRoot>
-					<TooltipTrigger render={<Button color="secondary" variant="text">Soft tooltip</Button>} />
+					<TooltipTrigger
+						render={
+							<Button color="secondary" variant="text">
+								Soft tooltip
+							</Button>
+						}
+					/>
 					<TooltipContent variant="soft">Tooltip with shared delay group from TooltipProvider.</TooltipContent>
 				</TooltipRoot>
 				<TooltipRoot>
-					<TooltipTrigger render={<Button color="secondary" variant="text">Outline tooltip</Button>} />
-					<TooltipContent variant="outline">Outline tooltip surface — opaque popover with a border.</TooltipContent>
+					<TooltipTrigger
+						render={
+							<Button color="secondary" variant="text">
+								Outline tooltip
+							</Button>
+						}
+					/>
+					<TooltipContent arrowPadding={4} variant="outline">
+						Outline tooltip surface — opaque popover with a border.
+					</TooltipContent>
 				</TooltipRoot>
 			</div>
 		</TooltipProvider>
@@ -383,7 +410,13 @@ export function TooltipDemo() {
 export function MenuDemo() {
 	return (
 		<MenuRoot>
-			<MenuTrigger render={<Button color="secondary" variant="outline">Open Menu</Button>} />
+			<MenuTrigger
+				render={
+					<Button color="secondary" variant="outline">
+						Open Menu
+					</Button>
+				}
+			/>
 			<MenuContent>
 				<MenuGroup>
 					<MenuGroupLabel>Actions</MenuGroupLabel>
@@ -402,7 +435,13 @@ export function MenuDemo() {
 export function MenuWithIconsDemo() {
 	return (
 		<MenuRoot>
-			<MenuTrigger render={<Button color="primary" variant="soft">Menu with icons</Button>} />
+			<MenuTrigger
+				render={
+					<Button color="primary" variant="soft">
+						Menu with icons
+					</Button>
+				}
+			/>
 			<MenuContent variant="glass">
 				<MenuGroup>
 					<MenuGroupLabel>File</MenuGroupLabel>
@@ -430,7 +469,9 @@ export function TabsDemo() {
 			<TabsList>
 				<TabsTrigger value="tab1">Overview</TabsTrigger>
 				<TabsTrigger value="tab2">Details</TabsTrigger>
-				<TabsTrigger value="tab3" disabled>Disabled</TabsTrigger>
+				<TabsTrigger value="tab3" disabled>
+					Disabled
+				</TabsTrigger>
 				<TabsIndicator />
 			</TabsList>
 			<TabsPanel value="tab1">

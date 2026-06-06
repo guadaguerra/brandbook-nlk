@@ -20,7 +20,6 @@ import {
 	ButtonMatrix,
 	ButtonGroupDemo,
 	LinkMatrix,
-	ModalDemo,
 	DialogDemo,
 	DialogOutlineDemo,
 	SheetDemo,
@@ -326,7 +325,6 @@ export default async function ShowcasePage() {
 			{/* ── Overlays ──────────────────────────────────────────────────────── */}
 			<Section title="Overlays — focus-trap, ESC, click-outside, focus-restore, variant outline">
 				<div className="flex flex-wrap gap-md">
-					<ModalDemo />
 					<DialogDemo />
 					<DialogOutlineDemo />
 					<SheetDemo />

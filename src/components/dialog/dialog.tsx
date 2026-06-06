@@ -58,8 +58,8 @@ export function DialogContent({
 				className={cn(
 					// Posición centrada
 					"fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50",
-					// Ancho con piso min-w para evitar el shrink-to-fit del popup floating-ui (no colapsa a min-content)
-					"w-full min-w-[min(20rem,calc(100vw-2rem))] rounded-lg p-lg shadow-xl",
+					// Ancho en vw (inmune al containing-block del portal) capeado por DIALOG_SIZE; nunca colapsa a min-content
+					"w-[calc(100vw_-_2rem)] rounded-lg p-lg shadow-xl",
 					DIALOG_SIZE[size],
 					OVERLAY_SURFACE[variant],
 					// Animación enter/exit
