@@ -1,4 +1,4 @@
-export type { ToastType } from "../constants/toast";
+export type { ToastType, ToastVariant } from "../constants/toast";
 
 /**
  * Representa un toast individual en la cola del manager.
@@ -9,6 +9,8 @@ export type Toast = {
 	type: import("../constants/toast").ToastType;
 	title?: string;
 	description?: string;
+	/** Variante visual (glass | soft | solid). Default = provider/DEFAULT_TOAST_VARIANT. */
+	variant?: import("../constants/toast").ToastVariant;
 	/** Duración en ms hasta auto-dismiss. 0 = sticky (no auto-dismiss). */
 	duration: number;
 	/** Acción opcional que el usuario puede ejecutar desde el toast. */

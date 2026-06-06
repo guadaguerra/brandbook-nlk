@@ -46,23 +46,48 @@ export function ToastSection() {
 		});
 	}
 
+	// Dispara 3 toasts seguidos para ver el apilado (stacked) y el expand-on-hover.
+	function fireStack() {
+		toast.info(t("toast.info"), { description: "Hover the stack to expand." });
+		toast.success(t("toast.success"), { description: "Newest sits in front." });
+		toast.warning(t("toast.warning"), { description: "Older ones peek behind." });
+	}
+
 	return (
-		<div className="flex flex-wrap gap-sm">
-			<Button onClick={fireSuccess} color="success" variant="solid" size="md" leadingIcon={<CheckCircle className="size-4" aria-hidden />}>
-				Success
-			</Button>
-			<Button onClick={fireError} color="danger" variant="solid" size="md" leadingIcon={<AlertCircle className="size-4" aria-hidden />}>
-				Error (sticky)
-			</Button>
-			<Button onClick={fireWarning} color="warning" variant="solid" size="md" leadingIcon={<AlertTriangle className="size-4" aria-hidden />}>
-				Warning
-			</Button>
-			<Button onClick={fireInfo} color="primary" variant="outline" size="md" leadingIcon={<Info className="size-4" aria-hidden />}>
-				Info
-			</Button>
-			<Button onClick={firePromise} color="secondary" variant="soft" size="md" leadingIcon={<Loader2 className="size-4" aria-hidden />}>
-				Promise (2s)
-			</Button>
+		<div className="flex flex-col gap-sm">
+			<div className="flex flex-wrap gap-sm">
+				<Button onClick={fireSuccess} color="success" size="md" leadingIcon={<CheckCircle className="size-4" aria-hidden />}>
+					Success
+				</Button>
+				<Button onClick={fireError} color="danger" size="md" leadingIcon={<AlertCircle className="size-4" aria-hidden />}>
+					Error (sticky)
+				</Button>
+				<Button onClick={fireWarning} color="warning" size="md" leadingIcon={<AlertTriangle className="size-4" aria-hidden />}>
+					Warning
+				</Button>
+				<Button onClick={fireInfo} color="primary" variant="outline" size="md" leadingIcon={<Info className="size-4" aria-hidden />}>
+					Info
+				</Button>
+				<Button onClick={firePromise} color="secondary" variant="soft" size="md" leadingIcon={<Loader2 className="size-4" aria-hidden />}>
+					Promise (2s)
+				</Button>
+				<Button onClick={fireStack} color="primary" variant="soft" size="md" leadingIcon={<Layers className="size-4" aria-hidden />}>
+					Fire 3 (stack)
+				</Button>
+			</div>
+			{/* Per-toast variant override: glass (default) / soft / solid */}
+			<div className="flex flex-wrap items-center gap-sm">
+				<span className="text-label text-muted-foreground">Variant:</span>
+				<Button onClick={() => toast.success("Glass toast", { variant: "glass" })} color="success" variant="glass" size="sm">
+					glass
+				</Button>
+				<Button onClick={() => toast.success("Soft toast", { variant: "soft" })} color="success" variant="soft" size="sm">
+					soft
+				</Button>
+				<Button onClick={() => toast.success("Solid toast", { variant: "solid" })} color="success" variant="solid" size="sm">
+					solid
+				</Button>
+			</div>
 		</div>
 	);
 }

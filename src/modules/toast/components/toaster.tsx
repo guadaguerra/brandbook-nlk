@@ -1,10 +1,12 @@
 "use client";
 import { Toast } from "@base-ui/react/toast";
 import { useTranslations } from "next-intl";
-import { X } from "lucide-react";
+import { X, CheckCircle2, XCircle, AlertTriangle, Info, type LucideIcon } from "lucide-react";
+import { cn } from "@/components/_lib/cn";
 import type { ToastType } from "../constants/toast";
+import type { ToastVariant, ToastLayout, ToastPosition } from "../constants/toast";
 
-// Mapeo tipo → clase de color (re-apunta --ui-bg/fg/border via globals.scss .color-* blocks).
+// tipo → clase de color (re-apunta --ui-bg/fg/border via globals.scss .color-* blocks).
 // error → danger (convención del template: "danger", no "destructive").
 const COLOR_CLASS: Record<ToastType, string> = {
 	success: "color-success",
@@ -13,72 +15,72 @@ const COLOR_CLASS: Record<ToastType, string> = {
 	info: "color-info",
 };
 
+// tipo → ícono lucide (D-24: named imports, sin registry dinámico).
+const ICON: Record<ToastType, LucideIcon> = {
+	success: CheckCircle2,
+	error: XCircle,
+	warning: AlertTriangle,
+	info: Info,
+};
+
+// variant → clases de superficie. La transform de apilado vive en globals.scss `.toast`.
+const VARIANT_CLASS: Record<ToastVariant, string> = {
+	glass: "bg-(--ui-bg)/15 backdrop-blur-xl border border-(--ui-bg)/30 text-foreground",
+	soft: "bg-card border border-border text-foreground",
+	solid: "bg-(--ui-bg) text-(--ui-fg) border border-(--ui-bg)",
+};
+
 function isToastType(value: string | undefined): value is ToastType {
 	return value === "success" || value === "error" || value === "warning" || value === "info";
 }
 
+export type ToasterProps = {
+	variant: ToastVariant;
+	layout: ToastLayout;
+	position: ToastPosition;
+};
+
 /**
- * Viewport portaleado para los toasts. Montado dentro de ToastProvider.
- * Renderiza todos los toasts activos, tipados, animados y accesibles.
- * La región aria-live la gestiona Base UI automáticamente vía el campo `priority` del toast.
- * Animaciones CSS-first off los data-* attrs de Base UI con motion-reduce degradado.
+ * Viewport portaleado para los toasts (Base UI auto-portalea el Viewport).
+ * Layout `stacked` (apilado Sonner-style) o `list`; estilos de apilado en globals.scss `.toast`.
+ * variant resuelto por-toast (`toast.data.variant`) con fallback al default del provider.
  *
- * Security: renderiza title/description como React children (auto-escaped).
- * NUNCA usar dangerouslySetInnerHTML acá (T-06-07).
+ * Security: title/description como React children (auto-escaped). NUNCA dangerouslySetInnerHTML (T-06-07).
  */
-export function Toaster() {
+export function Toaster({ variant: defaultVariant, layout, position }: ToasterProps) {
 	const t = useTranslations("ui");
 	const tToast = useTranslations("ui.toast");
 	const { toasts } = Toast.useToastManager();
 
 	return (
-		<Toast.Viewport
-			className={[
-				// Posición: bottom-right en desktop, top full-width en mobile
-				"fixed z-50 flex flex-col-reverse gap-sm p-md",
-				"bottom-0 right-0 w-full sm:max-w-sm sm:w-auto",
-			].join(" ")}
-		>
+		<Toast.Viewport className="toaster" data-layout={layout} data-position={position}>
 			{toasts.map((toast) => {
 				const type = isToastType(toast.type) ? toast.type : "info";
-				const colorClass = COLOR_CLASS[type];
-				// Título de fallback usando i18n key si el caller no pasó uno.
-				const fallbackTitle = tToast(type);
-				const title = toast.title ?? fallbackTitle;
+				const variant = (toast.data as { variant?: ToastVariant } | undefined)?.variant ?? defaultVariant;
+				const Icon = ICON[type];
+				const title = toast.title ?? tToast(type);
+				const iconColor = variant === "solid" ? "text-(--ui-fg)" : "text-(--ui-bg)";
 
 				return (
 					<Toast.Root
 						key={toast.id}
 						toast={toast}
-						className={[
-							colorClass,
-							// Layout y superficie
-							"relative flex min-w-[280px] max-w-full items-start gap-sm",
-							"rounded-md border border-(--ui-border)/20 bg-(--ui-bg) p-md",
-							"text-(--ui-fg) shadow-md",
-							// Animación CSS-first off data-* de Base UI
-							"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",
-							"data-[starting-style]:opacity-0 data-[starting-style]:translate-y-2",
-							"data-[ending-style]:opacity-0 data-[ending-style]:translate-y-2",
-							// Degrade reduced-motion
-							"motion-reduce:transition-none motion-reduce:data-[starting-style]:translate-y-0 motion-reduce:data-[ending-style]:translate-y-0",
-						].join(" ")}
+						className={cn("toast", COLOR_CLASS[type], VARIANT_CLASS[variant], "flex w-full items-start gap-sm rounded-lg p-md shadow-lg")}
 					>
-						<div className="flex min-w-0 flex-1 flex-col gap-xs">
-							<Toast.Title className="text-label font-medium leading-snug">{title}</Toast.Title>
-							{toast.description && (
-								<Toast.Description className="text-label font-regular opacity-85 leading-snug">{toast.description}</Toast.Description>
-							)}
+						<Icon className={cn("mt-0.5 size-5 shrink-0", iconColor)} aria-hidden />
+						<div className="flex min-w-0 flex-1 flex-col gap-2xs">
+							<Toast.Title className="text-label font-semibold leading-snug">{title}</Toast.Title>
+							{toast.description && <Toast.Description className="text-label leading-snug opacity-80">{toast.description}</Toast.Description>}
 							{toast.actionProps && (
 								<Toast.Action
 									{...toast.actionProps}
-									className="mt-xs self-start text-label font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+									className="mt-2xs self-start text-label font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 								/>
 							)}
 						</div>
 						<Toast.Close
 							aria-label={t("dismiss")}
-							className="flex shrink-0 items-center justify-center rounded-sm p-xs opacity-70 transition-opacity duration-(--duration-fast) hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+							className="flex shrink-0 cursor-pointer items-center justify-center rounded-sm p-2xs opacity-70 transition-opacity duration-(--duration-fast) hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
 						>
 							<X className="size-4" aria-hidden />
 						</Toast.Close>

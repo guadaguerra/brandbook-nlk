@@ -24,7 +24,30 @@ export const DEFAULT_TOAST_DURATION = 4000;
 export const MAX_VISIBLE_TOASTS = 3;
 
 /**
+ * Variantes visuales del toast. `glass` (default) = translúcido + blur; `soft` =
+ * superficie card con acento de color; `solid` = fondo lleno del color.
+ * Overrideable por-toast vía `data.variant` o a nivel provider.
+ */
+export const TOAST_VARIANTS = ["glass", "soft", "solid"] as const;
+export type ToastVariant = (typeof TOAST_VARIANTS)[number];
+export const DEFAULT_TOAST_VARIANT: ToastVariant = "glass";
+
+/**
+ * Layout del viewport: `stacked` (apilado Sonner-style, colapsa y expande al hover)
+ * o `list` (lista vertical simple). Overrideable por prop en ToastProvider.
+ */
+export const TOAST_LAYOUTS = ["stacked", "list"] as const;
+export type ToastLayout = (typeof TOAST_LAYOUTS)[number];
+export const DEFAULT_TOAST_LAYOUT: ToastLayout = "stacked";
+
+/**
+ * Posiciones soportadas del viewport en la pantalla.
+ */
+export const TOAST_POSITIONS = ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"] as const;
+export type ToastPosition = (typeof TOAST_POSITIONS)[number];
+
+/**
  * Posición por defecto del viewport de toasts en la pantalla.
  * Overrideable por props en ToastProvider.
  */
-export const DEFAULT_TOAST_POSITION = "bottom-right" as const;
+export const DEFAULT_TOAST_POSITION: ToastPosition = "bottom-right";

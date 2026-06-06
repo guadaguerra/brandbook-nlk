@@ -222,3 +222,63 @@ body {
 	background: var(--color-background);
 	color: var(--color-foreground);
 }
+
+/* Toast viewport. Corner-anchored fixed container. Rationale + Base UI vars: AGENTS.md UI Primitives */
+.toaster {
+	position: fixed;
+	z-index: 50;
+	width: 360px;
+	max-width: calc(100vw - 2 * var(--spacing-lg));
+}
+.toaster[data-position="bottom-right"] { bottom: var(--spacing-lg); right: var(--spacing-lg); }
+.toaster[data-position="bottom-left"] { bottom: var(--spacing-lg); left: var(--spacing-lg); }
+.toaster[data-position="bottom-center"] { bottom: var(--spacing-lg); left: 50%; transform: translateX(-50%); }
+.toaster[data-position="top-right"] { top: var(--spacing-lg); right: var(--spacing-lg); }
+.toaster[data-position="top-left"] { top: var(--spacing-lg); left: var(--spacing-lg); }
+.toaster[data-position="top-center"] { top: var(--spacing-lg); left: 50%; transform: translateX(-50%); }
+
+/* List layout. Simple vertical stack (column-reverse for bottom so newest is closest to edge) */
+.toaster[data-layout="list"] { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.toaster[data-layout="list"][data-position^="bottom"] { flex-direction: column-reverse; }
+
+/* Stacked layout. Roots absolutely positioned; collapse behind frontmost, expand on hover/focus */
+.toaster[data-layout="stacked"] .toast {
+	position: absolute;
+	left: 0;
+	right: 0;
+	transition: transform var(--duration-base) var(--ease-emphasized), opacity var(--duration-base) var(--ease-emphasized);
+}
+.toaster[data-layout="stacked"][data-position^="bottom"] .toast {
+	bottom: 0;
+	transform-origin: center bottom;
+	transform: translateY(calc(var(--toast-index) * -14px)) scale(calc(1 - 0.05 * var(--toast-index)));
+}
+.toaster[data-layout="stacked"][data-position^="bottom"] .toast[data-expanded] {
+	transform: translateY(calc(var(--toast-offset-y) * -1px));
+}
+.toaster[data-layout="stacked"][data-position^="top"] .toast {
+	top: 0;
+	transform-origin: center top;
+	transform: translateY(calc(var(--toast-index) * 14px)) scale(calc(1 - 0.05 * var(--toast-index)));
+}
+.toaster[data-layout="stacked"][data-position^="top"] .toast[data-expanded] {
+	transform: translateY(calc(var(--toast-offset-y) * 1px));
+}
+.toaster[data-layout="stacked"] .toast:not([data-expanded]) { opacity: calc(1 - 0.18 * var(--toast-index)); }
+
+/* Enter/exit. Slide from the anchored edge; overrides the stack transform during transition */
+.toaster[data-position^="bottom"] .toast[data-starting-style],
+.toaster[data-position^="bottom"] .toast[data-ending-style] { opacity: 0; transform: translateY(120%); }
+.toaster[data-position^="top"] .toast[data-starting-style],
+.toaster[data-position^="top"] .toast[data-ending-style] { opacity: 0; transform: translateY(-120%); }
+
+/* Swipe-to-dismiss follows the pointer */
+.toast[data-swiping] { transition: none; transform: translate(var(--toast-swipe-movement-x), var(--toast-swipe-movement-y)); }
+
+@media (prefers-reduced-motion: reduce) {
+	.toaster .toast { transition: none; }
+	.toaster[data-position^="bottom"] .toast[data-starting-style],
+	.toaster[data-position^="bottom"] .toast[data-ending-style],
+	.toaster[data-position^="top"] .toast[data-starting-style],
+	.toaster[data-position^="top"] .toast[data-ending-style] { transform: none; }
+}

@@ -28,11 +28,13 @@ export function useToast() {
 	// Función base: mapea las opciones del template al shape de Base UI manager.
 	// `duration` → `timeout` (Base UI usa timeout; 0 = sticky, Infinity no es válido).
 	function base(opts: ToastOptions & { type: ToastType }) {
-		const { duration, action, ...rest } = opts;
+		const { duration, action, variant, ...rest } = opts;
 		const timeout = duration === Infinity || duration === undefined ? 0 : duration;
 		return manager.add({
 			...rest,
 			timeout,
+			// variant viaja en `data` (payload custom de Base UI); el Toaster lo lee.
+			...(variant ? { data: { variant } } : {}),
 			...(action ? { actionProps: { onClick: action.onClick, children: action.label } } : {}),
 		});
 	}
