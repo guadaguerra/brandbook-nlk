@@ -4,6 +4,7 @@ import { Drawer } from "@base-ui/react/drawer";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { cn } from "@/components/_lib/cn";
+import { OVERLAY_SURFACE, type OverlayVariant } from "@/components/_lib/overlay";
 
 // Sheet = side-anchored overlay usando Base UI Drawer (D-01).
 // Drawer provee focus-trap, ESC, click-outside, focus-restore y animación nativa de slide.
@@ -23,10 +24,11 @@ export function SheetTrigger({ className, ...props }: React.ComponentProps<typeo
 
 export interface SheetContentProps extends Omit<React.ComponentProps<typeof Drawer.Popup>, "children"> {
 	side?: SheetSide;
+	variant?: OverlayVariant;
 	children?: React.ReactNode;
 }
 
-export function SheetContent({ className, side = "right", children, ...props }: SheetContentProps) {
+export function SheetContent({ className, side = "right", variant = "solid", children, ...props }: SheetContentProps) {
 	const sideClasses: Record<SheetSide, string> = {
 		right: "right-0 top-0 h-full w-80 max-w-full data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
 		left: "left-0 top-0 h-full w-80 max-w-full data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full",
@@ -47,8 +49,8 @@ export function SheetContent({ className, side = "right", children, ...props }: 
 			<Drawer.Viewport className="fixed inset-0 z-50">
 				<Drawer.Popup
 					className={cn(
-						"absolute",
-						"bg-popover text-popover-foreground shadow-lg",
+						"absolute shadow-xl",
+						OVERLAY_SURFACE[variant],
 						"overflow-auto p-lg",
 						// Animación de slide — data-[starting-style]/data-[ending-style] applica el translate inicial/final
 						"transition-transform duration-(--duration-base) ease-(--ease-emphasized)",

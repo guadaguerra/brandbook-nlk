@@ -186,7 +186,7 @@ export function ModalDemo() {
 	return (
 		<Modal>
 			<ModalTrigger render={<Button color="primary">Open Modal</Button>} />
-			<ModalContent>
+			<ModalContent variant="glass">
 				<ModalTitle>Modal title</ModalTitle>
 				<ModalDescription>Focus is trapped. Tab cycles inside. ESC closes. Clicking backdrop closes. Focus restores to trigger on close.</ModalDescription>
 				<div className="mt-md flex justify-end gap-sm">
@@ -219,7 +219,7 @@ export function SheetDemo() {
 	return (
 		<Sheet>
 			<SheetTrigger render={<Button color="secondary" variant="soft">Open Sheet (right)</Button>} />
-			<SheetContent side="right">
+			<SheetContent side="right" variant="soft">
 				<SheetCloseButton />
 				<SheetTitle>Sheet title</SheetTitle>
 				<SheetDescription>Edge-anchored panel. Focus trapped. ESC and backdrop close it. Focus restored on close.</SheetDescription>
@@ -232,7 +232,7 @@ export function PopoverDemo() {
 	return (
 		<PopoverRoot>
 			<PopoverTrigger render={<Button color="secondary" variant="outline">Open Popover</Button>} />
-			<PopoverContent>
+			<PopoverContent variant="glass">
 				<PopoverClose className="absolute top-xs right-xs" />
 				<PopoverTitle>Popover title</PopoverTitle>
 				<PopoverDescription>Anchored to the trigger. ESC and click-outside close it.</PopoverDescription>
@@ -251,7 +251,7 @@ export function TooltipDemo() {
 				</TooltipRoot>
 				<TooltipRoot>
 					<TooltipTrigger render={<Button color="secondary" variant="text">Another tooltip</Button>} />
-					<TooltipContent>Tooltip with shared delay group from TooltipProvider.</TooltipContent>
+					<TooltipContent variant="soft">Tooltip with shared delay group from TooltipProvider.</TooltipContent>
 				</TooltipRoot>
 			</div>
 		</TooltipProvider>
@@ -263,14 +263,14 @@ export function MenuDemo() {
 		<MenuRoot>
 			<MenuTrigger render={<Button color="secondary" variant="outline">Open Menu</Button>} />
 			<MenuContent>
-				<MenuGroupLabel>Actions</MenuGroupLabel>
 				<MenuGroup>
+					<MenuGroupLabel>Actions</MenuGroupLabel>
 					<MenuItem>Edit</MenuItem>
 					<MenuItem>Duplicate</MenuItem>
 				</MenuGroup>
 				<MenuSeparator />
 				<MenuGroup>
-					<MenuItem className="color-danger text-(--ui-bg)">Delete</MenuItem>
+					<MenuItem className="color-danger text-(--ui-text)">Delete</MenuItem>
 				</MenuGroup>
 			</MenuContent>
 		</MenuRoot>
@@ -281,20 +281,20 @@ export function MenuWithIconsDemo() {
 	return (
 		<MenuRoot>
 			<MenuTrigger render={<Button color="primary" variant="soft">Menu with icons</Button>} />
-			<MenuContent>
-				<MenuGroupLabel>File</MenuGroupLabel>
+			<MenuContent variant="glass">
 				<MenuGroup>
+					<MenuGroupLabel>File</MenuGroupLabel>
 					<MenuItem>
-						<Layers className="size-4 mr-xs" aria-hidden />
+						<Layers className="size-4 mr-2xs" aria-hidden />
 						New project
 					</MenuItem>
 					<MenuItem>
-						<Navigation2 className="size-4 mr-xs" aria-hidden />
+						<Navigation2 className="size-4 mr-2xs" aria-hidden />
 						Open recent
 					</MenuItem>
 				</MenuGroup>
 				<MenuSeparator />
-				<MenuItem className="color-danger text-(--ui-bg)">Delete project</MenuItem>
+				<MenuItem className="color-danger text-(--ui-text)">Delete project</MenuItem>
 			</MenuContent>
 		</MenuRoot>
 	);

@@ -4,6 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { cn } from "@/components/_lib/cn";
+import { OVERLAY_SURFACE, type OverlayVariant } from "@/components/_lib/overlay";
 
 // Dialog.Root passthrough — controlado o incontrolado.
 export function DialogRoot(props: React.ComponentProps<typeof Dialog.Root>) {
@@ -40,10 +41,16 @@ const DIALOG_SIZE: Record<DialogSize, string> = {
 	md: "max-w-md",
 	lg: "max-w-lg",
 	xl: "max-w-2xl",
-	full: "max-w-[calc(100vw-2rem)]",
+	full: "max-w-none",
 };
 
-export function DialogContent({ className, children, size = "md", ...props }: React.ComponentProps<typeof Dialog.Popup> & { size?: DialogSize }) {
+export function DialogContent({
+	className,
+	children,
+	size = "md",
+	variant = "solid",
+	...props
+}: React.ComponentProps<typeof Dialog.Popup> & { size?: DialogSize; variant?: OverlayVariant }) {
 	return (
 		<Dialog.Portal>
 			<DialogBackdrop />
@@ -51,10 +58,10 @@ export function DialogContent({ className, children, size = "md", ...props }: Re
 				className={cn(
 					// Posición centrada
 					"fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50",
-					// Superficie. Ancho viewport-relative + cap por size (evita el colapso a min-content)
-					"w-[calc(100vw-2rem)] rounded-lg bg-popover p-lg shadow-xl",
+					// Superficie. Ancho viewport-relative (92vw) + cap por size; surface por variant
+					"w-[92vw] rounded-lg p-lg shadow-xl",
 					DIALOG_SIZE[size],
-					"text-popover-foreground",
+					OVERLAY_SURFACE[variant],
 					// Animación enter/exit
 					"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",
 					"data-[starting-style]:opacity-0 data-[starting-style]:scale-95",

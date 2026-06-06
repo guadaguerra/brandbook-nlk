@@ -2,6 +2,7 @@
 import * as React from "react";
 import { Menu } from "@base-ui/react/menu";
 import { cn } from "@/components/_lib/cn";
+import { OVERLAY_SURFACE, type OverlayVariant } from "@/components/_lib/overlay";
 
 // Menu/Dropdown con arrow-key nav, focus-trap, typeahead via Base UI (D-01).
 // Selected/active item tintado con --ui-bg (primario por defecto, sobrerideable con .color-*).
@@ -15,15 +16,14 @@ export function MenuTrigger({ className, ...props }: React.ComponentProps<typeof
 	return <Menu.Trigger className={cn(className)} {...props} />;
 }
 
-export function MenuContent({ className, children, sideOffset = 6, ...props }: React.ComponentProps<typeof Menu.Positioner>) {
+export function MenuContent({ className, children, variant = "solid", sideOffset = 6, ...props }: React.ComponentProps<typeof Menu.Positioner> & { variant?: OverlayVariant }) {
 	return (
 		<Menu.Portal>
 			<Menu.Positioner className="z-50" sideOffset={sideOffset} {...props}>
 				<Menu.Popup
 					className={cn(
-						"min-w-[8rem] overflow-hidden rounded-md",
-						"bg-popover text-popover-foreground",
-						"border border-border shadow-lg",
+						"min-w-[8rem] overflow-hidden rounded-md shadow-lg",
+						OVERLAY_SURFACE[variant],
 						"py-xs",
 						// Animación enter/exit
 						"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",

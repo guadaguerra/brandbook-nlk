@@ -4,6 +4,7 @@ import { Popover } from "@base-ui/react/popover";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { cn } from "@/components/_lib/cn";
+import { OVERLAY_SURFACE, type OverlayVariant } from "@/components/_lib/overlay";
 
 // Popover anclado con click-outside + ESC via Base UI (D-01).
 // Base UI importado SOLO acá — consumidores importan @/components/popover.
@@ -16,17 +17,18 @@ export function PopoverTrigger({ className, ...props }: React.ComponentProps<typ
 	return <Popover.Trigger className={cn(className)} {...props} />;
 }
 
-export function PopoverContent({ className, children, ...props }: React.ComponentProps<typeof Popover.Positioner>) {
+export function PopoverContent({ className, children, variant = "solid", sideOffset = 6, ...props }: React.ComponentProps<typeof Popover.Positioner> & { variant?: OverlayVariant }) {
 	return (
 		<Popover.Portal>
 			<Popover.Positioner
 				className="z-50"
+				sideOffset={sideOffset}
 				{...props}
 			>
 				<Popover.Popup
 					className={cn(
-						"rounded-md bg-popover text-popover-foreground",
-						"p-md shadow-md border border-border",
+						"rounded-md p-md shadow-lg",
+						OVERLAY_SURFACE[variant],
 						// Animación enter/exit
 						"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",
 						"data-[starting-style]:opacity-0 data-[starting-style]:scale-95",

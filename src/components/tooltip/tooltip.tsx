@@ -2,6 +2,7 @@
 import * as React from "react";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { cn } from "@/components/_lib/cn";
+import { TOOLTIP_SURFACE, type OverlayVariant } from "@/components/_lib/overlay";
 
 // Tooltip hover/focus con delay, ESC close, CSS fade + reduced-motion via Base UI (D-01).
 // Base UI importado SOLO acá — consumidores importan @/components/tooltip.
@@ -19,15 +20,16 @@ export function TooltipTrigger({ className, ...props }: React.ComponentProps<typ
 	return <Tooltip.Trigger className={cn(className)} {...props} />;
 }
 
-export function TooltipContent({ className, children, sideOffset = 6, ...props }: React.ComponentProps<typeof Tooltip.Positioner>) {
+export function TooltipContent({ className, children, variant = "solid", sideOffset = 6, ...props }: React.ComponentProps<typeof Tooltip.Positioner> & { variant?: OverlayVariant }) {
 	return (
 		<Tooltip.Portal>
 			<Tooltip.Positioner className="z-50" sideOffset={sideOffset} {...props}>
 				<Tooltip.Popup
 					className={cn(
-						"rounded-sm bg-foreground text-background",
-						"px-sm py-xs text-label shadow-md",
-						"max-w-xs leading-snug",
+						"rounded-md shadow-md",
+						TOOLTIP_SURFACE[variant],
+						"px-sm py-xs text-label",
+						"w-max max-w-xs leading-snug",
 						// Animación enter/exit
 						"transition-[opacity,transform] duration-(--duration-fast) ease-(--ease-standard)",
 						"data-[starting-style]:opacity-0 data-[starting-style]:scale-95",
