@@ -5,9 +5,10 @@ import { cn } from "@/components/_lib/cn";
 // D-20: ComponentProps extension, ref-as-prop, ...props spread, cn() merge.
 // T-06-12: alt text required; surfaced in showcase. No "use client".
 
-export type AvatarSize = "sm" | "md" | "lg" | "xl";
+export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 const sizeClasses: Record<AvatarSize, string> = {
+	xs: "size-6 text-[10px]",
 	sm: "size-8 text-[11px]",
 	md: "size-10 text-[13px]",
 	lg: "size-12 text-[15px]",

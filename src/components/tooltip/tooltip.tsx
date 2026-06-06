@@ -23,13 +23,15 @@ export function TooltipTrigger({ className, ...props }: React.ComponentProps<typ
 export function TooltipContent({ className, children, variant = "solid", sideOffset = 6, ...props }: React.ComponentProps<typeof Tooltip.Positioner> & { variant?: OverlayVariant }) {
 	return (
 		<Tooltip.Portal>
-			<Tooltip.Positioner className="z-50" sideOffset={sideOffset} {...props}>
+			{/* z-[60]: el tooltip debe quedar sobre popovers/menus (z-50) */}
+			<Tooltip.Positioner className="z-[60]" sideOffset={sideOffset} {...props}>
 				<Tooltip.Popup
 					className={cn(
 						"rounded-md shadow-md",
 						TOOLTIP_SURFACE[variant],
 						"px-sm py-xs text-label",
-						"w-max max-w-xs leading-snug",
+						// Ancho horizontal con piso para que no colapse a una tira vertical (no w-max)
+						"w-fit min-w-[2rem] max-w-xs leading-snug",
 						// Animación enter/exit
 						"transition-[opacity,transform] duration-(--duration-fast) ease-(--ease-standard)",
 						"data-[starting-style]:opacity-0 data-[starting-style]:scale-95",

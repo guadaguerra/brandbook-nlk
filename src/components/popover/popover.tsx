@@ -27,7 +27,8 @@ export function PopoverContent({ className, children, variant = "solid", sideOff
 			>
 				<Popover.Popup
 					className={cn(
-						"rounded-md p-md shadow-lg",
+						// min-w piso (consistente con Menu) para evitar el shrink-to-fit del popup floating-ui
+						"min-w-[12rem] rounded-md p-md shadow-lg",
 						OVERLAY_SURFACE[variant],
 						// Animación enter/exit
 						"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",

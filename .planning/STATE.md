@@ -64,6 +64,12 @@ Plan: 1 of 8
 [ ] Phase 11 DevX + SEO + Security + Observability
 ```
 
+## Quick Tasks Completed
+
+| Quick ID | Date | Task | Status |
+|---|---|---|---|
+| 260606-2wi | 2026-06-06 | Fase 6 UI fixes (ronda 2): width-collapse fix Modal/Dialog/Tooltip/Popover, Button polymorphism + ButtonGroup + iconOnly/fullWidth + variant text colors, Link anchor look, Card/Badge/Alert/overlay variants, Toast outline + layout/position showcase, Avatar xs + AvatarGroup, Spinner sizes, Skeleton contrast | complete ✓ |
+
 ## Performance Metrics
 
 | Metric | Value |

@@ -1,14 +1,17 @@
 import { cn } from "@/components/_lib/cn";
+import { cardVariants, type CardVariants } from "./card.variants";
 
 // Card: flat compound Server Component (D-18, D-21).
 // D-20: ComponentProps extension, ref-as-prop, ...props spread, cn() merge.
 // No "use client" — purely presentational.
 
-export function Card({ className, ref, ...props }: React.ComponentProps<"div">) {
+export type CardProps = React.ComponentProps<"div"> & CardVariants;
+
+export function Card({ className, variant, ref, ...props }: CardProps) {
 	return (
 		<div
 			ref={ref}
-			className={cn("rounded-lg border border-border bg-card text-card-foreground shadow-sm", className)}
+			className={cn(cardVariants({ variant }), className)}
 			{...props}
 		/>
 	);

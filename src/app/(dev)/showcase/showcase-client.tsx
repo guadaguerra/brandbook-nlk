@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
+import NextLink from "next/link";
 import { useTranslations } from "next-intl";
-import { CheckCircle, AlertCircle, AlertTriangle, Info, Loader2, Layers, Navigation2 } from "lucide-react";
-import { useToast } from "@/modules/toast";
-import { Button } from "@/components/button";
+import { CheckCircle, AlertCircle, AlertTriangle, Info, Loader2, Layers, Navigation2, Star, Heart, Settings, Plus, ExternalLink } from "lucide-react";
+import { useToast, TOAST_LAYOUTS, TOAST_POSITIONS } from "@/modules/toast";
+import { Button, ButtonGroup } from "@/components/button";
 import { Link } from "@/components/link";
 import { TabsRoot, TabsList, TabsTrigger, TabsIndicator, TabsPanel } from "@/components/tabs";
 import { Pagination } from "@/components/pagination";
@@ -75,7 +76,7 @@ export function ToastSection() {
 					Fire 3 (stack)
 				</Button>
 			</div>
-			{/* Per-toast variant override: glass (default) / soft / solid */}
+			{/* Per-toast variant override: glass (default) / soft / solid / outline */}
 			<div className="flex flex-wrap items-center gap-sm">
 				<span className="text-label text-muted-foreground">Variant:</span>
 				<Button onClick={() => toast.success("Glass toast", { variant: "glass" })} color="success" variant="glass" size="sm">
@@ -87,6 +88,19 @@ export function ToastSection() {
 				<Button onClick={() => toast.success("Solid toast", { variant: "solid" })} color="success" variant="solid" size="sm">
 					solid
 				</Button>
+				<Button onClick={() => toast.success("Outline toast", { variant: "outline" })} color="success" variant="outline" size="sm">
+					outline
+				</Button>
+			</div>
+			{/* layout/position se configuran en <ToastProvider layout=... position=... /> (root layout).
+			    Demostramos los valores soportados; el viewport global ya está montado con sus defaults. */}
+			<div className="flex flex-col gap-2xs text-label text-muted-foreground">
+				<p>
+					Layout (ToastProvider prop): <code>{TOAST_LAYOUTS.join(" · ")}</code>
+				</p>
+				<p>
+					Position (ToastProvider prop): <code>{TOAST_POSITIONS.join(" · ")}</code>
+				</p>
 			</div>
 		</div>
 	);
@@ -158,37 +172,105 @@ export function ButtonMatrix() {
 					</Button>
 				</div>
 			</div>
+
+			{/* Icon-only: cuadrado (aspect-square); aria-label requerido */}
+			<div className="space-y-sm">
+				<p className="text-label font-medium text-muted-foreground">Icon-only (aria-label requerido)</p>
+				<div className="flex flex-wrap items-end gap-sm">
+					<Button iconOnly size="sm" color="primary" aria-label="Favorite">
+						<Star className="size-4" aria-hidden />
+					</Button>
+					<Button iconOnly size="md" color="danger" variant="soft" aria-label="Like">
+						<Heart className="size-4" aria-hidden />
+					</Button>
+					<Button iconOnly size="lg" color="secondary" variant="outline" aria-label="Settings">
+						<Settings className="size-5" aria-hidden />
+					</Button>
+				</div>
+			</div>
+
+			{/* Full width */}
+			<div className="space-y-sm">
+				<p className="text-label font-medium text-muted-foreground">Full width</p>
+				<Button fullWidth color="primary" leadingIcon={<Plus className="size-4" aria-hidden />}>
+					Full width button
+				</Button>
+			</div>
+
+			{/* Polimorfismo: render-prop convierte el botón en un anchor (next/link) */}
+			<div className="space-y-sm">
+				<p className="text-label font-medium text-muted-foreground">As link (render-prop polymorphism)</p>
+				<div className="flex flex-wrap gap-sm">
+					<Button render={<NextLink href="/" />} color="primary" trailingIcon={<ExternalLink className="size-4" aria-hidden />}>
+						Button as link
+					</Button>
+					<Button render={<NextLink href="/" />} color="secondary" variant="outline">
+						Outline link button
+					</Button>
+				</div>
+			</div>
 		</div>
+	);
+}
+
+// ─── Button group ─────────────────────────────────────────────────────────────
+
+export function ButtonGroupDemo() {
+	return (
+		<ButtonGroup>
+			<Button color="primary" variant="outline">
+				Left
+			</Button>
+			<Button color="primary" variant="outline">
+				Center
+			</Button>
+			<Button color="primary" variant="outline">
+				Right
+			</Button>
+		</ButtonGroup>
 	);
 }
 
 // ─── Link matrix ──────────────────────────────────────────────────────────────
 
 export function LinkMatrix() {
+	const LINK_SIZES = ["sm", "md", "lg"] as const;
 	return (
 		<div className="space-y-md">
-			{VARIANTS.map((variant) => (
-				<div key={variant} className="flex flex-wrap gap-sm">
-					{COLORS.map((color) => (
-						<Link key={color} href="/" variant={variant} color={color} size="md">
-							{color}
-						</Link>
-					))}
-				</div>
-			))}
+			{/* Anchor look (underline) — color axis */}
+			<div className="flex flex-wrap gap-md">
+				{COLORS.map((color) => (
+					<Link key={color} href="/" color={color} size="md">
+						{color}
+					</Link>
+				))}
+			</div>
+			{/* Size axis */}
+			<div className="flex flex-wrap items-baseline gap-md">
+				{LINK_SIZES.map((size) => (
+					<Link key={size} href="/" color="primary" size={size}>
+						{size} link
+					</Link>
+				))}
+			</div>
 		</div>
 	);
 }
 
 // ─── Overlay demos ────────────────────────────────────────────────────────────
 
+// El cuerpo largo evidencia el fix de width-collapse (Task 4): el panel renderiza con ancho horizontal real,
+// NO colapsado a una columna vertical de min-content.
 export function ModalDemo() {
 	return (
 		<Modal>
 			<ModalTrigger render={<Button color="primary">Open Modal</Button>} />
 			<ModalContent variant="glass">
 				<ModalTitle>Modal title</ModalTitle>
-				<ModalDescription>Focus is trapped. Tab cycles inside. ESC closes. Clicking backdrop closes. Focus restores to trigger on close.</ModalDescription>
+				<ModalDescription>
+					Focus is trapped. Tab cycles inside. ESC closes. Clicking the backdrop closes the modal and focus restores to the trigger on close. This
+					paragraph is intentionally long so the centered panel clearly shows a real horizontal width instead of collapsing to a thin vertical sliver.
+				</ModalDescription>
 				<div className="mt-md flex justify-end gap-sm">
 					<DialogClose render={<Button variant="outline" color="secondary">Cancel</Button>} />
 					<DialogClose render={<Button color="primary">Confirm</Button>} />
@@ -205,10 +287,32 @@ export function DialogDemo() {
 			<DialogContent>
 				<DialogCloseButton />
 				<DialogTitle>Dialog title</DialogTitle>
-				<DialogDescription>Confirm/cancel layout. Focus trapped, ESC closes, backdrop closes, focus restored.</DialogDescription>
+				<DialogDescription>
+					Confirm/cancel layout. Focus is trapped, ESC closes, the backdrop closes, and focus is restored on close. The body text spans multiple lines to
+					demonstrate the panel keeps its horizontal width — the width-collapse bug is fixed.
+				</DialogDescription>
 				<div className="mt-md flex justify-end gap-sm">
 					<DialogClose render={<Button variant="outline" color="secondary">Cancel</Button>} />
 					<DialogClose render={<Button color="danger">Delete</Button>} />
+				</div>
+			</DialogContent>
+		</DialogRoot>
+	);
+}
+
+// Outline overlay variant demo (Task 1/4): superficie opaca con borde marcado.
+export function DialogOutlineDemo() {
+	return (
+		<DialogRoot>
+			<DialogTrigger render={<Button color="secondary" variant="text">Dialog (outline variant)</Button>} />
+			<DialogContent variant="outline">
+				<DialogCloseButton />
+				<DialogTitle>Outline dialog</DialogTitle>
+				<DialogDescription>
+					This dialog uses the outline overlay variant: an opaque popover surface with a marked border, readable in both light and dark themes.
+				</DialogDescription>
+				<div className="mt-md flex justify-end gap-sm">
+					<DialogClose render={<Button color="primary">Got it</Button>} />
 				</div>
 			</DialogContent>
 		</DialogRoot>
@@ -241,17 +345,35 @@ export function PopoverDemo() {
 	);
 }
 
+export function PopoverOutlineDemo() {
+	return (
+		<PopoverRoot>
+			<PopoverTrigger render={<Button color="secondary" variant="text">Popover (outline)</Button>} />
+			<PopoverContent variant="outline">
+				<PopoverClose className="absolute top-xs right-xs" />
+				<PopoverTitle>Outline popover</PopoverTitle>
+				<PopoverDescription>Outline overlay variant — opaque surface with a marked border.</PopoverDescription>
+			</PopoverContent>
+		</PopoverRoot>
+	);
+}
+
+// El texto multi-palabra confirma el fix de width-collapse: la burbuja renderiza horizontal con su contenido legible.
 export function TooltipDemo() {
 	return (
 		<TooltipProvider>
 			<div className="flex flex-wrap gap-md">
 				<TooltipRoot>
 					<TooltipTrigger render={<Button color="primary" variant="text">Hover/focus me</Button>} />
-					<TooltipContent>This is a tooltip. ESC closes it.</TooltipContent>
+					<TooltipContent>This is a tooltip with several words so it renders as a horizontal bubble. ESC closes it.</TooltipContent>
 				</TooltipRoot>
 				<TooltipRoot>
-					<TooltipTrigger render={<Button color="secondary" variant="text">Another tooltip</Button>} />
+					<TooltipTrigger render={<Button color="secondary" variant="text">Soft tooltip</Button>} />
 					<TooltipContent variant="soft">Tooltip with shared delay group from TooltipProvider.</TooltipContent>
+				</TooltipRoot>
+				<TooltipRoot>
+					<TooltipTrigger render={<Button color="secondary" variant="text">Outline tooltip</Button>} />
+					<TooltipContent variant="outline">Outline tooltip surface — opaque popover with a border.</TooltipContent>
 				</TooltipRoot>
 			</div>
 		</TooltipProvider>

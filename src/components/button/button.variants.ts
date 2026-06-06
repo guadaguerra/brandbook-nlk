@@ -31,8 +31,11 @@ export const buttonVariants = cva(
 				lg: "h-11 px-5 text-body",
 				xl: "h-12 px-6 text-body",
 			},
+			// Orthogonal toggles (not variant×color compounds). iconOnly = square (height = width).
+			iconOnly: { true: "aspect-square px-0", false: "" },
+			fullWidth: { true: "w-full", false: "" },
 		},
-		defaultVariants: { variant: "solid", size: "md" },
+		defaultVariants: { variant: "solid", size: "md", iconOnly: false, fullWidth: false },
 	},
 );
 

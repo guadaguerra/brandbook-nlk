@@ -5,24 +5,27 @@
 import { getTranslations } from "next-intl/server";
 import { Package, Star, AlertCircle, Info } from "lucide-react";
 import { Button } from "@/components/button";
-import { Card, CardHeader, CardContent, CardFooter } from "@/components/card";
+import { Card, CardHeader, CardContent, CardFooter, type CardVariants } from "@/components/card";
 import { Badge } from "@/components/badge";
 import { Alert } from "@/components/alert";
 import { Skeleton } from "@/components/skeleton";
 import { Spinner } from "@/components/spinner";
 import { Kbd } from "@/components/kbd";
 import { EmptyState } from "@/components/empty-state";
-import { Avatar } from "@/components/avatar";
+import { Avatar, AvatarGroup } from "@/components/avatar";
 import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator, BreadcrumbPage } from "@/components/breadcrumb";
 import { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@/components/table";
 import {
 	ToastSection,
 	ButtonMatrix,
+	ButtonGroupDemo,
 	LinkMatrix,
 	ModalDemo,
 	DialogDemo,
+	DialogOutlineDemo,
 	SheetDemo,
 	PopoverDemo,
+	PopoverOutlineDemo,
 	TooltipDemo,
 	MenuDemo,
 	MenuWithIconsDemo,
@@ -84,9 +87,16 @@ export default async function ShowcasePage() {
 			</Section>
 
 			{/* ── Button ────────────────────────────────────────────────────────── */}
-			<Section title="Button — variant × color × size × state">
+			<Section title="Button — variant × color × size × state, iconOnly, fullWidth, as-link">
 				<ThemePair>
 					<ButtonMatrix />
+				</ThemePair>
+			</Section>
+
+			{/* ── ButtonGroup ───────────────────────────────────────────────────── */}
+			<Section title="ButtonGroup — contiguous bordered buttons">
+				<ThemePair>
+					<ButtonGroupDemo />
 				</ThemePair>
 			</Section>
 
@@ -98,56 +108,60 @@ export default async function ShowcasePage() {
 			</Section>
 
 			{/* ── Card ──────────────────────────────────────────────────────────── */}
-			<Section title="Card — header / content / footer">
+			<Section title="Card — variants (solid / outline / soft / glass)">
 				<ThemePair>
-					<Card>
-						<CardHeader>
-							<p className="text-heading font-semibold text-card-foreground">Card title</p>
-							<p className="text-label text-muted-foreground">Card description</p>
-						</CardHeader>
-						<CardContent>
-							<p className="text-body text-card-foreground">Card content — body text inside the card surface.</p>
-						</CardContent>
-						<CardFooter className="gap-sm">
-							<Button color="primary" size="sm">Save</Button>
-							<Button color="secondary" variant="outline" size="sm">Cancel</Button>
-						</CardFooter>
-					</Card>
+					<div className="grid grid-cols-2 gap-md">
+						{(["solid", "outline", "soft", "glass"] as const satisfies readonly NonNullable<CardVariants["variant"]>[]).map((variant) => (
+							<Card key={variant} variant={variant}>
+								<CardHeader>
+									<p className="text-heading font-semibold text-card-foreground capitalize">{variant}</p>
+									<p className="text-label text-muted-foreground">Card description</p>
+								</CardHeader>
+								<CardContent>
+									<p className="text-body text-card-foreground">Body text inside the {variant} card surface.</p>
+								</CardContent>
+								<CardFooter className="gap-sm">
+									<Button color="primary" size="sm">Save</Button>
+									<Button color="secondary" variant="outline" size="sm">Cancel</Button>
+								</CardFooter>
+							</Card>
+						))}
+					</div>
 				</ThemePair>
 			</Section>
 
 			{/* ── Badge ─────────────────────────────────────────────────────────── */}
-			<Section title="Badge — color axis">
+			<Section title="Badge — variants (solid / soft / outline / glass / dot)">
 				<ThemePair>
-					<div className="flex flex-wrap gap-sm">
-						{(["primary", "secondary", "success", "warning", "danger"] as const).map((color) => (
-							<Badge key={color} color={color}>
-								{color}
-							</Badge>
-						))}
-						{(["primary", "secondary", "success", "warning", "danger"] as const).map((color) => (
-							<Badge key={`outline-${color}`} variant="outline" color={color}>
-								{color}
-							</Badge>
+					<div className="flex flex-col gap-md">
+						{(["solid", "soft", "outline", "glass", "dot"] as const).map((variant) => (
+							<div key={variant} className="flex flex-wrap items-center gap-sm">
+								<span className="w-16 text-label text-muted-foreground capitalize">{variant}</span>
+								{(["primary", "secondary", "success", "warning", "danger"] as const).map((color) => (
+									<Badge key={`${variant}-${color}`} variant={variant} color={color}>
+										{color}
+									</Badge>
+								))}
+							</div>
 						))}
 					</div>
 				</ThemePair>
 			</Section>
 
 			{/* ── Alert ─────────────────────────────────────────────────────────── */}
-			<Section title="Alert — color axis">
+			<Section title="Alert — variants (solid / soft / outline / glass)">
 				<ThemePair>
 					<div className="flex flex-col gap-md">
-						<Alert color="danger" icon={<AlertCircle className="size-4" aria-hidden />} title="Error">
+						<Alert variant="solid" color="danger" icon={<AlertCircle className="size-4" aria-hidden />} title="Error (solid)">
 							{t("error.generic")}
 						</Alert>
-						<Alert color="success" icon={<Star className="size-4" aria-hidden />} title="Success">
+						<Alert variant="soft" color="success" icon={<Star className="size-4" aria-hidden />} title="Success (soft)">
 							Operation completed successfully.
 						</Alert>
-						<Alert color="warning" icon={<AlertCircle className="size-4" aria-hidden />} title="Warning">
+						<Alert variant="outline" color="warning" icon={<AlertCircle className="size-4" aria-hidden />} title="Warning (outline)">
 							This action cannot be undone.
 						</Alert>
-						<Alert color="primary" variant="soft" icon={<Info className="size-4" aria-hidden />} title="Info">
+						<Alert variant="glass" color="primary" icon={<Info className="size-4" aria-hidden />} title="Info (glass)">
 							Here is some additional information.
 						</Alert>
 					</div>
@@ -158,9 +172,12 @@ export default async function ShowcasePage() {
 			<Section title="Spinner">
 				<ThemePair>
 					<div className="flex flex-wrap items-end gap-md">
+						<Spinner size="xs" className="text-primary" />
 						<Spinner size="sm" className="text-primary" />
 						<Spinner size="md" className="text-primary" />
 						<Spinner size="lg" className="text-primary" />
+						<Spinner size="xl" className="text-primary" />
+						<Spinner size="2xl" className="text-primary" />
 						<Spinner size="md" className="text-success" />
 						<Spinner size="md" className="text-warning" />
 						<Spinner size="md" className="text-danger" />
@@ -213,18 +230,28 @@ export default async function ShowcasePage() {
 			</Section>
 
 			{/* ── Avatar ────────────────────────────────────────────────────────── */}
-			<Section title="Avatar — image + initials fallback">
+			<Section title="Avatar — sizes (xs..xl), image fallback, AvatarGroup">
 				<ThemePair>
-					<div className="flex flex-wrap gap-md items-center">
-						{/* Sizes with initials fallback */}
-						<Avatar alt="John Doe" name="John Doe" size="sm" />
-						<Avatar alt="Alice Smith" name="Alice Smith" size="md" />
-						<Avatar alt="Bob Wilson" name="Bob Wilson" size="lg" />
-						<Avatar alt="Carol Martinez" name="Carol Martinez" size="xl" />
-						{/* Image source */}
-						<Avatar src="https://i.pravatar.cc/150?img=1" alt="User avatar" size="md" />
-						{/* Single-word name */}
-						<Avatar alt="Admin" name="Admin" size="md" />
+					<div className="flex flex-col gap-md">
+						<div className="flex flex-wrap gap-md items-center">
+							{/* Sizes with initials fallback */}
+							<Avatar alt="Eve Adams" name="Eve Adams" size="xs" />
+							<Avatar alt="John Doe" name="John Doe" size="sm" />
+							<Avatar alt="Alice Smith" name="Alice Smith" size="md" />
+							<Avatar alt="Bob Wilson" name="Bob Wilson" size="lg" />
+							<Avatar alt="Carol Martinez" name="Carol Martinez" size="xl" />
+							{/* Image source */}
+							<Avatar src="https://i.pravatar.cc/150?img=1" alt="User avatar" size="md" />
+							{/* Single-word name */}
+							<Avatar alt="Admin" name="Admin" size="md" />
+						</div>
+						{/* AvatarGroup — overlapped stack */}
+						<AvatarGroup>
+							<Avatar alt="Alice Smith" name="Alice Smith" size="md" />
+							<Avatar alt="Bob Wilson" name="Bob Wilson" size="md" />
+							<Avatar alt="Carol Martinez" name="Carol Martinez" size="md" />
+							<Avatar alt="Dan Lee" name="Dan Lee" size="md" />
+						</AvatarGroup>
 					</div>
 				</ThemePair>
 			</Section>
@@ -297,15 +324,18 @@ export default async function ShowcasePage() {
 			</Section>
 
 			{/* ── Overlays ──────────────────────────────────────────────────────── */}
-			<Section title="Overlays — focus-trap, ESC, click-outside, focus-restore">
+			<Section title="Overlays — focus-trap, ESC, click-outside, focus-restore, variant outline">
 				<div className="flex flex-wrap gap-md">
 					<ModalDemo />
 					<DialogDemo />
+					<DialogOutlineDemo />
 					<SheetDemo />
 					<PopoverDemo />
+					<PopoverOutlineDemo />
 				</div>
 				<p className="mt-md text-label text-muted-foreground">
 					Each overlay: Tab cycles inside (focus-trapped), ESC closes, clicking backdrop closes, focus returns to trigger.
+					Modal/Dialog demos carry long bodies and the Tooltip demo uses multi-word text to verify the width-collapse fix (Task 4).
 				</p>
 			</Section>
 

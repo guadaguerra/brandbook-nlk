@@ -8,12 +8,16 @@ import { badgeVariants, type BadgeVariants } from "./badge.variants";
 
 export type BadgeProps = React.ComponentProps<"span"> & BadgeVariants & { color?: UiColor };
 
-export function Badge({ className, variant, size, color, ref, ...props }: BadgeProps) {
+export function Badge({ className, variant, size, color, ref, children, ...props }: BadgeProps) {
 	return (
 		<span
 			ref={ref}
 			className={cn(badgeVariants({ variant, size }), color && `color-${color}`, className)}
 			{...props}
-		/>
+		>
+			{/* dot = indicador de estado: punto pequeño antes del label (gap-2xs viene de la base). */}
+			{variant === "dot" && <span aria-hidden className="size-1.5 rounded-full bg-(--ui-bg)" />}
+			{children}
+		</span>
 	);
 }

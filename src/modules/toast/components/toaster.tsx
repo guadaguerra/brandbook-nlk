@@ -29,6 +29,7 @@ const VARIANT_CLASS: Record<ToastVariant, string> = {
 	glass: "bg-(--ui-bg)/15 backdrop-blur-xl border border-(--ui-bg)/30 text-foreground",
 	soft: "bg-card border border-border text-foreground",
 	solid: "bg-(--ui-bg) text-(--ui-fg) border border-(--ui-bg)",
+	outline: "bg-popover border-2 border-(--ui-bg) text-foreground",
 };
 
 function isToastType(value: string | undefined): value is ToastType {

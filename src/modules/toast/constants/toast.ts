@@ -28,7 +28,7 @@ export const MAX_VISIBLE_TOASTS = 3;
  * superficie card con acento de color; `solid` = fondo lleno del color.
  * Overrideable por-toast vía `data.variant` o a nivel provider.
  */
-export const TOAST_VARIANTS = ["glass", "soft", "solid"] as const;
+export const TOAST_VARIANTS = ["glass", "soft", "solid", "outline"] as const;
 export type ToastVariant = (typeof TOAST_VARIANTS)[number];
 export const DEFAULT_TOAST_VARIANT: ToastVariant = "glass";
 

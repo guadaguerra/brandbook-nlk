@@ -18,6 +18,8 @@ export const badgeVariants = cva(
 				outline: "border border-(--ui-border) text-(--ui-text) bg-transparent",
 				// Glassmorphism: translucent color tint + backdrop blur + thin color border.
 				glass: "bg-(--ui-bg)/15 text-(--ui-text) backdrop-blur-md border border-(--ui-bg)/25",
+				// dot: superficie suave; badge.tsx renderiza un punto indicador de estado antes del label.
+				dot: "bg-(--ui-bg)/15 text-(--ui-text)",
 			},
 			size: {
 				sm: "px-xs py-0.5",
