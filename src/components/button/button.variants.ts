@@ -1,28 +1,35 @@
 import { cva, type VariantProps } from "class-variance-authority";
 
 // UiColor: the semantic color axis shared by Button, Link, Alert, Badge, and toast types.
-export type UiColor = "primary" | "secondary" | "success" | "warning" | "danger";
+export type UiColor = "primary" | "secondary" | "success" | "warning" | "danger" | "info";
 
 export const buttonVariants = cva(
-	// Base: layout, font, focus ring, transitions, disabled, reduced-motion
-	"inline-flex items-center justify-center gap-2xs rounded-md " +
-		"font-medium transition-colors duration-(--duration-fast) ease-(--ease-standard) " +
-		"outline-none focus-visible:ring-2 focus-visible:ring-ring " +
-		"disabled:opacity-50 disabled:pointer-events-none motion-reduce:transition-none",
+	// Base: layout, font, cursor, focus ring (offset), tactile active press, disabled, reduced-motion.
+	// `transition` (no suffix) animates color/bg/border/shadow/transform/filter — covers hover + active scale.
+	"inline-flex items-center justify-center gap-2xs rounded-md cursor-pointer select-none " +
+		"font-medium transition duration-(--duration-fast) ease-(--ease-standard) " +
+		"outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-(--color-background) " +
+		"active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 " +
+		"disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed",
 	{
 		variants: {
 			variant: {
 				// Color axis flows through --ui-* CSS vars; .color-{name} blocks re-point them.
-				solid: "bg-(--ui-bg) text-(--ui-fg)",
-				outline: "border border-(--ui-border) text-(--ui-bg) bg-transparent",
-				soft: "bg-(--ui-bg)/15 text-(--ui-bg)",
-				text: "text-(--ui-bg) bg-transparent",
+				solid: "bg-(--ui-bg) text-(--ui-fg) shadow-sm hover:brightness-110 active:brightness-95",
+				outline: "border-2 border-(--ui-border) text-(--ui-bg) bg-transparent hover:bg-(--ui-bg)/10 active:bg-(--ui-bg)/20",
+				soft: "bg-(--ui-bg)/15 text-(--ui-bg) hover:bg-(--ui-bg)/25 active:bg-(--ui-bg)/30",
+				text: "text-(--ui-bg) bg-transparent hover:bg-(--ui-bg)/10 active:bg-(--ui-bg)/15",
+				// Glassmorphism: translucent color tint + backdrop blur + thin color border.
+				glass: "bg-(--ui-bg)/15 text-(--ui-bg) backdrop-blur-md border border-(--ui-bg)/25 shadow-sm hover:bg-(--ui-bg)/25 active:bg-(--ui-bg)/30",
 			},
 			size: {
-				// min-h enforces 44px WCAG 2.5.8 touch target for sm/md; lg steps to 48px.
-				sm: "min-h-[44px] px-sm text-label",
-				md: "min-h-[44px] px-md text-label",
-				lg: "min-h-[48px] px-lg text-body",
+				// Fixed heights for clear differentiation. lg/xl meet the 44px WCAG touch target;
+				// xs/sm are intentionally below it (compact controls, owner request).
+				xs: "h-7 px-2.5 text-label",
+				sm: "h-8 px-3 text-label",
+				md: "h-10 px-4 text-label",
+				lg: "h-11 px-5 text-body",
+				xl: "h-12 px-6 text-body",
 			},
 		},
 		defaultVariants: { variant: "solid", size: "md" },

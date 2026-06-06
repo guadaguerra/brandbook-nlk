@@ -69,9 +69,9 @@ export function ToastSection() {
 
 // ─── Button matrix ────────────────────────────────────────────────────────────
 
-const VARIANTS = ["solid", "outline", "soft", "text"] as const;
-const COLORS = ["primary", "secondary", "success", "warning", "danger"] as const;
-const SIZES = ["sm", "md", "lg"] as const;
+const VARIANTS = ["solid", "outline", "soft", "text", "glass"] as const;
+const COLORS = ["primary", "secondary", "success", "warning", "danger", "info"] as const;
+const SIZES = ["xs", "sm", "md", "lg", "xl"] as const;
 
 export function ButtonMatrix() {
 	const [loadingKey, setLoadingKey] = React.useState<string | null>(null);

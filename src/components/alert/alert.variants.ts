@@ -14,6 +14,8 @@ export const alertVariants = cva(
 				solid: "border-(--ui-bg) bg-(--ui-bg) text-(--ui-fg)",
 				soft: "border-(--ui-bg)/25 bg-(--ui-bg)/10 text-(--ui-bg)",
 				outline: "border-(--ui-border) bg-transparent text-(--ui-bg)",
+				// Glassmorphism: translucent color tint + backdrop blur + thin color border.
+				glass: "border-(--ui-bg)/25 bg-(--ui-bg)/10 text-(--ui-bg) backdrop-blur-md",
 			},
 		},
 		defaultVariants: { variant: "soft" },
