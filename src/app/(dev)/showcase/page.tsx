@@ -15,20 +15,18 @@ import { Spinner } from "@/components/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/table";
 import { AlertCircle, Info, Package, Star } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { ButtonGroupDemo, ButtonMatrix, LinkMatrix } from "./components/button-section";
+import { ToastSection } from "./components/toast-section";
 import {
-	ButtonGroupDemo,
-	ButtonMatrix,
 	DialogDemo,
 	DialogOutlineDemo,
 	DropdownDemo,
 	DropdownWithIconsDemo,
-	LinkMatrix,
 	PaginationDemo,
 	PopoverDemo,
 	PopoverOutlineDemo,
 	SheetDemo,
 	TabsDemo,
-	ToastSection,
 	TooltipDemo,
 } from "./showcase-client";
 
