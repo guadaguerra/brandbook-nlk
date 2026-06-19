@@ -304,7 +304,7 @@ assert(
 // gated por :root:not([data-theme]) para "system", + [data-theme="dark"] override
 // para preferencia explícita. Sin inline script, sin hydration mismatch.
 const scss = await readFile("src/app/globals.scss", "utf8");
-assert(/@theme inline\s*\{/.test(scss), "Phase 4 (THEME-01) — globals.scss contiene bloque @theme inline");
+assert(!/@theme inline\s*\{/.test(scss), "Phase 4 (THEME-01) — globals.scss NO contiene bloque @theme inline");
 assert(/\[data-theme="dark"\]/.test(scss), 'Phase 4 (THEME-01) — globals.scss contiene selector [data-theme="dark"] para override explícito');
 assert(/@media\s*\(prefers-color-scheme:\s*dark\)\s*\{[\s\S]*?:root:not\(\[data-theme\]\)/.test(scss), 'Phase 4 — globals.scss contiene @media (prefers-color-scheme: dark) gated por :root:not([data-theme]) para resolver theme=system');
 assert(/color-scheme:\s*(light|dark|light dark)/.test(scss), "Phase 4 — globals.scss declara color-scheme en root selectors para native UI (scrollbars, form controls)");

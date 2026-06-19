@@ -1,4 +1,4 @@
-@import url("tailwindcss");
+@import "tailwindcss";
 
 /*
  * Theme tokens. Rationale, naming convention, dark-mode strategy y
@@ -136,6 +136,11 @@
 	--ui-bg: var(--color-secondary);
 	--ui-fg: var(--color-secondary-foreground);
 	--ui-divider: var(--color-secondary);
+}
+.color-accent {
+	--ui-bg: var(--color-accent);
+	--ui-fg: var(--color-accent-foreground);
+	--ui-divider: var(--color-accent);
 }
 .color-success {
 	--ui-bg: var(--color-success);

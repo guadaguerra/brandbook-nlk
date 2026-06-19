@@ -17,6 +17,10 @@
 		["cx\\(([^)]*)\\)", "(?:'|\"|`|\\()([^'\"`)]*)(?:'|\"|`|\\))"],
 		["cx\\(([^)]*)\\)", "(?:\\.\\w+\\s*=\\s*['\"]([^'\"]*)['\"])"]
 	],
+	"tailwindCSS.experimental.configFile": "src/app/globals.scss",
+	"tailwindCSS.includeLanguages": {
+		"scss": "tailwindcss"
+	},
 	"files.associations": {
 		"*.css": "tailwindcss"
 	}

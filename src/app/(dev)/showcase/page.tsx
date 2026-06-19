@@ -3,7 +3,6 @@
 // Renders the full variant × color × size × state matrix in light + dark.
 
 import { Alert } from "@/components/alert";
-import { Avatar, AvatarGroup } from "@/components/avatar";
 import { Badge } from "@/components/badge";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/breadcrumb";
 import { Button } from "@/components/button";
@@ -15,6 +14,7 @@ import { Spinner } from "@/components/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/table";
 import { AlertCircle, Info, Package, Star } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { AvatarSection } from "./components/avatar-section";
 import { ButtonGroupDemo, ButtonMatrix, LinkMatrix } from "./components/button-section";
 import { Section, ThemePair } from "./components/common";
 import { ToastSection } from "./components/toast-section";
@@ -30,7 +30,9 @@ export default async function ShowcasePage() {
 		<main className="max-w-7xl mx-auto px-xl py-3xl">
 			<div className="mb-3xl">
 				<h1 className="text-display font-semibold text-foreground mb-sm">UI Primitives Showcase</h1>
-				<p className="text-body text-muted-foreground">Dev-only route — full variant × color × size × state matrix in light and dark. Not linked in production navigation.</p>
+				<p className="text-body text-muted-foreground">
+					Dev-only route — full variant × color × size × state matrix in light and dark. Not linked in production navigation.
+				</p>
 			</div>
 
 			{/* ── Toast ─────────────────────────────────────────────────────────── */}
@@ -195,31 +197,7 @@ export default async function ShowcasePage() {
 			</Section>
 
 			{/* ── Avatar ────────────────────────────────────────────────────────── */}
-			<Section title="Avatar — sizes (xs..xl), image fallback, AvatarGroup">
-				<ThemePair>
-					<div className="flex flex-col gap-md">
-						<div className="flex flex-wrap gap-md items-center">
-							{/* Sizes with initials fallback */}
-							<Avatar alt="Eve Adams" name="Eve Adams" size="xs" />
-							<Avatar alt="John Doe" name="John Doe" size="sm" />
-							<Avatar alt="Alice Smith" name="Alice Smith" size="md" />
-							<Avatar alt="Bob Wilson" name="Bob Wilson" size="lg" />
-							<Avatar alt="Carol Martinez" name="Carol Martinez" size="xl" />
-							{/* Image source */}
-							<Avatar src="https://i.pravatar.cc/150?img=1" alt="User avatar" size="md" />
-							{/* Single-word name */}
-							<Avatar alt="Admin" name="Admin" size="md" />
-						</div>
-						{/* AvatarGroup — overlapped stack */}
-						<AvatarGroup>
-							<Avatar alt="Alice Smith" name="Alice Smith" size="md" />
-							<Avatar alt="Bob Wilson" name="Bob Wilson" size="md" />
-							<Avatar alt="Carol Martinez" name="Carol Martinez" size="md" />
-							<Avatar alt="Dan Lee" name="Dan Lee" size="md" />
-						</AvatarGroup>
-					</div>
-				</ThemePair>
-			</Section>
+			<AvatarSection />
 
 			{/* ── Breadcrumb ────────────────────────────────────────────────────── */}
 			<Section title="Breadcrumb — aria landmark">
@@ -298,7 +276,8 @@ export default async function ShowcasePage() {
 					<PopoverOutlineDemo />
 				</div>
 				<p className="mt-md text-label text-muted-foreground">
-					Each overlay: Tab cycles inside (focus-trapped), ESC closes, clicking backdrop closes, focus returns to trigger. Modal/Dialog demos carry long bodies and the Tooltip demo uses multi-word text to verify the width-collapse fix (Task 4).
+					Each overlay: Tab cycles inside (focus-trapped), ESC closes, clicking backdrop closes, focus returns to trigger. Modal/Dialog demos carry long bodies and the
+					Tooltip demo uses multi-word text to verify the width-collapse fix (Task 4).
 				</p>
 			</Section>
 

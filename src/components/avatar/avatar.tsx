@@ -1,50 +1,38 @@
 import { cn } from "@/helpers/cn";
+import { ColorUI, SizeUI, VariantUI } from "@/types/ui";
+import { avatarVariants } from "./avatar.variants";
+import { getInitials } from "./helpers";
 
 // Avatar: hand-rolled img + initials fallback (D-21: Server Component, Open Q4).
 // NOT Base UI Avatar — stays as a Server Component with zero client JS.
 // D-20: ComponentProps extension, ref-as-prop, ...props spread, cn() merge.
 // T-06-12: alt text required; surfaced in showcase. No "use client".
 
-export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
+export type AvatarSize = SizeUI;
 
-const sizeClasses: Record<AvatarSize, string> = {
-	xs: "size-6 text-[10px]",
-	sm: "size-8 text-[11px]",
-	md: "size-10 text-[13px]",
-	lg: "size-12 text-[15px]",
-	xl: "size-16 text-[18px]",
-};
+export type AvatarColor = ColorUI;
+
+export type AvatarVariant = VariantUI;
 
 export type AvatarProps = Omit<React.ComponentProps<"span">, "children"> & {
-	src?: string;
-	alt: string;
-	name?: string;
 	size?: AvatarSize;
+
+	color?: AvatarColor;
+
+	variant?: AvatarVariant;
+
+	src?: string;
+
+	alt: string;
+
+	name?: string;
 };
 
-// Derives initials from a name: "John Doe" → "JD", "Alice" → "A"
-function getInitials(name: string): string {
-	return name
-		.trim()
-		.split(/\s+/)
-		.slice(0, 2)
-		.map((part) => part[0]?.toUpperCase() ?? "")
-		.join("");
-}
-
-export function Avatar({ className, src, alt, name, size = "md", ref, ...props }: AvatarProps) {
+export function Avatar({ size, color, variant, className, src, alt, name, ref, ...props }: AvatarProps) {
 	const initials = name ? getInitials(name) : alt ? getInitials(alt) : "?";
 
 	return (
-		<span
-			ref={ref}
-			className={cn(
-				"relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted font-medium text-muted-foreground",
-				sizeClasses[size],
-				className,
-			)}
-			{...props}
-		>
+		<span ref={ref} className={cn(avatarVariants({ size, variant }), color && `color-${color}`, className)} {...props}>
 			{src ? (
 				// eslint-disable-next-line @next/next/no-img-element
 				<img src={src} alt={alt} className="size-full object-cover" />

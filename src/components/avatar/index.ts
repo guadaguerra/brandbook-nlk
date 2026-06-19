@@ -1,2 +1,2 @@
-export { Avatar, type AvatarProps, type AvatarSize } from "./avatar";
-export { AvatarGroup } from "./avatar-group";
+export { Avatar, type AvatarColor, type AvatarProps, type AvatarSize, type AvatarVariant } from "./avatar";
+export { AvatarGroup, type AvatarGroupProps } from "./avatar-group";
