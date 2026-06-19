@@ -16,48 +16,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } fro
 import { AlertCircle, Info, Package, Star } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { ButtonGroupDemo, ButtonMatrix, LinkMatrix } from "./components/button-section";
+import { Section, ThemePair } from "./components/common";
 import { ToastSection } from "./components/toast-section";
-import {
-	DialogDemo,
-	DialogOutlineDemo,
-	DropdownDemo,
-	DropdownWithIconsDemo,
-	PaginationDemo,
-	PopoverDemo,
-	PopoverOutlineDemo,
-	SheetDemo,
-	TabsDemo,
-	TooltipDemo,
-} from "./showcase-client";
+import { TooltipSection } from "./components/tooltip-section";
+import { DialogDemo, DialogOutlineDemo, DropdownDemo, DropdownWithIconsDemo, PaginationDemo, PopoverDemo, PopoverOutlineDemo, SheetDemo, TabsDemo } from "./showcase-client";
 
 // Section wrapper: renders content in both [data-theme="light"] and [data-theme="dark"].
-function ThemePair({ children }: { children: React.ReactNode }) {
-	return (
-		<div className="grid grid-cols-2 gap-md">
-			<div data-theme="light" className="rounded-lg border border-border bg-background p-lg">
-				<p className="mb-md text-label font-medium text-muted-foreground">Light</p>
-				{children}
-			</div>
-			<div data-theme="dark" className="rounded-lg border border-border bg-background p-lg">
-				<p className="mb-md text-label font-medium text-muted-foreground">Dark</p>
-				{children}
-			</div>
-		</div>
-	);
-}
-
-function SectionTitle({ children }: { children: React.ReactNode }) {
-	return <h2 className="text-heading font-semibold text-foreground mb-md">{children}</h2>;
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-	return (
-		<section className="mb-3xl">
-			<SectionTitle>{title}</SectionTitle>
-			{children}
-		</section>
-	);
-}
 
 export default async function ShowcasePage() {
 	const t = await getTranslations("ui");
@@ -66,9 +30,7 @@ export default async function ShowcasePage() {
 		<main className="max-w-7xl mx-auto px-xl py-3xl">
 			<div className="mb-3xl">
 				<h1 className="text-display font-semibold text-foreground mb-sm">UI Primitives Showcase</h1>
-				<p className="text-body text-muted-foreground">
-					Dev-only route — full variant × color × size × state matrix in light and dark. Not linked in production navigation.
-				</p>
+				<p className="text-body text-muted-foreground">Dev-only route — full variant × color × size × state matrix in light and dark. Not linked in production navigation.</p>
 			</div>
 
 			{/* ── Toast ─────────────────────────────────────────────────────────── */}
@@ -109,11 +71,11 @@ export default async function ShowcasePage() {
 						{(["solid", "outline", "soft", "glass"] as const satisfies readonly NonNullable<CardVariants["variant"]>[]).map((variant) => (
 							<Card key={variant} variant={variant}>
 								<CardHeader>
-									<p className="text-heading font-semibold text-card-foreground capitalize">{variant}</p>
+									<p className="text-heading font-semibold text-base capitalize">{variant}</p>
 									<p className="text-label text-muted-foreground">Card description</p>
 								</CardHeader>
 								<CardContent>
-									<p className="text-body text-card-foreground">Body text inside the {variant} card surface.</p>
+									<p className="text-body text-foreground">Body text inside the {variant} card surface.</p>
 								</CardContent>
 								<CardFooter className="gap-sm">
 									<Button color="primary" size="sm">
@@ -336,15 +298,12 @@ export default async function ShowcasePage() {
 					<PopoverOutlineDemo />
 				</div>
 				<p className="mt-md text-label text-muted-foreground">
-					Each overlay: Tab cycles inside (focus-trapped), ESC closes, clicking backdrop closes, focus returns to trigger. Modal/Dialog demos carry long bodies and the
-					Tooltip demo uses multi-word text to verify the width-collapse fix (Task 4).
+					Each overlay: Tab cycles inside (focus-trapped), ESC closes, clicking backdrop closes, focus returns to trigger. Modal/Dialog demos carry long bodies and the Tooltip demo uses multi-word text to verify the width-collapse fix (Task 4).
 				</p>
 			</Section>
 
 			{/* ── Tooltip ───────────────────────────────────────────────────────── */}
-			<Section title="Tooltip — hover/focus + ESC">
-				<TooltipDemo />
-			</Section>
+			<TooltipSection />
 
 			{/* ── Menu ──────────────────────────────────────────────────────────── */}
 			<Section title="Menu / Dropdown — arrow-key nav + focus-trap">

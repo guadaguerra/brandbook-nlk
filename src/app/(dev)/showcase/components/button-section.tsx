@@ -6,7 +6,7 @@ import NextLink from "next/link";
 import { useState } from "react";
 
 const VARIANTS = ["solid", "outline", "soft", "text", "glass"] as const;
-const COLORS = ["primary", "secondary", "success", "warning", "danger", "info"] as const;
+const COLORS = ["neutral", "primary", "secondary", "success", "warning", "danger", "info"] as const;
 const SIZES = ["xs", "sm", "md", "lg", "xl"] as const;
 
 export function ButtonMatrix() {
@@ -89,10 +89,10 @@ export function ButtonMatrix() {
 			<div className="space-y-sm">
 				<p className="text-label font-medium text-muted-foreground">As link (render-prop polymorphism)</p>
 				<div className="flex flex-wrap gap-sm">
-					<Button render={<NextLink href="/" />} color="primary" trailingIcon={<ExternalLink className="size-4" aria-hidden />}>
+					<Button as={NextLink} href="/showcase" color="primary" trailingIcon={<ExternalLink className="size-4" aria-hidden />}>
 						Button as link
 					</Button>
-					<Button render={<NextLink href="/" />} color="secondary" variant="outline">
+					<Button as={NextLink} href="/showcase" color="secondary" variant="outline">
 						Outline link button
 					</Button>
 				</div>
@@ -105,7 +105,7 @@ export function ButtonGroupDemo() {
 	return (
 		<div className="space-y-lg">
 			{VARIANTS.map((variant) => (
-				<div className="space-y-sm">
+				<div key={variant} className="space-y-sm">
 					<p className="text-label font-medium text-muted-foreground">{variant}:</p>
 					<div className="flex flex-wrap items-end gap-sm">
 						<ButtonGroup key={variant}>

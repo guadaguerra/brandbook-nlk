@@ -1,12 +1,17 @@
-/**
- * Reservado para declaraciones ambient (`declare global { ... }`, `declare module "..." { ... }`).
- *
- * Los enums `ExceptionCode` y `DBCollection` ya NO viven acá — fueron movidos a:
- *   - `ExceptionCode` → `src/services/exception.ts` (co-located con la clase Exception)
- *   - `DBCollection`  → `src/modules/database/index.ts` (co-located con el registry `db`)
- *
- * Razón: las declaraciones ambient de enums no emiten valores en runtime;
- * los lookups por bracket fallan silenciosamente (ver .planning/research/PITFALLS.md Pitfall 1).
- */
+import { ComponentPropsWithoutRef, ComponentPropsWithRef, ElementType, PropsWithChildren } from "react";
 
-export {};
+export type PolymorphicAsProp<E extends ElementType> = {
+	as?: E;
+};
+
+// Ref typed against the rendered `as` element (button → HTMLButtonElement, a → HTMLAnchorElement, etc.).
+export type PolymorphicRef<E extends ElementType> = ComponentPropsWithRef<E>["ref"];
+
+// Polymorphic props: the component's own props `P` win over the `as` element's native props on conflict
+// (so `color`/`size`/etc. keep their typed meaning), plus a correctly-typed `as` and `ref`.
+// `P` defaults to {} so existing `PolymorphicProps<E>` usages keep working unchanged.
+export type PolymorphicProps<E extends ElementType, P = {}> = P &
+	Omit<PropsWithChildren<ComponentPropsWithoutRef<E>>, "as" | keyof P> &
+	PolymorphicAsProp<E> & {
+		ref?: PolymorphicRef<E>;
+	};

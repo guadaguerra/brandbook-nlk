@@ -6,7 +6,6 @@ import { Pagination } from "@/components/pagination";
 import { PopoverClose, PopoverContent, PopoverDescription, PopoverRoot, PopoverTitle, PopoverTrigger } from "@/components/popover";
 import { Sheet, SheetCloseButton, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/sheet";
 import { TabsIndicator, TabsList, TabsPanel, TabsRoot, TabsTrigger } from "@/components/tabs";
-import { TooltipContent, TooltipProvider, TooltipRoot, TooltipTrigger } from "@/components/tooltip";
 import { Layers, Navigation2 } from "lucide-react";
 import * as React from "react";
 
@@ -26,8 +25,7 @@ export function DialogDemo() {
 				<DialogCloseButton />
 				<DialogTitle>Dialog title</DialogTitle>
 				<DialogDescription>
-					Confirm/cancel layout. Focus is trapped, ESC closes, the backdrop closes, and focus is restored on close. The body text spans multiple lines to demonstrate the
-					panel keeps its horizontal width — the width-collapse bug is fixed.
+					Confirm/cancel layout. Focus is trapped, ESC closes, the backdrop closes, and focus is restored on close. The body text spans multiple lines to demonstrate the panel keeps its horizontal width — the width-collapse bug is fixed.
 				</DialogDescription>
 				<div className="mt-md flex justify-end gap-sm">
 					<DialogClose
@@ -58,9 +56,7 @@ export function DialogOutlineDemo() {
 			<DialogContent variant="outline">
 				<DialogCloseButton />
 				<DialogTitle>Outline dialog</DialogTitle>
-				<DialogDescription>
-					This dialog uses the outline overlay variant: an opaque popover surface with a marked border, readable in both light and dark themes.
-				</DialogDescription>
+				<DialogDescription>This dialog uses the outline overlay variant: an opaque popover surface with a marked border, readable in both light and dark themes.</DialogDescription>
 				<div className="mt-md flex justify-end gap-sm">
 					<DialogClose render={<Button color="primary">Got it</Button>} />
 				</div>
@@ -123,48 +119,6 @@ export function PopoverOutlineDemo() {
 				<PopoverDescription>Outline overlay variant — opaque surface with a marked border.</PopoverDescription>
 			</PopoverContent>
 		</PopoverRoot>
-	);
-}
-
-// El texto multi-palabra confirma el fix de width-collapse: la burbuja renderiza horizontal con su contenido legible.
-export function TooltipDemo() {
-	return (
-		<TooltipProvider>
-			<div className="flex flex-wrap gap-md">
-				<TooltipRoot>
-					<TooltipTrigger
-						render={
-							<Button color="primary" variant="text">
-								Hover/focus me
-							</Button>
-						}
-					/>
-					<TooltipContent>This is a tooltip with several words so it renders as a horizontal bubble. ESC closes it.</TooltipContent>
-				</TooltipRoot>
-				<TooltipRoot>
-					<TooltipTrigger
-						render={
-							<Button color="secondary" variant="text">
-								Soft tooltip
-							</Button>
-						}
-					/>
-					<TooltipContent variant="soft">Tooltip with shared delay group from TooltipProvider.</TooltipContent>
-				</TooltipRoot>
-				<TooltipRoot>
-					<TooltipTrigger
-						render={
-							<Button color="secondary" variant="text">
-								Outline tooltip
-							</Button>
-						}
-					/>
-					<TooltipContent arrowPadding={4} variant="outline">
-						Outline tooltip surface — opaque popover with a border.
-					</TooltipContent>
-				</TooltipRoot>
-			</div>
-		</TooltipProvider>
 	);
 }
 
