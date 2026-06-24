@@ -11,15 +11,15 @@ export function DropdownContent({ className, children, variant = "solid", sideOf
 			<Menu.Positioner className="z-50" sideOffset={sideOffset} {...props}>
 				<Menu.Popup
 					className={cn(
-						"min-w-[8rem] overflow-hidden rounded-md shadow-lg",
+						"min-w-32 overflow-hidden rounded-md shadow-lg",
 						OVERLAY_SURFACE[variant],
 						"py-xs px-2",
 						// Animación enter/exit
-						"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",
-						"data-[starting-style]:opacity-0 data-[starting-style]:scale-95",
-						"data-[ending-style]:opacity-0 data-[ending-style]:scale-95",
+						"transition-[opacity,transform] duration-(--duration-base) ease-emphasized",
+						"data-starting-style:opacity-0 data-starting-style:scale-95",
+						"data-ending-style:opacity-0 data-ending-style:scale-95",
 						// Degrade reduced-motion
-						"motion-reduce:transition-none motion-reduce:data-[starting-style]:scale-100 motion-reduce:data-[ending-style]:scale-100",
+						"motion-reduce:transition-none motion-reduce:data-starting-style:scale-100 motion-reduce:data-ending-style:scale-100",
 						className,
 					)}
 				>

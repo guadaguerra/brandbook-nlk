@@ -25,10 +25,10 @@ const ICON: Record<ToastType, LucideIcon> = {
 
 // variant → clases de superficie. La transform de apilado vive en globals.scss `.toast`.
 const VARIANT_CLASS: Record<ToastVariant, string> = {
-	glass: "bg-(--ui-bg)/15 backdrop-blur-xl border border-(--ui-bg)/30 text-foreground",
-	soft: "bg-card border border-border text-foreground",
 	solid: "bg-(--ui-bg) text-(--ui-fg) border border-(--ui-bg)",
+	soft: "bg-base border border-border text-foreground",
 	outline: "bg-popover border-2 border-(--ui-bg) text-foreground",
+	glass: "bg-(--ui-bg)/15 backdrop-blur-xl border border-(--ui-bg)/30 text-foreground",
 };
 
 function isToastType(value: string | undefined): value is ToastType {
@@ -74,12 +74,7 @@ export function Toaster({ variant: defaultVariant, layout, position }: ToasterPr
 						<div className="flex min-w-0 flex-1 flex-col gap-2xs">
 							<Toast.Title className="text-label font-semibold leading-snug">{title}</Toast.Title>
 							{toast.description && <Toast.Description className="text-label leading-snug opacity-80">{toast.description}</Toast.Description>}
-							{toast.actionProps && (
-								<Toast.Action
-									{...toast.actionProps}
-									className="mt-2xs self-start text-label font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-								/>
-							)}
+							{toast.actionProps && <Toast.Action {...toast.actionProps} className="mt-2xs self-start text-label font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />}
 						</div>
 						<Toast.Close
 							aria-label={t("dismiss")}

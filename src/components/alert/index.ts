@@ -1,2 +1,2 @@
-export { Alert, type AlertProps } from "./alert";
-export { alertVariants, type AlertVariants } from "./alert.variants";
+export { Alert, type AlertColor, type AlertProps, type AlertVariants } from "./alert";
+export { alertVariants } from "./alert.variants";

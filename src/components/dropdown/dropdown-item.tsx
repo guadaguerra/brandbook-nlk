@@ -10,8 +10,8 @@ export function DropdownItem({ className, ...props }: React.ComponentProps<typeo
 				"px-md py-xs text-label rounded-md",
 				"outline-none transition-colors duration-(--duration-fast)",
 				// Estado highlight usa el color del --ui-bg axis (accent = primary por default)
-				"data-[highlighted]:bg-(--ui-bg)/10 data-[highlighted]:text-(--ui-bg)",
-				"data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+				"data-highlighted:bg-(--ui-bg)/10 data-highlighted:text-(--ui-bg)",
+				"data-disabled:pointer-events-none data-disabled:opacity-50",
 				"motion-reduce:transition-none",
 				className,
 			)}

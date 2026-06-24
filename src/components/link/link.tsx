@@ -11,7 +11,7 @@ import { linkVariants, type LinkVariants } from "./link.variants";
 export type LinkProps = React.ComponentProps<typeof NextLink> & LinkVariants & { color?: UiColor };
 
 // Link: anchor de texto (underline) con color/size propios; wrappea next/link para navegación.
-// Botón-como-link se hace con <Button render={<NextLink/>} /> — Link es para texto-anchor.
+// Botón-como-link se hace con <Button as={NextLink} href="..." /> — Link es para texto-anchor.
 // D-20: ComponentProps extension, ref-as-prop, ...props spread, cn() merge.
 // T-06-05: when target="_blank" is used, rel="noopener noreferrer" should be set by the consumer.
 //          This component spreads ...props so the consumer can set rel; it does not strip it.

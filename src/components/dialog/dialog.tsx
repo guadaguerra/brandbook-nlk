@@ -37,11 +37,11 @@ export function DialogBackdrop({ className, ...props }: React.ComponentProps<typ
 export type DialogSize = "sm" | "md" | "lg" | "xl" | "full";
 
 const DIALOG_SIZE: Record<DialogSize, string> = {
-	sm: "max-w-sm",
-	md: "max-w-md",
-	lg: "max-w-lg",
-	xl: "max-w-2xl",
-	full: "max-w-none",
+	sm: "w-sm",
+	md: "w-2xl",
+	lg: "w-4xl",
+	xl: "w-5xl",
+	full: "w-full",
 };
 
 export function DialogContent({
@@ -57,10 +57,10 @@ export function DialogContent({
 			<Dialog.Popup
 				className={cn(
 					// Posición centrada
-					"fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50",
+					"absolute inset-x-4 inset-y-0 m-auto z-50",
 					// Ancho en vw (inmune al containing-block del portal) capeado por DIALOG_SIZE; nunca colapsa a min-content
-					"w-full min-w-min rounded-lg p-lg shadow-xl",
-					DIALOG_SIZE[size],
+					"w-full rounded-lg p-lg shadow-xl",
+					/* DIALOG_SIZE[size], */
 					OVERLAY_SURFACE[variant],
 					// Animación enter/exit
 					"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",

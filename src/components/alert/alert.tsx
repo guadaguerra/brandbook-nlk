@@ -1,6 +1,6 @@
-import { type UiColor } from "@/components/button/button.variants";
 import { cn } from "@/helpers/cn";
-import { alertVariants, type AlertVariants } from "./alert.variants";
+import { ColorUI, VariantUI } from "@/types/ui";
+import { alertVariants } from "./alert.variants";
 
 // Alert: color axis Server Component (D-21, D-09, T-06-10, T-06-11).
 // D-20: ComponentProps extension, ref-as-prop, ...props spread, cn() merge.
@@ -9,12 +9,19 @@ import { alertVariants, type AlertVariants } from "./alert.variants";
 // Default color is "danger". Default body copy should be "ui.error.generic" i18n key resolved by caller.
 // Children are rendered as React nodes (auto-escaped — T-06-10).
 
-export type AlertProps = Omit<React.ComponentProps<"div">, "title"> &
-	AlertVariants & {
-		color?: UiColor;
-		title?: React.ReactNode;
-		icon?: React.ReactNode;
-	};
+export type AlertColor = ColorUI;
+
+export type AlertVariants = VariantUI;
+
+export type AlertProps = Omit<React.ComponentProps<"div">, "title"> & {
+	color?: AlertColor;
+
+	variant?: AlertVariants;
+
+	title?: React.ReactNode;
+
+	icon?: React.ReactNode;
+};
 
 export function Alert({ className, variant, color = "danger", title, icon, ref, children, ...props }: AlertProps) {
 	return (

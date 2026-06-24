@@ -5,8 +5,8 @@ export const avatarVariants = cva("relative inline-flex shrink-0 items-center ju
 		variant: {
 			solid: "bg-(--ui-bg) text-(--ui-fg)",
 			soft: "bg-(--ui-bg)/15 text-(--ui-bg) backdrop-blur-md",
-			outline: "ring-1 ring-(--ui-divider) text-(--ui-bg) bg-transparent",
-			glass: "bg-(--ui-bg)/15 text-(--ui-bg) backdrop-blur-md border border-(--ui-divider)/25",
+			outline: "ring-1 ring-(--ui-bg) text-(--ui-bg) bg-transparent",
+			glass: "bg-(--ui-bg)/15 text-(--ui-bg) backdrop-blur-md ring-1 ring-(--ui-bg)/25",
 		},
 		size: {
 			xs: "size-6 text-[10px]",

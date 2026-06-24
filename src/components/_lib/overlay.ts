@@ -14,7 +14,7 @@ export const OVERLAY_SURFACE: Record<OverlayVariant, string> = {
 // Tooltip keeps the classic inverted look for `solid`.
 export const TOOLTIP_SURFACE: Record<OverlayVariant, string> = {
 	solid: "bg-foreground text-background",
-	soft: "bg-popover text-popover-foreground border border-border",
+	soft: "bg-popover text-popover-foreground",
 	outline: "bg-popover text-popover-foreground border border-border",
 	glass: "bg-foreground/80 text-background backdrop-blur-md",
 };

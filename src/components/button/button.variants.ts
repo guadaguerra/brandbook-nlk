@@ -1,7 +1,4 @@
-import { cva, cx, type VariantProps } from "class-variance-authority";
-
-// UiColor: the semantic color axis shared by Button, Link, Alert, Badge, and toast types.
-export type UiColor = "neutral" | "primary" | "secondary" | "success" | "warning" | "danger" | "info";
+import { cva, cx } from "class-variance-authority";
 
 export const buttonVariants = cva(
 	cx(
@@ -37,5 +34,3 @@ export const buttonVariants = cva(
 		defaultVariants: { variant: "solid", size: "md", iconOnly: false, fullWidth: false },
 	},
 );
-
-export type ButtonVariants = VariantProps<typeof buttonVariants>;
