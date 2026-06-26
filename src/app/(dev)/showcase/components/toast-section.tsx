@@ -43,22 +43,22 @@ export function ToastSection() {
 	return (
 		<div className="flex flex-col gap-sm">
 			<div className="flex flex-wrap gap-sm">
-				<Button onClick={fireSuccess} color="success" size="md" leadingIcon={<CheckCircle className="size-4" aria-hidden />}>
+				<Button onClick={fireSuccess} color="success" size="md" startContent={<CheckCircle className="size-4" aria-hidden />}>
 					Success
 				</Button>
-				<Button onClick={fireError} color="danger" size="md" leadingIcon={<AlertCircle className="size-4" aria-hidden />}>
+				<Button onClick={fireError} color="danger" size="md" startContent={<AlertCircle className="size-4" aria-hidden />}>
 					Error (sticky)
 				</Button>
-				<Button onClick={fireWarning} color="warning" size="md" leadingIcon={<AlertTriangle className="size-4" aria-hidden />}>
+				<Button onClick={fireWarning} color="warning" size="md" startContent={<AlertTriangle className="size-4" aria-hidden />}>
 					Warning
 				</Button>
-				<Button onClick={fireInfo} color="primary" variant="outline" size="md" leadingIcon={<Info className="size-4" aria-hidden />}>
+				<Button onClick={fireInfo} color="primary" variant="outline" size="md" startContent={<Info className="size-4" aria-hidden />}>
 					Info
 				</Button>
-				<Button onClick={firePromise} color="secondary" variant="soft" size="md" leadingIcon={<Loader2 className="size-4" aria-hidden />}>
+				<Button onClick={firePromise} color="secondary" variant="soft" size="md" startContent={<Loader2 className="size-4" aria-hidden />}>
 					Promise (2s)
 				</Button>
-				<Button onClick={fireStack} color="primary" variant="soft" size="md" leadingIcon={<Layers className="size-4" aria-hidden />}>
+				<Button onClick={fireStack} color="primary" variant="soft" size="md" startContent={<Layers className="size-4" aria-hidden />}>
 					Fire 3 (stack)
 				</Button>
 			</div>

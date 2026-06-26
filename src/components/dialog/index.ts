@@ -1,1 +1,9 @@
-export { DialogRoot, DialogTrigger, DialogPortal, DialogBackdrop, DialogContent, DialogTitle, DialogDescription, DialogClose, DialogCloseButton } from "./dialog";
+export { DialogRoot } from "./dialog";
+export { DialogTrigger } from "./dialog-trigger";
+export { DialogPortal } from "./dialog-portal";
+export { DialogBackdrop } from "./dialog-backdrop";
+export { DialogContent } from "./dialog-content";
+export { DialogTitle } from "./dialog-title";
+export { DialogDescription } from "./dialog-description";
+export { DialogClose } from "./dialog-close";
+export { DialogCloseButton } from "./dialog-close-button";

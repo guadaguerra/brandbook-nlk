@@ -1,14 +1,14 @@
 "use client";
 
-import { type UiColor } from "@/components/button/button.variants";
 import { cn } from "@/helpers/cn";
+import { ColorUI } from "@/types/ui";
 import NextLink from "next/link";
 import { linkVariants, type LinkVariants } from "./link.variants";
 
 // LinkProps inherits href typing from ComponentProps<typeof NextLink> — NEVER redeclare href as string.
 // When typedRoutes: true is set in next.config.ts, href gets full Route literal union validation.
 // Pitfall 6 in RESEARCH: redeclaring href as string drops typed-routes safety (D-26).
-export type LinkProps = React.ComponentProps<typeof NextLink> & LinkVariants & { color?: UiColor };
+export type LinkProps = React.ComponentProps<typeof NextLink> & LinkVariants & { color?: ColorUI };
 
 // Link: anchor de texto (underline) con color/size propios; wrappea next/link para navegación.
 // Botón-como-link se hace con <Button as={NextLink} href="..." /> — Link es para texto-anchor.

@@ -7,7 +7,8 @@ import { buttonVariants } from "./button.variants";
 
 export type ButtonColor = ColorUI;
 
-export type ButtonVariant = VariantUI;
+// `text` es un variant propio del Button (ghost/text button), igual que Badge extiende con `dot`.
+export type ButtonVariant = VariantUI | "text";
 
 export type ButtonSize = SizeUI;
 

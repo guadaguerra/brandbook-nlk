@@ -1,5 +1,6 @@
 "use client";
 import { cn } from "@/helpers/cn";
+import { ColorUI } from "@/types/ui";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
@@ -20,7 +21,7 @@ export interface PaginationProps extends Omit<React.ComponentProps<"nav">, "onCh
 	/** Cuántas páginas mostrar alrededor de la actual (default 1). */
 	siblingCount?: number;
 	/** Color axis override — agrega clase .color-* al root para cambiar --ui-bg/fg (D-09). */
-	color?: string;
+	color?: ColorUI;
 }
 
 // Genera el array de páginas + "..." para mostrar en la paginación.
@@ -47,7 +48,7 @@ export function Pagination({ page, totalPages, onPageChange, siblingCount = 1, c
 	const pages = buildPageRange(page, totalPages, siblingCount);
 
 	return (
-		<nav aria-label="pagination" className={cn(color, "flex items-center gap-xs", className)} {...props}>
+		<nav aria-label="pagination" className={cn(color && `color-${color}`, "flex items-center gap-xs", className)} {...props}>
 			{/* Prev */}
 			<button
 				type="button"

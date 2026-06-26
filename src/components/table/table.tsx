@@ -15,27 +15,3 @@ export function Table({ className, ref, ...props }: React.ComponentProps<"table"
 		</div>
 	);
 }
-
-export function TableHead({ className, ref, ...props }: React.ComponentProps<"thead">) {
-	return <thead ref={ref} className={cn("border-b border-border bg-muted", className)} {...props} />;
-}
-
-export function TableBody({ className, ref, ...props }: React.ComponentProps<"tbody">) {
-	return <tbody ref={ref} className={cn("[&_tr:last-child]:border-0", className)} {...props} />;
-}
-
-export function TableRow({ className, ref, ...props }: React.ComponentProps<"tr">) {
-	return <tr ref={ref} className={cn("border-b border-border transition-colors even:bg-muted/50 hover:bg-muted", className)} {...props} />;
-}
-
-export function TableHeaderCell({ className, ref, ...props }: React.ComponentProps<"th">) {
-	return <th ref={ref} className={cn("h-11 px-md text-left align-middle text-label font-semibold text-muted-foreground [&:has([role=checkbox])]:pr-0", className)} {...props} />;
-}
-
-export function TableCell({ className, ref, ...props }: React.ComponentProps<"td">) {
-	return <td ref={ref} className={cn("px-md py-sm align-middle font-regular [&:has([role=checkbox])]:pr-0", className)} {...props} />;
-}
-
-export function TableCaption({ className, ref, ...props }: React.ComponentProps<"caption">) {
-	return <caption ref={ref} className={cn("mt-sm text-label text-muted-foreground", className)} {...props} />;
-}

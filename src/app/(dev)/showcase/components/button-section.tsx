@@ -80,7 +80,7 @@ export function ButtonMatrix() {
 			{/* Full width */}
 			<div className="space-y-sm">
 				<p className="text-label font-medium text-muted-foreground">Full width</p>
-				<Button fullWidth color="primary" leadingIcon={<Plus className="size-4" aria-hidden />}>
+				<Button fullWidth color="primary" startContent={<Plus className="size-4" aria-hidden />}>
 					Full width button
 				</Button>
 			</div>
@@ -89,7 +89,7 @@ export function ButtonMatrix() {
 			<div className="space-y-sm">
 				<p className="text-label font-medium text-muted-foreground">As link (render-prop polymorphism)</p>
 				<div className="flex flex-wrap gap-sm">
-					<Button as={NextLink} href="/showcase" color="primary" trailingIcon={<ExternalLink className="size-4" aria-hidden />}>
+					<Button as={NextLink} href="/showcase" color="primary" endContent={<ExternalLink className="size-4" aria-hidden />}>
 						Button as link
 					</Button>
 					<Button as={NextLink} href="/showcase" color="secondary" variant="outline">

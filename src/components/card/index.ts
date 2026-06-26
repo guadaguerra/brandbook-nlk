@@ -1,4 +1,5 @@
-export { Card, CardHeader, CardContent, CardFooter } from "./card";
-export type { CardProps } from "./card";
+export { Card, type CardProps, type CardVariant } from "./card";
+export { CardHeader } from "./card-header";
+export { CardContent } from "./card-content";
+export { CardFooter } from "./card-footer";
 export { cardVariants } from "./card.variants";
-export type { CardVariants } from "./card.variants";

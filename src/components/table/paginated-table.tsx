@@ -1,6 +1,7 @@
 "use client";
 import { Pagination } from "@/components/pagination";
 import { cn } from "@/helpers/cn";
+import { ColorUI } from "@/types/ui";
 import * as React from "react";
 
 // PaginatedTable: client wrapper that owns page state and composes the Pagination primitive.
@@ -22,7 +23,7 @@ export interface PaginatedTableProps {
 	/** How many siblings to show around current page (default 1). */
 	siblingCount?: number;
 	/** Color axis override for the Pagination control. */
-	paginationColor?: string;
+	paginationColor?: ColorUI;
 	/** Rendered table markup (the static parts). */
 	children: React.ReactNode;
 	/** Extra className for the wrapper div. */

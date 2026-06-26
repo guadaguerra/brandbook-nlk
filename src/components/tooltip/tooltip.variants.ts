@@ -1,8 +1,9 @@
+import { ColorUI } from "@/types/ui";
 import { cva, cx, type VariantProps } from "class-variance-authority";
 
 // Color axis flows through the --ui-* CSS vars set by a .color-* class on the Positioner
 // (shared ancestor of popup + arrow). `neutral` is the classic inverted tooltip surface and the default.
-export type TooltipColor = "neutral" | "primary" | "secondary" | "success" | "warning" | "danger" | "info";
+export type TooltipColor = ColorUI;
 
 // Per-variant surface (background + border) — shared by popup and arrow so they can never diverge.
 // solid mirrors Button (opaque fill, inverted --ui-fg). soft/outline/glass use the readable on-surface

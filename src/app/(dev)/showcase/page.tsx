@@ -4,9 +4,9 @@
 
 import { Alert } from "@/components/alert";
 import { Badge } from "@/components/badge";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/breadcrumb";
+import { Breadcrumb, BreadcrumbItem } from "@/components/breadcrumb";
 import { Button } from "@/components/button";
-import { Card, CardContent, CardFooter, CardHeader, type CardVariants } from "@/components/card";
+import { Card, CardContent, CardFooter, CardHeader, type CardVariant } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
 import { Kbd } from "@/components/kbd";
 import { Skeleton } from "@/components/skeleton";
@@ -70,7 +70,7 @@ export default async function ShowcasePage() {
 			<Section title="Card — variants (solid / outline / soft / glass)">
 				<ThemePair>
 					<div className="grid grid-cols-2 gap-md">
-						{(["solid", "outline", "soft", "glass"] as const satisfies readonly NonNullable<CardVariants["variant"]>[]).map((variant) => (
+						{(["solid", "outline", "soft", "glass"] as const satisfies readonly CardVariant[]).map((variant) => (
 							<Card key={variant} variant={variant}>
 								<CardHeader>
 									<p className="text-heading font-semibold text-base capitalize">{variant}</p>
@@ -203,19 +203,9 @@ export default async function ShowcasePage() {
 			<Section title="Breadcrumb — aria landmark">
 				<ThemePair>
 					<Breadcrumb>
-						<BreadcrumbList>
-							<BreadcrumbItem>
-								<BreadcrumbLink href="/">Home</BreadcrumbLink>
-							</BreadcrumbItem>
-							<BreadcrumbSeparator />
-							<BreadcrumbItem>
-								<BreadcrumbLink href="/settings">Settings</BreadcrumbLink>
-							</BreadcrumbItem>
-							<BreadcrumbSeparator />
-							<BreadcrumbItem>
-								<BreadcrumbPage>Showcase</BreadcrumbPage>
-							</BreadcrumbItem>
-						</BreadcrumbList>
+						<BreadcrumbItem href="/">Home</BreadcrumbItem>
+						<BreadcrumbItem href="/showcase">Showcase</BreadcrumbItem>
+						<BreadcrumbItem>Detail</BreadcrumbItem>
 					</Breadcrumb>
 				</ThemePair>
 			</Section>

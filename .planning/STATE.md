@@ -69,6 +69,7 @@ Plan: 1 of 8
 | Quick ID | Date | Task | Status |
 |---|---|---|---|
 | 260606-2wi | 2026-06-06 | Fase 6 UI fixes (ronda 2): width-collapse fix Modal/Dialog/Tooltip/Popover, Button polymorphism + ButtonGroup + iconOnly/fullWidth + variant text colors, Link anchor look, Card/Badge/Alert/overlay variants, Toast outline + layout/position showcase, Avatar xs + AvatarGroup, Spinner sizes, Skeleton contrast | complete ✓ |
+| 260625-ewp | 2026-06-25 | Estandarizar componentes UI al molde de la referencia: breadcrumb→2 componentes (variant/color/herencia/last-disabled/link-or-page), split card en archivos (arquitectura de tipos = button), file-per-component en tabs/dialog/popover/sheet/table (mirror dropdown), tipos centrales @/types/ui en button/link/tooltip/pagination | complete ✓ |
 
 ## Performance Metrics
 
