@@ -1,11 +1,22 @@
 "use client";
-import { cn } from "@/helpers/cn";
-import { Tabs } from "@base-ui/react/tabs";
+import { Tabs as BaseTabs } from "@base-ui/react/tabs";
+import { TabsStore } from "./store";
+import { TabsColor, TabsSize, TabsVariants } from "./types";
 
-// Tabs con roving focus + panel association via Base UI (D-01).
-// Active indicator underline usa --color-primary (accent del sistema).
-// Base UI importado SOLO acá — consumidores importan @/components/tabs.
+export type TabsProps = React.ComponentProps<typeof BaseTabs.Root> & {
+	variant?: TabsVariants;
 
-export function TabsRoot({ className, ...props }: React.ComponentProps<typeof Tabs.Root>) {
-	return <Tabs.Root className={cn("flex flex-col", className)} {...props} />;
+	color?: TabsColor;
+
+	size?: TabsSize;
+
+	children?: React.ReactNode;
+};
+
+export function Tabs({ className, variant, color, size, ...props }: TabsProps) {
+	return (
+		<TabsStore.Provider value={{ variant, color, size }}>
+			<BaseTabs.Root className={className} {...props} />
+		</TabsStore.Provider>
+	);
 }
