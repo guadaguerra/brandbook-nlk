@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@use "tailwindcss";
 
 /*
  * Theme tokens. Rationale, naming convention, dark-mode strategy y
@@ -12,7 +12,9 @@
 	/* Surface flat. Light defaults */
 	--color-background: var(--color-light);
 	--color-foreground: var(--color-dark);
+
 	--color-base: oklch(0.95 0 0);
+	--color-surface: oklch(92.797% 0.00011 271.152);
 	--color-muted: oklch(0.96 0.005 250);
 	--color-skeleton: oklch(0.9 0.01 250);
 	--color-divider: oklch(0.9 0.01 250);
@@ -182,6 +184,7 @@
 	--color-background: var(--color-light);
 	--color-foreground: var(--color-dark);
 	--color-base: oklch(0.95 0 0);
+	--color-surface: oklch(92.797% 0.00011 271.152);
 	--color-muted: oklch(0.96 0.005 250);
 	--color-skeleton: oklch(0.9 0.01 250);
 	--color-divider: oklch(0.9 0.01 250);
@@ -207,6 +210,7 @@
 		--color-background: var(--color-dark);
 		--color-foreground: var(--color-light);
 		--color-base: oklch(0.2 0.02 250);
+		--color-surface: oklch(23.877% 0.02409 248.9);
 		--color-muted: oklch(0.25 0.02 250);
 		--color-skeleton: oklch(0.17 0.02 250);
 		--color-divider: oklch(0.3 0.02 250);
@@ -225,6 +229,7 @@
 	--color-background: var(--color-dark);
 	--color-foreground: var(--color-light);
 	--color-base: oklch(0.2 0.02 250);
+	--color-surface: oklch(23.877% 0.02409 248.9);
 	--color-muted: oklch(0.25 0.02 250);
 	--color-skeleton: oklch(0.17 0.02 250);
 	--color-divider: oklch(0.3 0.02 250);
