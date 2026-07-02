@@ -1,39 +1,26 @@
-import { ColorUI } from "@/types/ui";
-import { cva, cx, type VariantProps } from "class-variance-authority";
+import { ColorUI, VariantUI } from "@/types/ui";
+import { cva, cx } from "class-variance-authority";
 
-// Color axis flows through the --ui-* CSS vars set by a .color-* class on the Positioner
-// (shared ancestor of popup + arrow). `neutral` is the classic inverted tooltip surface and the default.
+export type TooltipVariant = Exclude<VariantUI, "soft">;
+
 export type TooltipColor = ColorUI;
 
-// Per-variant surface (background + border) — shared by popup and arrow so they can never diverge.
-// solid mirrors Button (opaque fill, inverted --ui-fg). soft/outline/glass use the readable on-surface
-// --ui-text so contrast holds across every color, including the light feedback ones (warning/info/success).
-const SURFACE = {
-	solid: "bg-(--ui-bg) border border-(--ui-bg)",
-	soft: "bg-(--ui-bg)/15 backdrop-blur-md",
-	outline: "bg-base border border-(--ui-bg)",
-	glass: "bg-(--ui-bg)/15 border border-(--ui-bg)/25 backdrop-blur-md",
-} as const;
+export type TooltipAnimation = "scale" | "zoom" | "fade" | "none";
 
-const FOREGROUND = {
-	solid: "text-(--ui-fg)",
-	soft: "text-(--ui-bg)",
-	outline: "text-(--ui-bg)",
-	glass: "text-(--ui-bg)",
-} as const;
-
-// Enter/exit animation registry. Popup AND arrow share the SAME preset and the SAME native triggers
-// (`starting:` = CSS @starting-style for enter, `data-[closed]` for exit) so they animate in lockstep —
-// Base UI applies different transition attrs to each part, so riding the native ones keeps them frame-synced.
-// Add a new entry here to expose it via `animate="<key>"` (e.g. a slide preset). `none` opts out.
 const TOOLTIP_ANIMATIONS = {
-	scale: cx("transition-[opacity,transform] duration-(--duration-fast) ease-(--ease-standard)", "starting:opacity-0 starting:scale-95 data-[closed]:opacity-0 data-[closed]:scale-95", "motion-reduce:transition-none"),
-	zoom: cx("transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)", "starting:opacity-0 starting:scale-90 data-[closed]:opacity-0 data-[closed]:scale-90", "motion-reduce:transition-none"),
+	scale: cx(
+		"transition-[opacity,transform] duration-(--duration-fast) ease-(--ease-standard)",
+		"starting:opacity-0 starting:scale-95 data-[closed]:opacity-0 data-[closed]:scale-95",
+		"motion-reduce:transition-none",
+	),
+	zoom: cx(
+		"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",
+		"starting:opacity-0 starting:scale-90 data-[closed]:opacity-0 data-[closed]:scale-90",
+		"motion-reduce:transition-none",
+	),
 	fade: cx("transition-opacity duration-(--duration-fast) ease-(--ease-standard)", "starting:opacity-0 data-[closed]:opacity-0", "motion-reduce:transition-none"),
 	none: "",
 } as const;
-
-export type TooltipAnimation = keyof typeof TOOLTIP_ANIMATIONS;
 
 export const tooltipVariants = cva(
 	// Scale originates from the anchor (Base UI exposes --transform-origin on the positioner subtree).
@@ -42,10 +29,9 @@ export const tooltipVariants = cva(
 	{
 		variants: {
 			variant: {
-				solid: cx(SURFACE.solid, FOREGROUND.solid),
-				soft: cx(SURFACE.soft, FOREGROUND.soft),
-				outline: cx(SURFACE.outline, FOREGROUND.outline),
-				glass: cx(SURFACE.glass, FOREGROUND.glass),
+				solid: "bg-(--ui-bg) text-(--ui-fg) shadow-sm shadow-(--ui-bg)",
+				outline: "bg-surface text-(--ui-bg) border-2 border-(--ui-bg)",
+				glass: "bg-(--ui-bg)/15 text-(--ui-bg) border-2 border-(--ui-bg)/25 backdrop-blur-md",
 			},
 			animate: {
 				scale: TOOLTIP_ANIMATIONS.scale,
@@ -77,21 +63,19 @@ export const tooltipArrowVariants = cva(
 		"data-[side=right]:data-[align=start]:top-sm! data-[side=right]:data-[align=end]:top-auto! data-[side=right]:data-[align=end]:bottom-sm!",
 	),
 	{
-	variants: {
-		variant: {
-			solid: SURFACE.solid,
-			soft: SURFACE.soft,
-			outline: SURFACE.outline,
-			glass: SURFACE.glass,
+		variants: {
+			variant: {
+				solid: "bg-(--ui-bg) shadow-sm shadow-(--ui-bg)",
+				outline: "bg-surface border-2 border-(--ui-bg)",
+				glass: "bg-(--ui-bg)/15 border-2 border-(--ui-bg)/25 backdrop-blur-md",
+			},
+			animate: {
+				scale: TOOLTIP_ANIMATIONS.scale,
+				zoom: TOOLTIP_ANIMATIONS.zoom,
+				fade: TOOLTIP_ANIMATIONS.fade,
+				none: TOOLTIP_ANIMATIONS.none,
+			},
 		},
-		animate: {
-			scale: TOOLTIP_ANIMATIONS.scale,
-			zoom: TOOLTIP_ANIMATIONS.zoom,
-			fade: TOOLTIP_ANIMATIONS.fade,
-			none: TOOLTIP_ANIMATIONS.none,
-		},
+		defaultVariants: { variant: "solid", animate: "scale" },
 	},
-	defaultVariants: { variant: "solid", animate: "scale" },
-});
-
-export type TooltipVariants = VariantProps<typeof tooltipVariants>;
+);

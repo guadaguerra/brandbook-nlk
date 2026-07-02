@@ -2,7 +2,7 @@
 import { cn } from "@/helpers/cn";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import * as React from "react";
-import { tooltipArrowVariants, tooltipVariants, type TooltipColor, type TooltipVariants } from "./tooltip.variants";
+import { TooltipAnimation, tooltipArrowVariants, tooltipVariants, type TooltipColor, type TooltipVariant } from "./tooltip.variants";
 
 export type TooltipTriggerProps = React.ComponentProps<typeof BaseTooltip.Trigger>;
 
@@ -22,34 +22,54 @@ export type TooltipSlots = {
 	positioner?: TooltipPositionerProps;
 };
 
-export type TooltipProps = React.ComponentProps<typeof BaseTooltip.Root> &
-	TooltipVariants & {
-		color?: TooltipColor;
+export type TooltipProps = React.ComponentProps<typeof BaseTooltip.Root> & {
+	variant?: TooltipVariant;
 
-		side?: TooltipPositionerProps["side"];
+	color?: TooltipColor;
 
-		sideOffset?: number;
+	animate?: TooltipAnimation;
 
-		align?: TooltipPositionerProps["align"];
+	side?: TooltipPositionerProps["side"];
 
-		alignOffset?: number;
+	sideOffset?: number;
 
-		showArrow?: boolean;
+	align?: TooltipPositionerProps["align"];
 
-		arrowPadding?: number;
+	alignOffset?: number;
 
-		delay?: number;
+	showArrow?: boolean;
 
-		closeDelay?: number;
+	arrowPadding?: number;
 
-		content: React.ReactNode;
+	delay?: number;
 
-		slots?: TooltipSlots;
+	closeDelay?: number;
 
-		children: React.ReactNode;
-	};
+	content: React.ReactNode;
 
-export function Tooltip({ variant, color = "neutral", side, align, sideOffset, alignOffset, arrowPadding = 10, showArrow = false, animate = "scale", delay = 100, closeDelay = 300, content, children, slots, onOpenChange, ...props }: TooltipProps) {
+	slots?: TooltipSlots;
+
+	children: React.ReactNode;
+};
+
+export function Tooltip({
+	variant,
+	color = "neutral",
+	side,
+	align,
+	sideOffset,
+	alignOffset,
+	arrowPadding = 10,
+	showArrow = false,
+	animate = "scale",
+	delay = 100,
+	closeDelay = 300,
+	content,
+	children,
+	slots,
+	onOpenChange,
+	...props
+}: TooltipProps) {
 	const triggerRef = React.useRef<HTMLButtonElement>(null);
 	const [scopedTheme, setScopedTheme] = React.useState<string | null>(null);
 	const { trigger = {}, popup = {}, arrow = {}, positioner = {} } = slots || {};
