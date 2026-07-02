@@ -42,7 +42,6 @@ export function Button<E extends React.ElementType = "button">({
 	size,
 	color,
 	loading,
-	disabled,
 	startContent,
 	endContent,
 	loadingContent,
