@@ -1,13 +1,15 @@
 import { cva } from "class-variance-authority";
 
+const DEFAULT_VARIANT = "solid";
+
 export const alertVariants = cva("relative flex w-full items-start gap-sm rounded-lg px-md py-sm", {
 	variants: {
 		variant: {
 			solid: "bg-(--ui-bg) text-(--ui-fg) shadow-sm",
 			soft: "bg-(--ui-bg)/15 text-(--ui-bg)",
-			outline: "bg-transparent text-(--ui-bg) border border-(--ui-divider)",
-			glass: "bg-(--ui-bg)/25 text-(--ui-bg) border border-(--ui-divider) backdrop-blur-md",
+			outline: "bg-transparent text-(--ui-bg) border-2 border-(--ui-divider)",
+			glass: "bg-(--ui-bg)/15 text-(--ui-bg) border border-(--ui-divider) shadow-lg backdrop-blur-sm",
 		},
 	},
-	defaultVariants: { variant: "soft" },
+	defaultVariants: { variant: DEFAULT_VARIANT },
 });
