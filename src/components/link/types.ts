@@ -1,3 +1,5 @@
-import { ColorUI } from "@/types/ui";
+import { ColorUI, SizeUI } from "@/types/ui";
 
 export type LinkColor = ColorUI;
+
+export type LinkSize = SizeUI;
