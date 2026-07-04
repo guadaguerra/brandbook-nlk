@@ -5,5 +5,5 @@ import { cn } from "@/helpers/cn";
 // No "use client" — purely presentational.
 
 export function Skeleton({ className, ref, ...props }: React.ComponentProps<"div">) {
-	return <div ref={ref} className={cn("animate-pulse rounded-md bg-(--color-skeleton) motion-reduce:animate-none", className)} {...props} />;
+	return <div ref={ref} className={cn("bg-surface rounded-md animate-pulse motion-reduce:animate-none", className)} {...props} />;
 }

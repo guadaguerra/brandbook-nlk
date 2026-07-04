@@ -1,9 +1,5 @@
 import { cva, cx, type VariantProps } from "class-variance-authority";
 
-// Badge variants: color axis via --ui-* CSS vars, matching Button mold (D-09).
-// Consumer sets color= which adds .color-{name} class to re-point --ui-* vars.
-// No compoundVariants — the color axis is orthogonal and lineal (D-09 pattern).
-
 export const badgeVariants = cva(
 	cx(
 		"inline-flex items-center justify-center gap-2xs rounded-full",
@@ -15,8 +11,8 @@ export const badgeVariants = cva(
 			variant: {
 				solid: "bg-(--ui-bg) text-(--ui-fg)",
 				soft: "bg-(--ui-bg)/15 text-(--ui-bg)",
-				outline: "border border-(--ui-divider) text-(--ui-bg) bg-transparent",
-				glass: "bg-(--ui-bg)/15 text-(--ui-bg) backdrop-blur-md border border-(--ui-divider)/25",
+				outline: "bg-transparent text-(--ui-bg) border border-(--ui-divider)",
+				glass: "bg-(--ui-bg)/25 text-(--ui-bg) backdrop-blur-md border border-(--ui-divider)/25",
 				dot: "text-(--ui-foreground)",
 			},
 			size: {

@@ -28,13 +28,13 @@ export function DialogContent({
 			<Dialog.Popup
 				className={cn(
 					// Posición centrada
-					"absolute inset-x-4 inset-y-0 m-auto z-50",
+					"absolute inset-x-4 inset-y-4 z-50",
 					// Ancho en vw (inmune al containing-block del portal) capeado por DIALOG_SIZE; nunca colapsa a min-content
-					"w-full rounded-lg p-lg shadow-xl",
+					"w-4xl max-w-full rounded-lg p-lg shadow-xl",
 					/* DIALOG_SIZE[size], */
 					OVERLAY_SURFACE[variant],
 					// Animación enter/exit
-					"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",
+					"transition-[opacity,transform] duration-(--duration-base) ease-emphasized",
 					"data-starting-style:opacity-0 data-starting-style:scale-95",
 					"data-ending-style:opacity-0 data-ending-style:scale-95",
 					// Degrade reduced-motion

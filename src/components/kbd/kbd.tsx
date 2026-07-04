@@ -9,7 +9,7 @@ export function Kbd({ className, ref, ...props }: React.ComponentProps<"kbd">) {
 		<kbd
 			ref={ref}
 			className={cn(
-				"inline-flex items-center justify-center rounded-sm border border-border bg-muted px-xs py-0.5 font-mono text-label font-medium text-muted-foreground",
+				"inline-flex items-center justify-center rounded-sm bg-surface border border-divider px-xs py-0.5 font-mono text-label font-medium text-foreground",
 				className,
 			)}
 			{...props}

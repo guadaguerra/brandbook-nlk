@@ -2,10 +2,6 @@ import { cn } from "@/helpers/cn";
 import { ColorUI, SizeUI, VariantUI } from "@/types/ui";
 import { badgeVariants } from "./badge.variants";
 
-// Badge: color axis Server Component (D-21, D-09).
-// D-20: ComponentProps extension, ref-as-prop, ...props spread, cn() merge.
-// No "use client" — purely presentational.
-
 export type BadgeColor = ColorUI;
 
 export type BadgeVariants = VariantUI | "dot";

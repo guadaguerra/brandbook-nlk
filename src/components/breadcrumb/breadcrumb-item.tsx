@@ -1,21 +1,12 @@
 import { cn } from "@/helpers/cn";
-import { ColorUI, VariantUI } from "@/types/ui";
 import NextLink from "next/link";
+import { BreadcrumbColor, BreadcrumbVariant } from "./breadcrumb";
 import { breadcrumbItemVariants } from "./breadcrumb.variants";
 
-// BreadcrumbItem: hereda variant/color del contenedor <Breadcrumb> (inyectados via cloneElement).
-// D-21 Server Component (NextLink se renderiza desde server sin "use client").
-// D-20: ComponentProps extension, ref-as-prop, ...props spread, cn() merge.
-//
-// Tres estados, derivados de las props:
-//   - página actual (último ítem `isLast`, o `current`): <span aria-current="page">, deshabilitado.
-//   - navegable (no es página + tiene `href`): <NextLink> con el look del color/variant.
-//   - sin destino (no es página + sin `href`): texto plano no interactivo.
-
 export type BreadcrumbItemProps = Omit<React.ComponentProps<"li">, "color"> & {
-	variant?: VariantUI;
+	variant?: BreadcrumbVariant;
 
-	color?: ColorUI;
+	color?: BreadcrumbColor;
 
 	href?: React.ComponentProps<typeof NextLink>["href"];
 
@@ -33,7 +24,7 @@ export function BreadcrumbItem({ className, variant, color, href, current, isLas
 	return (
 		<li ref={ref} className={cn("inline-flex items-center", className)} {...props}>
 			{isPage ? (
-				<span aria-current="page" className="font-medium text-foreground select-none">
+				<span aria-current="page" className={cn(breadcrumbItemVariants({ variant }), "select-none font-medium")}>
 					{children}
 				</span>
 			) : canNavigate ? (
@@ -41,7 +32,7 @@ export function BreadcrumbItem({ className, variant, color, href, current, isLas
 					{children}
 				</NextLink>
 			) : (
-				<span className="text-muted-foreground select-none">{children}</span>
+				<span className={cn(breadcrumbItemVariants({ variant }), "pointer-events-none select-none text-muted")}>{children}</span>
 			)}
 		</li>
 	);

@@ -3,11 +3,11 @@ import { ColorUI, VariantUI } from "@/types/ui";
 import { getTranslations } from "next-intl/server";
 import * as React from "react";
 import { BreadcrumbItem, type BreadcrumbItemProps } from "./breadcrumb-item";
+import { breadcrumbVariants } from "./breadcrumb.variants";
 
-// Breadcrumb: contenedor del rastro de navegación (D-21 Server Component, aria landmark).
-// Acepta los ítems por `items` (data-driven) o por `children` (<BreadcrumbItem>).
-// Propaga variant/color a cada ítem (el ítem puede override) e inyecta `isLast` en el último,
-// que queda deshabilitado como página actual. Los separadores los renderiza el contenedor.
+export type BreadcrumbVariant = VariantUI | "link";
+
+export type BreadcrumbColor = ColorUI;
 
 export type BreadcrumbItemData = {
 	label: React.ReactNode;
@@ -16,15 +16,14 @@ export type BreadcrumbItemData = {
 };
 
 export type BreadcrumbProps = Omit<React.ComponentProps<"nav">, "color"> & {
-	variant?: VariantUI;
+	variant?: BreadcrumbVariant;
 
-	color?: ColorUI;
+	color?: BreadcrumbColor;
+
+	separator?: React.ReactNode;
 
 	/** Ítems data-driven; alternativa a pasar <BreadcrumbItem> como children. */
 	items?: BreadcrumbItemData[];
-
-	/** Separador entre ítems. Default "/". */
-	separator?: React.ReactNode;
 };
 
 export async function Breadcrumb({ className, variant, color, items, separator = "/", children, ref, ...props }: BreadcrumbProps) {
@@ -43,7 +42,7 @@ export async function Breadcrumb({ className, variant, color, items, separator =
 
 	return (
 		<nav ref={ref} aria-label={t("label")} className={cn("flex", className)} {...props}>
-			<ol className="flex flex-wrap items-center gap-2xs text-label">
+			<ol className={cn(breadcrumbVariants({ variant }), color && `color-${color}`)}>
 				{source.map((child, i) => {
 					const item = child as React.ReactElement<BreadcrumbItemProps>;
 
