@@ -1,14 +1,14 @@
 "use client";
-import { Button, ButtonGroup } from "@/components/button";
+import { Button, ButtonColor, ButtonGroup, ButtonSize, ButtonVariant } from "@/components/button";
 import { Link } from "@/components/link";
 import { ExternalLink, Heart, Plus, Settings, Star } from "lucide-react";
 import NextLink from "next/link";
 import { useState } from "react";
 import { Section, ThemePair } from "./common";
 
-const VARIANTS = ["solid", "outline", "soft", "text", "glass"] as const;
-const COLORS = ["neutral", "primary", "secondary", "success", "warning", "danger", "info"] as const;
-const SIZES = ["xs", "sm", "md", "lg", "xl"] as const;
+const VARIANTS: ButtonVariant[] = ["solid", "outline", "soft", "ghost", "glass"];
+const COLORS: ButtonColor[] = ["neutral", "primary", "secondary", "success", "warning", "danger", "info"];
+const SIZES: ButtonSize[] = ["xs", "sm", "md", "lg", "xl"];
 
 export function ButtonSection() {
 	const [loadingKey, setLoadingKey] = useState<string | null>(null);
