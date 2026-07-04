@@ -1,15 +1,19 @@
 import { cva, cx } from "class-variance-authority";
+import { BreadcrumbVariant } from "./types";
+
+const DEFAULT_VARIANT: BreadcrumbVariant = "ghost";
 
 export const breadcrumbVariants = cva(cx("flex flex-wrap items-center gap-2xs text-label px-0.5 py-0.5 rounded-md"), {
 	variants: {
 		variant: {
-			link: "bg-transparent text-(--ui-bg)",
+			ghost: "bg-transparent text-(--ui-bg)",
 			solid: "bg-(--ui-bg)/80 text-(--ui-fg)",
 			soft: "bg-(--ui-bg)/15 text-(--ui-bg)",
 			outline: "bg-transparent text-(--ui-bg) border border-(--ui-bg)",
 			glass: "bg-(--ui-bg)/25 text-(--ui-bg) backdrop-blur-sm border border-(--ui-bg)",
 		},
 	},
+	defaultVariants: { variant: DEFAULT_VARIANT },
 });
 
 export const breadcrumbItemVariants = cva(
@@ -21,13 +25,13 @@ export const breadcrumbItemVariants = cva(
 	{
 		variants: {
 			variant: {
-				link: "text-(--ui-bg) hover:underline underline-offset-4 aria-[current=page]:underline",
+				ghost: "text-foreground/80 hover:text-foreground aria-[current=page]:text-(--ui-bg)",
 				solid: "hover:bg-(--ui-bg) hover:text-(--ui-fg) aria-[current=page]:bg-(--ui-bg) aria-[current=page]:text-(--ui-fg)",
 				soft: "hover:bg-(--ui-bg)/15 aria-[current=page]:bg-(--ui-bg)/15",
 				outline: "hover:bg-(--ui-bg)/15 aria-[current=page]:bg-(--ui-bg)/15",
 				glass: "hover:bg-(--ui-bg)/15 aria-[current=page]:bg-(--ui-bg)/15",
 			},
 		},
-		defaultVariants: { variant: "soft" },
+		defaultVariants: { variant: DEFAULT_VARIANT },
 	},
 );

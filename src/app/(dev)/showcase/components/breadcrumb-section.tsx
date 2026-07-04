@@ -1,9 +1,9 @@
-import { Breadcrumb, BreadcrumbItem } from "@/components/breadcrumb";
+import { Breadcrumb, BreadcrumbColor, BreadcrumbItem, BreadcrumbVariant } from "@/components/breadcrumb";
 import { Section, ThemePair } from "./common";
 
-const BREADCRUMB_VARIANTS = ["link", "solid", "soft", "outline", "glass"] as const;
+const BREADCRUMB_VARIANTS: BreadcrumbVariant[] = ["ghost", "solid", "soft", "outline", "glass"];
 
-const BREADCRUMB_COLORS = ["neutral", "primary", "secondary", "accent", "success", "warning", "danger", "info"] as const;
+const BREADCRUMB_COLORS: BreadcrumbColor[] = ["neutral", "primary", "secondary", "accent", "success", "warning", "danger", "info"];
 
 export type BreadcrumbSectionProps = {};
 
