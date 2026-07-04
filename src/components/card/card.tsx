@@ -2,10 +2,6 @@ import { cn } from "@/helpers/cn";
 import { CardVariant } from "./types";
 import { cardVariants } from "./variants";
 
-// Card: superficie del compound flat (D-18, D-21). Un archivo por componente.
-// D-20: ComponentProps extension, ref-as-prop, ...props spread, cn() merge.
-// No "use client" — purely presentational.
-
 export type CardProps = React.ComponentProps<"div"> & { variant?: CardVariant };
 
 export function Card({ className, variant, ref, ...props }: CardProps) {

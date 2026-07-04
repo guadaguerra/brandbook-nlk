@@ -1,3 +1,3 @@
 import { VariantUI } from "@/types/ui";
 
-export type CardVariant = VariantUI;
+export type CardVariant = Exclude<VariantUI, "soft">;
