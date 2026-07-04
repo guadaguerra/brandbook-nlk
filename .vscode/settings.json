@@ -8,17 +8,7 @@
 		"source.organizeImports": "explicit",
 		"source.fixAll": "explicit"
 	},
-	"[sass]": {
-		"editor.defaultFormatter": "syler.sass-indented"
-	},
-	"tailwindCSS.experimental.classRegex": [
-		["cn\\(([^)]*)\\)", "(?:'|\"|`|\\()([^'\"`)]*)(?:'|\"|`|\\))"],
-		["cn\\(([^)]*)\\)", "(?:\\.\\w+\\s*=\\s*['\"]([^'\"]*)['\"])"],
-		["cx\\(([^)]*)\\)", "(?:'|\"|`|\\()([^'\"`)]*)(?:'|\"|`|\\))"],
-		["cx\\(([^)]*)\\)", "(?:\\.\\w+\\s*=\\s*['\"]([^'\"]*)['\"])"],
-		["cva\\(([^)]*)\\)", "(?:'|\"|`|\\()([^'\"`)]*)(?:'|\"|`|\\))"],
-		["cva\\(([^)]*)\\)", "(?:\\.\\w+\\s*=\\s*['\"]([^'\"]*)['\"])"]
-	],
+	"tailwindCSS.classFunctions": ["cva", "cn", "cx"],
 	"tailwindCSS.experimental.configFile": "src/app/globals.scss",
 	"tailwindCSS.includeLanguages": {
 		"scss": "tailwindcss"
