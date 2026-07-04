@@ -1,27 +1,22 @@
-// Dev-only showcase route — NOT linked in production navigation (T-06-18).
-// Route group (dev) ensures this doesn't affect the URL path prefix.
-// Renders the full variant × color × size × state matrix in light + dark.
-
-import { Alert } from "@/components/alert";
-import { Badge } from "@/components/badge";
-import { Breadcrumb, BreadcrumbItem } from "@/components/breadcrumb";
-import { Button } from "@/components/button";
-import { Card, CardContent, CardFooter, CardHeader, type CardVariant } from "@/components/card";
-import { EmptyState } from "@/components/empty-state";
-import { Kbd } from "@/components/kbd";
-import { Skeleton } from "@/components/skeleton";
-import { Spinner } from "@/components/spinner";
-import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/table";
-import { AlertCircle, Info, Package, Star } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { AlertSection } from "./components/alert-section";
 import { AvatarSection } from "./components/avatar-section";
-import { ButtonGroupDemo, ButtonMatrix, LinkMatrix } from "./components/button-section";
-import { Section, ThemePair } from "./components/common";
+import { BadgeSection } from "./components/badge-section";
+import { BreadcrumbSection } from "./components/breadcrumb-section";
+import { ButtonGroupSection, ButtonSection, LinksSection } from "./components/button-section";
+import { CardSection } from "./components/card-section";
+import { Section } from "./components/common";
+import { DropdownSection } from "./components/dropdown-section";
+import { EmptySection } from "./components/empty-section";
+import { KbdSection } from "./components/kbd-section";
+import { PaginationSection } from "./components/pagination";
+import { SkeletonSection } from "./components/skeleton-section";
+import { SpinnerSection } from "./components/spinner-section";
+import { TableSection } from "./components/table-section";
+import { TabsSection } from "./components/tabs-section";
 import { ToastSection } from "./components/toast-section";
 import { TooltipSection } from "./components/tooltip-section";
-import { DialogDemo, DialogOutlineDemo, DropdownDemo, DropdownWithIconsDemo, PaginationDemo, PopoverDemo, PopoverOutlineDemo, SheetDemo, TabsDemo } from "./showcase-client";
-
-// Section wrapper: renders content in both [data-theme="light"] and [data-theme="dark"].
+import { DialogDemo, DialogOutlineDemo, PopoverDemo, PopoverOutlineDemo, SheetDemo } from "./showcase-client";
 
 export default async function ShowcasePage() {
 	const t = await getTranslations("ui");
@@ -36,225 +31,58 @@ export default async function ShowcasePage() {
 			</div>
 
 			{/* ── Toast ─────────────────────────────────────────────────────────── */}
-			<Section title="Toast (useToast — no consumer provider needed)">
-				<Card>
-					<CardContent className="pt-lg">
-						<p className="text-label text-muted-foreground mb-md">ToastProvider is in root layout. useToast() works anywhere — click to fire each type.</p>
-						<ToastSection />
-					</CardContent>
-				</Card>
-			</Section>
+			<ToastSection />
 
 			{/* ── Button ────────────────────────────────────────────────────────── */}
-			<Section title="Button — variant × color × size × state, iconOnly, fullWidth, as-link">
-				<ThemePair>
-					<ButtonMatrix />
-				</ThemePair>
-			</Section>
+			<ButtonSection />
 
 			{/* ── ButtonGroup ───────────────────────────────────────────────────── */}
-			<Section title="ButtonGroup — contiguous bordered buttons">
-				<ThemePair>
-					<ButtonGroupDemo />
-				</ThemePair>
-			</Section>
+			<ButtonGroupSection />
 
 			{/* ── Link ──────────────────────────────────────────────────────────── */}
-			<Section title="Link — same variants as Button + next/link typed-routes">
-				<ThemePair>
-					<LinkMatrix />
-				</ThemePair>
-			</Section>
+			<LinksSection />
 
 			{/* ── Card ──────────────────────────────────────────────────────────── */}
-			<Section title="Card — variants (solid / outline / soft / glass)">
-				<ThemePair>
-					<div className="grid grid-cols-2 gap-md">
-						{(["solid", "outline", "soft", "glass"] as const satisfies readonly CardVariant[]).map((variant) => (
-							<Card key={variant} variant={variant}>
-								<CardHeader>
-									<p className="text-heading font-semibold text-base capitalize">{variant}</p>
-									<p className="text-label text-muted-foreground">Card description</p>
-								</CardHeader>
-								<CardContent>
-									<p className="text-body text-foreground">Body text inside the {variant} card surface.</p>
-								</CardContent>
-								<CardFooter className="gap-sm">
-									<Button color="primary" size="sm">
-										Save
-									</Button>
-									<Button color="secondary" variant="outline" size="sm">
-										Cancel
-									</Button>
-								</CardFooter>
-							</Card>
-						))}
-					</div>
-				</ThemePair>
-			</Section>
+			<CardSection />
 
 			{/* ── Badge ─────────────────────────────────────────────────────────── */}
-			<Section title="Badge — variants (solid / soft / outline / glass / dot)">
-				<ThemePair>
-					<div className="flex flex-col gap-md">
-						{(["solid", "soft", "outline", "glass", "dot"] as const).map((variant) => (
-							<div key={variant} className="flex flex-wrap items-center gap-sm">
-								<span className="w-16 text-label text-muted-foreground capitalize">{variant}</span>
-								{(["primary", "secondary", "success", "warning", "danger"] as const).map((color) => (
-									<Badge key={`${variant}-${color}`} variant={variant} color={color}>
-										{color}
-									</Badge>
-								))}
-							</div>
-						))}
-					</div>
-				</ThemePair>
-			</Section>
+			<BadgeSection />
 
 			{/* ── Alert ─────────────────────────────────────────────────────────── */}
-			<Section title="Alert — variants (solid / soft / outline / glass)">
-				<ThemePair>
-					<div className="flex flex-col gap-md">
-						<Alert variant="solid" color="danger" icon={<AlertCircle className="size-4" aria-hidden />} title="Error (solid)">
-							{t("error.generic")}
-						</Alert>
-						<Alert variant="soft" color="success" icon={<Star className="size-4" aria-hidden />} title="Success (soft)">
-							Operation completed successfully.
-						</Alert>
-						<Alert variant="outline" color="warning" icon={<AlertCircle className="size-4" aria-hidden />} title="Warning (outline)">
-							This action cannot be undone.
-						</Alert>
-						<Alert variant="glass" color="primary" icon={<Info className="size-4" aria-hidden />} title="Info (glass)">
-							Here is some additional information.
-						</Alert>
-					</div>
-				</ThemePair>
-			</Section>
+			<AlertSection />
 
 			{/* ── Spinner ───────────────────────────────────────────────────────── */}
-			<Section title="Spinner">
-				<ThemePair>
-					<div className="flex flex-wrap items-end gap-md">
-						<Spinner size="xs" className="text-primary" />
-						<Spinner size="sm" className="text-primary" />
-						<Spinner size="md" className="text-primary" />
-						<Spinner size="lg" className="text-primary" />
-						<Spinner size="xl" className="text-primary" />
-						<Spinner size="2xl" className="text-primary" />
-						<Spinner size="md" className="text-success" />
-						<Spinner size="md" className="text-warning" />
-						<Spinner size="md" className="text-danger" />
-					</div>
-				</ThemePair>
-			</Section>
+			<SpinnerSection />
 
 			{/* ── Skeleton ──────────────────────────────────────────────────────── */}
-			<Section title="Skeleton — shimmer (motion-reduce: no animation)">
-				<ThemePair>
-					<div className="flex flex-col gap-sm">
-						<Skeleton className="h-4 w-3/4" />
-						<Skeleton className="h-4 w-1/2" />
-						<Skeleton className="h-4 w-5/6" />
-						<div className="flex gap-sm mt-sm">
-							<Skeleton className="size-10 rounded-full" />
-							<div className="flex flex-col gap-xs flex-1">
-								<Skeleton className="h-3 w-1/3" />
-								<Skeleton className="h-3 w-2/3" />
-							</div>
-						</div>
-					</div>
-				</ThemePair>
-			</Section>
+			<SkeletonSection />
 
 			{/* ── Kbd ───────────────────────────────────────────────────────────── */}
-			<Section title="Kbd — keyboard key labels">
-				<ThemePair>
-					<div className="flex flex-wrap gap-sm items-center">
-						<Kbd>⌘</Kbd>
-						<Kbd>K</Kbd>
-						<span className="text-label text-muted-foreground">or</span>
-						<Kbd>Ctrl</Kbd>
-						<Kbd>P</Kbd>
-						<span className="text-label text-muted-foreground">to open palette</span>
-					</div>
-				</ThemePair>
-			</Section>
+			<KbdSection />
 
 			{/* ── EmptyState ────────────────────────────────────────────────────── */}
-			<Section title="EmptyState — icon + heading + body + action">
-				<ThemePair>
-					<EmptyState
-						icon={<Package className="size-12" aria-hidden />}
-						heading={t("empty.title")}
-						body={t("empty.body")}
-						action={
-							<Button color="primary" size="sm">
-								Add item
-							</Button>
-						}
-					/>
-				</ThemePair>
-			</Section>
+			<EmptySection />
 
 			{/* ── Avatar ────────────────────────────────────────────────────────── */}
 			<AvatarSection />
 
 			{/* ── Breadcrumb ────────────────────────────────────────────────────── */}
-			<Section title="Breadcrumb — aria landmark">
-				<ThemePair>
-					<Breadcrumb>
-						<BreadcrumbItem href="/">Home</BreadcrumbItem>
-						<BreadcrumbItem href="/showcase">Showcase</BreadcrumbItem>
-						<BreadcrumbItem>Detail</BreadcrumbItem>
-					</Breadcrumb>
-				</ThemePair>
-			</Section>
+			<BreadcrumbSection />
 
 			{/* ── Table ─────────────────────────────────────────────────────────── */}
-			<Section title="Table">
-				<ThemePair>
-					<Table>
-						<TableHead>
-							<TableRow>
-								<TableHeaderCell>Name</TableHeaderCell>
-								<TableHeaderCell>Role</TableHeaderCell>
-								<TableHeaderCell>Status</TableHeaderCell>
-							</TableRow>
-						</TableHead>
-						<TableBody>
-							{[
-								{ name: "Alice Smith", role: "Admin", status: "Active" },
-								{ name: "Bob Wilson", role: "Editor", status: "Inactive" },
-								{ name: "Carol Martinez", role: "Viewer", status: "Active" },
-							].map((row) => (
-								<TableRow key={row.name}>
-									<TableCell>{row.name}</TableCell>
-									<TableCell>{row.role}</TableCell>
-									<TableCell>
-										<Badge color={row.status === "Active" ? "success" : "secondary"} variant="soft">
-											{row.status}
-										</Badge>
-									</TableCell>
-								</TableRow>
-							))}
-						</TableBody>
-					</Table>
-				</ThemePair>
-			</Section>
+			<TableSection />
 
 			{/* ── Tabs ──────────────────────────────────────────────────────────── */}
-			<Section title="Tabs — roving focus + active indicator">
-				<ThemePair>
-					<TabsDemo />
-				</ThemePair>
-			</Section>
+			<TabsSection />
 
 			{/* ── Pagination ────────────────────────────────────────────────────── */}
-			<Section title="Pagination — current page accent">
-				<ThemePair>
-					<PaginationDemo />
-				</ThemePair>
-			</Section>
+			<PaginationSection />
+
+			{/* ── Tooltip ───────────────────────────────────────────────────────── */}
+			<TooltipSection />
+
+			{/* ── Dropdown ──────────────────────────────────────────────────────── */}
+			<DropdownSection />
 
 			{/* ── Overlays ──────────────────────────────────────────────────────── */}
 			<Section title="Overlays — focus-trap, ESC, click-outside, focus-restore, variant outline">
@@ -269,17 +97,6 @@ export default async function ShowcasePage() {
 					Each overlay: Tab cycles inside (focus-trapped), ESC closes, clicking backdrop closes, focus returns to trigger. Modal/Dialog demos carry long bodies and the
 					Tooltip demo uses multi-word text to verify the width-collapse fix (Task 4).
 				</p>
-			</Section>
-
-			{/* ── Tooltip ───────────────────────────────────────────────────────── */}
-			<TooltipSection />
-
-			{/* ── Menu ──────────────────────────────────────────────────────────── */}
-			<Section title="Menu / Dropdown — arrow-key nav + focus-trap">
-				<div className="flex flex-wrap gap-md">
-					<DropdownDemo />
-					<DropdownWithIconsDemo />
-				</div>
 			</Section>
 		</main>
 	);

@@ -2,12 +2,9 @@
 import { Button } from "@/components/button";
 import { DialogClose, DialogCloseButton, DialogContent, DialogDescription, DialogRoot, DialogTitle, DialogTrigger } from "@/components/dialog";
 import { Dropdown, DropdownContent, DropdownGroup, DropdownItem, DropdownSeparator, DropdownTrigger } from "@/components/dropdown";
-import { Pagination } from "@/components/pagination";
 import { PopoverClose, PopoverContent, PopoverDescription, PopoverRoot, PopoverTitle, PopoverTrigger } from "@/components/popover";
 import { Sheet, SheetCloseButton, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/sheet";
-import { TabsIndicator, TabsList, TabsPanel, TabsRoot, TabsTrigger } from "@/components/tabs";
 import { Layers, Navigation2 } from "lucide-react";
-import * as React from "react";
 
 // El cuerpo largo evidencia el ancho real del panel: renderiza con ancho horizontal,
 // NO colapsado a una columna vertical de min-content.
@@ -25,7 +22,8 @@ export function DialogDemo() {
 				<DialogCloseButton />
 				<DialogTitle>Dialog title</DialogTitle>
 				<DialogDescription>
-					Confirm/cancel layout. Focus is trapped, ESC closes, the backdrop closes, and focus is restored on close. The body text spans multiple lines to demonstrate the panel keeps its horizontal width — the width-collapse bug is fixed.
+					Confirm/cancel layout. Focus is trapped, ESC closes, the backdrop closes, and focus is restored on close. The body text spans multiple lines to demonstrate the
+					panel keeps its horizontal width — the width-collapse bug is fixed.
 				</DialogDescription>
 				<div className="mt-md flex justify-end gap-sm">
 					<DialogClose
@@ -56,7 +54,9 @@ export function DialogOutlineDemo() {
 			<DialogContent variant="outline">
 				<DialogCloseButton />
 				<DialogTitle>Outline dialog</DialogTitle>
-				<DialogDescription>This dialog uses the outline overlay variant: an opaque popover surface with a marked border, readable in both light and dark themes.</DialogDescription>
+				<DialogDescription>
+					This dialog uses the outline overlay variant: an opaque popover surface with a marked border, readable in both light and dark themes.
+				</DialogDescription>
 				<div className="mt-md flex justify-end gap-sm">
 					<DialogClose render={<Button color="primary">Got it</Button>} />
 				</div>
@@ -171,43 +171,5 @@ export function DropdownWithIconsDemo() {
 				<DropdownItem className="color-danger text-(--ui-text)">Delete project</DropdownItem>
 			</DropdownContent>
 		</Dropdown>
-	);
-}
-
-// ─── Tabs demo ────────────────────────────────────────────────────────────────
-
-export function TabsDemo() {
-	return (
-		<TabsRoot defaultValue="tab1">
-			<TabsList>
-				<TabsTrigger value="tab1">Overview</TabsTrigger>
-				<TabsTrigger value="tab2">Details</TabsTrigger>
-				<TabsTrigger value="tab3" disabled>
-					Disabled
-				</TabsTrigger>
-				<TabsIndicator />
-			</TabsList>
-			<TabsPanel value="tab1">
-				<p className="text-body text-muted-foreground">Tab 1 content — active indicator underline uses accent.</p>
-			</TabsPanel>
-			<TabsPanel value="tab2">
-				<p className="text-body text-muted-foreground">Tab 2 content — arrow keys navigate between tabs.</p>
-			</TabsPanel>
-			<TabsPanel value="tab3">
-				<p className="text-body text-muted-foreground">Tab 3 (unreachable — disabled).</p>
-			</TabsPanel>
-		</TabsRoot>
-	);
-}
-
-// ─── Pagination demo ──────────────────────────────────────────────────────────
-
-export function PaginationDemo() {
-	const [page, setPage] = React.useState(3);
-	return (
-		<div className="flex flex-col gap-sm">
-			<p className="text-label text-muted-foreground">Current page: {page} / 10</p>
-			<Pagination page={page} totalPages={10} onPageChange={setPage} />
-		</div>
 	);
 }

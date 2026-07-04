@@ -10,9 +10,9 @@ const AVATAR_SIZES = ["xs", "sm", "md", "lg", "xl"] as const;
 
 const AVATAR_EXAMPLES = [
 	["John Doe", "https://i.pravatar.cc/150?img=1"],
-	["Jane Smith", "https://i.pravatar.cc/150?img=2"],
+	["Jane Smith", null],
 	["Alice Johnson", "https://i.pravatar.cc/150?img=3"],
-	["Bob Brown", "https://i.pravatar.cc/150?img=4"],
+	["Bob Brown", null],
 	["Carol Davis", "https://i.pravatar.cc/150?img=5"],
 ] as const;
 
@@ -67,7 +67,7 @@ export function AvatarSection() {
 
 						<AvatarGroup>
 							{AVATAR_EXAMPLES.map((example) => (
-								<Avatar alt={example[0]} name={example[0]} src={example[1]} size="md" />
+								<Avatar key={example[0]} alt={example[0]} name={example[0]} src={example[1] || ""} size="md" />
 							))}
 						</AvatarGroup>
 					</div>
