@@ -3,10 +3,10 @@ import { cva } from "class-variance-authority";
 export const avatarVariants = cva("relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-medium", {
 	variants: {
 		variant: {
-			solid: "bg-(--ui-bg) text-(--ui-fg)",
-			soft: "bg-(--ui-bg)/15 text-(--ui-bg) backdrop-blur-md",
-			outline: "ring-1 ring-(--ui-bg) text-(--ui-bg) bg-transparent",
-			glass: "bg-(--ui-bg)/15 text-(--ui-bg) backdrop-blur-md ring-1 ring-(--ui-bg)/25",
+			solid: "bg-(--ui-bg) text-(--ui-fg) shadow-sm",
+			soft: "bg-(--ui-bg)/15 text-(--ui-bg)",
+			outline: "bg-transparent text-(--ui-bg) ring-2 ring-offset-1 ring-offset-background ring-(--ui-bg)",
+			glass: "bg-(--ui-bg)/25 text-(--ui-bg) ring-1 ring-offset-1 ring-offset-background ring-(--ui-bg) backdrop-blur-sm",
 		},
 		size: {
 			xs: "size-6 text-[10px]",

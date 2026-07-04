@@ -1,25 +1,14 @@
 import { cn } from "@/helpers/cn";
-import { ColorUI, SizeUI, VariantUI } from "@/types/ui";
-import { avatarVariants } from "./avatar.variants";
 import { getInitials } from "./helpers";
-
-// Avatar: hand-rolled img + initials fallback (D-21: Server Component, Open Q4).
-// NOT Base UI Avatar — stays as a Server Component with zero client JS.
-// D-20: ComponentProps extension, ref-as-prop, ...props spread, cn() merge.
-// T-06-12: alt text required; surfaced in showcase. No "use client".
-
-export type AvatarSize = SizeUI;
-
-export type AvatarColor = ColorUI;
-
-export type AvatarVariant = VariantUI;
+import { AvatarColor, AvatarSize, AvatarVariant } from "./types";
+import { avatarVariants } from "./variants";
 
 export type AvatarProps = Omit<React.ComponentProps<"span">, "children"> & {
-	size?: AvatarSize;
+	variant?: AvatarVariant;
 
 	color?: AvatarColor;
 
-	variant?: AvatarVariant;
+	size?: AvatarSize;
 
 	src?: string;
 
