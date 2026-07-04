@@ -1,4 +1,5 @@
 export { Link } from "./link";
 export type { LinkProps } from "./link";
-export { linkVariants } from "./link.variants";
-export type { LinkVariants } from "./link.variants";
+export type { LinkColor } from "./types";
+export { linkVariants } from "./variants";
+export type { LinkVariants } from "./variants";

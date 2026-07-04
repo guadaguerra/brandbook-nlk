@@ -1,3 +1,4 @@
-export { Button, type ButtonColor, type ButtonProps, type ButtonSize, type ButtonVariant } from "./button";
+export { Button, type ButtonProps } from "./button";
 export { ButtonGroup } from "./button-group";
-export { buttonVariants } from "./button.variants";
+export type { ButtonColor, ButtonSize, ButtonVariant } from "./types";
+export { buttonVariants } from "./variants";

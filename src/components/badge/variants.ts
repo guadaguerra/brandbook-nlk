@@ -1,9 +1,9 @@
-import { cva, cx, type VariantProps } from "class-variance-authority";
+import { cva, cx } from "class-variance-authority";
 
 export const badgeVariants = cva(
 	cx(
 		"inline-flex items-center justify-center gap-2xs rounded-full",
-		"font-medium text-label transition-colors duration-(--duration-fast) ease-(--ease-standard)",
+		"font-medium text-label transition-colors duration-(--duration-fast) ease-standard",
 		"motion-reduce:transition-none",
 	),
 	{
@@ -13,7 +13,7 @@ export const badgeVariants = cva(
 				soft: "bg-(--ui-bg)/15 text-(--ui-bg)",
 				outline: "bg-transparent text-(--ui-bg) border border-(--ui-divider)",
 				glass: "bg-(--ui-bg)/25 text-(--ui-bg) backdrop-blur-md border border-(--ui-divider)/25",
-				dot: "text-(--ui-foreground)",
+				dot: "text-foreground",
 			},
 			size: {
 				xs: "px-px py-px",
@@ -26,5 +26,3 @@ export const badgeVariants = cva(
 		defaultVariants: { variant: "solid", size: "md" },
 	},
 );
-
-export type BadgeVariants = VariantProps<typeof badgeVariants>;

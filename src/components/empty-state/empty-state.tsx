@@ -17,10 +17,10 @@ export function EmptyState({ className, icon, heading, body, action, ref, childr
 	return (
 		<div ref={ref} className={cn("flex flex-col items-center justify-center gap-md py-2xl text-center", className)} {...props}>
 			{/* Icon slot: receives a lucide component per D-24, with muted foreground coloring */}
-			{icon && <span className="text-muted-foreground [&>svg]:size-12">{icon}</span>}
+			{icon && <span className="text-foreground/70 [&>svg]:size-12">{icon}</span>}
 			<div className="flex flex-col gap-xs">
 				{heading && <p className="text-heading font-semibold text-foreground">{heading}</p>}
-				{body && <p className="text-body font-regular text-muted-foreground">{body}</p>}
+				{body && <p className="text-body font-regular text-foreground/70">{body}</p>}
 				{/* Fallback children for custom layouts */}
 				{!heading && !body && children}
 			</div>

@@ -1,9 +1,10 @@
 "use client";
-import { OVERLAY_SURFACE, type OverlayVariant } from "@/components/_lib/overlay";
 import { cn } from "@/helpers/cn";
 import { Menu } from "@base-ui/react/menu";
+import { DropdownVariant } from "./types";
+import { dropdownSurfaceVariants } from "./variants";
 
-type DropdownContentProps = React.ComponentProps<typeof Menu.Positioner> & { variant?: OverlayVariant };
+type DropdownContentProps = React.ComponentProps<typeof Menu.Positioner> & { variant?: DropdownVariant };
 
 export function DropdownContent({ className, children, variant = "solid", sideOffset = 6, ...props }: DropdownContentProps) {
 	return (
@@ -12,7 +13,7 @@ export function DropdownContent({ className, children, variant = "solid", sideOf
 				<Menu.Popup
 					className={cn(
 						"min-w-32 overflow-hidden rounded-md shadow-lg",
-						OVERLAY_SURFACE[variant],
+						dropdownSurfaceVariants({ variant }),
 						"py-xs px-2",
 						// Animación enter/exit
 						"transition-[opacity,transform] duration-(--duration-base) ease-emphasized",

@@ -1,16 +1,9 @@
 import { Spinner } from "@/components/spinner";
 import { cn } from "@/helpers/cn";
 import { PolymorphicProps } from "@/types/global";
-import { ColorUI, SizeUI, VariantUI } from "@/types/ui";
 import * as React from "react";
-import { buttonVariants } from "./button.variants";
-
-export type ButtonColor = ColorUI;
-
-// `text` es un variant propio del Button (ghost/text button), igual que Badge extiende con `dot`.
-export type ButtonVariant = VariantUI | "text";
-
-export type ButtonSize = SizeUI;
+import { ButtonColor, ButtonSize, ButtonVariant } from "./types";
+import { buttonVariants } from "./variants";
 
 export type ButtonProps<E extends React.ElementType = "button"> = PolymorphicProps<
 	E,

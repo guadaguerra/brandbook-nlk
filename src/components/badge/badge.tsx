@@ -1,19 +1,13 @@
 import { cn } from "@/helpers/cn";
-import { ColorUI, SizeUI, VariantUI } from "@/types/ui";
-import { badgeVariants } from "./badge.variants";
-
-export type BadgeColor = ColorUI;
-
-export type BadgeVariants = VariantUI | "dot";
-
-export type BadgeSize = SizeUI;
+import { BadgeColor, BadgeSize, BadgeVariant } from "./types";
+import { badgeVariants } from "./variants";
 
 export type BadgeProps = Omit<React.ComponentProps<"span">, "color"> & {
 	color?: BadgeColor;
 
 	size?: BadgeSize;
 
-	variant?: BadgeVariants;
+	variant?: BadgeVariant;
 };
 
 export function Badge({ className, variant, size, color, ref, children, ...props }: BadgeProps) {

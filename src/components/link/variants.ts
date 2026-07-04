@@ -8,7 +8,7 @@ export const linkVariants = cva(
 	cx(
 		"inline-flex items-center gap-2xs text-(--ui-bg) hover:underline underline-offset-2 decoration-1",
 		"font-medium transition-colors duration-(--duration-fast) ease-(--ease-standard)",
-		"outline-none rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-(--color-background)",
+		"outline-none rounded-sm focus-visible:ring-2 focus-visible:ring-(--ui-divider) focus-visible:ring-offset-2 focus-visible:ring-offset-(--color-background)",
 		"hover:decoration-2 motion-reduce:transition-none",
 	),
 	{
@@ -16,7 +16,7 @@ export const linkVariants = cva(
 			size: {
 				xs: "text-xs",
 				sm: "text-sm",
-				md: "text-md",
+				md: "text-base",
 				lg: "text-lg",
 				xl: "text-xl",
 			},

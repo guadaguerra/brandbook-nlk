@@ -1,2 +1,2 @@
 export { Spinner } from "./spinner";
-export type { SpinnerVariants } from "./spinner.variants";
+export type { SpinnerVariants } from "./variants";

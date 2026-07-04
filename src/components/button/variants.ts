@@ -3,7 +3,7 @@ import { cva, cx } from "class-variance-authority";
 export const buttonVariants = cva(
 	cx(
 		"inline-flex items-center justify-center gap-2xs rounded-md cursor-pointer select-none",
-		"font-medium transition-all duration-(--duration-fast) ease-(--ease-standard)",
+		"font-medium transition-all duration-(--duration-fast) ease-standard",
 		"outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider) focus-visible:ring-offset-2 focus-visible:ring-offset-(--color-background)",
 		"active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
 		"disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed",

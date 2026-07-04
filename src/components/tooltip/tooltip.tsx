@@ -2,7 +2,8 @@
 import { cn } from "@/helpers/cn";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import * as React from "react";
-import { TooltipAnimation, tooltipArrowVariants, tooltipVariants, type TooltipColor, type TooltipVariant } from "./tooltip.variants";
+import { TooltipAnimation, TooltipColor, TooltipVariant } from "./types";
+import { tooltipArrowVariants, tooltipVariants } from "./variants";
 
 export type TooltipTriggerProps = React.ComponentProps<typeof BaseTooltip.Trigger>;
 
@@ -104,7 +105,7 @@ export function Tooltip({
 				<BaseTooltip.Positioner
 					{...positioner}
 					data-theme={scopedTheme ?? undefined}
-					className={cn("z-50", `color-${color}`, positioner?.className)}
+					className={cn("z-50", color && `color-${color}`, positioner?.className)}
 					side={side ?? positioner?.side}
 					align={align ?? positioner?.align}
 					arrowPadding={arrowPadding ?? positioner?.arrowPadding}

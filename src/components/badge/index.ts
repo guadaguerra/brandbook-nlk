@@ -1,2 +1,3 @@
 export { Badge, type BadgeProps } from "./badge";
-export { badgeVariants, type BadgeVariants } from "./badge.variants";
+export type { BadgeColor, BadgeSize, BadgeVariant } from "./types";
+export { badgeVariants } from "./variants";

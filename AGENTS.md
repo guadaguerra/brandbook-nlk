@@ -280,7 +280,7 @@ Naming:
 
 - Brand scale `50..950` para `primary`, `secondary`, `accent` (paleta multinivel).
 - Flat para feedback (`success`, `warning`, `danger`, `info`) + sus `*-foreground`. Convención: **`danger`** — evitamos el alias destructive de shadcn/Radix.
-- Flat para surface (`background`, `foreground`, `muted`, `border`, `ring`, `card`, `popover`) + sus `*-foreground`.
+- Flat para surface: `background`/`foreground` (par con contraste), más `base`, `surface`, `muted`, `skeleton`, `divider`. Estos son los ÚNICOS tokens de surface — **no existen** `border`, `ring`, `card`, `popover`, `muted-foreground` (usar `divider` para bordes/rings, `base`/`surface` para cards/popovers, `foreground/70` para texto atenuado). El backdrop de overlays usa `--color-dark` con opacidad (coherente en light+dark), nunca `bg-black`.
 - Color format: **`oklch(L C H)`** — Tailwind 4 idiomatic, percepción uniforme + gama amplia.
 
 **Foreground anchors:** el bloque `@theme` declara dos colores planos extra — `--color-light` (near-white, `oklch(0.98 0 0)`) y `--color-dark` (near-black, `oklch(0.15 0.02 250)`) — que son **las únicas dos fuentes válidas** para cualquier `--color-<brand>-foreground` (primary/secondary/accent). La elección es **contrast-driven** contra el stop activo del alias: si el brand alias activo es oscuro (mid-dark L), su foreground = `var(--color-light)`; si es claro (mid-light L), su foreground = `var(--color-dark)`. Ejemplo trabajado: en light theme `--color-primary` apunta a `--color-primary-600` (mid-dark) → `--color-primary-foreground: var(--color-light)`. En dark theme `--color-primary` apunta a `--color-primary-400` (mid-light) → `--color-primary-foreground: var(--color-dark)`. Misma lógica para secondary y accent. **NUNCA** derivar el foreground del propio scale (`var(--color-<brand>-50)`) — falla a contraste cuando el alias también se sienta en un stop claro (D-G04). Source of truth: `src/app/globals.scss`, bloque `@theme` + ambos `[data-theme="..."]`.
@@ -357,24 +357,38 @@ Phase 6 materializó el substrate de styling que consumen todos los primitives. 
 
 **Decisión de pesos tipográficos (Dimension-4 FLAG resuelto):** tres pesos en uso activo, no dos. `--font-weight-regular` (400) es el peso estructural de body copy; `--font-weight-semibold` (600) es el peso estructural de headings y display. `--font-weight-medium` (500) está formalmente sancionado como un tercer peso **reservado exclusivamente para dense control labels**: Button/Link/Tabs/Menu item labels, Badge, Kbd — contextos donde 400 queda débil y 600 queda demasiado heavy en labels cortos de 12-14px. No es un peso libre de uso general; cualquier nuevo uso de 500 fuera de ese conjunto de controls debe justificarse aquí. Colapsar Label/Badge/Kbd a 400 (opción alternativa) fue descartado porque en la escala de 14px/12px la diferencia de legibilidad entre 400 y 500 es visible y el dueño priorizó polish moderno.
 
-**Capa de color por-variante — por qué CSS vars, no compoundVariants (D-09):** los primitivos exponen dos ejes ortogonales `variant` (solid/outline/soft/text) y `color` (primary/secondary/success/warning/danger/info). Con `compoundVariants` de CVA eso sería ~4×6 = 24 entradas por primitive, y agregar un color nuevo requeriría tocar cada variant en cada primitive. La solución: el prop `color` establece cuatro CSS custom props semánticas — `--ui-bg`, `--ui-fg`, `--ui-border`, `--ui-ring` — apuntando al token oklch correcto; el prop `variant` consume esas vars. El resultado es una matriz lineal: agregar un color = una clase `.color-<name>` en `globals.scss`; agregar una variant = un nuevo bloque CVA por primitive. Los selectores `.color-{primary,secondary,success,warning,danger,info}` viven en `globals.scss` y re-apuntan `--ui-bg/fg/border` a los roles oklch correctos. `--ui-ring` siempre es `var(--color-ring)` (focus ring uniforme en todos los focusables, D-20).
+**Capa de color por-variante — por qué CSS vars, no compoundVariants (D-09):** los primitivos exponen dos ejes ortogonales `variant` (base `solid/soft/outline/glass`, con extensiones por primitive: Button `text`, Badge `dot`, Breadcrumb `link`) y `color` (neutral/primary/secondary/accent/success/warning/danger/info). Con `compoundVariants` de CVA eso sería ~5×8 entradas por primitive, y agregar un color nuevo requeriría tocar cada variant en cada primitive. La solución: el prop `color` establece tres CSS custom props semánticas — `--ui-bg`, `--ui-fg`, `--ui-divider` — apuntando al token oklch correcto; el prop `variant` consume esas vars. El resultado es una matriz lineal: agregar un color = una clase `.color-<name>` en `globals.scss`; agregar una variant = un nuevo bloque CVA por primitive. Los selectores `.color-{neutral,primary,secondary,accent,success,warning,danger,info}` viven en `globals.scss` y re-apuntan `--ui-bg/fg/divider` a los roles oklch correctos. El focus-visible ring toma `--ui-divider` (ring del color activo del componente, uniforme en todos los focusables, D-20) — **no existe** `--color-ring` ni `--ui-ring`.
 
 **Contrato común de props (D-20) — molde que TODOS los primitives deben replicar exactamente:**
 
 - Props extienden el elemento nativo: `ComponentProps<"button"> & { variant?: ...; size?: ...; color?: ... }`.
 - **`ref` como prop** (React 19 — no usar `forwardRef`). El React Compiler maneja memoización; no agregar `useMemo`/`useCallback` manualmente.
 - `...props` spread en el root element (aria-label, data-*, handlers pasan solos al DOM).
-- `className` se mergea con `cn(xxxVariants({ variant, size }), className)` — el override del consumidor gana vía tailwind-merge.
-- **Focus-visible ring** parejo en todos los focusables vía `--color-ring` (no redefinir por primitive).
+- `className` se mergea con `cn(xxxVariants({ variant, size }), color && \`color-${color}\`, className)` — el override del consumidor gana vía tailwind-merge.
+- **Focus-visible ring** parejo en todos los focusables vía `--ui-divider` (ring del color activo; no redefinir por primitive).
 
 **RSC vs client component (D-21):** solo los primitives interactivos llevan `"use client"` (Button, Link, Modal/Dialog/Sheet/Popover, Tooltip, Menu/Dropdown, Tabs, Pagination, Toast). Los presentacionales son Server Components (Card, Badge, Skeleton, Spinner, Alert, EmptyState, Kbd, Avatar, Breadcrumb). Esto minimiza bundle JS (prioridad "siempre liviano").
 
 **Regla de iconos (D-24):** `lucide-react` con named imports directos (`import { X } from "lucide-react"`). Un registry dinámico `name → componente` es prohibido — mete los ~1500 iconos al bundle. Si se crea un `<Icon/>` wrapper, recibe el componente de icono como prop (sizing/currentColor consistente), nunca un string de lookup.
 
-**Estructura de componentes:**
+**Estructura de componentes (folder-per-primitive, D-16) — TODOS los componentes replican exactamente estos archivos:**
 
-- Folder-per-primitive: `src/components/button/` con `button.tsx` + `button.variants.ts` (CVA) + `index.ts` re-export (D-16).
+```
+{name}/
+├── {name}.tsx          # componente(s); sub-componentes = {name}-{parte}.tsx
+├── variants.ts         # CVA (class-variance-authority) + defaultVariants. NUNCA {name}.variants.ts
+├── types.ts            # aliases compartidos: {Name}Color / {Name}Variant / {Name}Size (derivados de @/types/ui)
+├── index.ts            # re-export público (componentes + types + variants)
+├── helpers.ts          # opcional: funciones puras que usan los componentes
+└── store.ts            # opcional: Context + estado para hijos (patrón de tabs/table)
+```
+
+- `variants.ts` importa sus type aliases desde `./types` (no re-declara `{Name}Variant` inline en el `.tsx`).
+- Los `{Name}Props` (que extienden el elemento nativo) viven en el `.tsx` del componente; los aliases de ejes (`Color/Variant/Size`) viven en `types.ts`.
+- Componentes sin ejes color/variant/size (Skeleton, Kbd, EmptyState, y los passthrough de Base UI) pueden omitir `types.ts`/`variants.ts`.
+- **NO existe `src/components/_lib/`** — las superficies compartidas (overlay solid/soft/outline/glass de Dialog/Dropdown/Popover/Sheet) se definen como CVA en el `variants.ts` de cada componente. Duplicación deliberada > acoplamiento cruzado.
 - Import por sub-path (`@/components/button`) — sin barrel monolítico `@/components` (D-17, tree-shaking).
+- Consumidores externos importan tipos desde el barrel (`@/components/button`), nunca desde la ruta profunda (`@/components/button/button`).
 - Compound components = flat named exports (`CardHeader`, no `<Card.Header>`) (D-18).
 
 **Módulo toast (`src/modules/toast/`):** quinto módulo de infra. Registrado en `eslint.config.mjs` `boundaries/elements` ANTES del catch-all domain. Estructura mirror de `theme/`/`session/`/`intl/`: `components/`, `hooks/`, `constants/`, `types/`, `index.ts`. Construido sobre el Toast primitive de Base UI (`@base-ui/react`) envuelto detrás de `@/modules/toast/` — mismo principio de lock-in detrás de adapter que D-01. `<ToastProvider>` se monta en root layout; `useToast()` consume vía Context y lanza error si se usa fuera del provider. Ver `src/modules/AGENTS.md` para la estructura interna.
@@ -387,7 +401,10 @@ Phase 6 materializó el substrate de styling que consumen todos los primitives. 
 - ❌ Usar `--font-weight-medium` (500) fuera del conjunto de control labels — peso reservado, no de uso general.
 - ❌ Crear barrel `@/components/index.ts` — rompe tree-shaking. Import por sub-path siempre.
 - ❌ Importar Base UI o lucide directamente en páginas/módulos — siempre a través de `@/components/*`.
-- ❌ Definir `--ui-ring` en un `.color-*` block — el ring siempre viene de `var(--color-ring)` global.
+- ❌ Usar `ring-ring` / `--color-ring` / `--ui-ring` — no existen; el focus ring viene de `ring-(--ui-divider)`.
+- ❌ Nombrar el archivo de variantes `{name}.variants.ts` — el nombre canónico es `variants.ts`.
+- ❌ Crear `src/components/_lib/` o cualquier módulo de estilos compartido entre primitives — cada componente owns sus variantes.
+- ❌ Declarar los aliases `{Name}Color/Variant/Size` inline en el `.tsx` — viven en `types.ts`.
 
 ### Adapters (`src/modules/email/` + `src/modules/upload/`)
 

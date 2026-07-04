@@ -1,7 +1,7 @@
 import { cn } from "@/helpers/cn";
 import NextLink from "next/link";
-import { BreadcrumbColor, BreadcrumbVariant } from "./breadcrumb";
-import { breadcrumbItemVariants } from "./breadcrumb.variants";
+import { BreadcrumbColor, BreadcrumbVariant } from "./types";
+import { breadcrumbItemVariants } from "./variants";
 
 export type BreadcrumbItemProps = Omit<React.ComponentProps<"li">, "color"> & {
 	variant?: BreadcrumbVariant;

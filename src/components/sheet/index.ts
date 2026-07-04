@@ -5,5 +5,7 @@ export { SheetTitle } from "./sheet-title";
 export { SheetDescription } from "./sheet-description";
 export { SheetClose } from "./sheet-close";
 export { SheetCloseButton } from "./sheet-close-button";
-export type { SheetSide, SheetContentProps } from "./sheet-content";
+export type { SheetContentProps } from "./sheet-content";
 export type { SheetProps } from "./sheet";
+export type { SheetSide, SheetVariant } from "./types";
+export { sheetContentVariants } from "./variants";

@@ -7,3 +7,5 @@ export { DialogTitle } from "./dialog-title";
 export { DialogDescription } from "./dialog-description";
 export { DialogClose } from "./dialog-close";
 export { DialogCloseButton } from "./dialog-close-button";
+export type { DialogSize, DialogVariant } from "./types";
+export { dialogSurfaceVariants } from "./variants";

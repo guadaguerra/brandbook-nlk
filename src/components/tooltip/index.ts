@@ -1,3 +1,4 @@
 export * from "./tooltip";
 export * from "./tooltip-provider";
-export { tooltipArrowVariants, tooltipVariants, type TooltipAnimation, type TooltipColor, type TooltipVariant } from "./tooltip.variants";
+export type { TooltipAnimation, TooltipColor, TooltipVariant } from "./types";
+export { tooltipArrowVariants, tooltipVariants } from "./variants";

@@ -1,11 +1,10 @@
 "use client";
-import { OVERLAY_SURFACE, type OverlayVariant } from "@/components/_lib/overlay";
 import { cn } from "@/helpers/cn";
 import { Dialog } from "@base-ui/react/dialog";
 import * as React from "react";
 import { DialogBackdrop } from "./dialog-backdrop";
-
-export type DialogSize = "sm" | "md" | "lg" | "xl" | "full";
+import { DialogSize, DialogVariant } from "./types";
+import { dialogSurfaceVariants } from "./variants";
 
 const DIALOG_SIZE: Record<DialogSize, string> = {
 	sm: "w-sm",
@@ -21,7 +20,7 @@ export function DialogContent({
 	size = "md",
 	variant = "solid",
 	...props
-}: React.ComponentProps<typeof Dialog.Popup> & { size?: DialogSize; variant?: OverlayVariant }) {
+}: React.ComponentProps<typeof Dialog.Popup> & { size?: DialogSize; variant?: DialogVariant }) {
 	return (
 		<Dialog.Portal>
 			<DialogBackdrop />
@@ -32,7 +31,7 @@ export function DialogContent({
 					// Ancho en vw (inmune al containing-block del portal) capeado por DIALOG_SIZE; nunca colapsa a min-content
 					"w-4xl max-w-full rounded-lg p-lg shadow-xl",
 					/* DIALOG_SIZE[size], */
-					OVERLAY_SURFACE[variant],
+					dialogSurfaceVariants({ variant }),
 					// Animación enter/exit
 					"transition-[opacity,transform] duration-(--duration-base) ease-emphasized",
 					"data-starting-style:opacity-0 data-starting-style:scale-95",

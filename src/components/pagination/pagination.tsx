@@ -1,10 +1,10 @@
 "use client";
 import { cn } from "@/helpers/cn";
-import { ColorUI } from "@/types/ui";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
-import { paginationItemVariants } from "./pagination.variants";
+import { PaginationColor } from "./types";
+import { paginationItemVariants } from "./variants";
 
 // Pagination hand-rolled (no Base UI per UI-SPEC — plain client component).
 // Current page tintada con accent (--ui-bg, primario por default, sobrerideable con .color-*).
@@ -21,7 +21,7 @@ export interface PaginationProps extends Omit<React.ComponentProps<"nav">, "onCh
 	/** Cuántas páginas mostrar alrededor de la actual (default 1). */
 	siblingCount?: number;
 	/** Color axis override — agrega clase .color-* al root para cambiar --ui-bg/fg (D-09). */
-	color?: ColorUI;
+	color?: PaginationColor;
 }
 
 // Genera el array de páginas + "..." para mostrar en la paginación.
@@ -43,12 +43,12 @@ function buildPageRange(page: number, totalPages: number, siblingCount: number):
 	return pages;
 }
 
-export function Pagination({ page, totalPages, onPageChange, siblingCount = 1, color, className, ...props }: PaginationProps) {
+export function Pagination({ page, totalPages, onPageChange, siblingCount = 1, color, className, ref, ...props }: PaginationProps) {
 	const t = useTranslations("ui");
 	const pages = buildPageRange(page, totalPages, siblingCount);
 
 	return (
-		<nav aria-label="pagination" className={cn(color && `color-${color}`, "flex items-center gap-xs", className)} {...props}>
+		<nav ref={ref} aria-label="pagination" className={cn(color && `color-${color}`, "flex items-center gap-xs", className)} {...props}>
 			{/* Prev */}
 			<button
 				type="button"
@@ -66,7 +66,7 @@ export function Pagination({ page, totalPages, onPageChange, siblingCount = 1, c
 					<span
 						key={`dots-${idx}`}
 						aria-hidden
-						className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-label text-muted-foreground select-none"
+						className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-label text-foreground/70 select-none"
 					>
 						&hellip;
 					</span>

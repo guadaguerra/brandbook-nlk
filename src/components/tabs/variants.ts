@@ -55,7 +55,7 @@ export const tabTriggerVariants = cva(
 			},
 			size: {
 				sm: "text-sm px-sm py-xs",
-				md: "text-md px-sm py-xs",
+				md: "text-base px-sm py-xs",
 				lg: "text-lg px-md py-xs",
 			},
 		},

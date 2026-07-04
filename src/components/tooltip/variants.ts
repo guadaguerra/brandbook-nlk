@@ -1,24 +1,17 @@
-import { ColorUI, VariantUI } from "@/types/ui";
 import { cva, cx } from "class-variance-authority";
-
-export type TooltipVariant = Exclude<VariantUI, "soft">;
-
-export type TooltipColor = ColorUI;
-
-export type TooltipAnimation = "scale" | "zoom" | "fade" | "none";
 
 const TOOLTIP_ANIMATIONS = {
 	scale: cx(
-		"transition-[opacity,transform] duration-(--duration-fast) ease-(--ease-standard)",
-		"starting:opacity-0 starting:scale-95 data-[closed]:opacity-0 data-[closed]:scale-95",
+		"transition-[opacity,transform] duration-(--duration-fast) ease-standard",
+		"starting:opacity-0 starting:scale-95 data-closed:opacity-0 data-closed:scale-95",
 		"motion-reduce:transition-none",
 	),
 	zoom: cx(
-		"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",
-		"starting:opacity-0 starting:scale-90 data-[closed]:opacity-0 data-[closed]:scale-90",
+		"transition-[opacity,transform] duration-(--duration-base) ease-emphasized",
+		"starting:opacity-0 starting:scale-90 data-closed:opacity-0 data-closed:scale-90",
 		"motion-reduce:transition-none",
 	),
-	fade: cx("transition-opacity duration-(--duration-fast) ease-(--ease-standard)", "starting:opacity-0 data-[closed]:opacity-0", "motion-reduce:transition-none"),
+	fade: cx("transition-opacity duration-(--duration-fast) ease-standard", "starting:opacity-0 data-closed:opacity-0", "motion-reduce:transition-none"),
 	none: "",
 } as const;
 
@@ -29,7 +22,7 @@ export const tooltipVariants = cva(
 	{
 		variants: {
 			variant: {
-				solid: "bg-(--ui-bg) text-(--ui-fg) shadow-sm shadow-(--ui-bg)",
+				solid: "bg-(--ui-bg) text-(--ui-fg) shadow-(--ui-bg)",
 				outline: "bg-surface text-(--ui-bg) border-2 border-(--ui-bg)",
 				glass: "bg-(--ui-bg)/15 text-(--ui-bg) border-2 border-(--ui-bg)/25 backdrop-blur-md",
 			},
@@ -65,7 +58,7 @@ export const tooltipArrowVariants = cva(
 	{
 		variants: {
 			variant: {
-				solid: "bg-(--ui-bg) shadow-sm shadow-(--ui-bg)",
+				solid: "bg-(--ui-bg) shadow-(--ui-bg)",
 				outline: "bg-surface border-2 border-(--ui-bg)",
 				glass: "bg-(--ui-bg)/15 border-2 border-(--ui-bg)/25 backdrop-blur-md",
 			},

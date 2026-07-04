@@ -1,13 +1,9 @@
 import { cn } from "@/helpers/cn";
-import { ColorUI, VariantUI } from "@/types/ui";
 import { getTranslations } from "next-intl/server";
 import * as React from "react";
 import { BreadcrumbItem, type BreadcrumbItemProps } from "./breadcrumb-item";
-import { breadcrumbVariants } from "./breadcrumb.variants";
-
-export type BreadcrumbVariant = VariantUI | "link";
-
-export type BreadcrumbColor = ColorUI;
+import { BreadcrumbColor, BreadcrumbVariant } from "./types";
+import { breadcrumbVariants } from "./variants";
 
 export type BreadcrumbItemData = {
 	label: React.ReactNode;
@@ -15,7 +11,8 @@ export type BreadcrumbItemData = {
 	href?: BreadcrumbItemProps["href"];
 };
 
-export type BreadcrumbProps = Omit<React.ComponentProps<"nav">, "color"> & {
+// Server Component async (await getTranslations): no acepta `ref` — se omite del tipo nativo.
+export type BreadcrumbProps = Omit<React.ComponentProps<"nav">, "color" | "ref"> & {
 	variant?: BreadcrumbVariant;
 
 	color?: BreadcrumbColor;
@@ -26,7 +23,7 @@ export type BreadcrumbProps = Omit<React.ComponentProps<"nav">, "color"> & {
 	items?: BreadcrumbItemData[];
 };
 
-export async function Breadcrumb({ className, variant, color, items, separator = "/", children, ref, ...props }: BreadcrumbProps) {
+export async function Breadcrumb({ className, variant, color, items, separator = "/", children, ...props }: BreadcrumbProps) {
 	const t = await getTranslations("ui.breadcrumb");
 
 	// Normaliza la fuente: data-driven (`items`) o declarativa (`children`).
@@ -41,7 +38,7 @@ export async function Breadcrumb({ className, variant, color, items, separator =
 	const last = source.length - 1;
 
 	return (
-		<nav ref={ref} aria-label={t("label")} className={cn("flex", className)} {...props}>
+		<nav aria-label={t("label")} className={cn("flex", className)} {...props}>
 			<ol className={cn(breadcrumbVariants({ variant }), color && `color-${color}`)}>
 				{source.map((child, i) => {
 					const item = child as React.ReactElement<BreadcrumbItemProps>;
@@ -54,7 +51,7 @@ export async function Breadcrumb({ className, variant, color, items, separator =
 								isLast: i === last,
 							})}
 							{i < last && (
-								<li role="presentation" aria-hidden className="text-muted-foreground select-none">
+								<li role="presentation" aria-hidden className="text-foreground/70 select-none">
 									{separator}
 								</li>
 							)}

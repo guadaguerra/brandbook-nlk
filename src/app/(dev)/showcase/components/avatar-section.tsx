@@ -1,5 +1,4 @@
-import { Avatar, AvatarGroup } from "@/components/avatar";
-import { AvatarColor } from "@/components/avatar/avatar";
+import { Avatar, AvatarColor, AvatarGroup } from "@/components/avatar";
 import { Section, ThemePair } from "./common";
 
 const AVATAR_COLORS: AvatarColor[] = ["neutral", "primary", "secondary", "accent", "success", "warning", "danger", "info"];

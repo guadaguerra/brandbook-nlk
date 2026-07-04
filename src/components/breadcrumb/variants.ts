@@ -15,8 +15,8 @@ export const breadcrumbVariants = cva(cx("flex flex-wrap items-center gap-2xs te
 export const breadcrumbItemVariants = cva(
 	cx(
 		"inline-flex items-center gap-2xs rounded-sm px-xs py-0.5",
-		"transition-[colors,padding,margin] duration-(--duration-fast) ease-(--ease-standard) motion-reduce:transition-none",
-		"outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-(--color-background)",
+		"transition-[colors,padding,margin] duration-(--duration-fast) ease-standard motion-reduce:transition-none",
+		"outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider) focus-visible:ring-offset-2 focus-visible:ring-offset-(--color-background)",
 	),
 	{
 		variants: {

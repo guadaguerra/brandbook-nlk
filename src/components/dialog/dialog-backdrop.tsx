@@ -7,7 +7,7 @@ export function DialogBackdrop({ className, ...props }: React.ComponentProps<typ
 	return (
 		<Dialog.Backdrop
 			className={cn(
-				"fixed inset-0 bg-black/40",
+				"fixed inset-0 bg-(--color-dark)/40",
 				"transition-opacity duration-(--duration-base) ease-standard",
 				"data-starting-style:opacity-0 data-ending-style:opacity-0",
 				"motion-reduce:transition-none",

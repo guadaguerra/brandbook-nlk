@@ -11,7 +11,7 @@ export function SheetClose({ className, ...props }: React.ComponentProps<typeof 
 			className={cn(
 				"inline-flex items-center justify-center rounded-sm p-xs",
 				"transition-opacity duration-(--duration-fast) opacity-70 hover:opacity-100",
-				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider)",
 				"motion-reduce:transition-none",
 				className,
 			)}

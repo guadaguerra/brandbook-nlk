@@ -1,4 +1,5 @@
 "use client";
+import { cn } from "@/helpers/cn";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { TabsStore } from "./store";
 import { TabsColor, TabsSize, TabsVariants } from "./types";
@@ -16,7 +17,7 @@ export type TabsProps = React.ComponentProps<typeof BaseTabs.Root> & {
 export function Tabs({ className, variant, color, size, ...props }: TabsProps) {
 	return (
 		<TabsStore.Provider value={{ variant, color, size }}>
-			<BaseTabs.Root className={className} {...props} />
+			<BaseTabs.Root className={cn(className)} {...props} />
 		</TabsStore.Provider>
 	);
 }
