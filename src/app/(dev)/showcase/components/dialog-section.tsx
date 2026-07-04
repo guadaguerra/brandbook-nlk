@@ -12,7 +12,7 @@ function GroupLabel({ children }: { children: React.ReactNode }) {
 }
 
 // Dialog con trigger (uncontrolled abre, controlled cierra desde el footer).
-function TriggerDialog({ label, variant, size }: { label: string; variant?: DialogVariant; size?: DialogSize }) {
+function TriggerDialog({ label, variant, size, backdropBlur }: { label: string; variant?: DialogVariant; size?: DialogSize; backdropBlur?: boolean }) {
 	const [open, setOpen] = useState(false);
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
@@ -21,7 +21,7 @@ function TriggerDialog({ label, variant, size }: { label: string; variant?: Dial
 					{label}
 				</Button>
 			</DialogTrigger>
-			<DialogContent variant={variant} size={size}>
+			<DialogContent variant={variant} size={size} backdropBlur={backdropBlur}>
 				<DialogHeader title={`Dialog · ${label}`} description={`variant="${variant ?? "solid"}" · size="${size ?? "md"}"`} />
 				<DialogBody>
 					<p className="text-body leading-relaxed text-foreground/80">{SAMPLE_BODY}</p>
@@ -109,7 +109,7 @@ export function DialogSection() {
 					<div className="flex flex-wrap gap-md">
 						<TriggerDialog label="Solid" variant="solid" />
 						<TriggerDialog label="Outline" variant="outline" />
-						<TriggerDialog label="Glass" variant="glass" />
+						<TriggerDialog label="Glass" variant="glass" backdropBlur />
 					</div>
 				</div>
 

@@ -14,18 +14,21 @@ export interface DialogContentProps extends Omit<React.ComponentProps<typeof Dia
 	showClose?: boolean;
 	/** Contenedor del portal (default document.body). Portalear dentro de un subtree con data-theme tiñe el popup por tema. */
 	container?: React.ComponentProps<typeof Dialog.Portal>["container"];
+	/** Difumina el fondo detrás del backdrop (frosted overlay). Default false. */
+	backdropBlur?: boolean;
 	children?: React.ReactNode;
 }
 
 // DialogContent absorbe Portal + Backdrop + Popup + botón de cierre. Es la única superficie
 // que el consumidor monta; adentro anida Header/Body/Footer.
-export function DialogContent({ className, children, size = "md", variant = "solid", showClose = true, container, ...props }: DialogContentProps) {
+export function DialogContent({ className, children, size = "md", variant = "solid", showClose = true, container, backdropBlur = false, ...props }: DialogContentProps) {
 	const t = useTranslations("ui");
 	return (
 		<Dialog.Portal container={container}>
 			<Dialog.Backdrop
 				className={cn(
 					"fixed inset-0 z-40 bg-(--color-dark)/40",
+					backdropBlur && "backdrop-blur-sm",
 					"transition-opacity duration-(--duration-base) ease-standard",
 					"data-starting-style:opacity-0 data-ending-style:opacity-0",
 					"motion-reduce:transition-none",

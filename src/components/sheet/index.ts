@@ -1,11 +1,8 @@
-export { Sheet } from "./sheet";
+export { Sheet, type SheetProps } from "./sheet";
 export { SheetTrigger } from "./sheet-trigger";
-export { SheetContent } from "./sheet-content";
-export { SheetTitle } from "./sheet-title";
-export { SheetDescription } from "./sheet-description";
-export { SheetClose } from "./sheet-close";
-export { SheetCloseButton } from "./sheet-close-button";
-export type { SheetContentProps } from "./sheet-content";
-export type { SheetProps } from "./sheet";
-export type { SheetSide, SheetVariant } from "./types";
+export { SheetContent, type SheetContentProps } from "./sheet-content";
+export { SheetHeader, type SheetHeaderProps } from "./sheet-header";
+export { SheetBody } from "./sheet-body";
+export { SheetFooter } from "./sheet-footer";
+export type { SheetSide, SheetSize, SheetVariant } from "./types";
 export { sheetContentVariants } from "./variants";

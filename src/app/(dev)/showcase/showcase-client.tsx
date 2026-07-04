@@ -2,27 +2,7 @@
 import { Button } from "@/components/button";
 import { Dropdown, DropdownContent, DropdownGroup, DropdownItem, DropdownSeparator, DropdownTrigger } from "@/components/dropdown";
 import { PopoverClose, PopoverContent, PopoverDescription, PopoverRoot, PopoverTitle, PopoverTrigger } from "@/components/popover";
-import { Sheet, SheetCloseButton, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/sheet";
 import { Layers, Navigation2 } from "lucide-react";
-
-export function SheetDemo() {
-	return (
-		<Sheet>
-			<SheetTrigger
-				render={
-					<Button color="secondary" variant="soft">
-						Open Sheet (right)
-					</Button>
-				}
-			/>
-			<SheetContent side="right" variant="soft">
-				<SheetCloseButton />
-				<SheetTitle>Sheet title</SheetTitle>
-				<SheetDescription>Edge-anchored panel. Focus trapped. ESC and backdrop close it. Focus restored on close.</SheetDescription>
-			</SheetContent>
-		</Sheet>
-	);
-}
 
 export function PopoverDemo() {
 	return (

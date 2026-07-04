@@ -27,7 +27,7 @@ export const dialogPopupVariants = cva(
 			variant: {
 				solid: "bg-base text-foreground",
 				outline: "bg-base text-foreground border-2 border-divider",
-				glass: "bg-base/85 text-foreground backdrop-blur-xl border border-divider/60",
+				glass: "bg-base/70 text-foreground backdrop-blur-xl border border-divider/60",
 			},
 			// Named utilities desde --container-modal-* (globals.scss): los keys xs/sm/md/lg/xl
 			// contra --spacing colisionan (max-w-xs = 0.5rem), por eso el namespace propio.

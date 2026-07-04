@@ -1,25 +1,40 @@
 import { cva } from "class-variance-authority";
-import { SheetSide, SheetVariant } from "./types";
+import { SheetSide, SheetSize, SheetVariant } from "./types";
 
 const DEFAULT_VARIANT: SheetVariant = "solid";
 
 const DEFAULT_SIDE: SheetSide = "right";
 
-// Popup del Sheet: surface (mismo eje que Dialog/Dropdown/Popover) + lado de anclaje con su animación de slide.
-export const sheetContentVariants = cva("absolute overflow-auto p-lg shadow-xl transition-transform duration-(--duration-base) ease-emphasized motion-reduce:transition-none", {
+const DEFAULT_SIZE: SheetSize = "md";
+
+// Popup del Sheet: surface (solid/outline/glass) + lado de anclaje con su slide + size en el eje transversal.
+// Panel flotante: separado 1rem (--spacing-md) del borde y con rounded-lg (como Dialog), en vez de pegado a la
+// pantalla — evita el borde "raro" de outline/glass contra el edge. El translate de entrada/salida incluye el
+// margen (calc(100% + md)) para salir por completo fuera de pantalla.
+// size setea --sheet-size y cada side lo consume en el eje correcto (ancho en left/right, alto en top/bottom):
+// matriz lineal, agregar un size = una entrada; agregar un side = una entrada. Layout flex-col para que
+// Header/Footer queden fijos y solo el Body scrollee.
+export const sheetContentVariants = cva("absolute flex flex-col overflow-hidden rounded-lg shadow-xl transition-transform duration-(--duration-base) ease-emphasized motion-reduce:transition-none", {
 	variants: {
 		variant: {
-			solid: "bg-base text-foreground shadow-sm",
-			soft: "bg-base/15 text-foreground",
-			outline: "bg-base/95 text-foreground border-2 border-divider",
-			glass: "bg-base/90 text-foreground backdrop-blur-xl border border-divider/60",
+			solid: "bg-base text-foreground",
+			outline: "bg-base text-foreground border-2 border-divider",
+			glass: "bg-base/70 text-foreground backdrop-blur-md border border-divider/60",
 		},
 		side: {
-			right: "right-0 top-0 h-full w-80 max-w-full data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
-			left: "left-0 top-0 h-full w-80 max-w-full data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full",
-			top: "top-0 left-0 h-80 max-h-full w-full data-[starting-style]:-translate-y-full data-[ending-style]:-translate-y-full",
-			bottom: "bottom-0 left-0 h-80 max-h-full w-full data-[starting-style]:translate-y-full data-[ending-style]:translate-y-full",
+			right: "top-md bottom-md right-md w-(--sheet-size) max-w-[calc(100vw-2*var(--spacing-md))] data-starting-style:translate-x-[calc(100%+var(--spacing-md))] data-ending-style:translate-x-[calc(100%+var(--spacing-md))]",
+			left: "top-md bottom-md left-md w-(--sheet-size) max-w-[calc(100vw-2*var(--spacing-md))] data-starting-style:-translate-x-[calc(100%+var(--spacing-md))] data-ending-style:-translate-x-[calc(100%+var(--spacing-md))]",
+			top: "left-md right-md top-md h-(--sheet-size) max-h-[calc(100dvh-2*var(--spacing-md))] data-starting-style:-translate-y-[calc(100%+var(--spacing-md))] data-ending-style:-translate-y-[calc(100%+var(--spacing-md))]",
+			bottom: "left-md right-md bottom-md h-(--sheet-size) max-h-[calc(100dvh-2*var(--spacing-md))] data-starting-style:translate-y-[calc(100%+var(--spacing-md))] data-ending-style:translate-y-[calc(100%+var(--spacing-md))]",
+		},
+		size: {
+			xs: "[--sheet-size:20rem]",
+			sm: "[--sheet-size:24rem]",
+			md: "[--sheet-size:28rem]",
+			lg: "[--sheet-size:32rem]",
+			xl: "[--sheet-size:42rem]",
+			full: "[--sheet-size:100%]",
 		},
 	},
-	defaultVariants: { variant: DEFAULT_VARIANT, side: DEFAULT_SIDE },
+	defaultVariants: { variant: DEFAULT_VARIANT, side: DEFAULT_SIDE, size: DEFAULT_SIZE },
 });
