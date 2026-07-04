@@ -1,46 +1,7 @@
 "use client";
 import { Button } from "@/components/button";
 import { Dropdown, DropdownContent, DropdownGroup, DropdownItem, DropdownSeparator, DropdownTrigger } from "@/components/dropdown";
-import { PopoverClose, PopoverContent, PopoverDescription, PopoverRoot, PopoverTitle, PopoverTrigger } from "@/components/popover";
 import { Layers, Navigation2 } from "lucide-react";
-
-export function PopoverDemo() {
-	return (
-		<PopoverRoot>
-			<PopoverTrigger
-				render={
-					<Button color="secondary" variant="outline">
-						Open Popover
-					</Button>
-				}
-			/>
-			<PopoverContent variant="glass">
-				<PopoverClose className="absolute top-xs right-xs" />
-				<PopoverTitle>Popover title</PopoverTitle>
-				<PopoverDescription>Anchored to the trigger. ESC and click-outside close it.</PopoverDescription>
-			</PopoverContent>
-		</PopoverRoot>
-	);
-}
-
-export function PopoverOutlineDemo() {
-	return (
-		<PopoverRoot>
-			<PopoverTrigger
-				render={
-					<Button color="secondary" variant="text">
-						Popover (outline)
-					</Button>
-				}
-			/>
-			<PopoverContent variant="outline">
-				<PopoverClose className="absolute top-xs right-xs" />
-				<PopoverTitle>Outline popover</PopoverTitle>
-				<PopoverDescription>Outline overlay variant — opaque surface with a marked border.</PopoverDescription>
-			</PopoverContent>
-		</PopoverRoot>
-	);
-}
 
 export function DropdownDemo() {
 	return (

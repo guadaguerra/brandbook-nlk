@@ -1,36 +1,60 @@
 "use client";
 import { cn } from "@/helpers/cn";
-import { Popover } from "@base-ui/react/popover";
-import { PopoverVariant } from "./types";
-import { popoverSurfaceVariants } from "./variants";
+import { Popover as BasePopover } from "@base-ui/react/popover";
+import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import * as React from "react";
+import { usePopoverStore } from "./store";
+import { PopoverAnimation, PopoverVariant } from "./types";
+import { popoverArrowVariants, popoverPopupVariants } from "./variants";
 
-export function PopoverContent({
-	className,
-	children,
-	variant = "solid",
-	sideOffset = 6,
-	...props
-}: React.ComponentProps<typeof Popover.Positioner> & { variant?: PopoverVariant }) {
+// Hereda side/align/sideOffset/alignOffset/arrowPadding de Popover.Positioner (posicionamiento estilo Tooltip).
+export interface PopoverContentProps extends Omit<React.ComponentProps<typeof BasePopover.Positioner>, "children" | "title"> {
+	variant?: PopoverVariant;
+	animate?: PopoverAnimation;
+	title?: React.ReactNode;
+	description?: React.ReactNode;
+	/** Botón X de cierre en la esquina. Default false. */
+	showClose?: boolean;
+	/** Flecha apuntando al ancla. Default false. */
+	showArrow?: boolean;
+	children?: React.ReactNode;
+}
+
+// PopoverContent absorbe Portal + Positioner + Arrow + Popup + Title/Description/Close. Es la única superficie
+// que el consumidor monta; adentro pasa title/description por props y el cuerpo por children.
+export function PopoverContent({ className, children, variant = "solid", animate = "scale", title, description, showClose = false, showArrow = false, sideOffset, arrowPadding = 12, ...props }: PopoverContentProps) {
+	const t = useTranslations("ui");
+	const { scopedTheme } = usePopoverStore();
+	const resolvedOffset = sideOffset ?? (showArrow ? 10 : 6);
+
 	return (
-		<Popover.Portal>
-			<Popover.Positioner className="z-50" sideOffset={sideOffset} {...props}>
-				<Popover.Popup
-					className={cn(
-						// min-w piso (consistente con Menu) para evitar el shrink-to-fit del popup floating-ui
-						"min-w-[12rem] rounded-md p-md shadow-lg",
-						popoverSurfaceVariants({ variant }),
-						// Animación enter/exit
-						"transition-[opacity,transform] duration-(--duration-base) ease-(--ease-emphasized)",
-						"data-[starting-style]:opacity-0 data-[starting-style]:scale-95",
-						"data-[ending-style]:opacity-0 data-[ending-style]:scale-95",
-						// Degrade reduced-motion
-						"motion-reduce:transition-none motion-reduce:data-[starting-style]:scale-100 motion-reduce:data-[ending-style]:scale-100",
-						className,
+		<BasePopover.Portal>
+			<BasePopover.Positioner data-theme={scopedTheme ?? undefined} className="z-50" sideOffset={resolvedOffset} arrowPadding={arrowPadding} {...props}>
+				{showArrow && <BasePopover.Arrow className={cn(popoverArrowVariants({ variant }))} />}
+				<BasePopover.Popup className={cn(popoverPopupVariants({ variant, animate }), className)}>
+					{showClose && (
+						<BasePopover.Close
+							aria-label={t("close")}
+							className={cn(
+								"absolute right-sm top-sm inline-flex items-center justify-center rounded-sm p-2xs",
+								"opacity-70 transition-opacity duration-(--duration-fast) hover:opacity-100",
+								"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider)",
+								"motion-reduce:transition-none",
+							)}
+						>
+							<X className="size-4" aria-hidden />
+						</BasePopover.Close>
 					)}
-				>
+					{(title || description) && (
+						<div className={cn("mb-sm flex flex-col gap-2xs", showClose && "pr-lg")}>
+							{title && <BasePopover.Title className="text-label font-semibold leading-snug">{title}</BasePopover.Title>}
+							{description && <BasePopover.Description className="text-label text-foreground/70 leading-relaxed">{description}</BasePopover.Description>}
+						</div>
+					)}
 					{children}
-				</Popover.Popup>
-			</Popover.Positioner>
-		</Popover.Portal>
+				</BasePopover.Popup>
+			</BasePopover.Positioner>
+		</BasePopover.Portal>
 	);
 }

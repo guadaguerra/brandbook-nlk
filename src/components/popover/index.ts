@@ -1,8 +1,5 @@
-export { PopoverClose } from "./popover-close";
-export { PopoverContent } from "./popover-content";
-export { PopoverDescription } from "./popover-description";
-export { PopoverRoot } from "./popover";
-export { PopoverTitle } from "./popover-title";
+export { Popover, type PopoverProps } from "./popover";
 export { PopoverTrigger } from "./popover-trigger";
-export type { PopoverVariant } from "./types";
-export { popoverSurfaceVariants } from "./variants";
+export { PopoverContent, type PopoverContentProps } from "./popover-content";
+export type { PopoverAnimation, PopoverVariant } from "./types";
+export { popoverArrowVariants, popoverPopupVariants } from "./variants";
