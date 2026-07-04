@@ -1,6 +1,7 @@
 import { cva } from "class-variance-authority";
+import { AlertVariant } from "./types";
 
-const DEFAULT_VARIANT = "solid";
+const DEFAULT_VARIANT: AlertVariant = "solid";
 
 export const alertVariants = cva("relative flex w-full items-start gap-sm rounded-lg px-md py-sm", {
 	variants: {

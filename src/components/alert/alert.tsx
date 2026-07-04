@@ -1,13 +1,9 @@
 import { cn } from "@/helpers/cn";
-import { ColorUI, VariantUI } from "@/types/ui";
-import { alertVariants } from "./alert.variants";
-
-export type AlertColor = ColorUI;
-
-export type AlertVariants = VariantUI;
+import { AlertColor, AlertVariant } from "./types";
+import { alertVariants } from "./variants";
 
 export type AlertProps = Omit<React.ComponentProps<"div">, "title"> & {
-	variant?: AlertVariants;
+	variant?: AlertVariant;
 
 	color?: AlertColor;
 
