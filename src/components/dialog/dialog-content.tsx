@@ -1,48 +1,51 @@
 "use client";
 import { cn } from "@/helpers/cn";
 import { Dialog } from "@base-ui/react/dialog";
+import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import * as React from "react";
-import { DialogBackdrop } from "./dialog-backdrop";
 import { DialogSize, DialogVariant } from "./types";
-import { dialogSurfaceVariants } from "./variants";
+import { dialogPopupVariants } from "./variants";
 
-const DIALOG_SIZE: Record<DialogSize, string> = {
-	sm: "w-sm",
-	md: "w-2xl",
-	lg: "w-4xl",
-	xl: "w-5xl",
-	full: "w-full",
-};
+export interface DialogContentProps extends Omit<React.ComponentProps<typeof Dialog.Popup>, "children"> {
+	size?: DialogSize;
+	variant?: DialogVariant;
+	/** Botón X de cierre en la esquina. Default true. */
+	showClose?: boolean;
+	/** Contenedor del portal (default document.body). Portalear dentro de un subtree con data-theme tiñe el popup por tema. */
+	container?: React.ComponentProps<typeof Dialog.Portal>["container"];
+	children?: React.ReactNode;
+}
 
-export function DialogContent({
-	className,
-	children,
-	size = "md",
-	variant = "solid",
-	...props
-}: React.ComponentProps<typeof Dialog.Popup> & { size?: DialogSize; variant?: DialogVariant }) {
+// DialogContent absorbe Portal + Backdrop + Popup + botón de cierre. Es la única superficie
+// que el consumidor monta; adentro anida Header/Body/Footer.
+export function DialogContent({ className, children, size = "md", variant = "solid", showClose = true, container, ...props }: DialogContentProps) {
+	const t = useTranslations("ui");
 	return (
-		<Dialog.Portal>
-			<DialogBackdrop />
-			<Dialog.Popup
+		<Dialog.Portal container={container}>
+			<Dialog.Backdrop
 				className={cn(
-					// Posición centrada
-					"absolute inset-x-4 inset-y-4 z-50",
-					// Ancho en vw (inmune al containing-block del portal) capeado por DIALOG_SIZE; nunca colapsa a min-content
-					"w-4xl max-w-full rounded-lg p-lg shadow-xl",
-					/* DIALOG_SIZE[size], */
-					dialogSurfaceVariants({ variant }),
-					// Animación enter/exit
-					"transition-[opacity,transform] duration-(--duration-base) ease-emphasized",
-					"data-starting-style:opacity-0 data-starting-style:scale-95",
-					"data-ending-style:opacity-0 data-ending-style:scale-95",
-					// Degrade reduced-motion
-					"motion-reduce:transition-none motion-reduce:data-starting-style:scale-100 motion-reduce:data-ending-style:scale-100",
-					className,
+					"fixed inset-0 z-40 bg-(--color-dark)/40",
+					"transition-opacity duration-(--duration-base) ease-standard",
+					"data-starting-style:opacity-0 data-ending-style:opacity-0",
+					"motion-reduce:transition-none",
 				)}
-				{...props}
-			>
+			/>
+			<Dialog.Popup className={cn(dialogPopupVariants({ variant, size }), className)} {...props}>
 				{children}
+				{showClose && (
+					<Dialog.Close
+						aria-label={t("close")}
+						className={cn(
+							"absolute right-md top-md inline-flex items-center justify-center rounded-sm p-xs",
+							"opacity-70 transition-opacity duration-(--duration-fast) hover:opacity-100",
+							"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider)",
+							"motion-reduce:transition-none",
+						)}
+					>
+						<X className="size-4" aria-hidden />
+					</Dialog.Close>
+				)}
 			</Dialog.Popup>
 		</Dialog.Portal>
 	);

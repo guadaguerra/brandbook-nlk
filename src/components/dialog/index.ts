@@ -1,11 +1,8 @@
-export { DialogRoot } from "./dialog";
+export { Dialog } from "./dialog";
 export { DialogTrigger } from "./dialog-trigger";
-export { DialogPortal } from "./dialog-portal";
-export { DialogBackdrop } from "./dialog-backdrop";
-export { DialogContent } from "./dialog-content";
-export { DialogTitle } from "./dialog-title";
-export { DialogDescription } from "./dialog-description";
-export { DialogClose } from "./dialog-close";
-export { DialogCloseButton } from "./dialog-close-button";
+export { DialogContent, type DialogContentProps } from "./dialog-content";
+export { DialogHeader, type DialogHeaderProps } from "./dialog-header";
+export { DialogBody } from "./dialog-body";
+export { DialogFooter } from "./dialog-footer";
 export type { DialogSize, DialogVariant } from "./types";
-export { dialogSurfaceVariants } from "./variants";
+export { dialogPopupVariants } from "./variants";

@@ -90,6 +90,13 @@
 	--spacing-2xl: 3rem;
 	--spacing-3xl: 4rem;
 
+	/* Dialog width caps. Namespace propio: max-w-<key> desde --spacing colisiona */
+	--container-modal-xs: 20rem;
+	--container-modal-sm: 24rem;
+	--container-modal-md: 32rem;
+	--container-modal-lg: 42rem;
+	--container-modal-xl: 56rem;
+
 	/* Typography sizes */
 	--text-body: 16px;
 	--text-label: 14px;

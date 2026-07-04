@@ -1,5 +1,5 @@
-import { VariantUI } from "@/types/ui";
+// Dialog restringe el eje surface a solid/outline/glass (sin "soft"): un modal necesita
+// una superficie opaca legible sobre el backdrop, por eso no expone VariantUI completo.
+export type DialogVariant = "solid" | "outline" | "glass";
 
-export type DialogVariant = VariantUI;
-
-export type DialogSize = "sm" | "md" | "lg" | "xl" | "full";
+export type DialogSize = "xs" | "sm" | "md" | "lg" | "xl" | "full";

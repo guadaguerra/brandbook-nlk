@@ -1,69 +1,9 @@
 "use client";
 import { Button } from "@/components/button";
-import { DialogClose, DialogCloseButton, DialogContent, DialogDescription, DialogRoot, DialogTitle, DialogTrigger } from "@/components/dialog";
 import { Dropdown, DropdownContent, DropdownGroup, DropdownItem, DropdownSeparator, DropdownTrigger } from "@/components/dropdown";
 import { PopoverClose, PopoverContent, PopoverDescription, PopoverRoot, PopoverTitle, PopoverTrigger } from "@/components/popover";
 import { Sheet, SheetCloseButton, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/sheet";
 import { Layers, Navigation2 } from "lucide-react";
-
-// El cuerpo largo evidencia el ancho real del panel: renderiza con ancho horizontal,
-// NO colapsado a una columna vertical de min-content.
-export function DialogDemo() {
-	return (
-		<DialogRoot>
-			<DialogTrigger
-				render={
-					<Button color="secondary" variant="outline">
-						Open Dialog
-					</Button>
-				}
-			/>
-			<DialogContent>
-				<DialogCloseButton />
-				<DialogTitle>Dialog title</DialogTitle>
-				<DialogDescription>
-					Confirm/cancel layout. Focus is trapped, ESC closes, the backdrop closes, and focus is restored on close. The body text spans multiple lines to demonstrate the
-					panel keeps its horizontal width — the width-collapse bug is fixed.
-				</DialogDescription>
-				<div className="mt-md flex justify-end gap-sm">
-					<DialogClose
-						render={
-							<Button variant="outline" color="secondary">
-								Cancel
-							</Button>
-						}
-					/>
-					<DialogClose render={<Button color="danger">Delete</Button>} />
-				</div>
-			</DialogContent>
-		</DialogRoot>
-	);
-}
-
-// Outline overlay variant demo (Task 1/4): superficie opaca con borde marcado.
-export function DialogOutlineDemo() {
-	return (
-		<DialogRoot>
-			<DialogTrigger
-				render={
-					<Button color="secondary" variant="text">
-						Dialog (outline variant)
-					</Button>
-				}
-			/>
-			<DialogContent variant="outline">
-				<DialogCloseButton />
-				<DialogTitle>Outline dialog</DialogTitle>
-				<DialogDescription>
-					This dialog uses the outline overlay variant: an opaque popover surface with a marked border, readable in both light and dark themes.
-				</DialogDescription>
-				<div className="mt-md flex justify-end gap-sm">
-					<DialogClose render={<Button color="primary">Got it</Button>} />
-				</div>
-			</DialogContent>
-		</DialogRoot>
-	);
-}
 
 export function SheetDemo() {
 	return (
