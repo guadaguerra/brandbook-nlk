@@ -3,13 +3,18 @@ import { cn } from "@/helpers/cn";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
-import { PaginationColor } from "./types";
+import { PaginationAlign, PaginationColor, PaginationSize, PaginationVariant } from "./types";
 import { paginationItemVariants } from "./variants";
 
 // Pagination hand-rolled (no Base UI per UI-SPEC — plain client component).
-// Current page tintada con accent (--ui-bg, primario por default, sobrerideable con .color-*).
+// Ejes: variant (pinta la página activa) × color (--ui-*, D-09) × size × align.
+// Responsive: numeración completa en ≥sm; en mobile colapsa a "page / totalPages" para no
+//   desbordar horizontalmente (contenedor w-full + flex-wrap como red de seguridad).
 // Prev/next aria-labels via useTranslations("ui") keys ui.pagination.previous/next (D-20).
-// Ítems cumplen 44px touch target mínimo (WCAG 2.5.8).
+
+const ICON_SIZE: Record<PaginationSize, string> = { xs: "size-3.5", sm: "size-4", md: "size-4", lg: "size-5", xl: "size-5" };
+
+const ALIGN: Record<PaginationAlign, string> = { start: "justify-start", center: "justify-center", end: "justify-end" };
 
 export interface PaginationProps extends Omit<React.ComponentProps<"nav">, "onChange"> {
 	/** Página actual (1-indexed). */
@@ -20,8 +25,14 @@ export interface PaginationProps extends Omit<React.ComponentProps<"nav">, "onCh
 	onPageChange: (page: number) => void;
 	/** Cuántas páginas mostrar alrededor de la actual (default 1). */
 	siblingCount?: number;
+	/** Estilo de la página activa (default "solid"). */
+	variant?: PaginationVariant;
+	/** Tamaño de los ítems (default "md" = 44px touch target). */
+	size?: PaginationSize;
 	/** Color axis override — agrega clase .color-* al root para cambiar --ui-bg/fg (D-09). */
 	color?: PaginationColor;
+	/** Alineación horizontal dentro del ancho disponible (default "center"). */
+	align?: PaginationAlign;
 }
 
 // Genera el array de páginas + "..." para mostrar en la paginación.
@@ -43,45 +54,49 @@ function buildPageRange(page: number, totalPages: number, siblingCount: number):
 	return pages;
 }
 
-export function Pagination({ page, totalPages, onPageChange, siblingCount = 1, color, className, ref, ...props }: PaginationProps) {
+export function Pagination({ page, totalPages, onPageChange, siblingCount = 1, variant, size = "md", color, align = "center", className, ref, ...props }: PaginationProps) {
 	const t = useTranslations("ui");
 	const pages = buildPageRange(page, totalPages, siblingCount);
+	const icon = ICON_SIZE[size];
 
 	return (
-		<nav ref={ref} aria-label="pagination" className={cn(color && `color-${color}`, "flex items-center gap-xs", className)} {...props}>
+		<nav ref={ref} aria-label="pagination" className={cn("flex w-full flex-wrap items-center gap-xs", ALIGN[align], color && `color-${color}`, className)} {...props}>
 			{/* Prev */}
 			<button
 				type="button"
 				aria-label={t("pagination.previous")}
 				disabled={page <= 1}
 				onClick={() => onPageChange(page - 1)}
-				className={cn(paginationItemVariants({ variant: "outline" }))}
+				className={cn(paginationItemVariants({ size, variant, active: false }), "border border-divider")}
 			>
-				<ChevronLeft className="size-4" aria-hidden />
+				<ChevronLeft className={icon} aria-hidden />
 			</button>
 
-			{/* Páginas */}
-			{pages.map((p, idx) =>
-				p === "..." ? (
-					<span
-						key={`dots-${idx}`}
-						aria-hidden
-						className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-label text-foreground/70 select-none"
-					>
-						&hellip;
-					</span>
-				) : (
-					<button
-						key={p}
-						type="button"
-						aria-current={p === page ? "page" : undefined}
-						onClick={() => onPageChange(p)}
-						className={cn(paginationItemVariants({ variant: p === page ? "active" : "ghost" }))}
-					>
-						{p}
-					</button>
-				),
-			)}
+			{/* Páginas numeradas — visibles en ≥sm; en mobile las reemplaza el indicador compacto */}
+			<span className="hidden sm:contents">
+				{pages.map((p, idx) =>
+					p === "..." ? (
+						<span key={`dots-${idx}`} aria-hidden className={cn(paginationItemVariants({ size, active: false }), "pointer-events-none text-foreground/70")}>
+							&hellip;
+						</span>
+					) : (
+						<button
+							key={p}
+							type="button"
+							aria-current={p === page ? "page" : undefined}
+							onClick={() => onPageChange(p)}
+							className={cn(paginationItemVariants({ size, variant, active: p === page }))}
+						>
+							{p}
+						</button>
+					),
+				)}
+			</span>
+
+			{/* Indicador compacto — sólo mobile (<sm): evita el overflow de la numeración completa */}
+			<span className="flex items-center px-sm text-label font-medium text-foreground/70 select-none sm:hidden">
+				{page} / {totalPages}
+			</span>
 
 			{/* Next */}
 			<button
@@ -89,9 +104,9 @@ export function Pagination({ page, totalPages, onPageChange, siblingCount = 1, c
 				aria-label={t("pagination.next")}
 				disabled={page >= totalPages}
 				onClick={() => onPageChange(page + 1)}
-				className={cn(paginationItemVariants({ variant: "outline" }))}
+				className={cn(paginationItemVariants({ size, variant, active: false }), "border border-divider")}
 			>
-				<ChevronRight className="size-4" aria-hidden />
+				<ChevronRight className={icon} aria-hidden />
 			</button>
 		</nav>
 	);
