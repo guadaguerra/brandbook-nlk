@@ -1,11 +1,10 @@
 import { Button } from "@/components/button";
 import { Dropdown, DropdownContent, DropdownGroup, DropdownItem, DropdownSeparator, DropdownTrigger, type DropdownVariant } from "@/components/dropdown";
-import { Menu } from "@base-ui/react/menu";
 import { Copy, Pencil, Trash2 } from "lucide-react";
 import { Section } from "./common";
 
-type Side = React.ComponentProps<typeof Menu.Positioner>["side"];
-type Align = React.ComponentProps<typeof Menu.Positioner>["align"];
+type Side = React.ComponentProps<typeof DropdownContent>["side"];
+type Align = React.ComponentProps<typeof DropdownContent>["align"];
 
 function GroupLabel({ children }: { children: React.ReactNode }) {
 	return <p className="mb-sm text-label font-medium text-muted-foreground">{children}</p>;
