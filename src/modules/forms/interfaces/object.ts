@@ -1,0 +1,70 @@
+import { StoreApi } from "zustand"
+import { AbstractControl, AbstractStore } from "./abstract"
+import { ValidatorError, ValidatorStatus } from "./common"
+import { ControlSchema, ObjectSchema } from "./schema"
+
+export type FormObjectState<T extends Object = any, P = any> = {
+	/** Referencia de la api de zustand del objeto */
+	readonly store: FormObjectStore<T>
+
+	/** Nombre del objeto, se usa para identificar el objeto en el formulario */
+	readonly name: string | number
+	/** Esquema del objeto, se usa para definir los campos del objeto */
+	readonly schema: ObjectSchema<T>
+	/** Store del formulario padre, se usa para acceder a los valores del formulario padre */
+	readonly parent: AbstractStore<P> | null
+	/** Stores de los campos del objeto, se usan para acceder a los valores de los campos del objeto */
+	readonly controls: { [K in keyof T]: AbstractStore<T[K]> }
+
+	/** Valor del objeto, se usa para acceder a los valores de los campos del objeto */
+	readonly value: T
+	/** Errores del objeto, se usan para acceder a los errores de los campos del objeto */
+	readonly error: { [K in keyof T]?: ValidatorError }
+	/** Estado del objeto, se usa para acceder al estado del objeto */
+	readonly status: ValidatorStatus
+
+	/** Indica si todos los campos del objeto son válidos */
+	readonly isValid: boolean
+	/** Indica si almenos un campo del objeto es inválido */
+	readonly isInvalid: boolean
+	/** Indica si almenos un campo del objeto esta siendo validado */
+	readonly isPending: boolean
+
+	/** Indica si todos los campos del objeto han sido tocados */
+	readonly isAllTouched: boolean
+	/** Indica si almenos un campo del objeto esta sujeto a cambios */
+	readonly isDirty: boolean
+}
+
+export type FormObjectAction<T extends Object = any> = {
+	/** Obtiene el store del campo del objeto */
+	get<K extends keyof T>(path: K): AbstractControl<T[K]>
+	/** Indica si el campo del objeto existe */
+	has<K extends keyof T>(path: K): boolean
+	/** Agrega un campo al objeto */
+	add<K extends keyof T>(name: K, schema: ControlSchema<T[K]> | AbstractStore<T[K]>): void
+	/** Elimina un campo del objeto */
+	del<K extends keyof T>(path: K): void
+
+	/** Establece el valor del objeto */
+	setValue(value: Partial<T>): void
+	/** Restablece el valor del objeto */
+	reset(): void
+
+	/** Valida el objeto */
+	validate(): void
+	/** Valida el objeto de forma asíncrona */
+	asyncValidate(): void
+
+	/** Marca todos los campos del objeto como tocados */
+	markAllAsTouched(): void
+	/** Marca todos los campos del objeto como no tocados */
+	markAllAsUntouched(): void
+	/** Marca todos los campos del objeto como sujetos a cambios */
+	markAllAsDirty(): void
+	/** Marca todos los campos del objeto como no sujetos a cambios */
+	markAllAsPristine(): void
+}
+export type FormObjectControl<T extends Object = any> = FormObjectState<T> & FormObjectAction<T>
+
+export type FormObjectStore<T extends Object = any> = StoreApi<FormObjectControl<T>>
