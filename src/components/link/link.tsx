@@ -10,6 +10,8 @@ export type LinkProps = React.ComponentProps<typeof NextLink> & {
 	size?: LinkSize;
 };
 
-export function Link({ className, size, color, ref, ...props }: LinkProps) {
-	return <NextLink ref={ref} className={cn(linkVariants({ size }), color && `color-${color}`, className)} {...props} />;
+export function Link({ className, size, color, ref, target, rel, ...props }: LinkProps) {
+	// target="_blank" gana rel="noopener noreferrer" por defecto (evita reverse-tabnabbing); el rel del consumidor gana si lo pasa (T-06-05).
+	const resolvedRel = rel ?? (target === "_blank" ? "noopener noreferrer" : undefined);
+	return <NextLink ref={ref} target={target} rel={resolvedRel} className={cn(linkVariants({ size }), color && `color-${color}`, className)} {...props} />;
 }
