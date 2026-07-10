@@ -26,10 +26,10 @@ import {
 	undeterminate,
 	validate,
 } from "../functions/control"
-import { AbstractControl, AbstractInternal, AbstractStore } from "../interfaces/abstract"
-import { DebounceFn } from "../interfaces/common"
-import { ControlStore, FormControl } from "../interfaces/control"
-import { ControlSchema } from "../interfaces/schema"
+import { AbstractControl, AbstractInternal, AbstractStore } from "../types/abstract"
+import { DebounceFn } from "../types/common"
+import { ControlStore, FormControl } from "../types/control"
+import { ControlSchema } from "../types/schema"
 
 /**
  * Opciones para crear un control de campo individual.

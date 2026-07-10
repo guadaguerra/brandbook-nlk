@@ -2,10 +2,10 @@
 import { createContext } from "react"
 import { createStore } from "zustand"
 import { getObjectControl, getObjectState } from "../functions/object"
-import { AbstractControl, AbstractInternal, AbstractStore } from "../interfaces/abstract"
-import { DebounceMapFn } from "../interfaces/common"
-import { FormObjectControl, FormObjectStore } from "../interfaces/object"
-import { ObjectSchema } from "../interfaces/schema"
+import { AbstractControl, AbstractInternal, AbstractStore } from "../types/abstract"
+import { DebounceMapFn } from "../types/common"
+import { FormObjectControl, FormObjectStore } from "../types/object"
+import { ObjectSchema } from "../types/schema"
 
 /**
  * Opciones para crear un control de objeto formulario.

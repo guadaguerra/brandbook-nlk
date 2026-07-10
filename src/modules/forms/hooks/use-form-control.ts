@@ -3,8 +3,8 @@ import { useDebounce } from "@wolfden-ui/system"
 import { useRef } from "react"
 import { useStore } from "zustand"
 import { createControl } from "../contexts/control"
-import { ControlStore } from "../interfaces/control"
-import { ControlSchema } from "../interfaces/schema"
+import { ControlStore } from "../types/control"
+import { ControlSchema } from "../types/schema"
 import { useControlContext } from "./use-control-context"
 
 /**

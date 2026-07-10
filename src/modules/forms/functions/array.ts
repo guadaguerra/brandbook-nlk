@@ -1,9 +1,9 @@
 import { StoreApi } from "zustand"
 import { createControl } from "../contexts/control"
-import { AbstractState, AbstractStore } from "../interfaces/abstract"
-import { FormArrayState } from "../interfaces/array"
-import { DebounceFn, ValidatorError } from "../interfaces/common"
-import { ControlSchema } from "../interfaces/schema"
+import { AbstractState, AbstractStore } from "../types/abstract"
+import { FormArrayState } from "../types/array"
+import { DebounceFn, ValidatorError } from "../types/common"
+import { ControlSchema } from "../types/schema"
 
 export function getArrayControl(index: number, schema: ControlSchema | AbstractStore<any>, parent: StoreApi<any>, debounce?: DebounceFn): AbstractStore<any> {
 	if ("getState" in schema) {
