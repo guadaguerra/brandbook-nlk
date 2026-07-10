@@ -1,4 +1,4 @@
-type EqualTypes = string | number | boolean | null | undefined | Date | File | FileList | Set<any> | Map<any, any> | object | Array<EqualTypes>
+export type EqualTypes = string | number | boolean | null | undefined | Date | File | FileList | Set<any> | Map<any, any> | object | Array<EqualTypes>
 
 export function equals<T extends EqualTypes>(a: T, b: T): boolean {
 	if (Array.isArray(a)) {

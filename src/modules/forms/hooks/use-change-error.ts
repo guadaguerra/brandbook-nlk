@@ -33,7 +33,14 @@ export function useChangeError<T = any>(control: AbstractStore<T>, fn: (current:
 		const unsubscribe = control.subscribe((state, prevState) => {
 			const captureChange = (state as typeof state & AbstractInternal).captureChange
 			if (captureChange === true || captureChange === "error") {
-				if (!equals(state.error, prevState.error)) fn(state, prevState)
+				// `control.subscribe`'s callback infers `state`/`prevState` as the union of the 3
+				// `AbstractStore<T>` branches (`FormArray<unknown> | FormObjectControl<T> | FormControl<T>`)
+				// because `AbstractControl<T>` is a distributive conditional type over a naked generic
+				// `T` that TS can't resolve at this call site. At runtime `state`/`prevState` always
+				// match the single concrete kind produced by the `control` the caller passed in --
+				// this cast only satisfies the type checker, zero runtime behavior change (same
+				// pattern as commit 9d20d4a).
+				if (!equals(state.error, prevState.error)) fn(state as AbstractControl<T>, prevState as AbstractControl<T>)
 			}
 		})
 
