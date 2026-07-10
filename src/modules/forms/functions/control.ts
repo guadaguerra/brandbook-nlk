@@ -1,7 +1,10 @@
+import { Logger } from "@/services/logger"
 import { AbstractInternal, AbstractStore } from "../types/abstract"
 import { AsyncValidatorFn, DebounceFn, FnOptions, ParseFn, ValidateState, ValidatorError, ValidatorFn } from "../types/common"
 import { FormControl } from "../types/control"
 import { ControlSchema } from "../types/schema"
+
+const logger = new Logger("forms/functions/control")
 
 type Mutable<T> = { -readonly [P in keyof T]: T[P] }
 
@@ -54,9 +57,9 @@ export async function getAsyncErrors(options: ValidateOptions<AsyncValidatorFn>)
 			status: error ? "invalid" : "valid",
 		}
 	} catch (error) {
-		console.error("Error during async validation:", error)
+		logger.error("async validation threw", error)
 		return {
-			error: { async: true, data: error },
+			error: { key: "forms.async_error" },
 			status: "invalid",
 		}
 	}
