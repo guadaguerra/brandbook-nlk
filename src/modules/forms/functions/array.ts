@@ -8,6 +8,10 @@ import { ControlSchema } from "../types/schema"
 export function getArrayControl(index: number, schema: ControlSchema | AbstractStore<any>, parent: StoreApi<any>, debounce?: DebounceFn): AbstractStore<any> {
 	if ("getState" in schema) {
 		const control = schema as StoreApi<any>
+		const current = control.getState()
+		if (current.parent && current.parent !== parent) {
+			console.warn("[forms] reusing a control-store already attached to a different parent -- name/parent will be overwritten; create a new control instead of reusing store references across objects/arrays")
+		}
 		control.setState({ name: index, parent })
 		return control
 	}

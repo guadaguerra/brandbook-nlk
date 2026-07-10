@@ -1,7 +1,11 @@
+import { Logger } from "@/services/logger"
 import { AbstractInternal, AbstractStore } from "../types/abstract"
 import { AsyncValidatorFn, DebounceFn, FnOptions, ParseFn, ValidateState, ValidatorError, ValidatorFn } from "../types/common"
 import { FormControl } from "../types/control"
 import { ControlSchema } from "../types/schema"
+import { equals } from "./equals"
+
+const logger = new Logger("forms/functions/control")
 
 type Mutable<T> = { -readonly [P in keyof T]: T[P] }
 
@@ -54,9 +58,9 @@ export async function getAsyncErrors(options: ValidateOptions<AsyncValidatorFn>)
 			status: error ? "invalid" : "valid",
 		}
 	} catch (error) {
-		console.error("Error during async validation:", error)
+		logger.error("async validation threw", error)
 		return {
-			error: { async: true, data: error },
+			error: { async_error: true },
 			status: "invalid",
 		}
 	}
@@ -68,7 +72,7 @@ export function setValue<T>({ get, set, debounce }: ControlApi<T>) {
 		const { captureChange = true, force = false, evaluateValidators = true } = options
 
 		if ((isDisabled || isReadonly) && !force) return
-		if (oldValue === value && !force) return
+		if (equals(oldValue as any, value as any) && !force) return
 
 		value = parse ? parse(value) : value
 
@@ -86,11 +90,16 @@ export function setValue<T>({ get, set, debounce }: ControlApi<T>) {
 		set({ error, status, ...update })
 
 		if (isAsyncValidating) {
+			const applyResult = (result: ValidateState) => {
+				if (!equals(get().value as any, value as any)) return
+				set(result)
+			}
+
 			if (debounce) {
-				debounce(() => getAsyncErrors({ value, validators: asyncValidators, parent }).then(set))
+				debounce(() => getAsyncErrors({ value, validators: asyncValidators, parent }).then(applyResult))
 				return
 			}
-			getAsyncErrors({ value, validators: asyncValidators, parent }).then(set)
+			getAsyncErrors({ value, validators: asyncValidators, parent }).then(applyResult)
 		}
 	}
 }
@@ -112,11 +121,16 @@ export function reset<T>({ get, set, debounce }: ControlApi<T>) {
 		set({ error, status, ...update })
 
 		if (status === "validating") {
+			const applyResult = (result: ValidateState) => {
+				if (!equals(get().value as any, value as any)) return
+				set(result)
+			}
+
 			if (debounce) {
-				debounce(() => getAsyncErrors({ value, validators: asyncValidators, parent }).then(set))
+				debounce(() => getAsyncErrors({ value, validators: asyncValidators, parent }).then(applyResult))
 				return
 			}
-			getAsyncErrors({ value, validators: asyncValidators, parent }).then(set)
+			getAsyncErrors({ value, validators: asyncValidators, parent }).then(applyResult)
 		}
 	}
 }
@@ -140,13 +154,13 @@ export function asyncValidate<T>({ get, set, debounce }: ControlApi<T>) {
 			if (debounce) {
 				debounce(async () => {
 					const { error, status } = await getAsyncErrors({ value, validators: asyncValidators, parent })
-					set({ error, status })
+					if (equals(get().value as any, value as any)) set({ error, status })
 					resolve({ error, status })
 				})
 				return
 			}
 			const { error, status } = await getAsyncErrors({ value, validators: asyncValidators, parent })
-			set({ error, status })
+			if (equals(get().value as any, value as any)) set({ error, status })
 			resolve({ error, status })
 		})
 	}
