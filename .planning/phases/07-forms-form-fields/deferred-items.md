@@ -1,5 +1,17 @@
 # Deferred Items — Phase 07 forms-form-fields
 
+## 07-08: `src/app/layout.tsx` — `Cannot find name 'LayoutProps'` (out of scope, environmental)
+
+**Found during:** 07-08 Task 1 verification (`bunx tsc --noEmit`).
+
+**Issue:** `bunx tsc --noEmit` reports `src/app/layout.tsx(38,56): error TS2304: Cannot find name 'LayoutProps'.` `LayoutProps<"/">` is a Next.js 16 ambient type generated into `.next/types/` at build/dev time (`tsconfig.json` includes `.next/types/**/*.ts`). This worktree has no `.next/` directory (`ls .next/types` → not found), so the ambient declaration was never generated.
+
+**Confirmed unrelated to this plan:** reproduced identically with `git stash` (no-op, since the new hook file is untracked) — same single error, same line, before and after this plan's changes. Zero errors originate from `src/modules/forms/hooks/use-async-field-validation.ts` or any file this plan touches.
+
+**Action taken:** None — out of scope per executor scope-boundary rule. Not fixed, not re-built to chase resolution.
+
+**Recommended follow-up:** Run `bun dev` or `bun build` once in this worktree/branch to generate `.next/types/`, then re-run `bunx tsc --noEmit` to confirm the error clears on its own.
+
 ## 07-04: `ValidateState<T>` conditional-type widening exposed by ValidatorError shape tightening
 
 **Found during:** 07-04 Task 1 (`types/common.ts` — `ValidatorError` shape change to `{key,params?}|null`, D-14).
