@@ -23,6 +23,7 @@ const eslintConfig = defineConfig([
 				{ type: "infra", pattern: "src/modules/toast/**" },
 				{ type: "infra", pattern: "src/modules/email/**" },
 				{ type: "infra", pattern: "src/modules/upload/**" },
+				{ type: "infra", pattern: "src/modules/forms/**" },
 				// Domain modules: cualquier otra cosa bajo src/modules/. NO importan siblings.
 				{ type: "domain", pattern: "src/modules/*/**" },
 				// Capas transversales.

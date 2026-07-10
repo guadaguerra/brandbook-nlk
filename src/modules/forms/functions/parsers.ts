@@ -1,4 +1,20 @@
-import { getSeparatorDecimal, getSeparatorGroup } from "@wolfden-ui/system"
+/**
+ * Devuelve el separador de miles usado por el locale (ej: "," en en-US, "." en es-ES).
+ * Formatea un numero de referencia (11111) y toma la parte "group"; sin parte "group" cae a ",".
+ */
+function getSeparatorGroup(locale: string): string {
+	const parts = new Intl.NumberFormat(locale).formatToParts(11111)
+	return parts.find((part) => part.type === "group")?.value ?? ","
+}
+
+/**
+ * Devuelve el separador decimal usado por el locale (ej: "." en en-US, "," en es-ES).
+ * Formatea un numero de referencia (1.1) y toma la parte "decimal"; sin parte "decimal" cae a ".".
+ */
+function getSeparatorDecimal(locale: string): string {
+	const parts = new Intl.NumberFormat(locale).formatToParts(1.1)
+	return parts.find((part) => part.type === "decimal")?.value ?? "."
+}
 
 /**
  * Clase utilitaria que proporciona funciones de parsing y formateo para diferentes tipos de datos.
