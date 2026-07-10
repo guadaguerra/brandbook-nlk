@@ -29,6 +29,7 @@ export type FormArrayState<T = any, P = any> = {
 
 export type FormArrayAction<T = any> = {
 	push: (schema: ControlSchema<T> | AbstractStore<T>) => void
+	pushValue: (value: T) => void
 	unshift: (schema: ControlSchema<T> | AbstractStore<T>) => void
 	insert: (index: number, ...schemas: (ControlSchema<T> | AbstractStore<T>)[]) => void
 	replace: (index: number, schema: ControlSchema<T> | AbstractStore<T>) => void

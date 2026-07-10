@@ -1,5 +1,7 @@
 "use client"
 import { createStore } from "zustand"
+import { ZodType } from "zod"
+import { zodSyncValidator } from "../functions/zod-adapter"
 import { getArrayControl, getArrayState } from "../functions/array"
 import { AbstractControl, AbstractInternal, AbstractStore } from "../types/abstract"
 import { FormArray, FormArrayStore } from "../types/array"
@@ -19,6 +21,8 @@ export type CreateArrayOptions<T = any, P = any> = {
 	parent?: AbstractStore<P> | null
 	/** Función de debounce mapeada para controlar las validaciones por elemento */
 	debounce?: DebounceMapFn
+	/** Schema Zod de cada elemento -- closure-only, habilita `pushValue` para items agregados dinamicamente (D-21) */
+	elementSchema?: ZodType<T>
 }
 
 /**
@@ -48,7 +52,7 @@ export type CreateArrayOptions<T = any, P = any> = {
  * ```
  */
 export function createArray<T = any>(schema: ArraySchema<T>, options?: CreateArrayOptions<T>): FormArrayStore<T>
-export function createArray(schema: ArraySchema, { name = "", parent = null, debounce }: CreateArrayOptions = {}): FormArrayStore {
+export function createArray(schema: ArraySchema, { name = "", parent = null, debounce, elementSchema }: CreateArrayOptions = {}): FormArrayStore {
 	const debounceFn = (name: string) => (fn: () => void) => debounce ? debounce(name, fn) : fn()
 
 	return createStore<FormArray & AbstractInternal>()((_set, get, store) => {
@@ -102,6 +106,14 @@ export function createArray(schema: ArraySchema, { name = "", parent = null, deb
 				const states = getArrayState(controls)
 
 				set({ ...states, controls })
+			},
+			pushValue: (value) => {
+				const { controls } = get()
+				const schema = elementSchema ? { value, validators: [zodSyncValidator(elementSchema)] } : { value }
+				const control = getArrayControl(controls.length, schema, store, debounceFn(controls.length.toString()))
+				const newControls = [...controls, control]
+				const states = getArrayState(newControls)
+				set({ ...states, controls: newControls })
 			},
 			unshift: (schema) => {
 				let { controls } = get()
