@@ -113,6 +113,10 @@ None - no external service configuration required.
 - Phase 13 (Form Fields Styling) queda declarada en el ROADMAP con sus Requirements (UI-03/UI-04) y dependencias (Phase 6 + Phase 7) — lista para ser planificada cuando el dueño la priorice; no bloquea nada del resto de Phase 7.
 - `bun run check:foundations` y `bunx tsc --noEmit` verdes de punta a punta tras los 3 tasks.
 
+## Self-Check: PASSED
+
+All modified files verified present on disk (`AGENTS.md`, `.planning/ROADMAP.md`, `.planning/REQUIREMENTS.md`, `src/modules/intl/locales/{en,es}.json`, `scripts/check-foundations.ts`, this SUMMARY.md). All 4 commits verified present in `git log` (`3616ed5`, `1d75157`, `3835a75`, `54598f8`). `bunx tsc --noEmit` and `bun run check:foundations` both green post-execution.
+
 ---
 *Phase: 07-forms-form-fields*
 *Completed: 2026-07-09*
