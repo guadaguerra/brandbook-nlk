@@ -7,8 +7,6 @@ import { equals } from "./equals"
 
 const logger = new Logger("forms/functions/control")
 
-const logger = new Logger("forms/functions/control")
-
 type Mutable<T> = { -readonly [P in keyof T]: T[P] }
 
 type ControlApi<T = any> = {
