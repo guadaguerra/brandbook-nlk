@@ -70,7 +70,7 @@ export type FormControlAction<T = any> = {
 	/** Elimina todos los validadores asíncronos del controlador */
 	clearAsyncValidators: (opt?: FnOptions) => void
 	/** Establece el error del controlador */
-	setError: (error: ValidatorError | null) => void
+	setError: (error: ValidatorError | null, opt?: FnOptions) => void
 	/** El contralador es marcado como modificado */
 	markAsDirty: () => void
 	/** El contralador es marcado como no modificado */

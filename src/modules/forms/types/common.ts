@@ -1,16 +1,17 @@
 import { AbstractStore } from "./abstract"
 
 /**
- * Representa los errores de validación de un control de formulario.
- * Puede ser un objeto con claves string y valores any, o null si no hay errores.
+ * Representa los errores de validación de un control de formulario, en su forma distilada
+ * (D-14): una clave i18n opcionalmente acompañada de params, nunca el objeto ZodIssue crudo.
  *
  * @example
  * ```typescript
- * const error: ControlError = { required: true, minLength: 5 }
- * const noError: ControlError = null
+ * const error: ValidatorError = { key: "forms.required" }
+ * const errorWithParams: ValidatorError = { key: "forms.min_length", params: { min: 5 } }
+ * const noError: ValidatorError = null
  * ```
  */
-export type ValidatorError = Record<string, any> | null
+export type ValidatorError = { key: string; params?: Record<string, unknown> } | null
 
 /**
  * Estados posibles de validación de un control de formulario.

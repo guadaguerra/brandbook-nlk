@@ -7,6 +7,8 @@ import { equals } from "./equals"
 
 const logger = new Logger("forms/functions/control")
 
+const logger = new Logger("forms/functions/control")
+
 type Mutable<T> = { -readonly [P in keyof T]: T[P] }
 
 type ControlApi<T = any> = {
@@ -60,7 +62,7 @@ export async function getAsyncErrors(options: ValidateOptions<AsyncValidatorFn>)
 	} catch (error) {
 		logger.error("async validation threw", error)
 		return {
-			error: { async_error: true },
+			error: { key: "forms.async_error" },
 			status: "invalid",
 		}
 	}
