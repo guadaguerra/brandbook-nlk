@@ -244,7 +244,7 @@ Plans:
 Plans:
 
 **Wave 1**
-- [ ] 07-01-PLAN.md — rename interfaces/→types/, natives/→components/, fix imports; register forms as infra in eslint; install imask; kill @wolfden-ui/system from parsers.ts (Wave 1)
+- [x] 07-01-PLAN.md — rename interfaces/→types/, natives/→components/, fix imports; register forms as infra in eslint; install imask; kill @wolfden-ui/system from parsers.ts (Wave 1)
 
 **Wave 2** *(blocked on Wave 1)*
 - [ ] 07-02-PLAN.md — engine audit fixes: equals() File/FileList/Set/Map, setValue deep-equals, async race/last-wins guard, error-leak fix, aliasing guard (Wave 2, Findings 2/3/4/5/6)
