@@ -247,10 +247,10 @@ Plans:
 - [x] 07-01-PLAN.md — rename interfaces/→types/, natives/→components/, fix imports; register forms as infra in eslint; install imask; kill @wolfden-ui/system from parsers.ts (Wave 1)
 
 **Wave 2** *(blocked on Wave 1)*
-- [ ] 07-02-PLAN.md — engine audit fixes: equals() File/FileList/Set/Map, setValue deep-equals, async race/last-wins guard, error-leak fix, aliasing guard (Wave 2, Findings 2/3/4/5/6)
-- [ ] 07-03-PLAN.md — critical markAllAsTouched fix (Finding 9), useState lazy-init in the 3 root hooks (Finding 10), useMemo deps fix (Finding 11), inline use-debounce.ts (Wave 2, D-20)
-- [ ] 07-04-PLAN.md — ValidatorError distilled shape + setError signature fix, distill-issue.ts + zod-adapter.ts + file-schema.ts, remove Validators class (Wave 2, D-05/D-11/D-14)
-- [ ] 07-05-PLAN.md — ref-as-prop migration on the 5 field primitives + new FieldError component (Wave 2, D-15/D-19)
+- [x] 07-02-PLAN.md — engine audit fixes: equals() File/FileList/Set/Map, setValue deep-equals, async race/last-wins guard, error-leak fix, aliasing guard (Wave 2, Findings 2/3/4/5/6)
+- [x] 07-03-PLAN.md — critical markAllAsTouched fix (Finding 9), useState lazy-init in the 3 root hooks (Finding 10), useMemo deps fix (Finding 11), inline use-debounce.ts (Wave 2, D-20)
+- [x] 07-04-PLAN.md — ValidatorError distilled shape + setError signature fix, distill-issue.ts + zod-adapter.ts + file-schema.ts, remove Validators class (Wave 2, D-05/D-11/D-14)
+- [x] 07-05-PLAN.md — ref-as-prop migration on the 5 field primitives + new FieldError component (Wave 2, D-15/D-19)
 
 **Wave 3** *(blocked on Wave 2 plans 07-03 + 07-04)*
 - [ ] 07-06-PLAN.md — useFormObject/useFormControl Zod wiring with field-override precedence (Wave 3, D-08)
