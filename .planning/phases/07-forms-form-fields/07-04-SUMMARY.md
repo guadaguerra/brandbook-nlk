@@ -128,6 +128,19 @@ None - no external service configuration required.
 - `ValidatorError`'s shape is now `{key, params?} | null` module-wide in `types/`. Plans that consume validation errors downstream (07-05 field components, 07-06/07-07 hooks, 07-09 form submission) should read errors as `{key, params?}` and resolve `key` via `useTranslations()`, never render it directly.
 - **Blocker for a clean merged tree:** the cross-plan type cascade documented above (and in `deferred-items.md`) means `bunx tsc --noEmit` will still show errors in `functions/array.ts`, `functions/object.ts`, `contexts/control.ts`, and residual `functions/control.ts` lines until sibling plan 07-02 lands and/or a small follow-up repair task threads `T` through `getErrors`/`getAsyncErrors`/`ValidateState`. This does not block 07-04 itself (verified clean on all of 07-04's own files) but should be checked after wave 2 merges.
 
+## Self-Check: PASSED
+
+- FOUND: src/modules/forms/functions/distill-issue.ts
+- FOUND: src/modules/forms/functions/zod-adapter.ts
+- FOUND: src/modules/forms/functions/file-schema.ts
+- FOUND: .planning/phases/07-forms-form-fields/07-04-SUMMARY.md
+- FOUND: .planning/phases/07-forms-form-fields/deferred-items.md
+- CONFIRMED-DELETED: src/modules/forms/functions/validators.ts
+- FOUND commit: e46dc05
+- FOUND commit: d6dae81
+- FOUND commit: 9e1b307
+- FOUND commit: d68f786
+
 ---
 *Phase: 07-forms-form-fields*
 *Completed: 2026-07-10*
