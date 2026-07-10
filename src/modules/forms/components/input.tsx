@@ -1,6 +1,6 @@
 "use client"
 import IMask, { Masked, type InputMask, type MaskedOptions } from "imask"
-import React, { forwardRef, useLayoutEffect, useImperativeHandle, useRef } from "react"
+import React, { useLayoutEffect, useImperativeHandle, useRef } from "react"
 import { useChangeValue } from "../hooks/use-change-value"
 import { useFormControl } from "../hooks/use-form-control"
 import { AsyncValidatorFn, ParseFn, ValidatorFn } from "../types/common"
@@ -19,7 +19,7 @@ export type InputRef = HTMLInputElement & {
  *
  * @template M - Tipo de máscara de iMask
  */
-export type InputProps<M extends Masked = Masked<any>> = Omit<React.ComponentProps<"input">, "type"> & {
+export type InputProps<M extends Masked = Masked<any>> = Omit<React.ComponentProps<"input">, "type" | "ref"> & {
 	/** Tipo de input HTML */
 	type?: "text" | "email" | "number" | "password" | "search" | "tel" | "url"
 	/** Store de control externo (opcional, si no se proporciona busca en contexto) */
@@ -32,14 +32,15 @@ export type InputProps<M extends Masked = Masked<any>> = Omit<React.ComponentPro
 	mask?: MaskedOptions<M>
 	/** Función de parseo del valor */
 	parse?: ParseFn
+	/** Ref que incluye tanto el elemento HTML como el controlador */
+	ref?: React.Ref<InputRef>
 }
 
 /**
  * Componente Input controlado que se integra automáticamente con el sistema de formularios.
  * Soporta validación, máscaras de entrada y se conecta automáticamente al contexto del formulario.
  *
- * @param props - Props del componente Input
- * @param ref - Ref que incluye tanto el elemento HTML como el controlador
+ * @param props - Props del componente Input, incluyendo ref opcional que incluye tanto el elemento HTML como el controlador
  * @returns Elemento input controlado
  *
  * @example
@@ -68,8 +69,8 @@ export type InputProps<M extends Masked = Masked<any>> = Omit<React.ComponentPro
  * </Form>
  * ```
  */
-export const Input = forwardRef<InputRef, InputProps<any>>((props, ref) => {
-	const { name, control, defaultValue, value, disabled, readOnly, validators, asyncValidators, mask, parse, type, ...restProps } = props
+export function Input(props: InputProps<any>) {
+	const { name, control, defaultValue, value, disabled, readOnly, validators, asyncValidators, mask, parse, type, ref, ...restProps } = props
 	const controller = useFormControl({ value: defaultValue ?? value, isDisabled: disabled, isReadonly: readOnly, validators, asyncValidators, parse }, { name, control })
 	const inputRef = useRef<HTMLInputElement>(null)
 	const maskRef = useRef<InputMask<any> | null>(null)
@@ -118,6 +119,4 @@ export const Input = forwardRef<InputRef, InputProps<any>>((props, ref) => {
 			{...restProps}
 		/>
 	)
-})
-
-Input.displayName = "Input"
+}

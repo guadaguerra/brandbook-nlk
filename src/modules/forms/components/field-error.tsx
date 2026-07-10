@@ -1,0 +1,37 @@
+"use client"
+import { useTranslations } from "next-intl"
+import { useStore } from "zustand"
+import { useControlContext } from "../hooks/use-control-context"
+import { ControlStore, FormControl } from "../types/control"
+
+/**
+ * Store fallback null-safe para cuando el control aun no existe en el contexto
+ * (mismo patron que el fallback interno de useControlContext).
+ */
+const emptyControlStore: ControlStore = {
+	getState: () => ({ error: null, isTouched: false }) as unknown as FormControl,
+	getInitialState: () => ({ error: null, isTouched: false }) as unknown as FormControl,
+	subscribe: () => () => {},
+	setState: () => {},
+}
+
+export type FieldErrorProps = {
+	/** Nombre del campo cuyo error se resuelve desde el contexto del formulario */
+	name: string
+}
+
+/**
+ * Renderiza el error i18n distilado de un campo, separado del rendering del input (input-only, D-15).
+ * No renderiza nada si el control no tiene error o si aun no fue tocado.
+ */
+export function FieldError({ name }: FieldErrorProps) {
+	const control = useControlContext<ControlStore>(name)
+	const t = useTranslations()
+
+	const error = useStore(control ?? emptyControlStore, (state) => state.error)
+	const isTouched = useStore(control ?? emptyControlStore, (state) => state.isTouched)
+
+	if (!error || !isTouched) return null
+
+	return <span role="alert">{t(error.key, error.params)}</span>
+}
