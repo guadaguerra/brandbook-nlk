@@ -111,3 +111,7 @@ None - no external service configuration required.
 ---
 *Phase: 07-forms-form-fields*
 *Completed: 2026-07-10*
+
+## Self-Check: PASSED
+
+Todos los archivos declarados (input.tsx, textarea.tsx, select.tsx, checkbox.tsx, radio.tsx, field-error.tsx, index.ts, 07-05-SUMMARY.md) existen en disco. Todos los commits de tarea (01d242e, f32594e, 1297760, d88ea22) existen en el historial de git.
