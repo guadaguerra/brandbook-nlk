@@ -19,6 +19,10 @@ type ObjectApi<T extends object = any> = {
 export function getObjectControl(path: string, schema: ControlSchema | AbstractStore<any>, parent: StoreApi<any>, debounce?: DebounceFn): AbstractStore<any> {
 	if ("getState" in schema) {
 		const control = schema as StoreApi<any>
+		const current = control.getState()
+		if (current.parent && current.parent !== parent) {
+			console.warn("[forms] reusing a control-store already attached to a different parent -- name/parent will be overwritten; create a new control instead of reusing store references across objects/arrays")
+		}
 		control.setState({ name: path, parent })
 		return control
 	}
