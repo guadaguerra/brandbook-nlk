@@ -1,11 +1,11 @@
 "use client"
-import { useDebounceMap } from "@wolfden-ui/system"
-import { useRef } from "react"
+import { useState } from "react"
 import { useStore } from "zustand"
 import { useShallow } from "zustand/shallow"
 import { createObject } from "../contexts/object"
-import { FormObjectControl, FormObjectStore } from "../types/object"
+import { FormObjectControl } from "../types/object"
 import { ObjectSchema } from "../types/schema"
+import { useDebounceMap } from "./use-debounce"
 
 /**
  * Opciones de configuración para el hook useFormObject.
@@ -41,14 +41,12 @@ export type UseFormObjectProps = {
  * ```
  */
 export function useFormObject<T extends Object = any>(schema: ObjectSchema<T>, opt: UseFormObjectProps = {}): FormObjectControl<T> {
-	const formObjectRef = useRef<FormObjectStore<T>>(null)
 	const debounceMap = useDebounceMap(opt.debounce || 500)
 
-	if (!formObjectRef.current) formObjectRef.current = createObject(schema, { debounce: opt.debounce == 0 ? undefined : debounceMap })
+	const [formObject] = useState(() => createObject(schema, { debounce: opt.debounce == 0 ? undefined : debounceMap }))
 
-	//formObjectRef.current!.getState()
 	const state = useStore(
-		formObjectRef.current!,
+		formObject,
 		useShallow((state) => state)
 	)
 

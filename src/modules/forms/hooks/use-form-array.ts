@@ -1,11 +1,11 @@
 "use client"
-import { useDebounceMap } from "@wolfden-ui/system"
-import { useRef } from "react"
+import { useState } from "react"
 import { useStore } from "zustand"
 import { useShallow } from "zustand/shallow"
 import { createArray } from "../contexts/array"
-import { FormArray, FormArrayStore } from "../types/array"
+import { FormArray } from "../types/array"
 import { ArraySchema } from "../types/schema"
+import { useDebounceMap } from "./use-debounce"
 
 /**
  * Opciones de configuración para el hook useFormArray.
@@ -42,14 +42,12 @@ export type UseFormArrayProps = {
  * ```
  */
 export function useFormArray<T = any>(schema: ArraySchema<T>, opt: UseFormArrayProps = {}): FormArray<T> {
-	const formArrayRef = useRef<FormArrayStore<T>>(null)
 	const debounceMap = useDebounceMap(opt.debounce || 500)
 
-	if (!formArrayRef.current) formArrayRef.current = createArray(schema, { debounce: opt.debounce == 0 ? undefined : debounceMap })
+	const [formArray] = useState(() => createArray(schema, { debounce: opt.debounce == 0 ? undefined : debounceMap }))
 
-	formArrayRef.current!.getState()
 	const store = useStore(
-		formArrayRef.current!,
+		formArray,
 		useShallow((state) => state)
 	)
 

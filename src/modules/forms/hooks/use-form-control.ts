@@ -1,11 +1,11 @@
 "use client"
-import { useDebounce } from "@wolfden-ui/system"
-import { useRef } from "react"
+import { useState } from "react"
 import { useStore } from "zustand"
 import { createControl } from "../contexts/control"
 import { ControlStore } from "../types/control"
 import { ControlSchema } from "../types/schema"
 import { useControlContext } from "./use-control-context"
+import { useDebounce } from "./use-debounce"
 
 /**
  * Opciones de configuración para el hook useFormControl.
@@ -42,18 +42,16 @@ export type UseFormControl = {
  * ```
  */
 export function useFormControl<T = any>(schema: ControlSchema<T>, opt: UseFormControl = {}) {
-	const controllerRef = useRef<ControlStore<T>>(null)
 	const debounce = useDebounce(opt.debounce || 500)
 
-	// En caso de existir un controlador externo, se usa el controlador externo
-	if (opt.control) controllerRef.current = opt.control
+	// Lazy init -- se crea una sola vez, independientemente de si termina usandose (precedencia abajo)
+	const [createdControl] = useState(() => createControl(schema, { name: opt.name, debounce: opt.debounce == 0 ? undefined : debounce }))
 
 	// En caso de existir un contexto de control, se usa el contexto de control
 	const contextControl = useControlContext<ControlStore<T>>(opt.name || "")
-	if (!controllerRef.current && contextControl) controllerRef.current = contextControl
 
-	// En caso de no existir un controlador externo ni un contexto de control, se crea un nuevo controlador
-	if (!controllerRef.current) controllerRef.current = createControl(schema, { name: opt.name, debounce: opt.debounce == 0 ? undefined : debounce })
+	// Precedencia: control externo > contexto > creado (mismo orden que antes del fix)
+	const controller = opt.control ?? contextControl ?? createdControl
 
-	return useStore(controllerRef.current)
+	return useStore(controller)
 }
