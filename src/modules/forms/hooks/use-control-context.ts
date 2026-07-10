@@ -3,8 +3,8 @@ import { useContext, useMemo } from "react"
 import { StoreApi, useStore } from "zustand"
 import { useShallow } from "zustand/shallow"
 import { FormObjectContext } from "../contexts/object"
-import { AbstractStore } from "../interfaces/abstract"
-import { FormObjectState } from "../interfaces/object"
+import { AbstractStore } from "../types/abstract"
+import { FormObjectState } from "../types/object"
 
 const getControlByPath = (state: FormObjectState, path: string): any => {
 	if (!path) return null

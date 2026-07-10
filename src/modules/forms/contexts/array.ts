@@ -1,10 +1,10 @@
 "use client"
 import { createStore } from "zustand"
 import { getArrayControl, getArrayState } from "../functions/array"
-import { AbstractControl, AbstractInternal, AbstractStore } from "../interfaces/abstract"
-import { FormArray, FormArrayStore } from "../interfaces/array"
-import { DebounceMapFn } from "../interfaces/common"
-import { ArraySchema } from "../interfaces/schema"
+import { AbstractControl, AbstractInternal, AbstractStore } from "../types/abstract"
+import { FormArray, FormArrayStore } from "../types/array"
+import { DebounceMapFn } from "../types/common"
+import { ArraySchema } from "../types/schema"
 
 /**
  * Opciones para crear un control de array formulario.

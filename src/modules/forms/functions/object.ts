@@ -1,9 +1,9 @@
 import { StoreApi } from "zustand"
 import { createControl } from "../contexts/control"
-import { AbstractState, AbstractStore } from "../interfaces/abstract"
-import { DebounceFn, ValidatorError } from "../interfaces/common"
-import { FormObjectControl, FormObjectState } from "../interfaces/object"
-import { ControlSchema } from "../interfaces/schema"
+import { AbstractState, AbstractStore } from "../types/abstract"
+import { DebounceFn, ValidatorError } from "../types/common"
+import { FormObjectControl, FormObjectState } from "../types/object"
+import { ControlSchema } from "../types/schema"
 
 type ObjectApi<T extends object = any> = {
 	get: () => FormObjectControl<T>

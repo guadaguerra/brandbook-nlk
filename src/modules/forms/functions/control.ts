@@ -1,7 +1,7 @@
-import { AbstractInternal, AbstractStore } from "../interfaces/abstract"
-import { AsyncValidatorFn, DebounceFn, FnOptions, ParseFn, ValidateState, ValidatorError, ValidatorFn } from "../interfaces/common"
-import { FormControl } from "../interfaces/control"
-import { ControlSchema } from "../interfaces/schema"
+import { AbstractInternal, AbstractStore } from "../types/abstract"
+import { AsyncValidatorFn, DebounceFn, FnOptions, ParseFn, ValidateState, ValidatorError, ValidatorFn } from "../types/common"
+import { FormControl } from "../types/control"
+import { ControlSchema } from "../types/schema"
 
 type Mutable<T> = { -readonly [P in keyof T]: T[P] }
 

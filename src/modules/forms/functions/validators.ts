@@ -1,4 +1,4 @@
-import { ValidatorError, ValidatorFn } from "../interfaces/common"
+import { ValidatorError, ValidatorFn } from "../types/common"
 
 /**
  * Opciones de configuración para validadores de archivos.

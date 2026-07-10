@@ -4,8 +4,8 @@ import { useRef } from "react"
 import { useStore } from "zustand"
 import { useShallow } from "zustand/shallow"
 import { createArray } from "../contexts/array"
-import { FormArray, FormArrayStore } from "../interfaces/array"
-import { ArraySchema } from "../interfaces/schema"
+import { FormArray, FormArrayStore } from "../types/array"
+import { ArraySchema } from "../types/schema"
 
 /**
  * Opciones de configuración para el hook useFormArray.

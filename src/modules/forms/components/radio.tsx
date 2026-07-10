@@ -1,8 +1,8 @@
 "use client"
 import { ComponentProps, forwardRef, useImperativeHandle, useRef } from "react"
 import { useFormControl } from "../hooks/use-form-control"
-import { AsyncValidatorFn, ParseFn, ValidatorFn } from "../interfaces/common"
-import { ControlStore, FormControl } from "../interfaces/control"
+import { AsyncValidatorFn, ParseFn, ValidatorFn } from "../types/common"
+import { ControlStore, FormControl } from "../types/control"
 
 export type RadioRef = HTMLInputElement & {
 	controller: FormControl

@@ -4,8 +4,8 @@ import { useRef } from "react"
 import { useStore } from "zustand"
 import { useShallow } from "zustand/shallow"
 import { createObject } from "../contexts/object"
-import { FormObjectControl, FormObjectStore } from "../interfaces/object"
-import { ObjectSchema } from "../interfaces/schema"
+import { FormObjectControl, FormObjectStore } from "../types/object"
+import { ObjectSchema } from "../types/schema"
 
 /**
  * Opciones de configuración para el hook useFormObject.

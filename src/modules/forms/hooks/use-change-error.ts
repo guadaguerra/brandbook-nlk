@@ -1,7 +1,7 @@
 "use client"
 import { useEffect } from "react"
 import { equals } from "../functions/equals"
-import { AbstractControl, AbstractInternal, AbstractStore } from "../interfaces/abstract"
+import { AbstractControl, AbstractInternal, AbstractStore } from "../types/abstract"
 
 /**
  * Hook para reaccionar a cambios en los errores de un control de formulario.

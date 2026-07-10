@@ -1,7 +1,7 @@
 "use client"
 import React, { ComponentPropsWithoutRef, ElementType } from "react"
 import { FormObjectContext } from "../contexts/object"
-import { FormObjectControl, FormObjectStore } from "../interfaces/object"
+import { FormObjectControl, FormObjectStore } from "../types/object"
 
 type BaseFormProps<T extends object = any> = {
 	/** API de estado del formulario */
