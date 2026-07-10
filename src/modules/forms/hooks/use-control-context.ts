@@ -6,7 +6,7 @@ import { FormObjectContext } from "../contexts/object"
 import { AbstractStore } from "../types/abstract"
 import { FormObjectState } from "../types/object"
 
-const getControlByPath = (state: FormObjectState, path: string): any => {
+export const getControlByPath = (state: FormObjectState, path: string): any => {
 	if (!path) return null
 
 	if (path.includes(".")) {
@@ -52,7 +52,7 @@ export function useControlContext<A = AbstractStore<any>>(name: string): A | nul
 		}
 
 		return context
-	}, [context])
+	}, [context, name])
 
 	return useStore(
 		object,
