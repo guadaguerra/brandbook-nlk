@@ -259,7 +259,7 @@ Plans:
 - [x] 07-09-PLAN.md — Form orchestrator rewrite: submit gate, server-error bridge, isSubmitting/formError slice, resetOnSuccess, FormData opt-in (Wave 3, D-07/D-13/D-16/D-22/D-23)
 
 **Wave 4** *(blocked on Wave 3)*
-- [ ] 07-10-PLAN.md — AGENTS.md Forms section, ROADMAP/REQUIREMENTS rewrite (D-01/D-18), i18n forms.* keys, check-foundations.ts invariants (Wave 4, D-24)
+- [x] 07-10-PLAN.md — AGENTS.md Forms section, ROADMAP/REQUIREMENTS rewrite (D-01/D-18), i18n forms.* keys, check-foundations.ts invariants (Wave 4, D-24)
 
 **Wave 5** *(blocked on Wave 4; has checkpoint)*
 - [ ] 07-11-PLAN.md — dev showcase demo (Input/Textarea/Select/Checkbox/Radio + Form + FieldError + useAsyncFieldValidation) + manual verification checkpoint (Wave 5)
