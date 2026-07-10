@@ -39,6 +39,23 @@
 		"upload_failed": "La subida falló",
 		"upload_too_large": "El archivo es demasiado grande"
 	},
+	"forms": {
+		"required": "Este campo es requerido",
+		"min_length": "Debe tener al menos {min} caracteres",
+		"max_length": "Debe tener como máximo {max} caracteres",
+		"min": "Debe ser al menos {min}",
+		"max": "Debe ser como máximo {max}",
+		"invalid_type": "Tipo de valor inválido",
+		"async_error": "La validación falló, intentá de nuevo",
+		"file": {
+			"max_size": "El archivo es demasiado grande",
+			"type": "Tipo de archivo no permitido",
+			"extension": "Extensión de archivo no permitida"
+		},
+		"demo": {
+			"email_taken": "El email ya está en uso"
+		}
+	},
 	"ui": {
 		"button": {
 			"loading": "Cargando..."

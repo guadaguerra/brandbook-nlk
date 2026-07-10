@@ -39,6 +39,23 @@
 		"upload_failed": "Upload failed",
 		"upload_too_large": "File is too large"
 	},
+	"forms": {
+		"required": "This field is required",
+		"min_length": "Must be at least {min} characters",
+		"max_length": "Must be at most {max} characters",
+		"min": "Must be at least {min}",
+		"max": "Must be at most {max}",
+		"invalid_type": "Invalid value type",
+		"async_error": "Validation failed, please try again",
+		"file": {
+			"max_size": "File is too large",
+			"type": "File type not allowed",
+			"extension": "File extension not allowed"
+		},
+		"demo": {
+			"email_taken": "Email is already taken"
+		}
+	},
 	"ui": {
 		"button": {
 			"loading": "Loading..."

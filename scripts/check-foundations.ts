@@ -32,6 +32,10 @@ import { getEmailService, registerEmailDriver, MOCK_DRIVER as EMAIL_MOCK_DRIVER 
 import type { EmailTemplate, EmailService } from "@/modules/email";
 import { getUploadService, registerUploadDriver } from "@/modules/upload";
 import type { UploadService } from "@/modules/upload";
+import { createObject } from "@/modules/forms";
+import { equals } from "@/modules/forms/functions/equals";
+import { distillIssue } from "@/modules/forms/functions/distill-issue";
+import { zodSyncValidator } from "@/modules/forms/functions/zod-adapter";
 import { Exception, ExceptionCode } from "@/services/exception";
 import { correlation } from "@/services/correlation";
 import { Logger } from "@/services/logger";
@@ -553,6 +557,50 @@ assert(uploadFirst === uploadSecond, "Phase 5 (Wave-0 F) — importing @/modules
 // CORRELATION_HEADER constant check — ensures D-34 constants are exported (ADPT-07).
 assert(CORRELATION_HEADER === "x-request-id", "Phase 5 (D-34) — CORRELATION_HEADER === 'x-request-id'");
 assert(typeof CORRELATION_ID_LENGTH === "number" && CORRELATION_ID_LENGTH === 12, "Phase 5 (D-34) — CORRELATION_ID_LENGTH === 12");
+
+// =============================================================================
+// Phase 7 — Forms + Form Fields (D-25 audit invariants, RESEARCH.md Wave 0 gaps)
+// =============================================================================
+
+// Wave 0 #1 — equals() treats File by content (name/size/lastModified), not reference,
+// and Date by value (getTime()) — Audit Finding 2/6 regression.
+const equalsFileA = new File(["a"], "a.png");
+const equalsFileB = new File(["b"], "b.png");
+assert(equals(equalsFileA, equalsFileB) === false, "Phase 7 (Wave 0 #1, Finding 6) — equals() distingue dos File distintos por contenido");
+assert(equals(equalsFileA, equalsFileA) === true, "Phase 7 (Wave 0 #1) — equals() reconoce el mismo File como igual a sí mismo");
+const equalsDateA = new Date("2024-01-01");
+const equalsDateB = new Date("2024-01-01");
+assert(equals(equalsDateA, equalsDateB) === true, "Phase 7 (Wave 0 #1, Finding 2) — equals() compara dos Date iguales por valor (getTime())");
+
+// Wave 0 #2 — distillIssue() traduce ZodIssue → { key, params } (D-14): too_small → min, too_big → max.
+const tooSmallParse = z.string().min(2, "forms.min_length").safeParse("a");
+assert(tooSmallParse.success === false, "Phase 7 (Wave 0 #2) — z.string().min(2) rechaza un string de 1 char (setup)");
+const tooSmallDistilled = tooSmallParse.success ? null : distillIssue(tooSmallParse.error.issues[0]!);
+assert(tooSmallDistilled?.key === "forms.min_length" && tooSmallDistilled?.params?.min === 2, "Phase 7 (Wave 0 #2, D-14) — distillIssue(too_small) produce { key: 'forms.min_length', params: { min: 2 } }");
+
+const tooBigParse = z.string().max(2, "forms.max_length").safeParse("abc");
+assert(tooBigParse.success === false, "Phase 7 (Wave 0 #2) — z.string().max(2) rechaza un string de 3 chars (setup)");
+const tooBigDistilled = tooBigParse.success ? null : distillIssue(tooBigParse.error.issues[0]!);
+assert(tooBigDistilled?.key === "forms.max_length" && tooBigDistilled?.params?.max === 2, "Phase 7 (Wave 0 #2, D-14) — distillIssue(too_big) produce { key: 'forms.max_length', params: { max: 2 } }");
+
+// Wave 0 #3 — zodSyncValidator() envuelve un Zod schema como ValidatorFn (D-05).
+const requiredValidator = zodSyncValidator(z.string().min(1, "forms.required"));
+assert(requiredValidator("", null)?.key === "forms.required", "Phase 7 (Wave 0 #3, D-05) — zodSyncValidator(...)('', null) devuelve { key: 'forms.required' }");
+assert(requiredValidator("abc", null) === null, "Phase 7 (Wave 0 #3, D-05) — zodSyncValidator(...)('abc', null) devuelve null (válido)");
+
+// Wave 0 #4 — markAllAsTouched() en un FormObjectControl propaga a un sub-objeto anidado
+// (Finding 9 regression: la rama else llamaba por error markAllAsUntouched()).
+const nestedSubObject = createObject<{ street: string }>({ street: { value: "" } });
+const nestedRootObject = createObject<{ address: { street: string } }>({ address: nestedSubObject });
+assert(nestedSubObject.getState().isAllTouched === false, "Phase 7 (Wave 0 #4, Finding 9) — sub-objeto anidado arranca isAllTouched === false (setup)");
+nestedRootObject.getState().markAllAsTouched();
+assert(nestedSubObject.getState().isAllTouched === true, "Phase 7 (Wave 0 #4, Finding 9) — root.markAllAsTouched() propaga correctamente a un FormObjectControl anidado (isAllTouched === true)");
+
+// Catalog deltas — namespace forms.* presente en ambos catálogos (11 claves, D-24).
+const formsKeys = ["forms.required", "forms.min_length", "forms.max_length", "forms.min", "forms.max", "forms.invalid_type", "forms.async_error", "forms.file.max_size", "forms.file.type", "forms.file.extension", "forms.demo.email_taken"];
+for (const key of formsKeys) {
+	assert(enKeys.includes(key) && esKeys.includes(key), `Phase 7 — clave i18n '${key}' presente en en.json y es.json`);
+}
 
 logger.info("All foundations checks passed.");
 process.exit(0);
