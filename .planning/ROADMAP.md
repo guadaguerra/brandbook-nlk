@@ -240,7 +240,29 @@ Plans:
   3. Si el server action tira un `Exception` con código no-validation (`INVALID_CREDENTIALS`), el form expone `formError` y el consumidor muestra toast o mensaje top-level.
   4. `Input`, `Textarea`, `Select`, `Checkbox`, `Radio` se enchufan al store sólo declarando `name`; consumen `useFormField(name)` y manejan touched/blur/change/aria-invalid automáticamente.
   5. `useAsyncFieldValidation(name, fn)` con debounce valida contra el server (ej. email-taken) sin re-disparar mientras el usuario sigue tipeando; el último resultado gana.
-**Plans**: TBD
+**Plans:** 11 plans (5 waves) — NOTE: Goal and Success Criteria above still describe the imagined API (`createFormStore`/`FormProvider`/`useFormField`) per the original roadmap draft. The real API (`useFormObject`/`useFormControl`/`useFormArray`/`<Form>`) supersedes it per CONTEXT.md D-01; plan 07-10 rewrites this Goal/Success Criteria block to the real API during execution, and moves `UI-03`/`UI-04` out of this phase's Requirements (D-18, aesthetics deferred to Phase 13).
+Plans:
+
+**Wave 1**
+- [ ] 07-01-PLAN.md — rename interfaces/→types/, natives/→components/, fix imports; register forms as infra in eslint; install imask; kill @wolfden-ui/system from parsers.ts (Wave 1)
+
+**Wave 2** *(blocked on Wave 1)*
+- [ ] 07-02-PLAN.md — engine audit fixes: equals() File/FileList/Set/Map, setValue deep-equals, async race/last-wins guard, error-leak fix, aliasing guard (Wave 2, Findings 2/3/4/5/6)
+- [ ] 07-03-PLAN.md — critical markAllAsTouched fix (Finding 9), useState lazy-init in the 3 root hooks (Finding 10), useMemo deps fix (Finding 11), inline use-debounce.ts (Wave 2, D-20)
+- [ ] 07-04-PLAN.md — ValidatorError distilled shape + setError signature fix, distill-issue.ts + zod-adapter.ts + file-schema.ts, remove Validators class (Wave 2, D-05/D-11/D-14)
+- [ ] 07-05-PLAN.md — ref-as-prop migration on the 5 field primitives + new FieldError component (Wave 2, D-15/D-19)
+
+**Wave 3** *(blocked on Wave 2 plans 07-03 + 07-04)*
+- [ ] 07-06-PLAN.md — useFormObject/useFormControl Zod wiring with field-override precedence (Wave 3, D-08)
+- [ ] 07-07-PLAN.md — useFormArray Zod wiring (z.array + pushValue) for FormArray parity (Wave 3, D-21)
+- [ ] 07-08-PLAN.md — useAsyncFieldValidation hook (debounce + AbortController + last-wins) (Wave 3, D-09)
+- [ ] 07-09-PLAN.md — Form orchestrator rewrite: submit gate, server-error bridge, isSubmitting/formError slice, resetOnSuccess, FormData opt-in (Wave 3, D-07/D-13/D-16/D-22/D-23)
+
+**Wave 4** *(blocked on Wave 3)*
+- [ ] 07-10-PLAN.md — AGENTS.md Forms section, ROADMAP/REQUIREMENTS rewrite (D-01/D-18), i18n forms.* keys, check-foundations.ts invariants (Wave 4, D-24)
+
+**Wave 5** *(blocked on Wave 4; has checkpoint)*
+- [ ] 07-11-PLAN.md — dev showcase demo (Input/Textarea/Select/Checkbox/Radio + Form + FieldError + useAsyncFieldValidation) + manual verification checkpoint (Wave 5)
 **UI hint**: yes
 
 ### Phase 8: Authentication (server side)
