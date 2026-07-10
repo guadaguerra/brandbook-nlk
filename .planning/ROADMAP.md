@@ -231,16 +231,16 @@ Plans:
 - [x] 06-08-PLAN.md — mount ToastProvider in root layout + dev-only `/showcase` route (full matrix light+dark; phase gate, has checkpoint)
 
 ### Phase 7: Forms + Form Fields
-**Goal:** Cualquier formulario del template usa un store Zustand creado por `createFormStore(schema, action, initial)`, sus campos consumen un hook unificado `useFormField`, y los errores que tira el server action (validation + business) caen al field correcto traducidos al locale activo.
+**Goal:** Cualquier formulario del template usa `useFormObject(schema, initial)` para crear su store reactivo Zustand a partir de un Zod schema, sus campos consumen `useFormControl`/los componentes `Input`/`Textarea`/`Select`/`Checkbox`/`Radio` dentro de `<Form schema store action>`, y los errores que tira el server action (validation + business) caen al campo correcto (via `<FieldError>`) o a `formError` traducidos al locale activo.
 **Depends on:** Phase 3 (i18n para resolver claves), Phase 4 (tokens), Phase 6 (toast + base UI).
-**Requirements:** FORM-01, FORM-02, FORM-03, FORM-04, UI-03, UI-04
+**Requirements:** FORM-01, FORM-02, FORM-03, FORM-04
 **Success Criteria** (what must be TRUE):
-  1. Un form con `<FormProvider schema={X} action={y}>` valida en el cliente con `safeParseAsync` antes de llamar el server action; los errores de zod aparecen en cada campo via `useFormField`.
+  1. Un form con `<Form schema={X} store={form.store} action={y}>` valida en el cliente con `schema.safeParseAsync(store.getState().value)` antes de llamar el server action; los errores de zod aparecen en cada campo via `<FieldError name />`.
   2. Si el server action tira `Exception("INVALID_REQUEST_BODY", ..., { details: { fields: { email: "auth.email.taken" } } })`, el form pone el mensaje resuelto en el field `email` sin que el componente conozca el shape de la exception.
-  3. Si el server action tira un `Exception` con código no-validation (`INVALID_CREDENTIALS`), el form expone `formError` y el consumidor muestra toast o mensaje top-level.
-  4. `Input`, `Textarea`, `Select`, `Checkbox`, `Radio` se enchufan al store sólo declarando `name`; consumen `useFormField(name)` y manejan touched/blur/change/aria-invalid automáticamente.
-  5. `useAsyncFieldValidation(name, fn)` con debounce valida contra el server (ej. email-taken) sin re-disparar mientras el usuario sigue tipeando; el último resultado gana.
-**Plans:** 11 plans (5 waves) — NOTE: Goal and Success Criteria above still describe the imagined API (`createFormStore`/`FormProvider`/`useFormField`) per the original roadmap draft. The real API (`useFormObject`/`useFormControl`/`useFormArray`/`<Form>`) supersedes it per CONTEXT.md D-01; plan 07-10 rewrites this Goal/Success Criteria block to the real API during execution, and moves `UI-03`/`UI-04` out of this phase's Requirements (D-18, aesthetics deferred to Phase 13).
+  3. Si el server action tira un `Exception` con código no-validation (`INVALID_CREDENTIALS`), el form expone `formError` (slice del store) y el consumidor muestra toast o mensaje top-level via `onError`/render-prop.
+  4. `Input`, `Textarea`, `Select`, `Checkbox`, `Radio` se enchufan al store sólo declarando `name`; consumen `useFormControl` vía contexto (`name` + `<Form>` circundante) y manejan touched/blur/change/aria-invalid automáticamente.
+  5. `useAsyncFieldValidation(name, fn)` con debounce valida contra el server (ej. email-taken) sin re-disparar mientras el usuario sigue tipeando; el último resultado gana (`AbortController` + generación).
+**Plans:** 11 plans (5 waves)
 Plans:
 
 **Wave 1**
@@ -328,6 +328,14 @@ Plans:
 
 ---
 
+### Phase 13: Form Fields Styling (UI-de-Forms)
+**Goal:** Los field primitives de `src/modules/forms` (Input/Textarea/Select/Checkbox/Radio) adoptan el sistema de tokens de Phase 6 — color/variant/size, CSS vars `--ui-*`, CVA folder-per-primitive — sin tocar el motor reactivo ni el bridge de errores ya construidos en Phase 7.
+**Depends on:** Phase 6 (UI Primitives — tokens), Phase 7 (Forms — motor funcional).
+**Requirements:** UI-03, UI-04
+**Plans**: TBD
+
+---
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -344,6 +352,7 @@ Plans:
 | 10. Testing | 0/? | Not started | - |
 | 11. DevX + SEO + Security + Observability | 0/? | Not started | - |
 | 12. Database/storage adapter factory | 0/? | Not started | - |
+| 13. Form Fields Styling (UI-de-Forms) | 0/? | Not started | - |
 
 ---
 
