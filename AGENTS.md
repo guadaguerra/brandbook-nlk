@@ -406,6 +406,52 @@ Phase 6 materializó el substrate de styling que consumen todos los primitives. 
 - ❌ Crear `src/components/_lib/` o cualquier módulo de estilos compartido entre primitives — cada componente owns sus variantes.
 - ❌ Declarar los aliases `{Name}Color/Variant/Size` inline en el `.tsx` — viven en `types.ts`.
 
+### Forms (Zustand reactivo + Zod)
+
+`src/modules/forms/` es un motor de reactive-forms (estilo Angular Reactive Forms: control/objeto/array sobre Zustand vanilla) refinado en Phase 7 a partir de un módulo preexistente del dueño. Es la ÚNICA fuente de field primitives del template — `src/components/` NO tiene ni debe tener su propio `Input`/`Textarea`/`Select`/`Checkbox`/`Radio` (D-02); los field primitives que el ROADMAP menciona SON los de `forms/`.
+
+**API real (D-01) — el ROADMAP original describía una API imaginada (`createFormStore`/`FormProvider`/`useFormField`) que NUNCA se implementó. Gana el código real:**
+
+- `useFormObject(schema, opt)` — formulario completo (objeto). Acepta un Zod object schema (deriva un control por campo vía `schema.shape[name]`, D-08) o un `ObjectSchema` reactivo crudo. Devuelve `FormObjectControl<T>` (`.value`, `.store`, `.markAllAsTouched()`, etc.).
+- `useFormControl(schema, opt)` — campo individual, standalone o dentro de un `<Form>` (resuelto por `opt.name` + contexto). Acepta un Zod schema directo o un `ControlSchema` crudo.
+- `useFormArray(schema, opt)` — array de items (`z.array(elementSchema)` o `ArraySchema` crudo), paridad completa con control/object (D-21).
+- `<Form schema store action onSuccess onError resetOnSuccess formData>` — orquestador: gate de validación real, bridge de errores server→campo, slice `isSubmitting`/`formError`.
+- `<FieldError name />` — render dedicado del error i18n de un campo; las natives (`Input`/`Textarea`/etc.) quedan input-only (D-15).
+- `useAsyncFieldValidation(name, fn, opt)` — validación async server-backed (ej. email-taken), D-09.
+
+**Superficie del barrel (D-03):** `@/modules/forms` expone el subset ergonómico — hooks (`useFormObject`/`useFormControl`/`useFormArray`/`useAsyncFieldValidation`), componentes (`Form`/`Input`/`Textarea`/`Select`/`Checkbox`/`Radio`/`FieldError`), tipos, y helpers (`fileSchema`, `Parsers`). También re-exporta `createObject`/`createControl`/`createArray` (`contexts/`) para el caso de composición avanzada de sub-formularios anidados (ver anti-pattern de aliasing más abajo), pero esa API imperativa de bajo nivel NO es la superficie recomendada — un consumidor normal solo necesita los hooks + `<Form>`.
+
+**D-06 — motor conservado:** la máquina de estados reactiva (Zustand vanilla por control/objeto/array: touched/dirty/status/enable/disable/readonly/parse) NO se reescribió en Phase 7. Zod solo reemplazó el ORIGEN de las reglas de validación (D-05, reemplaza la clase `Validators` removida), nunca la arquitectura.
+
+**D-19 — compliance total a AGENTS.md:** `forwardRef` → `ref` como prop (React 19); Prettier (tabs 4, semicolons, printWidth 180); `interfaces/` → `types/`; `natives/` → `components/`. Ya aplicado en el módulo real (`src/modules/forms/{types,components}/`).
+
+**Patrón de validación:**
+
+- Sync en change/blur: el control corre `fieldSchema.safeParse(value)` vía `zodSyncValidator` (D-05).
+- Submit: el objeto corre `schema.safeParseAsync(store.getState().value)` (D-07) — es el gate REAL de submit, no un chequeo de `isInvalid` stale.
+- Field-schema = derivado + override (D-08): por default cada control extrae su slice de `schema.shape[name]`; un `fields: { [key]: ZodType }` propio en `useFormObject` (o un schema directo en `useFormControl`) gana sobre el derivado.
+- Debounce (D-10) es una opción por-campo (`{ debounce }`, default 500ms), nunca un default global — aplica tanto al sync nativo como a `useAsyncFieldValidation`.
+
+**Patrón de bridge server-error (D-13/D-16):** `<Form>` hace `schema.safeParseAsync` client-side antes de llamar `action`. Si el resultado de `action` (tupla `[error, data]` de `safe()`) trae `error.details.fields` (dot-path → clave i18n, ya producido por `validate()`), `<Form>` distribuye cada `[path, key]` al control correspondiente vía `getControlByPath`. Un error SIN `fields` (de negocio, ej. `INVALID_CREDENTIALS`) queda expuesto como `formError` (slice reactivo del store) + callback `onError(exception)`. `<Form>` NUNCA importa `useToast` (D-17) — el consumidor decide si mostrar toast desde `onError`/`formError`. Con Zod no hace falta tabla de mapeo `{required:true} → clave` (D-12): los mensajes YA viajan como claves i18n de punta a punta.
+
+**Patrón de validación async (D-09, FORM-04):** `useAsyncFieldValidation(name, fn, opt)` — `fn` recibe `(value, signal)` y devuelve `Promise<{key,params}|null>`. El hook maneja debounce opcional, cancelación con `AbortController`, last-wins (contador de generación), y solo dispara si el shape-sync del campo ya pasó (`status !== "invalid"`). NUNCA usar el `asyncValidators` nativo del control (`ControlSchema.asyncValidators`) para casos server-backed nuevos — ese path legado recibió las mismas garantías de cancelación durante el audit de Phase 7, pero no se promueve como superficie primaria.
+
+**File validation (D-11):** `fileSchema({ maxSize, types, extensions })` sobre `z.file()` nativo de Zod 4. Tamaño/mime/extensión client-side es UX (feedback inmediato), NO seguridad — el contenido real (magic bytes) se valida server-side en el adapter de `UploadService` (Phase 9).
+
+**Payload (D-22):** `<Form>` serializa por default a objeto plano (`body` de la convención `safe()`). Flag `formData` en `<Form>` para emitir `FormData` (uploads multipart) — `toFormData` (`functions/form-data.ts`) es el helper interno.
+
+**Lifecycle post-submit (D-23):** no hay reset por default — el form conserva valores tras `onSuccess`. `resetOnSuccess` es opt-in; o el consumidor llama `form.store.getState().reset()` en su propio `onSuccess`.
+
+**Anti-patterns:**
+
+- ❌ Usar `Validators` — removido (D-05); todo pasa por Zod.
+- ❌ Traducir server-side las claves de forms — i18n siempre client-side (`<FieldError>`/`useTranslations`), igual que el resto del template.
+- ❌ `<Form>` importando `useToast` — rompe D-17 (agnosticismo de forms hacia toast).
+- ❌ Usar el `asyncValidators` nativo del control para validación server-backed nueva — usar `useAsyncFieldValidation` (D-09).
+- ❌ `forwardRef` en los field primitives — `ref` como prop (React 19, D-19).
+- ❌ Agregar estética (color/variant/size, CVA, tokens `--ui-*`) a los field primitives en esta fase — Phase 7 los entrega headless/funcionales; la estética completa (UI-03/UI-04) se difiere a **Phase 13: Form Fields Styling** (D-18, ver Deferred Ideas de `07-CONTEXT.md`).
+- ❌ Reusar un control-store ya montado en un objeto/array padre distinto sin crear uno nuevo — aliasing hazard: el segundo `parent`/`name` pisa al primero (el motor emite un `console.warn` dev-only si lo detecta).
+
 ### Adapters (`src/modules/email/` + `src/modules/upload/`)
 
 Las dos primeras infra modules de adapter pattern. La plantilla provee la interfaz tipada + un mock default; el consumer registra un adapter real desde `instrumentation.ts` (Next 16 entry point que corre antes de cualquier request). Vendor lock-in queda en código del consumer, no de la plantilla.
