@@ -8,6 +8,7 @@ import { CardSection } from "./components/card-section";
 import { DialogSection } from "./components/dialog-section";
 import { DropdownSection } from "./components/dropdown-section";
 import { EmptySection } from "./components/empty-section";
+import { FormsSection } from "./components/forms-section";
 import { KbdSection } from "./components/kbd-section";
 import { PaginationSection } from "./components/pagination";
 import { PopoverSection } from "./components/popover-section";
@@ -93,6 +94,9 @@ export default async function ShowcasePage() {
 
 			{/* ── Popover ───────────────────────────────────────────────────────── */}
 			<PopoverSection />
+
+			{/* ── Forms ───────────────────────────────────────────────── */}
+			<FormsSection />
 		</main>
 	);
 }
