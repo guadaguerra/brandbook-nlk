@@ -82,6 +82,8 @@ export function createObject(schema: ObjectSchema, { name = "root", parent = nul
 			isPending: states.isPending,
 			isAllTouched: states.isAllTouched,
 			isDirty: states.isDirty,
+			isSubmitting: false,
+			formError: null,
 			captureChange: true,
 			syncFromChild: () => {
 				const { controls } = get()
@@ -187,6 +189,12 @@ export function createObject(schema: ObjectSchema, { name = "root", parent = nul
 					if ("markAsPristine" in state) state.markAsPristine()
 					else state.markAllAsPristine()
 				}
+			},
+			setSubmitting: (value) => {
+				set({ isSubmitting: value })
+			},
+			setFormError: (error) => {
+				set({ formError: error })
 			},
 		}
 	})

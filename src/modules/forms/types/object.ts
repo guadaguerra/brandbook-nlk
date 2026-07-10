@@ -1,4 +1,5 @@
 import { StoreApi } from "zustand"
+import { ExceptionPrimitive } from "@/services/exception"
 import { AbstractControl, AbstractStore } from "./abstract"
 import { ValidatorError, ValidatorStatus } from "./common"
 import { ControlSchema, ObjectSchema } from "./schema"
@@ -34,6 +35,11 @@ export type FormObjectState<T extends Object = any, P = any> = {
 	readonly isAllTouched: boolean
 	/** Indica si almenos un campo del objeto esta sujeto a cambios */
 	readonly isDirty: boolean
+
+	/** Indica si el formulario esta siendo enviado (submit en curso via <Form> action) */
+	readonly isSubmitting: boolean
+	/** Error de negocio del ultimo submit sin details.fields (D-16) */
+	readonly formError: ExceptionPrimitive | null
 }
 
 export type FormObjectAction<T extends Object = any> = {
@@ -64,6 +70,11 @@ export type FormObjectAction<T extends Object = any> = {
 	markAllAsDirty(): void
 	/** Marca todos los campos del objeto como no sujetos a cambios */
 	markAllAsPristine(): void
+
+	/** Establece si el formulario esta siendo enviado */
+	setSubmitting(value: boolean): void
+	/** Establece el error de negocio del ultimo submit */
+	setFormError(error: ExceptionPrimitive | null): void
 }
 export type FormObjectControl<T extends Object = any> = FormObjectState<T> & FormObjectAction<T>
 
