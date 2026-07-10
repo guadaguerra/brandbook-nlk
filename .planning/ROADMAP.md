@@ -253,10 +253,10 @@ Plans:
 - [x] 07-05-PLAN.md — ref-as-prop migration on the 5 field primitives + new FieldError component (Wave 2, D-15/D-19)
 
 **Wave 3** *(blocked on Wave 2 plans 07-03 + 07-04)*
-- [ ] 07-06-PLAN.md — useFormObject/useFormControl Zod wiring with field-override precedence (Wave 3, D-08)
-- [ ] 07-07-PLAN.md — useFormArray Zod wiring (z.array + pushValue) for FormArray parity (Wave 3, D-21)
-- [ ] 07-08-PLAN.md — useAsyncFieldValidation hook (debounce + AbortController + last-wins) (Wave 3, D-09)
-- [ ] 07-09-PLAN.md — Form orchestrator rewrite: submit gate, server-error bridge, isSubmitting/formError slice, resetOnSuccess, FormData opt-in (Wave 3, D-07/D-13/D-16/D-22/D-23)
+- [x] 07-06-PLAN.md — useFormObject/useFormControl Zod wiring with field-override precedence (Wave 3, D-08)
+- [x] 07-07-PLAN.md — useFormArray Zod wiring (z.array + pushValue) for FormArray parity (Wave 3, D-21)
+- [x] 07-08-PLAN.md — useAsyncFieldValidation hook (debounce + AbortController + last-wins) (Wave 3, D-09)
+- [x] 07-09-PLAN.md — Form orchestrator rewrite: submit gate, server-error bridge, isSubmitting/formError slice, resetOnSuccess, FormData opt-in (Wave 3, D-07/D-13/D-16/D-22/D-23)
 
 **Wave 4** *(blocked on Wave 3)*
 - [ ] 07-10-PLAN.md — AGENTS.md Forms section, ROADMAP/REQUIREMENTS rewrite (D-01/D-18), i18n forms.* keys, check-foundations.ts invariants (Wave 4, D-24)
