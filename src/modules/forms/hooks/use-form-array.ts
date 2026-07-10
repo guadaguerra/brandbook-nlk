@@ -2,6 +2,8 @@
 import { useState } from "react"
 import { useStore } from "zustand"
 import { useShallow } from "zustand/shallow"
+import { ZodArray } from "zod"
+import { zodSyncValidator } from "../functions/zod-adapter"
 import { createArray } from "../contexts/array"
 import { FormArray } from "../types/array"
 import { ArraySchema } from "../types/schema"
@@ -9,10 +11,14 @@ import { useDebounceMap } from "./use-debounce"
 
 /**
  * Opciones de configuración para el hook useFormArray.
+ *
+ * @template T - Tipo de cada elemento del array
  */
-export type UseFormArrayProps = {
+export type UseFormArrayProps<T = any> = {
 	/** Tiempo de debounce en milisegundos para las validaciones (default: 500ms) */
 	debounce?: number
+	/** Items iniciales cuando `schema` es un `z.array(elementSchema)` (D-21) */
+	initial?: T[]
 }
 
 /**
@@ -41,10 +47,18 @@ export type UseFormArrayProps = {
  * console.log(todoArray.value) // Array de valores
  * ```
  */
-export function useFormArray<T = any>(schema: ArraySchema<T>, opt: UseFormArrayProps = {}): FormArray<T> {
+export function useFormArray<T = any>(schema: ZodArray<any> | ArraySchema<T>, opt: UseFormArrayProps<T> = {}): FormArray<T> {
 	const debounceMap = useDebounceMap(opt.debounce || 500)
 
-	const [formArray] = useState(() => createArray(schema, { debounce: opt.debounce == 0 ? undefined : debounceMap }))
+	const [formArray] = useState(() => {
+		if ("safeParse" in schema) {
+			const elementSchema = schema.element
+			const initialSchema = (opt.initial ?? []).map((item) => ({ value: item, validators: [zodSyncValidator(elementSchema)] })) as ArraySchema<T>
+			return createArray(initialSchema, { debounce: opt.debounce == 0 ? undefined : debounceMap, elementSchema })
+		}
+
+		return createArray(schema, { debounce: opt.debounce == 0 ? undefined : debounceMap })
+	})
 
 	const store = useStore(
 		formArray,
