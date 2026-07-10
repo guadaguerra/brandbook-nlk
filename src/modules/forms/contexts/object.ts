@@ -158,7 +158,7 @@ export function createObject(schema: ObjectSchema, { name = "root", parent = nul
 				for (const path in controls) {
 					const state = controls[path].getState()
 					if ("markAsTouched" in state) state.markAsTouched()
-					else state.markAllAsUntouched()
+					else state.markAllAsTouched()
 				}
 			},
 			markAllAsUntouched: () => {
