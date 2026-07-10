@@ -1,5 +1,5 @@
 "use client"
-import { ComponentProps, forwardRef, useImperativeHandle, useRef } from "react"
+import { ComponentProps, useImperativeHandle, useRef, type Ref } from "react"
 import { useFormControl } from "../hooks/use-form-control"
 import { AsyncValidatorFn, ParseFn, ValidatorFn } from "../types/common"
 import { ControlStore, FormControl } from "../types/control"
@@ -8,7 +8,7 @@ export type CheckboxRef = HTMLInputElement & {
 	controller: FormControl<boolean>
 }
 
-export type CheckboxProps = Omit<ComponentProps<"input">, "type"> & {
+export type CheckboxProps = Omit<ComponentProps<"input">, "type" | "ref"> & {
 	control?: ControlStore<boolean>
 
 	validators?: ValidatorFn[]
@@ -16,10 +16,12 @@ export type CheckboxProps = Omit<ComponentProps<"input">, "type"> & {
 	asyncValidators?: AsyncValidatorFn[]
 
 	parse?: ParseFn
+
+	ref?: Ref<CheckboxRef>
 }
 
-export const Checkbox = forwardRef<CheckboxRef, CheckboxProps>((props, ref) => {
-	const { name, control, checked, defaultChecked, disabled, readOnly, validators, asyncValidators, parse, ...restProps } = props
+export function Checkbox(props: CheckboxProps) {
+	const { name, control, checked, defaultChecked, disabled, readOnly, validators, asyncValidators, parse, ref, ...restProps } = props
 	const controller = useFormControl({ value: defaultChecked || checked, isDisabled: disabled, isReadonly: readOnly, validators, asyncValidators, parse }, { name, control })
 	const inputRef = useRef<HTMLInputElement>(null)
 
@@ -45,6 +47,4 @@ export const Checkbox = forwardRef<CheckboxRef, CheckboxProps>((props, ref) => {
 			{...restProps}
 		/>
 	)
-})
-
-Checkbox.displayName = "Checkbox"
+}

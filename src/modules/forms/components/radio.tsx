@@ -1,5 +1,5 @@
 "use client"
-import { ComponentProps, forwardRef, useImperativeHandle, useRef } from "react"
+import { ComponentProps, useImperativeHandle, useRef, type Ref } from "react"
 import { useFormControl } from "../hooks/use-form-control"
 import { AsyncValidatorFn, ParseFn, ValidatorFn } from "../types/common"
 import { ControlStore, FormControl } from "../types/control"
@@ -8,7 +8,7 @@ export type RadioRef = HTMLInputElement & {
 	controller: FormControl
 }
 
-export type RadioProps = Omit<ComponentProps<"input">, "type"> & {
+export type RadioProps = Omit<ComponentProps<"input">, "type" | "ref"> & {
 	control?: ControlStore
 
 	validators?: ValidatorFn[]
@@ -16,10 +16,12 @@ export type RadioProps = Omit<ComponentProps<"input">, "type"> & {
 	asyncValidators?: AsyncValidatorFn[]
 
 	parse?: ParseFn
+
+	ref?: Ref<RadioRef>
 }
 
-export const Radio = forwardRef<RadioRef, RadioProps>((props, ref) => {
-	const { name, control, value, checked, defaultChecked, disabled, readOnly, validators, asyncValidators, parse, ...restProps } = props
+export function Radio(props: RadioProps) {
+	const { name, control, value, checked, defaultChecked, disabled, readOnly, validators, asyncValidators, parse, ref, ...restProps } = props
 	const controller = useFormControl({ value: checked || defaultChecked ? value : undefined, isDisabled: disabled, isReadonly: readOnly, validators, asyncValidators, parse }, { name, control })
 	const inputRef = useRef<HTMLInputElement>(null)
 
@@ -46,6 +48,4 @@ export const Radio = forwardRef<RadioRef, RadioProps>((props, ref) => {
 			{...restProps}
 		/>
 	)
-})
-
-Radio.displayName = "Radio"
+}

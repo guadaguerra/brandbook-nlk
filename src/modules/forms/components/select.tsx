@@ -1,5 +1,5 @@
 "use client"
-import { ComponentProps, forwardRef, useImperativeHandle, useRef } from "react"
+import { ComponentProps, useImperativeHandle, useRef, type Ref } from "react"
 import { useFormControl } from "../hooks/use-form-control"
 import { AsyncValidatorFn, ParseFn, ValidatorFn } from "../types/common"
 import { ControlStore, FormControl } from "../types/control"
@@ -8,7 +8,7 @@ export type SelectRef = HTMLSelectElement & {
 	controller: FormControl
 }
 
-export type SelectProps = ComponentProps<"select"> & {
+export type SelectProps = Omit<ComponentProps<"select">, "ref"> & {
 	control?: ControlStore
 
 	validators?: ValidatorFn[]
@@ -16,10 +16,12 @@ export type SelectProps = ComponentProps<"select"> & {
 	asyncValidators?: AsyncValidatorFn[]
 
 	parse?: ParseFn
+
+	ref?: Ref<SelectRef>
 }
 
-export const Select = forwardRef<SelectRef, SelectProps>((props, ref) => {
-	const { name, control, value, disabled, validators, asyncValidators, parse, ...restProps } = props
+export function Select(props: SelectProps) {
+	const { name, control, value, disabled, validators, asyncValidators, parse, ref, ...restProps } = props
 	const controller = useFormControl({ value, isDisabled: disabled, validators, asyncValidators, parse }, { name, control })
 	const selectRef = useRef<HTMLSelectElement>(null)
 
@@ -50,6 +52,4 @@ export const Select = forwardRef<SelectRef, SelectProps>((props, ref) => {
 			{...restProps}
 		/>
 	)
-})
-
-Select.displayName = "Select"
+}
