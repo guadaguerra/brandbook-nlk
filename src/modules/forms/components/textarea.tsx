@@ -1,5 +1,5 @@
 "use client"
-import { ComponentProps, forwardRef, useImperativeHandle, useRef } from "react"
+import { ComponentProps, useImperativeHandle, useRef, type Ref } from "react"
 import { useFormControl } from "../hooks/use-form-control"
 import { AsyncValidatorFn, ParseFn, ValidatorFn } from "../types/common"
 import { ControlStore, FormControl } from "../types/control"
@@ -8,7 +8,7 @@ export type TextareaRef = HTMLTextAreaElement & {
 	controller: FormControl
 }
 
-export type TextareaProps = ComponentProps<"textarea"> & {
+export type TextareaProps = Omit<ComponentProps<"textarea">, "ref"> & {
 	control?: ControlStore
 
 	validators?: ValidatorFn[]
@@ -16,10 +16,12 @@ export type TextareaProps = ComponentProps<"textarea"> & {
 	asyncValidators?: AsyncValidatorFn[]
 
 	parse?: ParseFn
+
+	ref?: Ref<TextareaRef>
 }
 
-export const Textarea = forwardRef<TextareaRef, TextareaProps>((props, ref) => {
-	const { name, control, value, disabled, readOnly, validators, asyncValidators, parse, ...restProps } = props
+export function Textarea(props: TextareaProps) {
+	const { name, control, value, disabled, readOnly, validators, asyncValidators, parse, ref, ...restProps } = props
 	const controller = useFormControl({ value, isDisabled: disabled, isReadonly: readOnly, validators, asyncValidators, parse }, { name, control })
 
 	const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -45,6 +47,4 @@ export const Textarea = forwardRef<TextareaRef, TextareaProps>((props, ref) => {
 			{...restProps}
 		/>
 	)
-})
-
-Textarea.displayName = "Textarea"
+}
