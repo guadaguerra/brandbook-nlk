@@ -131,7 +131,16 @@ export type FnOptions = {
 	force?: boolean
 }
 
-export type ValidateState<T = any> = {
-	readonly error: T extends Array<infer U> ? Array<ValidatorError> : T extends object ? Record<keyof T, ValidatorError> : ValidatorError
+/**
+ * Estado de validación de un control de formulario "hoja" (`ControlStore<T>`, D-14 follow-up).
+ *
+ * A diferencia de `AbstractError<T>` (`types/abstract.ts`), este tipo NO se distribuye sobre `T`:
+ * un `FormControl<T>` siempre produce un único `ValidatorError`, sin importar si su valor `T` es
+ * escalar, array u objeto (ej: un multi-select con `value: string[]` sigue siendo un control con
+ * UN error, no un array de errores por índice). La agregación por-índice/por-key vive en
+ * `AbstractError<T>` (usado por `FormArrayState`/`FormObjectState`), no acá.
+ */
+export type ValidateState = {
+	readonly error: ValidatorError
 	readonly status: ValidatorStatus
 }

@@ -1,9 +1,16 @@
 import { StoreApi } from "zustand"
 import { createControl } from "../contexts/control"
-import { AbstractState, AbstractStore } from "../types/abstract"
-import { DebounceFn, ValidatorError } from "../types/common"
+import { AbstractStore } from "../types/abstract"
+import { DebounceFn, ValidatorError, ValidatorStatus } from "../types/common"
 import { FormObjectControl, FormObjectState } from "../types/object"
 import { ControlSchema } from "../types/schema"
+
+/**
+ * Shape real (heterogénea) del error de cada control agregado por `getObjectState` -- refleja los
+ * 3 posibles kinds resueltos por `AbstractStore<any>` (`ControlStore`/`FormArrayStore`/`FormObjectStore`).
+ * Ver nota equivalente en `functions/array.ts`.
+ */
+type ObjectControlError = ValidatorError | Record<string, ValidatorError | undefined> | ValidatorError[]
 
 type ObjectApi<T extends object = any> = {
 	get: () => FormObjectControl<T>
@@ -32,9 +39,9 @@ export function getObjectControl(path: string, schema: ControlSchema | AbstractS
 }
 
 export function getObjectState(controls: Record<string, AbstractStore<any>>): Pick<FormObjectState, "value" | "error" | "status" | "isValid" | "isInvalid" | "isPending" | "isAllTouched" | "isDirty"> {
-	const defaultState: AbstractState = {
-		value: {} as any,
-		error: {} as Record<string, ValidatorError>,
+	const defaultState: { value: Record<string, any>; error: Record<string, ObjectControlError>; status: ValidatorStatus[]; touched: boolean[]; dirty: boolean[] } = {
+		value: {},
+		error: {},
 		status: [],
 		touched: [],
 		dirty: [],
@@ -44,23 +51,23 @@ export function getObjectState(controls: Record<string, AbstractStore<any>>): Pi
 		.map((c) => c.getState())
 		.reduce((acc, state) => {
 			acc.value[state.name] = state.value
-			;(acc.error as Record<string, ValidatorError>)[state.name] = state.error
+			acc.error[state.name] = state.error
 			acc.status.push(state.status)
 			acc.touched.push("isTouched" in state ? state.isTouched : state.isAllTouched)
 			acc.dirty.push(state.isDirty)
 			return acc
 		}, defaultState)
 
-	const isValid = states.status.every((status) => status === "valid")
-	const isInvalid = states.status.some((status) => status === "invalid")
-	const isPending = states.status.some((status) => status === "validating")
+	const isValid = states.status.every((status: ValidatorStatus) => status === "valid")
+	const isInvalid = states.status.some((status: ValidatorStatus) => status === "invalid")
+	const isPending = states.status.some((status: ValidatorStatus) => status === "validating")
 	const status = isInvalid ? "invalid" : isPending ? "validating" : "valid"
-	const isAllTouched = states.touched.every((touched) => touched)
-	const isDirty = states.dirty.some((dirty) => dirty)
+	const isAllTouched = states.touched.every((touched: boolean) => touched)
+	const isDirty = states.dirty.some((dirty: boolean) => dirty)
 
 	return {
 		value: states.value,
-		error: states.error as Record<string, ValidatorError>,
+		error: states.error as FormObjectState["error"],
 		status,
 		isValid,
 		isInvalid,

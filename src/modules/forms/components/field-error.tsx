@@ -33,5 +33,11 @@ export function FieldError({ name }: FieldErrorProps) {
 
 	if (!error || !isTouched) return null
 
-	return <span role="alert">{t(error.key, error.params)}</span>
+	// `ValidatorError.params` es `Record<string, unknown>` (D-14, acepta cualquier param de validator),
+	// pero `next-intl`'s `t(key, values)` solo acepta primitivos interpolables (string | number | Date).
+	// Los validators del template solo inyectan primitivos (ej: `{ min: 5 }`), así que el narrow acá
+	// es seguro -- ver AGENTS.md § i18n. Cero cambio de runtime, solo satisface el tipo de next-intl.
+	const params = error.params as Record<string, string | number | Date> | undefined
+
+	return <span role="alert">{t(error.key, params)}</span>
 }
