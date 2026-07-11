@@ -240,7 +240,10 @@ Plans:
   3. Si el server action tira un `Exception` con código no-validation (`INVALID_CREDENTIALS`), el form expone `formError` (slice del store) y el consumidor muestra toast o mensaje top-level via `onError`/render-prop.
   4. `Input`, `Textarea`, `Select`, `Checkbox`, `Radio` se enchufan al store sólo declarando `name`; consumen `useFormControl` vía contexto (`name` + `<Form>` circundante) y manejan touched/blur/change/aria-invalid automáticamente.
   5. `useAsyncFieldValidation(name, fn)` con debounce valida contra el server (ej. email-taken) sin re-disparar mientras el usuario sigue tipeando; el último resultado gana (`AbortController` + generación).
-**Plans:** 11 plans (5 waves)
+
+> ⚠️ **NOTA (2026-07-11):** el Goal y los 5 Success Criteria de arriba describen la API v1 (pre-redesign). El dueño profundizó la premisa "Zod como contrato único" (redesign D-26..D-34, ver `07-CONTEXT.md`), que supersede D-08/D-09/D-10 — en particular, `useAsyncFieldValidation` (criterio #5) queda ELIMINADO y `<Form>` pierde la prop `schema` (criterio #1). El plan `07-19-PLAN.md` (última wave del redesign) re-redacta este Goal y estos 5 Success Criteria a la API final; hasta que ese plan corra, este texto documenta la API v1 histórica, no el estado final del código.
+
+**Plans:** 19 plans total (11 v1 ya ejecutados + 8 de la wave de redesign Zod-native, 11 waves)
 Plans:
 
 **Wave 1**
@@ -264,6 +267,28 @@ Plans:
 **Wave 5** *(blocked on Wave 4; has checkpoint)*
 - [ ] 07-11-PLAN.md — dev showcase demo (Input/Textarea/Select/Checkbox/Radio + Form + FieldError + useAsyncFieldValidation) + manual verification checkpoint (Wave 5)
 **UI hint**: yes
+
+**Redesign 2026-07-11 (Zod-native, D-26..D-34)** *(refina el código v1 de arriba, ya ejecutado — no lo reescribe desde cero; ver `07-CONTEXT.md` §"Redesign 2026-07-11")*
+
+**Wave 6** *(contratos Zod-nativos — primera wave del redesign)*
+- [ ] 07-12-PLAN.md — delete types/schema.ts (ControlSchema/ObjectSchema/ArraySchema), retype control/object/array/common/index a Zod, zod-adapter.ts: getFieldConfig/zodAsyncValidator/getDefaultValue + red de seguridad D-29 (Wave 6, D-26/D-27/D-28/D-29/D-30/D-31)
+
+**Wave 7** *(blocked on 07-12)*
+- [ ] 07-13-PLAN.md — contexts/control.ts + functions/control.ts Zod-nativos (createControl via getFieldConfig), debounce por-campo via .meta() (Wave 7, D-28/D-29)
+
+**Wave 8** *(blocked on 07-13)*
+- [ ] 07-14-PLAN.md — functions/object.ts+contexts/object.ts y functions/array.ts+contexts/array.ts Zod-nativos; preserva composición avanzada de objetos (D-03), simplifica arrays a elementSchema único (Wave 8, D-21/D-26/D-27)
+
+**Wave 9** *(blocked on 07-14)*
+- [ ] 07-15-PLAN.md — useFormObject/useFormControl/useFormArray restringidos por tipo Zod real (ZodObject/ZodType/ZodArray); delete useAsyncFieldValidation; fix Audit Finding 8 (getControlByPath dead code) (Wave 9, D-27/D-28)
+
+**Wave 10** *(blocked on 07-15; 2 plans paralelos, sin overlap de archivos)*
+- [ ] 07-16-PLAN.md — `<Form>` sin prop schema (D-32, se lee del store), action tipado condicional sobre formData (D-33) (Wave 10, FORM-02/FORM-03)
+- [ ] 07-17-PLAN.md — field primitives (Input/Textarea/Select/Checkbox/Radio) con prop `schema` reemplazando validators/asyncValidators/parse (Wave 10, D-26/D-27/D-31)
+
+**Wave 11** *(blocked en Wave 10; 2 plans paralelos, sin overlap de archivos; 07-18 tiene checkpoint)*
+- [ ] 07-18-PLAN.md — showcase demo reescrita a la API Zod-nativa final (D-34: sin asFormAction, sin Form.schema, sin useAsyncFieldValidation) + checkpoint humano (Wave 11)
+- [ ] 07-19-PLAN.md — AGENTS.md §Forms re-redactada (D-24), ROADMAP.md Phase 7 Goal/Success Criteria corregidos (D-01), scripts/check-foundations.ts invariantes actualizadas a las firmas nuevas + 2 invariantes D-29 nuevas (Wave 11)
 
 ### Phase 8: Authentication (server side)
 **Goal:** Las primitivas y server actions de auth funcionan end-to-end (sign-in/up/out/forgot/reset/verify-email) con argon2id + JWT + cookie de sesión, rate-limit aplicado, y `authorization()` reemplaza al mock manteniendo el contrato actual.
@@ -346,7 +371,7 @@ Plans:
 | 4. Theming | 0/? | Not started | - |
 | 5. Adapters & Observability Hooks | 8/8 | Complete   | 2026-06-04 |
 | 6. UI Primitives & Toast | 0/? | Not started | - |
-| 7. Forms + Form Fields | 0/? | Not started | - |
+| 7. Forms + Form Fields | 10/19 | Executing (v1 done, redesign in progress) | - |
 | 8. Authentication (server side) | 0/? | Not started | - |
 | 9. Pages, Layouts & Templates | 0/? | Not started | - |
 | 10. Testing | 0/? | Not started | - |
