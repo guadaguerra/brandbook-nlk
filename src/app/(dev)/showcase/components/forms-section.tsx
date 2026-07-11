@@ -46,6 +46,16 @@ function EmailAsyncValidation() {
 	return null;
 }
 
+/**
+ * Estilos de campo LOCAL a esta demo. Los field primitives del template son headless
+ * a proposito (D-18: estetica/variant/size diferidos a la fase de UI-de-Forms, Phase 13).
+ * Aca solo se les da lo minimo para poder verlos/usarlos en el showcase via className
+ * passthrough -- NO se toca ningun primitive. Cuando Phase 13 componetice la UI, este
+ * bloque desaparece.
+ */
+const fieldClass =
+	"w-full rounded-md border border-divider bg-base px-md py-sm text-body text-foreground placeholder:text-foreground/40 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary";
+
 export function FormsSection() {
 	const form = useFormObject(DemoFormBody, {
 		initial: { name: "", email: "", bio: "", role: "member", terms: false },
@@ -59,43 +69,44 @@ export function FormsSection() {
 		<Section title="Forms (useFormObject + Form + field primitives)">
 			<Card>
 				<CardContent className="pt-lg">
-					<p className="text-label text-muted-foreground mb-md">
-						Sync validation (Zod) on change/blur, real submit gate (safeParseAsync), server error bridge (validation + business), and async field validation with debounce/cancellation. Try email <code>taken@example.com</code> to trigger the EMAIL_TAKEN business error.
+					<p className="text-label text-foreground/70 mb-md">
+						Sync validation (Zod) on change/blur, real submit gate (safeParseAsync), server error bridge (validation + business), and async field validation with
+						debounce/cancellation. Try email <code>taken@example.com</code> to trigger the EMAIL_TAKEN business error.
 					</p>
-					<Form schema={DemoFormBody} store={form.store} action={asFormAction(submitDemoForm)} onSuccess={handleSuccess} className="flex flex-col gap-md max-w-md">
+					<Form schema={DemoFormBody} store={form.store} action={asFormAction(submitDemoForm)} onSuccess={handleSuccess} className="flex w-full flex-col gap-md">
 						{({ isSubmitting, formError }) => (
 							<>
 								<EmailAsyncValidation />
 
 								<div className="flex flex-col gap-2xs">
-									<label className="text-label text-muted-foreground" htmlFor="demo-name">
+									<label className="text-label text-foreground/70" htmlFor="demo-name">
 										Name
 									</label>
-									<Input id="demo-name" name="name" placeholder="Name" />
+									<Input id="demo-name" name="name" placeholder="Name" className={fieldClass} />
 									<FieldError name="name" />
 								</div>
 
 								<div className="flex flex-col gap-2xs">
-									<label className="text-label text-muted-foreground" htmlFor="demo-email">
+									<label className="text-label text-foreground/70" htmlFor="demo-email">
 										Email
 									</label>
-									<Input id="demo-email" name="email" type="email" placeholder="taken@example.com" />
+									<Input id="demo-email" name="email" type="email" placeholder="taken@example.com" className={fieldClass} />
 									<FieldError name="email" />
 								</div>
 
 								<div className="flex flex-col gap-2xs">
-									<label className="text-label text-muted-foreground" htmlFor="demo-bio">
+									<label className="text-label text-foreground/70" htmlFor="demo-bio">
 										Bio
 									</label>
-									<Textarea id="demo-bio" name="bio" placeholder="Bio (optional, max 200 chars)" />
+									<Textarea id="demo-bio" name="bio" placeholder="Bio (optional, max 200 chars)" className={`${fieldClass} min-h-24 resize-y`} />
 									<FieldError name="bio" />
 								</div>
 
 								<div className="flex flex-col gap-2xs">
-									<label className="text-label text-muted-foreground" htmlFor="demo-role">
+									<label className="text-label text-foreground/70" htmlFor="demo-role">
 										Role
 									</label>
-									<Select id="demo-role" name="role">
+									<Select id="demo-role" name="role" className={fieldClass}>
 										<option value="admin">Admin</option>
 										<option value="member">Member</option>
 										<option value="guest">Guest</option>
@@ -105,23 +116,23 @@ export function FormsSection() {
 								{/* Mismo control "role" expuesto tambien via Radio -- demuestra que multiples
 									primitives sincronizan contra el mismo control reactivo por `name` (D-09/contexto). */}
 								<div className="flex flex-col gap-2xs">
-									<span className="text-label text-muted-foreground">Role (radio, mismo campo)</span>
+									<span className="text-label text-foreground/70">Role (radio, mismo campo)</span>
 									<div className="flex gap-md">
 										<label className="flex items-center gap-2xs text-label">
-											<Radio name="role" value="admin" /> Admin
+											<Radio name="role" value="admin" className="size-4 accent-primary" /> Admin
 										</label>
 										<label className="flex items-center gap-2xs text-label">
-											<Radio name="role" value="member" /> Member
+											<Radio name="role" value="member" className="size-4 accent-primary" /> Member
 										</label>
 										<label className="flex items-center gap-2xs text-label">
-											<Radio name="role" value="guest" /> Guest
+											<Radio name="role" value="guest" className="size-4 accent-primary" /> Guest
 										</label>
 									</div>
 									<FieldError name="role" />
 								</div>
 
 								<div className="flex items-center gap-2xs">
-									<Checkbox id="demo-terms" name="terms" />
+									<Checkbox id="demo-terms" name="terms" className="size-4 accent-primary" />
 									<label className="text-label" htmlFor="demo-terms">
 										Accept terms
 									</label>
