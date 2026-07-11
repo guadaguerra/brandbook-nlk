@@ -1,7 +1,10 @@
 # Phase 7: Forms + Form Fields - Context
 
 **Gathered:** 2026-07-09
-**Status:** Ready for planning
+**Redesigned:** 2026-07-11 (Zod-native pivot — ver §"Redesign 2026-07-11")
+**Status:** Ready for re-planning
+
+> ⚠️ **REDESIGN 2026-07-11.** Los 11 planes de Phase 7 se ejecutaron, pero al revisar la demo `/showcase` el dueño decidió profundizar la premisa "Zod como contrato único". La sección **"Redesign 2026-07-11 (Zod-native)"** en `<decisions>` **supersede** D-08, D-09 y D-10, y agrega D-26..D-34. El resto de las decisiones (D-01..D-07, D-11..D-25) siguen vigentes. Esto deriva en un **replan** de Phase 7 sobre el código ya ejecutado (refinar lo hecho, no empezar de cero).
 
 <domain>
 ## Phase Boundary
@@ -31,12 +34,9 @@ El entregable de la fase es dejar ese módulo:
 - **D-05:** **Zod es el contrato único de validación.** Se **remueve la clase `Validators` custom**. El mismo Zod schema que consume el server action valida en el cliente → cero drift (success criterion 1).
 - **D-06:** **El motor reactivo se conserva**: async validation, debounce, status `valid|invalid|validating`, touched/dirty, enable/disable/readonly, parse. Lo que cambia es el ORIGEN de las reglas (Zod), no la máquina de estados.
 - **D-07:** **Validación sync:** en change/blur el control corre `fieldSchema.safeParse(value)`; en submit el objeto corre `schema.safeParseAsync(value)` y distribuye `issues` por `issue.path`. El `.message` de cada issue es una clave i18n (convención del template).
-- **D-08:** **Schema de field = derivado + override.** Por default cada control extrae su slice del schema del objeto por `schema.shape[name]`; si el field pasa un `schema` propio, ese gana (precedencia: field-override > derivado). Controls standalone (sin objeto padre) reciben su field-schema directo.
-- **D-09:** **Validación async = hook dedicado `useAsyncFieldValidation(name, fn)`** (success criterion 5), NO un `.refine` async por-keystroke. Contrato:
-  - `fn` recibe `(value, signal)` y devuelve `{ key, params } | null`.
-  - El hook maneja: debounce (opcional, per-field), **cancelación de la request in-flight con `AbortController`** al cambiar el value, **last-wins**, setea `status` `validating → valid/invalid`, y limpia al desmontar.
-  - Zod sync corre PRIMERO (shape); el async solo dispara si el shape pasa.
-- **D-10:** **Debounce** queda como opción del field (`useFormControl(schema, { debounce })`), pensado sobre todo para los validadores async.
+- **D-08:** ~~**Schema de field = derivado + override.**~~ **[SUPERSEDED por D-27, redesign 2026-07-11.]** El schema se define UNA vez en el hook; no hay `initial`/`fields` override por opción — el override es escribir el field-schema en el shape del objeto.
+- **D-09:** ~~**Validación async = hook dedicado `useAsyncFieldValidation(name, fn)`.**~~ **[SUPERSEDED por D-28, redesign 2026-07-11.]** La validación async vive DENTRO del schema Zod (`.refine(async)`); el hook se elimina.
+- **D-10:** ~~**Debounce = opción del field.**~~ **[SUPERSEDED por D-29, redesign 2026-07-11.]** El debounce se declara en `.meta({ debounce })` dentro del schema.
 - **D-11:** **File validation** = Zod file schema reutilizable, helper del módulo (ej. `src/modules/forms/` schemas/functions), exportado desde el barrel (ej. `fileSchema({ maxSize, types, extensions })`) con mensajes = claves i18n. Reemplaza directo a `Validators.file`/`Validators.files`.
 
 ### Bridge error → campo + i18n
@@ -71,6 +71,35 @@ El entregable de la fase es dejar ese módulo:
 
 ### Auditoría del motor (mandato explícito del dueño)
 - **D-25:** Phase 7 incluye un **pase de auditoría dedicado** (bugs, seguridad, rendimiento) sobre el motor reactivo, además de aplicar los cambios. Observaciones concretas ya detectadas en la lectura → ver `<code_context>` §"Hallazgos de auditoría (seed)". El researcher/planner deben verificarlas y el executor corregirlas. Algunas se resuelven "gratis" con el rediseño (ej. el gate de submit con `safeParseAsync`); otras son independientes (deep-equals en `setValue`, races async).
+
+### Redesign 2026-07-11 (Zod-native)
+
+> Profundización de la premisa Zod-único tras revisar `/showcase`. Supersede D-08/D-09/D-10. **Verificado por spikes** contra zod 4.4.3 (ver `<code_context>` §"Spikes de Zod 4 (verificados)"). El motor reactivo Zustand (createControl base → createObject agrega vía syncFromChild) **se conserva intacto**; solo cambia la fuente de reglas/config y la API pública.
+
+- **D-26:** **Borrar los viejos schemas custom.** Se eliminan `ControlSchema`/`ObjectSchema`/`ArraySchema` (`types/schema.ts`) y toda la rama de composición cruda (`isZodSchema` branch en `use-form-object.ts`). **Cero backward-compat**: Zod es el único contrato de schema. Es el cambio más invasivo (toca types/contexts/functions/hooks) pero coherente con la premisa del dueño ("el nuevo es superador, no necesito el viejo").
+
+- **D-27:** **Un solo schema, restringido por tipo.** El schema se pasa UNA vez al hook y el store lo guarda. Cada hook restringe por tipo Zod: `useFormObject` solo `ZodObject`, `useFormArray` solo `ZodArray`, `useFormControl` escalares. Pasar un schema incompatible = **error de compilación**. No existe más la opción `fields`/override por-opción (D-08 muerta): el "override" de un field es simplemente escribir su Zod schema en el shape del objeto.
+
+- **D-28:** **Async validation DENTRO del schema Zod.** Se usa `.refine(async …)` / `.superRefine` en el field schema; el mensaje del refine = clave i18n (ya distilada por `distillIssue`). Se **elimina `useAsyncFieldValidation`** (D-09 muerta). El motor YA tiene el two-phase por-control que necesitamos (`contexts/control.ts:78-83`: `validators` sync inmediato + `asyncValidators` debounced, gated en que el sync pase). Se alimentan ambos arrays desde el mismo Zod field-schema:
+  - `validators: [zodSyncValidator(fieldSchema)]` → corre `safeParse`; devuelve el issue sync inmediato. Cachea `$ZodAsyncError` (que Zod tira cuando el valor type-válido alcanza un check async) y en ese caso devuelve "sin veredicto" → deja el veredicto al pass async.
+  - `asyncValidators: [zodAsyncValidator(fieldSchema)]` → corre `safeParseAsync`, entra al path debounced ya endurecido (last-wins por contador de generación + `AbortController`, hardened en 07-02). **Se agrega solo si el field es async** (ver D-29).
+  - **Debounce es POR-CONTROL** (cada field es su propio store) → el async del `email` NO afecta la validación inmediata del `name`. Limitación aceptada: el `.refine(async)` de Zod no recibe un `AbortSignal` (Zod no lo pasa); el last-wins del motor igual descarta resultados stale, y los Server Actions no se pueden abortar a nivel red de todos modos.
+
+- **D-29:** **`.meta()` = carrier de TODA la config del control que no es validación.** Shape: `.meta({ async?, debounce?, disabled?, readonly?, indeterminate? })`.
+  - **Marcador async** = `meta.async === true` **OR** `meta.debounce != null`. Es decir: si tiene `debounce`, ya es async (implícito); `async: true` marca async sin debounce explícito.
+  - **Debounce default** para un field async sin delay explícito = **300ms**.
+  - **Red de seguridad**: un `.refine(async)` sin ningún marcador se detecta en runtime cuando `zodSyncValidator` cachea `$ZodAsyncError` → se auto-promueve a async con default 300ms + `logger.warn` sugiriendo declarar `.meta`.
+  - **Estados = SOLO iniciales (seed).** `disabled`/`readonly`/`indeterminate` siembran el estado inicial del control; después el control manda en runtime (`enable()`/`disable()`/`readonly()`/`indeterminate()`). Keys en adjetivo, sin `is`. Coherente con cómo `.default()` siembra el value.
+
+- **D-30:** **Defaults vía `.default(value)` nativo de Zod.** Se elimina la opción `initial` de `useFormObject`/`useFormControl`. El valor inicial de cada field se deriva introspeccionando su schema: `_zod.def.type === "default"` → `.parse(undefined)` da el valor; si no hay `.default`, el motor cae a su empty type-apropiado (null/""). Verificado por spike.
+
+- **D-31:** **Transform de valor = Zod nativo, output-time.** Se elimina el concepto `parse` suelto del `ControlSchema`. El control **guarda el input crudo** (lo que el usuario tipea); las transformaciones (`z.transform`/`z.coerce`) viven en el schema y se aplican al validar/submit — el output transformado de `safeParseAsync` es lo que va al server action. El masking en vivo (formato mientras se tipea) sigue en **imask** (component `Input`), separado del schema.
+
+- **D-32:** **`<Form>` pierde la prop `schema`.** El store guarda el schema con el que se creó; `<Form store={…}>` lo lee y corre `store.schema.safeParseAsync(store.value)` en submit, distribuyendo `issues` por `issue.path` al control correspondiente (`getControlByPath` → `setError`); error de negocio (sin `fields`/path) → `formError`. Generaliza a object/array/control (path vacío → error al control raíz). Un solo mecanismo de submit gate. (D-13/D-16 siguen rigiendo el resto del ciclo.)
+
+- **D-33:** **`FormProps.action` inferido, sin cast.** Se tipa condicional sobre el flag `formData`: `formData extends true ? (data: FormData) => Promise<…> : (data: T) => Promise<…>`. Elimina el hack `asFormAction` del showcase (era un cast por la firma incondicional `T | FormData`). Con `formData=false` (default), `action` se tipa exactamente `(data: T) => …`.
+
+- **D-34:** **Reescribir la demo `/showcase` a la API nueva** (no `asFormAction`, no `<Form schema>`, no `useAsyncFieldValidation`, `.default` para initials, `.meta` para debounce/estados, email async como `.refine(async)` en el schema). El styling headless del showcase (fieldClass local) es descartable — se rehace con la demo. La sección Forms de AGENTS.md (D-24) se re-redacta a la API nueva.
 
 ### Claude's Discretion
 - Ubicación exacta de sub-carpetas nuevas (ej. `schemas/` para `fileSchema`, dónde vive el distiller `ZodIssue → {key,params}`) — derivar de las convenciones del template.
@@ -136,6 +165,17 @@ El entregable de la fase es dejar ese módulo:
 - `useAsyncFieldValidation` ↔ server queries (ej. email-taken) vía `safe()`.
 - Payload `File` ↔ `UploadService` (Phase 9 avatar) — `Buffer.from(await file.arrayBuffer())`.
 
+### Spikes de Zod 4 (verificados 2026-07-11 — base del redesign D-26..D-34)
+> Corridos contra zod 4.4.3 instalado. Son hechos verificados, el planner/executor pueden confiar en ellos.
+
+1. **`.refine(async)` + `safeParseAsync` funciona** y el `.message` del refine viaja como clave i18n (`distillIssue` lo convierte a `{key}`). Fuente de la validación async in-schema (D-28).
+2. **NO hay flag estático de async en Zod 4.** `schema._zod.async` viene `undefined`; el refine async se guarda como check `custom` indistinguible de uno sync. Por eso el marcador es `.meta` (D-29), no detección estática.
+3. **`safeParse` (sync) tira `$ZodAsyncError`** (clase en `z.core.$ZodAsyncError`, catcheable) **solo cuando la ejecución ALCANZA un check async con un valor type-válido.** Si el valor falla el check de TIPO base (ej. `undefined` en `z.string()`), no tira. Base de la red de seguridad + del swallow en `zodSyncValidator` (D-28/D-29). Nota: para un valor type-válido que falla un check de formato (ej. `.email()`), `safeParse` igual tira (Zod difiere el field entero a async) → el error de formato en un field async llega por el pass async, no antes.
+4. **`safeParseAsync` sirve uniforme** también en schemas puramente sync (devuelve el issue sync normal).
+5. **`.meta({ … })` se lee por-field** (`field.meta()`), incluso desde `object.shape[key].meta()`. Carrier válido para debounce/estados (D-29).
+6. **`.default()` es introspectable**: `field._zod.def.type === "default"` y `field.parse(undefined)` devuelve el valor default. Base de D-30.
+> Scripts de los spikes: `scratchpad/zod-spike{,2,3}.ts` (efímeros, no commiteados).
+
 ### Hallazgos de auditoría (seed — verificar y corregir en Phase 7)
 > Detectados leyendo el código; el researcher debe confirmarlos, el executor corregirlos. NO son exhaustivos — hacer pase dedicado.
 
@@ -165,10 +205,11 @@ El entregable de la fase es dejar ese módulo:
 - **Estética/styling de los field primitives al sistema Phase 6** (UI-03/UI-04): color/variant/size, `--ui-*`, CVA folder-per-primitive, focus-ring. Se difiere a una **fase de UI-de-forms posterior** (D-18). Phase 7 los deja headless/funcionales. Requiere ajuste del ROADMAP (mover UI-03/UI-04 de Phase 7).
 - Nuevos tipos de field más allá de los 5 base (date-picker, combobox, file-dropzone estilado, etc.) — fuera de scope, fases futuras.
 - Multi-step / wizard forms — capacidad nueva, su propia fase.
+- **`src/components/forms/Fieldset`** (sin trackear al 2026-07-11): exploración del dueño de UI-de-forms (folder-per-primitive: `types.ts`/`variants.ts`/`fieldset.tsx`). Pertenece a la fase futura de estética (Phase 13), NO a Phase 7. Decidir en esa fase si se commitea o se rehace.
 
 </deferred>
 
 ---
 
 *Phase: 7-forms-form-fields*
-*Context gathered: 2026-07-09*
+*Context gathered: 2026-07-09 · Redesigned (Zod-native): 2026-07-11*
