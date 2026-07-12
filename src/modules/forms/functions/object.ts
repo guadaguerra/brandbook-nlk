@@ -1,9 +1,9 @@
+import { ZodType } from "zod"
 import { StoreApi } from "zustand"
-import { createControl } from "../contexts/control"
 import { AbstractStore } from "../types/abstract"
-import { DebounceFn, ValidatorError, ValidatorStatus } from "../types/common"
-import { FormObjectControl, FormObjectState } from "../types/object"
-import { ControlSchema } from "../types/schema"
+import { DebounceMapFn, ValidatorError, ValidatorStatus } from "../types/common"
+import { FormObjectState } from "../types/object"
+import { materializeField } from "./materialize"
 
 /**
  * Shape real (heterogénea) del error de cada control agregado por `getObjectState` -- refleja los
@@ -12,20 +12,9 @@ import { ControlSchema } from "../types/schema"
  */
 type ObjectControlError = ValidatorError | Record<string, ValidatorError | undefined> | ValidatorError[]
 
-type ObjectApi<T extends object = any> = {
-	get: () => FormObjectControl<T>
-	set: {
-		(state: FormObjectControl<T>): void
-		(state: Partial<FormObjectControl<T>>): void
-		(state: (state: FormObjectControl<T>) => FormObjectControl<T>): void
-		(state: (state: Partial<FormObjectControl<T>>) => FormObjectControl<T>): void
-	}
-	debounce?: DebounceFn
-}
-
-export function getObjectControl(path: string, schema: ControlSchema | AbstractStore<any>, parent: StoreApi<any>, debounce?: DebounceFn): AbstractStore<any> {
-	if ("getState" in schema) {
-		const control = schema as StoreApi<any>
+export function getObjectControl(path: string, fieldSchema: ZodType<any> | AbstractStore<any>, parent: StoreApi<any>, debounce?: DebounceMapFn, initialValue?: unknown): AbstractStore<any> {
+	if ("getState" in fieldSchema) {
+		const control = fieldSchema as StoreApi<any>
 		const current = control.getState()
 		if (current.parent && current.parent !== parent) {
 			console.warn("[forms] reusing a control-store already attached to a different parent -- name/parent will be overwritten; create a new control instead of reusing store references across objects/arrays")
@@ -34,8 +23,10 @@ export function getObjectControl(path: string, schema: ControlSchema | AbstractS
 		return control
 	}
 
-	const control = createControl(schema, { name: path, parent, debounce })
-	return control
+	// Dispatch por kind (D-36): z.object -> createObject anidado, z.array -> createArray anidado, resto
+	// -> createControl escalar. `initialValue` (del `.default()` del object padre, jerarquía D-35) siembra;
+	// sin él cada hijo cae a su propio `.default()`. Ver materializeField para el keying de debounce.
+	return materializeField(path, fieldSchema as ZodType<any>, parent, debounce, initialValue)
 }
 
 export function getObjectState(controls: Record<string, AbstractStore<any>>): Pick<FormObjectState, "value" | "error" | "status" | "isValid" | "isInvalid" | "isPending" | "isAllTouched" | "isDirty"> {

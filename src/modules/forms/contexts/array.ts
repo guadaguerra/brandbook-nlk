@@ -1,12 +1,10 @@
 "use client"
-import { createStore } from "zustand"
 import { ZodType } from "zod"
-import { zodSyncValidator } from "../functions/zod-adapter"
+import { createStore } from "zustand"
 import { getArrayControl, getArrayState } from "../functions/array"
 import { AbstractControl, AbstractInternal, AbstractStore } from "../types/abstract"
 import { FormArray, FormArrayStore } from "../types/array"
 import { DebounceMapFn } from "../types/common"
-import { ArraySchema } from "../types/schema"
 
 /**
  * Opciones para crear un control de array formulario.
@@ -21,8 +19,8 @@ export type CreateArrayOptions<T = any, P = any> = {
 	parent?: AbstractStore<P> | null
 	/** Función de debounce mapeada para controlar las validaciones por elemento */
 	debounce?: DebounceMapFn
-	/** Schema Zod de cada elemento -- closure-only, habilita `pushValue` para items agregados dinamicamente (D-21) */
-	elementSchema?: ZodType<T>
+	/** Valores a sembrar como items iniciales; cada uno deriva su control del `elementSchema` (D-27) */
+	initial?: T[]
 }
 
 /**
@@ -51,18 +49,11 @@ export type CreateArrayOptions<T = any, P = any> = {
  * }, { name: 'skills' })
  * ```
  */
-export function createArray<T = any>(schema: ArraySchema<T>, options?: CreateArrayOptions<T>): FormArrayStore<T>
-export function createArray(schema: ArraySchema, { name = "", parent = null, debounce, elementSchema }: CreateArrayOptions = {}): FormArrayStore {
-	const debounceFn = (name: string) => (fn: () => void) => debounce ? debounce(name, fn) : fn()
-
+export function createArray<T = any>(schema: ZodType<T>, options?: CreateArrayOptions<T>): FormArrayStore<T>
+export function createArray(schema: ZodType, { name = "", parent = null, debounce, initial = [] }: CreateArrayOptions = {}): FormArrayStore {
 	return createStore<FormArray & AbstractInternal>()((_set, get, store) => {
-		let controls: AbstractStore<any>[] = []
-
-		for (let index = 0; index < schema.length; index++) {
-			const element = schema[index]
-			const control = getArrayControl(index, element, store, debounceFn(index.toString()))
-			controls.push(control)
-		}
+		// El DebounceMapFn raíz se pasa entero; materializeField lo keyea por índice (o `${index}.${sub}` anidado).
+		let controls: AbstractStore<any>[] = initial.map((value, index) => getArrayControl(index, schema, value, store, debounce))
 
 		// Wrapped Zustand set to notify parent of child state changes
 		const set: typeof _set = (args) => {
@@ -97,39 +88,31 @@ export function createArray(schema: ArraySchema, { name = "", parent = null, deb
 				const states = getArrayState(controls)
 				set({ ...states })
 			},
-			push: (schema) => {
-				let { controls } = get()
-
-				const control = getArrayControl(controls.length, schema, store, debounceFn(controls.length.toString()))
-				controls = [...controls, control]
-
-				const states = getArrayState(controls)
-
-				set({ ...states, controls })
-			},
-			pushValue: (value) => {
+			push: (value) => {
 				const { controls } = get()
-				const schema = elementSchema ? { value, validators: [zodSyncValidator(elementSchema)] } : { value }
-				const control = getArrayControl(controls.length, schema, store, debounceFn(controls.length.toString()))
+
+				const control = getArrayControl(controls.length, schema, value, store, debounce)
 				const newControls = [...controls, control]
+
 				const states = getArrayState(newControls)
+
 				set({ ...states, controls: newControls })
 			},
-			unshift: (schema) => {
-				let { controls } = get()
+			unshift: (value) => {
+				const { controls } = get()
 
-				const control = getArrayControl(0, schema, store, debounceFn("0"))
-				controls = [control, ...controls]
+				const control = getArrayControl(0, schema, value, store, debounce)
+				const newControls = [control, ...controls]
 
-				const states = getArrayState(controls)
+				const states = getArrayState(newControls)
 
-				set({ ...states, controls })
+				set({ ...states, controls: newControls })
 			},
-			insert: (index, ...schemas) => {
+			insert: (index, ...values) => {
 				const { controls } = get()
 				const newControls = [...controls]
-				for (const schema of schemas) {
-					const control = getArrayControl(index, schema, store, debounceFn(index.toString()))
+				for (const value of values) {
+					const control = getArrayControl(index, schema, value, store, debounce)
 					newControls.splice(index, 0, control)
 					index++
 				}
@@ -137,10 +120,10 @@ export function createArray(schema: ArraySchema, { name = "", parent = null, deb
 				const states = getArrayState(newControls)
 				set({ ...states, controls: newControls })
 			},
-			replace: (index, schema) => {
+			replace: (index, value) => {
 				const { controls } = get()
 				const newControls = [...controls]
-				newControls[index] = getArrayControl(index, schema, store, debounceFn(index.toString()))
+				newControls[index] = getArrayControl(index, schema, value, store, debounce)
 				const states = getArrayState(newControls)
 				set({ ...states, controls: newControls })
 			},

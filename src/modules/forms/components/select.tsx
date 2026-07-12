@@ -1,7 +1,7 @@
 "use client"
 import { ComponentProps, useImperativeHandle, useRef, type Ref } from "react"
+import { z, ZodType } from "zod"
 import { useFormControl } from "../hooks/use-form-control"
-import { AsyncValidatorFn, ParseFn, ValidatorFn } from "../types/common"
 import { ControlStore, FormControl } from "../types/control"
 
 export type SelectRef = HTMLSelectElement & {
@@ -11,18 +11,14 @@ export type SelectRef = HTMLSelectElement & {
 export type SelectProps = Omit<ComponentProps<"select">, "ref"> & {
 	control?: ControlStore
 
-	validators?: ValidatorFn[]
-
-	asyncValidators?: AsyncValidatorFn[]
-
-	parse?: ParseFn
+	schema?: ZodType<string | string[]>
 
 	ref?: Ref<SelectRef>
 }
 
 export function Select(props: SelectProps) {
-	const { name, control, value, disabled, validators, asyncValidators, parse, ref, ...restProps } = props
-	const controller = useFormControl({ value, isDisabled: disabled, validators, asyncValidators, parse }, { name, control })
+	const { name, control, schema, value, disabled, ref, ...restProps } = props
+	const controller = useFormControl(schema ?? z.any(), { name, control })
 	const selectRef = useRef<HTMLSelectElement>(null)
 
 	useImperativeHandle<SelectRef, SelectRef>(

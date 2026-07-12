@@ -410,31 +410,78 @@ Phase 6 materializó el substrate de styling que consumen todos los primitives. 
 
 `src/modules/forms/` es un motor de reactive-forms (estilo Angular Reactive Forms: control/objeto/array sobre Zustand vanilla) refinado en Phase 7 a partir de un módulo preexistente del dueño. Es la ÚNICA fuente de field primitives del template — `src/components/` NO tiene ni debe tener su propio `Input`/`Textarea`/`Select`/`Checkbox`/`Radio` (D-02); los field primitives que el ROADMAP menciona SON los de `forms/`.
 
-**API real (D-01) — el ROADMAP original describía una API imaginada (`createFormStore`/`FormProvider`/`useFormField`) que NUNCA se implementó. Gana el código real:**
+**API real (D-01/D-34) — el ROADMAP original describía una API imaginada (`createFormStore`/`FormProvider`/`useFormField`) que NUNCA se implementó, y el redesign Zod-native (D-26..D-34) supersede la API v1 (`fields`/`initial`/`parse`/`useAsyncFieldValidation`). Gana el código real:**
 
-- `useFormObject(schema, opt)` — formulario completo (objeto). Acepta un Zod object schema (deriva un control por campo vía `schema.shape[name]`, D-08) o un `ObjectSchema` reactivo crudo. Devuelve `FormObjectControl<T>` (`.value`, `.store`, `.markAllAsTouched()`, etc.).
-- `useFormControl(schema, opt)` — campo individual, standalone o dentro de un `<Form>` (resuelto por `opt.name` + contexto). Acepta un Zod schema directo o un `ControlSchema` crudo.
-- `useFormArray(schema, opt)` — array de items (`z.array(elementSchema)` o `ArraySchema` crudo), paridad completa con control/object (D-21).
-- `<Form schema store action onSuccess onError resetOnSuccess formData>` — orquestador: gate de validación real, bridge de errores server→campo, slice `isSubmitting`/`formError`.
+- `useFormObject(schema)` — formulario completo (objeto). Acepta **solo** un `ZodObject` (bound `S extends ZodObject`, D-27): deriva un control por campo iterando `schema.shape` — cada valor del shape ya ES el Zod schema del campo. Infiere `T` via `z.infer<S>` sin anotación en el call-site. Devuelve `FormObjectControl<T>` (`.value`, `.store`, `.markAllAsTouched()`, etc.). **NO** acepta opciones `initial`/`fields` (D-30 las eliminó) — el valor inicial vive en `.default()` del schema y el override de un campo es simplemente escribir su Zod schema en el shape.
+- `useFormControl(schema, opt)` — campo individual, standalone o dentro de un `<Form>` (resuelto por `opt.name` + contexto). Acepta **solo** un Zod schema escalar directo (bound `S extends ZodType<any>`, D-27), sin opción `fields`/`initial`. `opt` conserva `name`/`control`.
+- `useFormArray(schema, opt)` — array de items. Acepta **solo** un `ZodArray` (bound `S extends ZodArray<ZodType>`, D-27); pasa `schema.element` directo al motor. `opt.initial` SE CONSERVA (D-30) — son los items runtime a sembrar, no un default de schema; es la única diferencia con object/control.
+- `<Form store action onSuccess onError resetOnSuccess formData>` — orquestador. **SIN prop `schema`** (D-32): el `ZodObject` original vive en el store creado por `useFormObject` (`store.getState().zodSchema`) y de ahí lo lee el gate de submit — schema single-source, sin drift.
 - `<FieldError name />` — render dedicado del error i18n de un campo; las natives (`Input`/`Textarea`/etc.) quedan input-only (D-15).
-- `useAsyncFieldValidation(name, fn, opt)` — validación async server-backed (ej. email-taken), D-09.
 
-**Superficie del barrel (D-03):** `@/modules/forms` expone el subset ergonómico — hooks (`useFormObject`/`useFormControl`/`useFormArray`/`useAsyncFieldValidation`), componentes (`Form`/`Input`/`Textarea`/`Select`/`Checkbox`/`Radio`/`FieldError`), tipos, y helpers (`fileSchema`, `Parsers`). También re-exporta `createObject`/`createControl`/`createArray` (`contexts/`) para el caso de composición avanzada de sub-formularios anidados (ver anti-pattern de aliasing más abajo), pero esa API imperativa de bajo nivel NO es la superficie recomendada — un consumidor normal solo necesita los hooks + `<Form>`.
+Pasar el tipo de schema incorrecto a un hook raíz (ej. `useFormObject(z.string())` o `useFormArray(z.object({}))`) es **error de compilación** (D-27), no un fallo runtime — el generic bound de cada hook restringe la forma exacta.
 
-**D-06 — motor conservado:** la máquina de estados reactiva (Zustand vanilla por control/objeto/array: touched/dirty/status/enable/disable/readonly/parse) NO se reescribió en Phase 7. Zod solo reemplazó el ORIGEN de las reglas de validación (D-05, reemplaza la clase `Validators` removida), nunca la arquitectura.
+**Superficie del barrel (D-03):** `@/modules/forms` expone el subset ergonómico — hooks (`useFormObject`/`useFormControl`/`useFormArray`), componentes (`Form`/`Input`/`Textarea`/`Select`/`Checkbox`/`Radio`/`FieldError`), tipos, y helpers (`fileSchema`, `Parsers`). También re-exporta `createObject`/`createControl`/`createArray` (`contexts/`) para el caso de composición avanzada de sub-formularios anidados (ver anti-pattern de aliasing más abajo), pero esa API imperativa de bajo nivel NO es la superficie recomendada — un consumidor normal solo necesita los hooks + `<Form>`.
+
+**D-06 — motor conservado:** la máquina de estados reactiva (Zustand vanilla por control/objeto/array: touched/dirty/status/enable/disable/readonly) NO se reescribió en Phase 7 ni en el redesign. Zod solo reemplazó el ORIGEN de las reglas de validación, del valor inicial y de la config del campo (D-05/D-27/D-30, reemplazan la clase `Validators` y las opciones sueltas `value`/`validators`/`parse`), nunca la arquitectura de estados.
 
 **D-19 — compliance total a AGENTS.md:** `forwardRef` → `ref` como prop (React 19); Prettier (tabs 4, semicolons, printWidth 180); `interfaces/` → `types/`; `natives/` → `components/`. Ya aplicado en el módulo real (`src/modules/forms/{types,components}/`).
 
 **Patrón de validación:**
 
-- Sync en change/blur: el control corre `fieldSchema.safeParse(value)` vía `zodSyncValidator` (D-05).
-- Submit: el objeto corre `schema.safeParseAsync(store.getState().value)` (D-07) — es el gate REAL de submit, no un chequeo de `isInvalid` stale.
-- Field-schema = derivado + override (D-08): por default cada control extrae su slice de `schema.shape[name]`; un `fields: { [key]: ZodType }` propio en `useFormObject` (o un schema directo en `useFormControl`) gana sobre el derivado.
-- Debounce (D-10) es una opción por-campo (`{ debounce }`, default 500ms), nunca un default global — aplica tanto al sync nativo como a `useAsyncFieldValidation`.
+- Sync en change/blur (**instantáneo**): el control corre `zodSyncValidator` SOLO sobre los leaves sync del campo (ver split abajo) — feedback de formato/reglas sync sin esperar la red. `zodSyncValidator` NUNCA se aplica a un leaf async: el `safeParse` de Zod INVOCA el cuerpo del refine async (side-effect, p.ej. un server action) ANTES de tirar `$ZodAsyncError`, y eso corriendo en la construcción del control (render) está prohibido por React.
+- Submit: `<Form>` corre `store.getState().zodSchema.safeParseAsync(store.getState().value)` (D-07/D-32) sobre el valor AGREGADO del objeto — es el gate REAL de submit, corre el schema COMPLETO (sync + async) sin importar el split.
+- Override de un campo = escribir su Zod schema en el shape del objeto padre (D-27, supersede D-08). No existe una opción `fields` separada: cada entry del shape ES el field-schema.
+- Debounce es una opción **por-campo** declarada en el `.meta({ debounce })` del leaf async (default 300ms), nunca un default global.
 
-**Patrón de bridge server-error (D-13/D-16):** `<Form>` hace `schema.safeParseAsync` client-side antes de llamar `action`. Si el resultado de `action` (tupla `[error, data]` de `safe()`) trae `error.details.fields` (dot-path → clave i18n, ya producido por `validate()`), `<Form>` distribuye cada `[path, key]` al control correspondiente vía `getControlByPath`. Un error SIN `fields` (de negocio, ej. `INVALID_CREDENTIALS`) queda expuesto como `formError` (slice reactivo del store) + callback `onError(exception)`. `<Form>` NUNCA importa `useToast` (D-17) — el consumidor decide si mostrar toast desde `onError`/`formError`. Con Zod no hace falta tabla de mapeo `{required:true} → clave` (D-12): los mensajes YA viajan como claves i18n de punta a punta.
+**Split sync/async via intersección (D-28 revisado) — `getFieldConfig(schema)`:** el motor deriva TODA la config del control de un único Zod schema y **separa** validación sync (instantánea) de async (debounced) cuando el campo se compone como intersección:
 
-**Patrón de validación async (D-09, FORM-04):** `useAsyncFieldValidation(name, fn, opt)` — `fn` recibe `(value, signal)` y devuelve `Promise<{key,params}|null>`. El hook maneja debounce opcional, cancelación con `AbortController`, last-wins (contador de generación), y solo dispara si el shape-sync del campo ya pasó (`status !== "invalid"`). NUNCA usar el `asyncValidators` nativo del control (`ControlSchema.asyncValidators`) para casos server-backed nuevos — ese path legado recibió las mismas garantías de cancelación durante el audit de Phase 7, pero no se promueve como superficie primaria.
+```ts
+// ✅ email: formato sync (INSTANTÁNEO) + email-taken async (DEBOUNCED), SEPARADOS
+email: z
+    .email("auth.email.required")                         // leaf SYNC → valida al toque
+    .and(
+        z
+            .string()
+            .refine(async (v) => await isFree(v), "auth.email.taken")
+            .meta({ async: true, debounce: 400 }),        // leaf ASYNC marcado → debounced
+    )
+    .default(""),                                          // valor inicial (envuelve la intersección)
+```
+
+- El motor **aplana recursivamente** la intersección (`.and()` es left-asociativo y anidable: `a.and(b.and(c))` → `[a, b, c]`) y **clasifica cada leaf por su marcador `.meta({ async: true })`** — clasificación side-effect-free (sólo lee `.meta()`, nunca ejecuta). Leaves sin marca → `validators` (sync, instantáneo); marcados → `asyncValidators` (debounced). Soporta cualquier anidamiento; la posición NO importa.
+- `.meta({ async?, debounce?, disabled?, readonly?, indeterminate? })` transporta metadata no-validación. `async: true` en un leaf lo marca async; `debounce` fija su delay (ms, default 300). `disabled`/`readonly`/`indeterminate` (a nivel campo) alimentan los flags iniciales del control.
+- **Red de seguridad D-29:** un `.refine(async …)` SUELTO (sin marcar, sin `.and()`) se auto-promueve a **async-only** en runtime (detección `probeIsAsync` via `$ZodAsyncError`) + `logger.warn`. OJO: la detección INVOCA el refine una vez (Zod corre el predicado async antes de tirar) — un async no declarado paga ese side-effect; componerlo como `sync.and(asyncLeaf.meta({ async: true }))` lo evita Y le da feedback sync instantáneo.
+
+⚠️ **GOTCHA de `.meta()` en el leaf:** `.meta({...})` debe ser la ÚLTIMA llamada del leaf async (después de `.refine(...)`), antes de intersectar. El `.default(...)` va sobre la intersección completa (el motor lo desenvuelve via `unwrapToCore` para introspeccionar los leaves). NO encadenar `.meta()` después de un `.default()`/`.refine()` posterior — producen un wrapper nuevo que no hereda el meta interno.
+
+**Valores iniciales y transform (D-30/D-31):** el valor inicial de un control se declara con `.default(value)` nativo de Zod — el motor introspecciona `_zod.def.type === "default"` y resuelve el default via `schema.parse(undefined)`. Sin `.default()`, el campo arranca en `null` (el "vacío type-apropiado" consistente con `T | null`). El transform de valor usa Zod nativo output-time (`.transform()`/`.coerce`): el control guarda el input **crudo**, el output transformado solo se usa en el submit gate de `<Form>` (`safeParseAsync`). El masking en vivo (imask, dentro de `Input`) sigue siendo un concern separado, sin cambios (D-31 no toca el masking).
+
+**Prellenado a nivel objeto/array — modo edición (D-35):** además del `.default()` por-campo, `useFormObject` acepta un `ZodObject` envuelto en `.default({...})` a nivel objeto (`useFormObject(Schema.default(editData))`) y `useFormArray` un `ZodArray.default([...])`. El default a nivel objeto/array tiene **jerarquía SUPERIOR** al `.default()` por-campo: cada `defaults[path]` siembra el control; los campos ausentes caen a su propio `.default()`. El motor extrae el default via `_zod.def.defaultValue` **sin parsear** (no dispara validación async del inner en construcción). El submit gate usa el `ZodObject` desenvuelto (no el wrapper `.default()`). Nota de tipos: el `.default()` de Zod tipa el valor **completo**; para prellenados parciales el runtime cae al per-field default por campo ausente, pero el call-site necesita el objeto completo o un cast.
+
+**`<Form>` — uso y tipado (D-32/D-33):**
+
+```tsx
+const form = useFormObject(SignInBody); // SignInBody: ZodObject
+// ...
+<Form store={form.store} action={signIn}>
+    <Input name="email" />
+    <FieldError name="email" />
+    <Input name="password" type="password" />
+    <FieldError name="password" />
+</Form>
+```
+
+`action` se tipa condicional sobre el flag `formData` via `FormAction<T, FD, R>` (`NoInfer<T>` ancla `T` exclusivamente al `store`): `(data: T) => ...` cuando `formData` es `false`/omitido, `(data: FormData) => ...` cuando es `true`. Ya NO hace falta ningún cast externo tipo `asFormAction` que el showcase de v1 tuvo que introducir.
+
+**Inferencia del resultado del `action` → `onSuccess` (D-37):** el dato de éxito de la tupla `[error, R]` que devuelve el `action` se **infiere** como `R` y fluye tipado a `onSuccess(data: R)`. Ej: si `action` devuelve `Promise<[ExceptionPrimitive | null, { id: number }]>`, entonces `onSuccess` recibe `data: { id: number }` — sin `unknown`, sin cast. Sin `action`, `R` cae a `unknown`.
+
+**Patrón de bridge server-error (D-13/D-16):** `<Form>` hace `store.getState().zodSchema.safeParseAsync` client-side antes de llamar `action`. Si el resultado de `action` (tupla `[error, data]` de `safe()`) trae `error.details.fields` (dot-path → clave i18n, ya producido por `validate()`), `<Form>` distribuye cada `[path, key]` al control correspondiente vía `getControlByPath`. Un error SIN `fields` (de negocio, ej. `INVALID_CREDENTIALS`) queda expuesto como `formError` (slice reactivo del store) + callback `onError(exception)`. `<Form>` NUNCA importa `useToast` (D-17) — el consumidor decide si mostrar toast desde `onError`/`formError`. Con Zod no hace falta tabla de mapeo `{required:true} → clave` (D-12): los mensajes YA viajan como claves i18n de punta a punta.
+
+**Validación async server-backed (D-28/D-29, FORM-04):** vive DENTRO del schema del campo, **SEPARADA** de la sync via intersección: `sync.and(z.string().refine(async (value) => await check(value), "i18n.key").meta({ async: true, debounce: N }))`. El leaf sync valida instantáneo; el leaf async marcado corre debounced. NO existe un hook dedicado (`useAsyncFieldValidation` fue ELIMINADO en D-28). El motor (mecanismo two-phase `validators`/`asyncValidators` del control) maneja debounce, cancelación con `AbortController` y last-wins; el pass async solo dispara si el shape-sync del campo ya pasó.
+
+**Composición anidada Zod-native (D-36):** un field del shape que sea `z.object(...)` materializa un `FormObject` anidado, y uno `z.array(...)` un `FormArray` anidado — recursivo a cualquier profundidad (`z.array(z.object(...))`, objetos dentro de objetos, etc.). `getSchemaKind`/`getObjectShape`/`getArrayElement` (`functions/zod-adapter.ts`) detectan el kind tras desenvolver wrappers (`.default()`/`.optional()`/…); `materializeField` (`functions/materialize.ts`) elige `createControl`/`createObject`/`createArray`. La agregación (`getObjectState`/`getArrayState`), el sync-chain (`syncFromChild` via `parent`) y `getControlByPath` (dot-path) ya soportaban cualquier profundidad — el anidamiento sólo elige QUÉ store crear. Los campos anidados se referencian por **path punteado**: `<Input name="address.street" />`, `<Input name="tags.0" />` (resueltos por `getControlByPath` dentro de `<Form>`). El debounce de los hijos anidados se keyea por ese mismo path punteado sobre el único `Map` del hook raíz (sin hooks por nivel). Una intersección (`.and()` del split async) es **escalar**, no una estructura anidada. Un `FormArray` anidado se renderiza suscribiéndose a su store (`useStore(form.controls.tags)`) y mapeando `.controls` con `.push()`/`.remove()` (ver `profile-section.tsx` en el showcase).
+
+**Field primitives (D-26/D-27/D-31):** `Input`/`Textarea`/`Select`/`Checkbox`/`Radio` YA NO aceptan props `validators`/`asyncValidators`/`parse`. Exponen una única prop `schema?: ZodType` (tipada al value nativo del elemento: Input `string | number | readonly string[]`, Textarea/Radio `string`, Select `string | string[]`, Checkbox `boolean`) para el caso **standalone** (sin `<Form>` circundante). Dentro de `<Form>`, basta el `name`: el control real viene del contexto (derivado del shape del objeto) y el control creado a partir de `schema ?? z.any()` se descarta. Omitir `schema` en standalone = opt-out explícito de validación (fallback `z.any()`).
 
 **File validation (D-11):** `fileSchema({ maxSize, types, extensions })` sobre `z.file()` nativo de Zod 4. Tamaño/mime/extensión client-side es UX (feedback inmediato), NO seguridad — el contenido real (magic bytes) se valida server-side en el adapter de `UploadService` (Phase 9).
 
@@ -447,7 +494,11 @@ Phase 6 materializó el substrate de styling que consumen todos los primitives. 
 - ❌ Usar `Validators` — removido (D-05); todo pasa por Zod.
 - ❌ Traducir server-side las claves de forms — i18n siempre client-side (`<FieldError>`/`useTranslations`), igual que el resto del template.
 - ❌ `<Form>` importando `useToast` — rompe D-17 (agnosticismo de forms hacia toast).
-- ❌ Usar el `asyncValidators` nativo del control para validación server-backed nueva — usar `useAsyncFieldValidation` (D-09).
+- ❌ Pasar prop `schema` a `<Form>` — removida (D-32); el schema vive en el store creado por `useFormObject` y `<Form>` lo lee de `store.getState().zodSchema`.
+- ❌ Poner un `.refine(async …)` en la MISMA cadena que las reglas sync sin separarlo via `.and()` + `.meta({ async: true })` — Zod acopla sync+async y el `safeParse` sync termina invocando el refine async (side-effect en render + sin feedback sync instantáneo). Separá siempre: `sync.and(asyncLeaf.meta({ async: true }))` (D-28).
+- ❌ Encadenar `.meta(...)` en el leaf async antes de su `.refine(...)`, o después del `.default(...)` de nivel campo — el meta se pierde silenciosamente (el wrapper no lo hereda). Meta al final del leaf; `.default()` sobre la intersección (D-28/D-29).
+- ❌ Pasar `initial`/`fields` a `useFormObject`/`useFormControl` — esas opciones no existen más (D-30/D-27); usar `.default()` para el valor inicial y escribir el Zod schema del field directamente en el shape del objeto. (`useFormArray` SÍ conserva `initial` para items runtime.)
+- ❌ Usar `useAsyncFieldValidation` — ELIMINADO (D-28); la validación async server-backed va dentro del schema, separada via `sync.and(asyncLeaf.meta({ async: true, debounce }))`.
 - ❌ `forwardRef` en los field primitives — `ref` como prop (React 19, D-19).
 - ❌ Agregar estética (color/variant/size, CVA, tokens `--ui-*`) a los field primitives en esta fase — Phase 7 los entrega headless/funcionales; la estética completa (UI-03/UI-04) se difiere a **Phase 13: Form Fields Styling** (D-18, ver Deferred Ideas de `07-CONTEXT.md`).
 - ❌ Reusar un control-store ya montado en un objeto/array padre distinto sin crear uno nuevo — aliasing hazard: el segundo `parent`/`name` pisa al primero (el motor emite un `console.warn` dev-only si lo detecta).

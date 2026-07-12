@@ -1,9 +1,9 @@
+import { ZodType } from "zod"
 import { StoreApi } from "zustand"
-import { createControl } from "../contexts/control"
 import { AbstractStore } from "../types/abstract"
 import { FormArrayState } from "../types/array"
-import { DebounceFn, ValidatorError, ValidatorStatus } from "../types/common"
-import { ControlSchema } from "../types/schema"
+import { DebounceMapFn, ValidatorError, ValidatorStatus } from "../types/common"
+import { materializeField } from "./materialize"
 
 /**
  * Shape real (heterogénea) del error de cada control agregado por `getArrayState` -- refleja los
@@ -14,19 +14,10 @@ import { ControlSchema } from "../types/schema"
  */
 type ArrayControlError = ValidatorError | Record<string, ValidatorError | undefined> | ValidatorError[]
 
-export function getArrayControl(index: number, schema: ControlSchema | AbstractStore<any>, parent: StoreApi<any>, debounce?: DebounceFn): AbstractStore<any> {
-	if ("getState" in schema) {
-		const control = schema as StoreApi<any>
-		const current = control.getState()
-		if (current.parent && current.parent !== parent) {
-			console.warn("[forms] reusing a control-store already attached to a different parent -- name/parent will be overwritten; create a new control instead of reusing store references across objects/arrays")
-		}
-		control.setState({ name: index, parent })
-		return control
-	}
-
-	const control = createControl(schema, { name: index, parent, debounce })
-	return control
+export function getArrayControl(index: number, elementSchema: ZodType<any>, value: any, parent: StoreApi<any>, debounce?: DebounceMapFn): AbstractStore<any> {
+	// Dispatch por kind (D-36): un array de objects/arrays materializa items anidados. `value` siembra
+	// el item (jerarquía D-35). El debounce se keyea por índice (o `${index}.${sub}` para items anidados).
+	return materializeField(index, elementSchema, parent, debounce, value)
 }
 
 export function getArrayState(controls: Array<AbstractStore<any>>): Pick<FormArrayState, "value" | "error" | "status" | "isValid" | "isInvalid" | "isPending" | "isAllTouched" | "isDirty"> {

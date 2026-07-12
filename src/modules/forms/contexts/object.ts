@@ -1,11 +1,11 @@
 "use client"
 import { createContext } from "react"
+import { ZodType } from "zod"
 import { createStore } from "zustand"
 import { getObjectControl, getObjectState } from "../functions/object"
 import { AbstractControl, AbstractInternal, AbstractStore } from "../types/abstract"
 import { DebounceMapFn } from "../types/common"
-import { FormObjectControl, FormObjectStore } from "../types/object"
-import { ObjectSchema } from "../types/schema"
+import { FormObjectControl, FormObjectSchema, FormObjectStore } from "../types/object"
 
 /**
  * Opciones para crear un control de objeto formulario.
@@ -19,6 +19,15 @@ export type CreateObjectOptions<P = any> = {
 	parent?: AbstractStore<P> | null
 	/** Función de debounce mapeada para controlar las validaciones por campo */
 	debounce?: DebounceMapFn
+	/** ZodObject original del formulario -- lo consume `<Form>` como gate de submit (D-32) */
+	zodSchema?: ZodType<any>
+	/**
+	 * Valores iniciales a nivel objeto (jerarquía SUPERIOR al `.default()` por-campo, D-35). Vienen del
+	 * `.default({...})` del `ZodObject` (`useFormObject(Schema.default(editData))`) para prellenar modo
+	 * edición. Cada `defaults[path]` siembra el control del campo; los campos ausentes caen a su propio
+	 * `.default()`.
+	 */
+	defaults?: Record<string, unknown>
 }
 
 /**
@@ -46,14 +55,13 @@ export type CreateObjectOptions<P = any> = {
  * }, { name: 'loginForm' })
  * ```
  */
-export function createObject<T extends object = any, P = any>(schema: ObjectSchema<T>, options?: CreateObjectOptions<P>): FormObjectStore<T>
-export function createObject(schema: ObjectSchema, { name = "root", parent = null, debounce }: CreateObjectOptions = {}): FormObjectStore {
-	const debounceFn = (name: string) => (fn: () => void) => debounce ? debounce(name, fn) : fn()
-
+export function createObject<T extends object = any, P = any>(schema: FormObjectSchema<T>, options?: CreateObjectOptions<P>): FormObjectStore<T>
+export function createObject(schema: FormObjectSchema<any>, { name = "root", parent = null, debounce, zodSchema, defaults }: CreateObjectOptions = {}): FormObjectStore {
 	return createStore<FormObjectControl & AbstractInternal>()((_set, get, store) => {
 		let controls: Record<string, AbstractStore<any>> = {}
 		for (const path in schema) {
-			controls[path] = getObjectControl(path as string, schema[path], store, debounceFn(path))
+			// El DebounceMapFn raíz se pasa entero; materializeField lo keyea por path (o `${path}.${sub}` anidado).
+			controls[path] = getObjectControl(path as string, schema[path], store, debounce, defaults?.[path])
 		}
 
 		// Wrapped Zustand set to notify parent of child state changes
@@ -71,6 +79,9 @@ export function createObject(schema: ObjectSchema, { name = "root", parent = nul
 		return {
 			store: store,
 			schema,
+			// El ZodObject original es el gate de submit de `<Form>` (D-32). En composición avanzada
+			// via createObject directo puede no proveerse; ese store nunca alimenta el gate de `<Form>`.
+			zodSchema: zodSchema as ZodType<any>,
 			name,
 			parent,
 			controls,
@@ -104,7 +115,7 @@ export function createObject(schema: ObjectSchema, { name = "root", parent = nul
 
 				if (currentControls[path]) return
 
-				const control = getObjectControl(path as string, schema, store, debounceFn(path as string))
+				const control = getObjectControl(path as string, schema, store, debounce)
 				const controls = { ...currentControls, [path]: control }
 
 				const states = getObjectState(controls)

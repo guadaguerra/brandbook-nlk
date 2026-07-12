@@ -60,48 +60,37 @@ export type ValidatorFn<T = any, P = AbstractStore<any>> = (value: T | null, par
 export type AsyncValidatorFn<T = any, P = AbstractStore<any>> = (value: T | null, parent: P | null) => Promise<ValidatorError | null>
 
 /**
- * Función para parsear valores antes de ser procesados por el formulario.
- *
- * @param value - Valor a parsear
- * @returns Valor parseado
- *
- * @example
- * ```typescript
- * const numberParser: ParseFn = (value) => {
- *   return typeof value === 'string' ? parseInt(value, 10) : value
- * }
- * ```
- */
-export type ParseFn = (value: any) => any
-
-/**
  * Función de debounce simple para retrasar la ejecución de una función.
+ * El `delay` se resuelve por-campo (via `.meta().debounce`, D-29) en el momento de la llamada.
  *
  * @param fn - Función a ejecutar con debounce
+ * @param delay - Retardo en milisegundos
  *
  * @example
  * ```typescript
- * const debounce: DebounceFn = (fn) => setTimeout(fn, 300)
+ * const debounce: DebounceFn = (fn, delay) => setTimeout(fn, delay)
  * ```
  */
-export type DebounceFn = (fn: () => void) => void
+export type DebounceFn = (fn: () => void, delay: number) => void
 
 /**
  * Función de debounce que utiliza una clave para mapear múltiples debounces.
- * Útil para aplicar debounce diferente a diferentes campos.
+ * Útil para aplicar debounce diferente a diferentes campos. El `delay` se resuelve
+ * por-campo (via `.meta().debounce`, D-29) en el momento de la llamada.
  *
  * @param path - Clave única para identificar el debounce
  * @param fn - Función a ejecutar con debounce
+ * @param delay - Retardo en milisegundos
  *
  * @example
  * ```typescript
- * const debounceMap: DebounceMapFn = (path, fn) => {
+ * const debounceMap: DebounceMapFn = (path, fn, delay) => {
  *   clearTimeout(timers[path])
- *   timers[path] = setTimeout(fn, 300)
+ *   timers[path] = setTimeout(fn, delay)
  * }
  * ```
  */
-export type DebounceMapFn = (path: string, fn: () => void) => void
+export type DebounceMapFn = (path: string, fn: () => void, delay: number) => void
 
 export type FnOptions = {
 	/** Determina si se ejecuta los eventos de `useValueChange`, `useErrorChange` y `useStatusChange`

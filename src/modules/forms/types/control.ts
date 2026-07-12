@@ -1,13 +1,13 @@
+import { ZodType } from "zod"
 import { StoreApi } from "zustand"
 import { AbstractStore } from "./abstract"
-import { AsyncValidatorFn, FnOptions, ParseFn, ValidateState, ValidatorError, ValidatorFn, ValidatorStatus } from "./common"
-import { ControlSchema } from "./schema"
+import { AsyncValidatorFn, FnOptions, ValidateState, ValidatorError, ValidatorFn, ValidatorStatus } from "./common"
 
 export type FormControlState<T = any, P = any> = {
 	/** Nombre del controlador */
 	readonly name: string | number
 	/** Esquema del controlador */
-	readonly schema: ControlSchema<T>
+	readonly schema: ZodType<T>
 	/** Store del formulario padre */
 	readonly parent: AbstractStore<P> | null
 	/** Store del controlador */
@@ -44,15 +44,15 @@ export type FormControlFn<T = any> = {
 	readonly validators: ValidatorFn<T>[]
 	/** Validadores asíncronos del controlador */
 	readonly asyncValidators: AsyncValidatorFn<T>[]
-	/** Función de parseo del controlador */
-	readonly parse: ParseFn | null
+	/** Delay de debounce resuelto para este campo (D-29, default 300 solo si es async) */
+	readonly debounceMs: number
 }
 
 export type FormControlAction<T = any> = {
 	/** Establece el valor del controlador */
 	setValue: (value: T | null, opt?: FnOptions) => void
 	/** Restablece el valor del controlador */
-	reset: (schema?: ControlSchema<T>) => void
+	reset: (schema?: ZodType<T>) => void
 	/** Valida el controlador */
 	validate: () => ValidateState
 	/** Valida el controlador de forma asíncrona */

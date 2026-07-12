@@ -1,9 +1,9 @@
 "use client"
 import IMask, { Masked, type InputMask, type MaskedOptions } from "imask"
 import React, { useLayoutEffect, useImperativeHandle, useRef } from "react"
+import { z, ZodType } from "zod"
 import { useChangeValue } from "../hooks/use-change-value"
 import { useFormControl } from "../hooks/use-form-control"
-import { AsyncValidatorFn, ParseFn, ValidatorFn } from "../types/common"
 import { ControlStore, FormControl } from "../types/control"
 
 /**
@@ -24,14 +24,10 @@ export type InputProps<M extends Masked = Masked<any>> = Omit<React.ComponentPro
 	type?: "text" | "email" | "number" | "password" | "search" | "tel" | "url"
 	/** Store de control externo (opcional, si no se proporciona busca en contexto) */
 	control?: ControlStore
-	/** Validadores síncronos del campo */
-	validators?: ValidatorFn[]
-	/** Validadores asíncronos del campo */
-	asyncValidators?: AsyncValidatorFn[]
+	/** Zod schema del campo para el caso standalone (sin <Form> circundante) */
+	schema?: ZodType<string | number | readonly string[]>
 	/** Configuración de máscara usando iMask */
 	mask?: MaskedOptions<M>
-	/** Función de parseo del valor */
-	parse?: ParseFn
 	/** Ref que incluye tanto el elemento HTML como el controlador */
 	ref?: React.Ref<InputRef>
 }
@@ -45,14 +41,9 @@ export type InputProps<M extends Masked = Masked<any>> = Omit<React.ComponentPro
  *
  * @example
  * ```tsx
- * // Input independiente
- * const nameControl = useFormControl({
- *   value: '',
- *   validators: [Validators.required, Validators.minLength(2)]
- * })
- *
+ * // Input independiente (standalone) con schema propio
  * <Input
- *   control={nameControl.store}
+ *   schema={z.string().min(2, "forms.min_length")}
  *   placeholder="Nombre completo"
  * />
  *
@@ -70,8 +61,8 @@ export type InputProps<M extends Masked = Masked<any>> = Omit<React.ComponentPro
  * ```
  */
 export function Input(props: InputProps<any>) {
-	const { name, control, defaultValue, value, disabled, readOnly, validators, asyncValidators, mask, parse, type, ref, ...restProps } = props
-	const controller = useFormControl({ value: defaultValue ?? value, isDisabled: disabled, isReadonly: readOnly, validators, asyncValidators, parse }, { name, control })
+	const { name, control, schema, defaultValue, value, disabled, readOnly, mask, type, ref, ...restProps } = props
+	const controller = useFormControl(schema ?? z.any(), { name, control })
 	const inputRef = useRef<HTMLInputElement>(null)
 	const maskRef = useRef<InputMask<any> | null>(null)
 

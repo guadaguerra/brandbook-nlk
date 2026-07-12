@@ -32,7 +32,12 @@ export const getControlByPath = (state: FormObjectState, path: string): any => {
 			}
 		}
 
-		return currentStore
+		// Inalcanzable por construcción (Audit Finding 8, redesign Phase 7): este bloque solo se
+		// entra cuando path.includes(".") => pathParts.length >= 2, y CADA iteración del for retorna
+		// explícitamente (el store en el último segmento, o null si el segmento no existe). El for
+		// nunca termina sin haber retornado. Un throw explícito reemplaza el `return currentStore`
+		// ambiguo (state en vez de store) que preocupaba al hallazgo original.
+		throw new Error("unreachable: getControlByPath loop exited without returning")
 	}
 
 	// Para paths simples (sin puntos), devolver el control directamente

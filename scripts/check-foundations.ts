@@ -35,7 +35,8 @@ import type { UploadService } from "@/modules/upload";
 import { createObject } from "@/modules/forms";
 import { equals } from "@/modules/forms/functions/equals";
 import { distillIssue } from "@/modules/forms/functions/distill-issue";
-import { zodSyncValidator } from "@/modules/forms/functions/zod-adapter";
+import { zodSyncValidator, getFieldConfig } from "@/modules/forms/functions/zod-adapter";
+import { getErrors } from "@/modules/forms/functions/control";
 import { Exception, ExceptionCode } from "@/services/exception";
 import { correlation } from "@/services/correlation";
 import { Logger } from "@/services/logger";
@@ -590,11 +591,59 @@ assert(requiredValidator("abc", null) === null, "Phase 7 (Wave 0 #3, D-05) — z
 
 // Wave 0 #4 — markAllAsTouched() en un FormObjectControl propaga a un sub-objeto anidado
 // (Finding 9 regression: la rama else llamaba por error markAllAsUntouched()).
-const nestedSubObject = createObject<{ street: string }>({ street: { value: "" } });
+const nestedSubObject = createObject<{ street: string }>({ street: z.string() });
 const nestedRootObject = createObject<{ address: { street: string } }>({ address: nestedSubObject });
 assert(nestedSubObject.getState().isAllTouched === false, "Phase 7 (Wave 0 #4, Finding 9) — sub-objeto anidado arranca isAllTouched === false (setup)");
 nestedRootObject.getState().markAllAsTouched();
 assert(nestedSubObject.getState().isAllTouched === true, "Phase 7 (Wave 0 #4, Finding 9) — root.markAllAsTouched() propaga correctamente a un FormObjectControl anidado (isAllTouched === true)");
+
+// Wave 0 #5 — getFieldConfig() deriva el valor inicial del schema via .default() (D-30).
+// Con .default(v) el valor arranca en v; sin .default() cae a null (vacío type-apropiado).
+assert(getFieldConfig(z.string().default("hola")).value === "hola", "Phase 7 (Wave 0 #5, D-30) — getFieldConfig(z.string().default('hola')).value === 'hola'");
+assert(getFieldConfig(z.string()).value === null, "Phase 7 (Wave 0 #5, D-30) — getFieldConfig(z.string()).value === null (sin .default() cae a null)");
+
+// Wave 0 #6 — getFieldConfig() deriva debounce/async del marcador .meta({debounce}) (D-29).
+// debounce != null marca el campo como async → un asyncValidator; sin marcador async, cero.
+const debouncedConfig = getFieldConfig(z.string().meta({ debounce: 400 }));
+assert(debouncedConfig.debounceMs === 400, "Phase 7 (Wave 0 #6, D-29) — getFieldConfig(...meta({debounce:400})).debounceMs === 400");
+assert(debouncedConfig.asyncValidators.length === 1, "Phase 7 (Wave 0 #6, D-29) — .meta({debounce}) marca el campo como async (asyncValidators.length === 1)");
+assert(getFieldConfig(z.string()).asyncValidators.length === 0, "Phase 7 (Wave 0 #6, D-29) — un campo sin marcador async NO dispara validación async (asyncValidators.length === 0)");
+
+// Wave 0 #7 — split sync/async via intersección + marcador .meta({async}) (D-28 revisado).
+// El motor aplana la intersección y parte los leaves por el marcador: sync instantáneo, async debounced.
+// Clave: NINGÚN validador sync se aplica al leaf async, así el safeParse de construcción NO invoca el refine.
+let splitRefineCalls = 0;
+const splitField = z
+	.email("forms.required")
+	.and(z.string().refine(async (v) => { splitRefineCalls++; return v !== "taken@x.com"; }, "forms.demo.email_taken").meta({ async: true, debounce: 400 }))
+	.default("");
+const splitConfig = getFieldConfig(splitField);
+assert(splitConfig.validators.length === 1, "Phase 7 (Wave 0 #7, D-28) — split: el leaf sync produce 1 validador sync (validators.length === 1)");
+assert(splitConfig.asyncValidators.length === 1, "Phase 7 (Wave 0 #7, D-28) — split: el leaf async marcado produce 1 validador async (asyncValidators.length === 1)");
+assert(splitConfig.debounceMs === 400, "Phase 7 (Wave 0 #7, D-28) — split: el debounce viene del .meta() del leaf async (debounceMs === 400)");
+// getFieldConfig + validación sync de construcción NO deben invocar el cuerpo del refine async (side-effect en render).
+getErrors({ value: splitConfig.value, validators: splitConfig.validators, parent: null });
+assert(splitRefineCalls === 0, "Phase 7 (Wave 0 #7, D-28) — split: la construcción (getFieldConfig + getErrors sync) NO invoca el refine async (splitRefineCalls === 0)");
+const splitSync = getErrors({ value: "notanemail", validators: splitConfig.validators, parent: null });
+assert(splitSync.error?.key === "forms.required" && splitRefineCalls === 0, "Phase 7 (Wave 0 #7, D-28) — split: el formato email valida SYNC/instantáneo sin tocar la async ('notanemail' → forms.required, refine no disparado)");
+
+// Wave 0 #8 — anidamiento Zod-native + jerarquía de defaults object (D-35/D-36).
+// Un field z.object/z.array del shape materializa un store anidado; el .default() a nivel objeto
+// tiene jerarquía SUPERIOR al .default() por-campo, y los campos ausentes caen al per-field default.
+const NestedSchema = z.object({
+	name: z.string().default("field-name"),
+	address: z.object({ street: z.string().default(""), city: z.string().default("BA") }),
+	tags: z.array(z.string().min(1, "forms.required")),
+});
+const nestedShape = NestedSchema.shape as Record<string, import("zod").ZodType<any>>;
+const nested = createObject({ name: nestedShape.name, address: nestedShape.address, tags: nestedShape.tags }, { zodSchema: NestedSchema, defaults: { name: "Nazareno", address: { street: "Calle 1" }, tags: ["a", "b"] } });
+const nestedAddress = nested.getState().controls.address.getState();
+const nestedTags = nested.getState().controls.tags.getState();
+assert("controls" in nestedAddress && !("length" in nestedAddress), "Phase 7 (Wave 0 #8, D-36) — un field z.object materializa un FormObject anidado (tiene .controls, no .length)");
+assert("length" in nestedTags, "Phase 7 (Wave 0 #8, D-36) — un field z.array materializa un FormArray anidado (tiene .length)");
+assert(JSON.stringify((nested.getState().value as { address: unknown }).address) === JSON.stringify({ street: "Calle 1", city: "BA" }), "Phase 7 (Wave 0 #8, D-35) — object default (address.street='Calle 1') gana sobre per-field; city ausente cae al per-field default 'BA'");
+assert((nested.getState().value as { name: string }).name === "Nazareno", "Phase 7 (Wave 0 #8, D-35) — object default siembra el campo raíz (name='Nazareno' gana sobre 'field-name')");
+assert(JSON.stringify((nested.getState().value as { tags: unknown }).tags) === JSON.stringify(["a", "b"]), "Phase 7 (Wave 0 #8, D-35) — array default a nivel objeto siembra los items del FormArray anidado (['a','b'])");
 
 // Catalog deltas — namespace forms.* presente en ambos catálogos (11 claves, D-24).
 const formsKeys = ["forms.required", "forms.min_length", "forms.max_length", "forms.min", "forms.max", "forms.invalid_type", "forms.async_error", "forms.file.max_size", "forms.file.type", "forms.file.extension", "forms.demo.email_taken"];

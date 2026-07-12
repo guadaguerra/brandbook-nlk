@@ -1,8 +1,20 @@
+import { ZodType } from "zod"
 import { StoreApi } from "zustand"
 import { ExceptionPrimitive } from "@/services/exception"
 import { AbstractControl, AbstractStore } from "./abstract"
 import { ValidatorError, ValidatorStatus } from "./common"
-import { ControlSchema, ObjectSchema } from "./schema"
+
+/**
+ * Schema de UN campo de un objeto: un Zod schema (derivado o directo) O un `AbstractStore`
+ * ya creado (escape hatch de composición avanzada, D-03 -- ej. un sub-formulario compuesto
+ * manualmente via `createObject`).
+ */
+export type FormObjectFieldSchema<T> = ZodType<T> | AbstractStore<T>
+
+/**
+ * Schema de un objeto: un `FormObjectFieldSchema` por cada campo de `T`.
+ */
+export type FormObjectSchema<T extends object> = { [K in keyof T]: FormObjectFieldSchema<T[K]> }
 
 export type FormObjectState<T extends Object = any, P = any> = {
 	/** Referencia de la api de zustand del objeto */
@@ -11,7 +23,15 @@ export type FormObjectState<T extends Object = any, P = any> = {
 	/** Nombre del objeto, se usa para identificar el objeto en el formulario */
 	readonly name: string | number
 	/** Esquema del objeto, se usa para definir los campos del objeto */
-	readonly schema: ObjectSchema<T>
+	readonly schema: FormObjectSchema<T>
+	/**
+	 * ZodObject original con el que se construyó el formulario. Es el gate REAL de submit:
+	 * `<Form>` corre `zodSchema.safeParseAsync(value)` sobre el VALOR AGREGADO (D-07/D-32),
+	 * distinto de `schema` (mapa por-campo derivado). En composición avanzada de sub-formularios
+	 * via `createObject` directo (D-03) puede no haber un ZodObject; ese caso nunca alimenta el
+	 * gate de `<Form>`.
+	 */
+	readonly zodSchema: ZodType<T>
 	/** Store del formulario padre, se usa para acceder a los valores del formulario padre */
 	readonly parent: AbstractStore<P> | null
 	/** Stores de los campos del objeto, se usan para acceder a los valores de los campos del objeto */
@@ -48,7 +68,7 @@ export type FormObjectAction<T extends Object = any> = {
 	/** Indica si el campo del objeto existe */
 	has<K extends keyof T>(path: K): boolean
 	/** Agrega un campo al objeto */
-	add<K extends keyof T>(name: K, schema: ControlSchema<T[K]> | AbstractStore<T[K]>): void
+	add<K extends keyof T>(name: K, schema: FormObjectFieldSchema<T[K]>): void
 	/** Elimina un campo del objeto */
 	del<K extends keyof T>(path: K): void
 

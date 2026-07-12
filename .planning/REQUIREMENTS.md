@@ -55,10 +55,10 @@
 
 ### Forms (Zustand + Zod custom)
 
-- [ ] **FORM-01**: `createFormStore<Body, Result>(schema, action, initial)` crea un store Zustand por form con estado `values`, `errors`, `touched`, `isSubmitting`.
-- [ ] **FORM-02**: `FormProvider` + `useForm()` hook para acceder al store, `useFormField(name)` para integrarse con los primitives (UI-03).
-- [ ] **FORM-03**: Bridge `Exception.details.fields` → claves i18n por campo: si la server action tira `Exception` con `details: { fields: { email: "auth.email.taken" } }`, el form enrutea el mensaje al field correcto.
-- [ ] **FORM-04**: Async validation: hook `useAsyncFieldValidation(name, fn)` para validar contra server-side (ej: email-taken) mientras el usuario tipea, con debounce.
+- [x] **FORM-01**: `createFormStore<Body, Result>(schema, action, initial)` crea un store Zustand por form con estado `values`, `errors`, `touched`, `isSubmitting`.
+- [x] **FORM-02**: `FormProvider` + `useForm()` hook para acceder al store, `useFormField(name)` para integrarse con los primitives (UI-03).
+- [x] **FORM-03**: Bridge `Exception.details.fields` → claves i18n por campo: si la server action tira `Exception` con `details: { fields: { email: "auth.email.taken" } }`, el form enrutea el mensaje al field correcto.
+- [x] **FORM-04**: Async validation: hook `useAsyncFieldValidation(name, fn)` para validar contra server-side (ej: email-taken) mientras el usuario tipea, con debounce.
 
 ### Authentication & Session (custom cookie + argon2id)
 
@@ -219,10 +219,10 @@ Cuál fase cubre cuál requirement — esta tabla se llena durante la creación 
 | UI-07 | Phase 6 | Pending |
 | UI-08 | Phase 6 | Pending |
 | UI-09 | Phase 6 | Pending |
-| FORM-01 | Phase 7 | Pending |
-| FORM-02 | Phase 7 | Pending |
-| FORM-03 | Phase 7 | Pending |
-| FORM-04 | Phase 7 | Pending |
+| FORM-01 | Phase 7 | Complete |
+| FORM-02 | Phase 7 | Complete |
+| FORM-03 | Phase 7 | Complete |
+| FORM-04 | Phase 7 | Complete |
 | AUTH-01 | Phase 8 | Pending |
 | AUTH-02 | Phase 8 | Pending |
 | AUTH-03 | Phase 8 | Pending |

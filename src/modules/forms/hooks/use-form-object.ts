@@ -1,72 +1,38 @@
 "use client"
 import { useState } from "react"
-import { ZodType } from "zod"
+import { z, ZodObject, ZodType } from "zod"
 import { useStore } from "zustand"
 import { useShallow } from "zustand/shallow"
 import { createObject } from "../contexts/object"
-import { zodSyncValidator } from "../functions/zod-adapter"
-import { FormObjectControl } from "../types/object"
-import { ObjectSchema } from "../types/schema"
+import { FormObjectControl, FormObjectSchema } from "../types/object"
 import { useDebounceMap } from "./use-debounce"
 
 /**
  * Opciones de configuración para el hook useFormObject.
+ *
+ * Tipo vacío reservado para configuración futura: el valor inicial de cada campo viene de
+ * `.default()` en el propio Zod schema y el override de field-schema es escribir el schema
+ * directamente en el shape del objeto (D-27/D-30 -- ya no existen `initial`/`fields`/`debounce`).
  */
-export type UseFormObjectProps<T extends object = any> = {
-	/** Tiempo de debounce en milisegundos para las validaciones (default: 500ms) */
-	debounce?: number
-	/** Valores iniciales por campo -- solo aplica cuando `schema` es un Zod object schema */
-	initial?: Partial<T>
-	/** Override de field-schema por campo -- gana sobre el derivado de `schema.shape[key]` (D-08) */
-	fields?: { [K in keyof T]?: ZodType<T[K]> }
-}
-
-/**
- * Type-guard runtime para distinguir un Zod schema real (con `.safeParse` propio) de un
- * ObjectSchema reactivo crudo (D-08).
- */
-function isZodSchema(schema: unknown): schema is ZodType<any> {
-	return typeof (schema as { safeParse?: unknown })?.safeParse === "function"
-}
-
-/**
- * Deriva un ObjectSchema reactivo a partir de un Zod object schema: cada campo se envuelve con
- * `zodSyncValidator` (D-05), respetando la precedencia field-override > derivado (D-08).
- */
-function deriveObjectSchema<T extends object>(zodSchema: ZodType<T>, opt: UseFormObjectProps<T>): ObjectSchema<T> {
-	// `.shape` solo existe en ZodObject -- este hook asume que el consumidor pasa un Zod object schema
-	const shape = (zodSchema as unknown as { shape: Record<string, ZodType<any>> }).shape
-	const schema = {} as ObjectSchema<T>
-
-	for (const key of Object.keys(shape)) {
-		const fieldSchema = opt.fields?.[key as keyof T] ?? shape[key]
-		schema[key as keyof T] = {
-			value: opt.initial?.[key as keyof T] ?? null,
-			validators: [zodSyncValidator(fieldSchema)],
-		}
-	}
-
-	return schema
-}
+export type UseFormObjectProps<T extends object = any> = {}
 
 /**
  * Hook para manejar un formulario como objeto con múltiples campos.
  * Ideal para formularios complejos con validación de campos individuales y del conjunto.
  *
- * Acepta un Zod object schema (D-05/D-08 -- deriva un ControlSchema por campo via
- * `schema.shape[name]`, envuelto con `zodSyncValidator`) o un ObjectSchema reactivo crudo
- * (composición de sub-formularios, backward-compat).
+ * Acepta exclusivamente un Zod object schema (D-27, restringido por tipo via `S extends ZodObject`):
+ * cada campo se deriva de `schema.shape[key]`, que ya es un Zod schema pasado directo a `createObject`.
  *
- * @template T - Tipo del objeto que representa el formulario
- * @param schema - Zod object schema, o ObjectSchema reactivo crudo con validators/AbstractStore por campo
- * @param opt - Opciones adicionales de configuración
+ * @template S - Zod object schema del formulario
+ * @param schema - Zod object schema; `z.infer<S>` infiere el tipo del objeto automáticamente
+ * @param opt - Opciones adicionales de configuración (reservado)
  * @returns Control del formulario objeto con estado y métodos para manipularlo
  *
  * @example
  * ```typescript
  * const userForm = useFormObject(z.object({
- *   email: z.email("auth.email.required"),
- * }), { initial: { email: "a@b.com" } })
+ *   email: z.email("auth.email.required").default("a@b.com"),
+ * }))
  *
  * // Acceder a valores
  * console.log(userForm.value.email)
@@ -75,12 +41,26 @@ function deriveObjectSchema<T extends object>(zodSchema: ZodType<T>, opt: UseFor
  * const isValid = userForm.isValid
  * ```
  */
-export function useFormObject<T extends object = any>(schema: ZodType<T> | ObjectSchema<T>, opt: UseFormObjectProps<T> = {}): FormObjectControl<T> {
-	const debounceMap = useDebounceMap(opt.debounce || 500)
+export function useFormObject<S extends ZodObject>(schema: S | z.ZodDefault<S>, opt: UseFormObjectProps<z.infer<S>> = {}): FormObjectControl<z.infer<S>> {
+	const debounceMap = useDebounceMap()
 
 	const [formObject] = useState(() => {
-		const objectSchema = isZodSchema(schema) ? deriveObjectSchema(schema, opt) : schema
-		return createObject(objectSchema, { debounce: opt.debounce == 0 ? undefined : debounceMap })
+		// El schema puede venir envuelto en `.default({...})` a nivel objeto (D-35, modo edición):
+		// `useFormObject(Schema.default(editData))`. Se desenvuelve al ZodObject y se extrae el default
+		// SIN parsear (via `def.defaultValue`) -- evita disparar validación async del inner en construcción.
+		const def = (schema as unknown as { _zod?: { def?: { type?: string; innerType?: S; defaultValue?: unknown } } })._zod?.def
+		const object = (def?.type === "default" && def.innerType ? def.innerType : schema) as S
+		const rawDefault = def?.type === "default" ? (typeof def.defaultValue === "function" ? (def.defaultValue as () => unknown)() : def.defaultValue) : undefined
+		const defaults = rawDefault as Record<string, unknown> | undefined
+
+		const shape = object.shape as Record<string, ZodType<any>>
+		const fieldMap = {} as FormObjectSchema<z.infer<S>>
+
+		for (const key of Object.keys(shape)) {
+			fieldMap[key as keyof z.infer<S>] = shape[key] as FormObjectSchema<z.infer<S>>[keyof z.infer<S>]
+		}
+
+		return createObject(fieldMap, { debounce: debounceMap, zodSchema: object, defaults })
 	})
 
 	const state = useStore(

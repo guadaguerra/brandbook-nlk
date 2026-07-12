@@ -1,13 +1,13 @@
+import { ZodType } from "zod"
 import { StoreApi } from "zustand"
 import { AbstractControl, AbstractStore } from "./abstract"
 import { ValidatorError, ValidatorStatus } from "./common"
-import { ArraySchema, ControlSchema } from "./schema"
 
 export type FormArrayIterator<T = any, R = any> = (value: AbstractControl<T>, index: number, array: AbstractControl<T>[]) => R
 
 export type FormArrayState<T = any, P = any> = {
 	readonly name: string | number
-	readonly schema: ArraySchema<T>
+	readonly schema: ZodType<T>
 	readonly store: FormArrayStore<T>
 	readonly parent: AbstractStore<P> | null
 	readonly controls: AbstractStore<T>[]
@@ -28,11 +28,10 @@ export type FormArrayState<T = any, P = any> = {
 }
 
 export type FormArrayAction<T = any> = {
-	push: (schema: ControlSchema<T> | AbstractStore<T>) => void
-	pushValue: (value: T) => void
-	unshift: (schema: ControlSchema<T> | AbstractStore<T>) => void
-	insert: (index: number, ...schemas: (ControlSchema<T> | AbstractStore<T>)[]) => void
-	replace: (index: number, schema: ControlSchema<T> | AbstractStore<T>) => void
+	push: (value: T) => void
+	unshift: (value: T) => void
+	insert: (index: number, ...values: T[]) => void
+	replace: (index: number, value: T) => void
 	remove: (index: number) => void
 	clear: () => void
 	move: (from: number, to: number) => void

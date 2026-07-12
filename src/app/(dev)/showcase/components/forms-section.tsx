@@ -1,50 +1,10 @@
 "use client";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
-import { Checkbox, FieldError, Form, Input, Radio, Select, Textarea, useAsyncFieldValidation, useFormObject } from "@/modules/forms";
-import { ExceptionPrimitive } from "@/services/exception";
+import { Checkbox, FieldError, Form, Input, Radio, Select, Textarea, useFormObject } from "@/modules/forms";
 import { Section } from "./common";
-import { checkEmailAvailable, submitDemoForm } from "./forms-demo.actions";
+import { submitDemoForm } from "./forms-demo.actions";
 import { DemoFormBody } from "./forms-demo.validator";
-
-/**
- * `<Form action>` tipa el callback como `(data: T | FormData) => ...` incondicionalmente
- * (D-22, soporte multipart opt-in), aun cuando `formData` (prop de `<Form>`) queda en su
- * default `false` -- es la misma firma que el propio JSDoc de ejemplo de `form.tsx`
- * (`action={signIn}`) tampoco satisface en strict mode, contravarianza de parametros de
- * funcion. Sin `formData`, `<Form>` nunca invoca `action` con un `FormData` real (ver
- * `form.tsx`: `formData ? toFormData(...) : state.value`), asi que el cast es seguro en
- * runtime. Se resuelve local a esta demo -- ajustar la firma generica de `FormProps` en
- * `src/modules/forms/components/form.tsx` queda fuera del scope de archivos de este plan.
- */
-function asFormAction<T extends object>(action: (body: T) => Promise<[ExceptionPrimitive | null, unknown]>) {
-	return action as unknown as (data: T | FormData) => Promise<[ExceptionPrimitive | null, unknown]>;
-}
-
-/**
- * Extraida como componente propio (no inline en el render-prop de `<Form>`) para que
- * `useAsyncFieldValidation` monte su propio ciclo de hooks como descendiente del
- * `FormObjectContext` que `<Form>` provee -- necesita resolver el control "email" via
- * contexto (D-09). No renderiza nada, solo orquesta el efecto.
- *
- * Nota (limitacion aceptada, documentada): `checkEmailAvailable` es un server action --
- * no expone fetch-level abort. La cancelacion real que demuestra el hook ocurre a nivel
- * de estado/UI (last-wins via el contador de generacion interno + `AbortController` local
- * del hook), no de la request HTTP en si -- Server Actions no soportan abortar la
- * invocacion en curso a nivel de red.
- */
-function EmailAsyncValidation() {
-	useAsyncFieldValidation(
-		"email",
-		async (value) => {
-			const [, data] = await checkEmailAvailable({ email: String(value ?? "") });
-			return data?.taken ? { key: "forms.demo.email_taken" } : null;
-		},
-		{ debounce: 400 },
-	);
-
-	return null;
-}
 
 /**
  * Estilos de campo LOCAL a esta demo. Los field primitives del template son headless
@@ -57,9 +17,31 @@ const fieldClass =
 	"w-full rounded-md border border-divider bg-base px-md py-sm text-body text-foreground placeholder:text-foreground/40 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary";
 
 export function FormsSection() {
-	const form = useFormObject(DemoFormBody, {
-		initial: { name: "", email: "", bio: "", role: "member", terms: false },
+	const form = useFormObject(DemoFormBody);
+
+	/* useChangeValue(form.controls.email, (state) => {
+		console.log("onChangeValue email store", state.value);
 	});
+
+	useChangeStatus(form.controls.email, (state) => {
+		console.log("onChangeStatus email store", state.status);
+	});
+
+	useChangeError(form.controls.email, (state) => {
+		console.log("onChangeError email store", state.error);
+	});
+
+	useChangeValue(form.store, (state) => {
+		console.log("onChangeValue form store", state.value);
+	});
+
+	useChangeStatus(form.store, (state) => {
+		console.log("onChangeStatus form store", state.status);
+	});
+
+	useChangeError(form.store, (state) => {
+		console.log("onChangeError form store", state.error);
+	}); */
 
 	function handleSuccess(data: unknown) {
 		console.log("[forms-demo] submit success", data);
@@ -70,14 +52,16 @@ export function FormsSection() {
 			<Card>
 				<CardContent className="pt-lg">
 					<p className="text-label text-foreground/70 mb-md">
-						Sync validation (Zod) on change/blur, real submit gate (safeParseAsync), server error bridge (validation + business), and async field validation with
-						debounce/cancellation. Try email <code>taken@example.com</code> to trigger the EMAIL_TAKEN business error.
+						Zod-native end-to-end: valores iniciales via <code>.default()</code>, validacion sync (Zod) on change/blur, submit gate real (safeParseAsync), bridge de
+						errores server (validacion + negocio), y el checkeo async de email-taken viviendo DENTRO del schema via <code>.refine(async)</code> +{" "}
+						<code>
+							.meta({"{"}debounce{"}"})
+						</code>{" "}
+						(sin hook dedicado). Proba el email <code>taken@example.com</code> para disparar el error de negocio EMAIL_TAKEN.
 					</p>
-					<Form schema={DemoFormBody} store={form.store} action={asFormAction(submitDemoForm)} onSuccess={handleSuccess} className="flex w-full flex-col gap-md">
+					<Form store={form.store} action={submitDemoForm} onSuccess={handleSuccess} className="flex w-full flex-col gap-md">
 						{({ isSubmitting, formError }) => (
 							<>
-								<EmailAsyncValidation />
-
 								<div className="flex flex-col gap-2xs">
 									<label className="text-label text-foreground/70" htmlFor="demo-name">
 										Name

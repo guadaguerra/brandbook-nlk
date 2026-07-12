@@ -1,7 +1,7 @@
 "use client"
 import { ComponentProps, useImperativeHandle, useRef, type Ref } from "react"
+import { z, ZodType } from "zod"
 import { useFormControl } from "../hooks/use-form-control"
-import { AsyncValidatorFn, ParseFn, ValidatorFn } from "../types/common"
 import { ControlStore, FormControl } from "../types/control"
 
 export type CheckboxRef = HTMLInputElement & {
@@ -11,18 +11,14 @@ export type CheckboxRef = HTMLInputElement & {
 export type CheckboxProps = Omit<ComponentProps<"input">, "type" | "ref"> & {
 	control?: ControlStore<boolean>
 
-	validators?: ValidatorFn[]
-
-	asyncValidators?: AsyncValidatorFn[]
-
-	parse?: ParseFn
+	schema?: ZodType<boolean>
 
 	ref?: Ref<CheckboxRef>
 }
 
 export function Checkbox(props: CheckboxProps) {
-	const { name, control, checked, defaultChecked, disabled, readOnly, validators, asyncValidators, parse, ref, ...restProps } = props
-	const controller = useFormControl({ value: defaultChecked || checked, isDisabled: disabled, isReadonly: readOnly, validators, asyncValidators, parse }, { name, control })
+	const { name, control, schema, checked, defaultChecked, disabled, readOnly, ref, ...restProps } = props
+	const controller = useFormControl(schema ?? z.any(), { name, control })
 	const inputRef = useRef<HTMLInputElement>(null)
 
 	useImperativeHandle<CheckboxRef, CheckboxRef>(

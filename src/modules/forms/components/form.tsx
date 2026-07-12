@@ -1,6 +1,5 @@
 "use client"
 import React, { ComponentPropsWithoutRef, ElementType, ReactNode } from "react"
-import { ZodType } from "zod"
 import { useStore } from "zustand"
 import { ExceptionPrimitive } from "@/services/exception"
 import { FormObjectContext } from "../contexts/object"
@@ -17,23 +16,35 @@ export type FormChildrenState = {
 	formError: ExceptionPrimitive | null
 }
 
-type BaseFormProps<T extends object = any> = {
-	/** API de estado del formulario */
+/**
+ * Tipo del server action condicionado por el flag `formData` (D-33): con `formData=false`
+ * (default) el payload es el objeto tipado `T`; con `formData=true` es un `FormData` multipart.
+ * `R` es el dato de éxito devuelto en la tupla `[error, R]` -- se infiere del `action` pasado y
+ * fluye tipado a `onSuccess(data: R)` (D-37). La precisión vive acá, en la firma pública.
+ */
+type FormAction<T extends object, FD extends boolean, R> = FD extends true
+	? (data: FormData) => Promise<[ExceptionPrimitive | null, R]>
+	: (data: T) => Promise<[ExceptionPrimitive | null, R]>
+
+type BaseFormProps<T extends object = any, FD extends boolean = false, R = unknown> = {
+	/**
+	 * API de estado del formulario -- el ZodObject de submit vive en `store.getState().zodSchema` (D-32).
+	 * `store` es el único ancla de inferencia de `T`: `NoInfer` en `action`/`onSubmit` evita que `T`
+	 * se infiera del payload (`FormData` en el branch multipart de `FormAction`, D-33).
+	 */
 	store: FormObjectStore<T>
-	/** Esquema Zod del formulario -- gate real de submit, corre siempre via safeParseAsync (D-07) */
-	schema: ZodType<T>
-	/** Server action (`safe()`-wrapped) que recibe el payload y devuelve la tupla `[error, data]` (D-13) */
-	action?: (data: T | FormData) => Promise<[ExceptionPrimitive | null, unknown]>
+	/** Server action (`safe()`-wrapped) que recibe el payload y devuelve la tupla `[error, R]` (D-13/D-33/D-37). `R` se infiere y tipa `onSuccess`. */
+	action?: FormAction<NoInfer<T>, FD, R>
 	/** Función que se ejecuta al enviar el formulario si es válido y no hay `action` (composicion simple) */
-	onSubmit?: (data: T, state: FormObjectControl<T>) => void
-	/** Se ejecuta cuando `action` resuelve sin error */
-	onSuccess?: (data: unknown) => void
+	onSubmit?: (data: NoInfer<T>, state: FormObjectControl<NoInfer<T>>) => void
+	/** Se ejecuta cuando `action` resuelve sin error -- recibe el dato de éxito `R` inferido del `action` (D-37) */
+	onSuccess?: (data: R) => void
 	/** Se ejecuta cuando `action` resuelve con error (de validacion o de negocio) */
 	onError?: (error: ExceptionPrimitive) => void
 	/** Restablece los valores del formulario tras un submit exitoso via `action` (default false, D-23) */
 	resetOnSuccess?: boolean
-	/** Envia el payload como `FormData` en vez de objeto plano -- opt-in para uploads multipart (default false, D-22) */
-	formData?: boolean
+	/** Envia el payload como `FormData` en vez de objeto plano -- opt-in para uploads multipart (default false, D-22/D-33) */
+	formData?: FD
 	/** Contenido del formulario, o render-prop reactiva a `isSubmitting`/`formError` */
 	children?: ReactNode | ((state: FormChildrenState) => ReactNode)
 }
@@ -42,9 +53,11 @@ type BaseFormProps<T extends object = any> = {
  * Props para el componente Form.
  *
  * @template T - Tipo del objeto que representa el formulario
+ * @template FD - Flag `formData`; condiciona el tipo de `action` (D-33)
  * @template E - Tipo del elemento HTML a renderizar
  */
-export type FormProps<T extends object = any, E extends ElementType = "form"> = BaseFormProps<T> & Omit<ComponentPropsWithoutRef<E>, keyof BaseFormProps<T> | "as"> & { as?: E }
+export type FormProps<T extends object = any, FD extends boolean = false, E extends ElementType = "form", R = unknown> = BaseFormProps<T, FD, R> &
+	Omit<ComponentPropsWithoutRef<E>, keyof BaseFormProps<T, FD, R> | "as"> & { as?: E }
 
 /**
  * Componente Form que proporciona contexto de formulario y maneja el envío.
@@ -54,24 +67,34 @@ export type FormProps<T extends object = any, E extends ElementType = "form"> = 
  * `formData` opt-in para payloads multipart (D-22).
  *
  * @template T - Tipo del objeto que representa el formulario
+ * @template FD - Flag `formData`; condiciona el tipo de `action` (D-33)
  * @param props - Props del componente Form
  * @returns Elemento de formulario con contexto
  *
  * @example
  * ```tsx
- * const loginForm = useFormObject({
- *   username: { value: '', validators: [Validators.required] },
- *   password: { value: '', validators: [Validators.required] }
- * })
+ * const loginForm = useFormObject(SignInBody)
  *
- * <Form store={loginForm.store} schema={SignInBody} action={signIn} onSuccess={() => router.push("/")}>
+ * // action tipa exactamente (data: SignInBody) => ... sin cast externo (D-33)
+ * <Form store={loginForm.store} action={signIn} onSuccess={() => router.push("/")}>
  *   <Input name="username" placeholder="Usuario" />
  *   <Input name="password" type="password" placeholder="Contraseña" />
  *   <button type="submit">Iniciar Sesión</button>
  * </Form>
  * ```
  */
-export function Form<T extends object = any>({ store, schema, action, onSubmit, onSuccess, onError, resetOnSuccess = false, formData = false, children, as = "form", ...props }: FormProps<T>) {
+export function Form<T extends object = any, FD extends boolean = false, R = unknown>({
+	store,
+	action,
+	onSubmit,
+	onSuccess,
+	onError,
+	resetOnSuccess = false,
+	formData = false as FD,
+	children,
+	as = "form",
+	...props
+}: FormProps<T, FD, "form", R>) {
 	const isSubmitting = useStore(store, (state) => state.isSubmitting)
 	const formError = useStore(store, (state) => state.formError)
 
@@ -81,8 +104,9 @@ export function Form<T extends object = any>({ store, schema, action, onSubmit, 
 		const state = store.getState()
 		state.markAllAsTouched()
 
-		// D-07 / Audit Finding 1 -- el gate real es safeParseAsync, no un `isInvalid` stale.
-		const parsed = await schema.safeParseAsync(state.value)
+		// D-07 / D-32 / Audit Finding 1 -- el gate real es safeParseAsync sobre el VALOR AGREGADO,
+		// leyendo el ZodObject original del store (ya no una prop `schema` duplicada).
+		const parsed = await store.getState().zodSchema.safeParseAsync(state.value)
 		if (!parsed.success) {
 			for (const issue of parsed.error.issues) {
 				const path = issue.path.map(String).join(".")
@@ -105,7 +129,9 @@ export function Form<T extends object = any>({ store, schema, action, onSubmit, 
 
 		const payload = formData ? toFormData(state.value as Record<string, unknown>) : state.value
 
-		const [error, data] = await action(payload as T | FormData)
+		// El flag `formData` real determina el payload en runtime; la precisión de tipo vive en la
+		// firma pública `FormAction<T, FD>` (D-33). Mismo patrón de cast interno que el resto del motor.
+		const [error, data] = await (action as (data: T | FormData) => Promise<[ExceptionPrimitive | null, R]>)(payload as T | FormData)
 
 		store.getState().setSubmitting(false)
 

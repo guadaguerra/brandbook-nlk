@@ -1,4 +1,5 @@
 "use client"
+import { ZodType } from "zod"
 import { createStore } from "zustand"
 import {
 	addAsyncValidators,
@@ -8,7 +9,6 @@ import {
 	clearValidators,
 	disable,
 	enable,
-	getAsyncErrors,
 	getErrors,
 	indeterminate,
 	markAsDirty,
@@ -21,15 +21,14 @@ import {
 	removeValidators,
 	reset,
 	setError,
-	setParse,
 	setValue,
 	undeterminate,
 	validate,
 } from "../functions/control"
+import { getFieldConfig } from "../functions/zod-adapter"
 import { AbstractControl, AbstractInternal, AbstractStore } from "../types/abstract"
 import { DebounceFn } from "../types/common"
 import { ControlStore, FormControl } from "../types/control"
-import { ControlSchema } from "../types/schema"
 
 /**
  * Opciones para crear un control de campo individual.
@@ -43,6 +42,13 @@ export type CreateControlOptions<P = any> = {
 	parent?: AbstractStore<P> | null
 	/** Función de debounce para controlar las validaciones */
 	debounce?: DebounceFn
+	/**
+	 * Override del valor inicial derivado del schema. Usado ÚNICAMENTE por el motor de arrays
+	 * (functions/array.ts, plan 07-14) para sembrar items existentes; los campos de un objeto/control
+	 * NUNCA deben usar esta opción -- su valor inicial viene siempre de `.default()` en el propio
+	 * schema (D-30).
+	 */
+	initialValue?: any
 }
 
 /**
@@ -68,19 +74,19 @@ export type CreateControlOptions<P = any> = {
  * }, { name: 'email' })
  * ```
  */
-export function createControl<T = any, P = any>(schema: ControlSchema<T>, options?: CreateControlOptions<P>): ControlStore<T>
-export function createControl(schema: ControlSchema, { name = "", parent = null, debounce }: CreateControlOptions = {}): ControlStore {
+export function createControl<T = any, P = any>(schema: ZodType<T>, options?: CreateControlOptions<P>): ControlStore<T>
+export function createControl(schema: ZodType, { name = "", parent = null, debounce, initialValue }: CreateControlOptions = {}): ControlStore {
 	return createStore<FormControl & AbstractInternal>()((_set, get, store) => {
-		let { value = null, isDisabled = false, isReadonly = false, validators = [], asyncValidators = [], parse = null } = schema
+		const config = getFieldConfig(schema)
+		const value = initialValue !== undefined ? initialValue : config.value
 
-		value = parse ? parse(value) : value
-
-		let { error, status } = getErrors({ value, validators, parent })
-
-		if (!error && asyncValidators.length > 0) {
-			status = "validating"
-			getAsyncErrors({ value, validators: asyncValidators, parent }).then(store.setState)
-		}
+		// Solo validación sync en la construcción. La async NO se dispara acá: el store se
+		// construye en el cuerpo de render de los hooks (useState initializer), y arrancar
+		// getAsyncErrors -- que puede invocar un server action -- durante el render es un
+		// side-effect prohibido por React. La async corre en interacción (setValue) y en el
+		// submit gate (<Form> -> safeParseAsync). Un valor .default() async-inválido se reporta
+		// recién al interactuar o al submit, nunca hiteando el server en mount.
+		const { error, status } = getErrors({ value, validators: config.validators, parent })
 
 		const set: typeof _set = (args) => {
 			_set(args)
@@ -102,15 +108,15 @@ export function createControl(schema: ControlSchema, { name = "", parent = null,
 			isValid: status === "valid",
 			isInvalid: status === "invalid",
 			isPending: status === "validating",
-			isDisabled,
-			isReadonly,
+			isDisabled: config.isDisabled,
+			isReadonly: config.isReadonly,
 			isTouched: false,
 			isDirty: false,
-			isIndeterminate: false,
+			isIndeterminate: config.isIndeterminate,
 			captureChange: true,
-			validators,
-			asyncValidators,
-			parse,
+			validators: config.validators,
+			asyncValidators: config.asyncValidators,
+			debounceMs: config.debounceMs,
 			setValue: setValue({ get, set, debounce }),
 			reset: reset({ get, set, debounce }),
 			validate: validate({ get, set }),
@@ -121,7 +127,6 @@ export function createControl(schema: ControlSchema, { name = "", parent = null,
 			removeAsyncValidators: removeAsyncValidators({ get, set }),
 			clearValidators: clearValidators({ get, set }),
 			clearAsyncValidators: clearAsyncValidators({ get, set }),
-			setParse: setParse({ get, set }),
 			setError: setError({ get, set }),
 			markAsDirty: markAsDirty({ get, set }),
 			markAsPristine: markAsPristine({ get, set }),

@@ -10,14 +10,14 @@ import { DebounceFn, DebounceMapFn } from "../types/common"
  * válido de `useRef` bajo React Compiler/react-hooks/refs, distinto del patrón
  * prohibido de crear-y-leer durante render (D-20, reemplazo de `@wolfden-ui/system`).
  */
-export function useDebounce(delay: number): DebounceFn {
+export function useDebounce(): DebounceFn {
 	const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
 	useEffect(() => {
 		return () => clearTimeout(timerRef.current)
 	}, [])
 
-	return (fn) => {
+	return (fn, delay) => {
 		clearTimeout(timerRef.current)
 		timerRef.current = setTimeout(fn, delay)
 	}
@@ -27,7 +27,7 @@ export function useDebounce(delay: number): DebounceFn {
  * Hook de debounce mapeado por clave (path). Mantiene un timer independiente
  * por cada path, permitiendo debounce simultáneo de múltiples campos.
  */
-export function useDebounceMap(delay: number): DebounceMapFn {
+export function useDebounceMap(): DebounceMapFn {
 	const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>())
 
 	useEffect(() => {
@@ -35,7 +35,7 @@ export function useDebounceMap(delay: number): DebounceMapFn {
 		return () => timers.forEach((timer) => clearTimeout(timer))
 	}, [])
 
-	return (path, fn) => {
+	return (path, fn, delay) => {
 		const timers = timersRef.current
 		clearTimeout(timers.get(path))
 		timers.set(path, setTimeout(fn, delay))

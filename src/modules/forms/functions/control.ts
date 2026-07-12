@@ -1,8 +1,9 @@
+import { ZodType } from "zod"
 import { Logger } from "@/services/logger"
 import { AbstractInternal, AbstractStore } from "../types/abstract"
-import { AsyncValidatorFn, DebounceFn, FnOptions, ParseFn, ValidateState, ValidatorError, ValidatorFn } from "../types/common"
+import { AsyncValidatorFn, DebounceFn, FnOptions, ValidateState, ValidatorError, ValidatorFn } from "../types/common"
 import { FormControl } from "../types/control"
-import { ControlSchema } from "../types/schema"
+import { getFieldConfig } from "./zod-adapter"
 import { equals } from "./equals"
 
 const logger = new Logger("forms/functions/control")
@@ -68,13 +69,11 @@ export async function getAsyncErrors(options: ValidateOptions<AsyncValidatorFn>)
 
 export function setValue<T>({ get, set, debounce }: ControlApi<T>) {
 	return (value: T, options: FnOptions = {}) => {
-		const { value: oldValue, isDisabled, isReadonly, parent, validators, asyncValidators, parse, isDirty } = get()
+		const { value: oldValue, isDisabled, isReadonly, parent, validators, asyncValidators, debounceMs, isDirty } = get()
 		const { captureChange = true, force = false, evaluateValidators = true } = options
 
 		if ((isDisabled || isReadonly) && !force) return
 		if (equals(oldValue as any, value as any) && !force) return
-
-		value = parse ? parse(value) : value
 
 		let update: Mutable<Partial<FormControl<T> & AbstractInternal>> = { value }
 		if (captureChange) update.captureChange = captureChange
@@ -96,7 +95,7 @@ export function setValue<T>({ get, set, debounce }: ControlApi<T>) {
 			}
 
 			if (debounce) {
-				debounce(() => getAsyncErrors({ value, validators: asyncValidators, parent }).then(applyResult))
+				debounce(() => getAsyncErrors({ value, validators: asyncValidators, parent }).then(applyResult), debounceMs)
 				return
 			}
 			getAsyncErrors({ value, validators: asyncValidators, parent }).then(applyResult)
@@ -105,15 +104,14 @@ export function setValue<T>({ get, set, debounce }: ControlApi<T>) {
 }
 
 export function reset<T>({ get, set, debounce }: ControlApi<T>) {
-	return (newSchema?: ControlSchema<T>) => {
+	return (newSchema?: ZodType<T>) => {
 		const { parent } = get()
 		const schema = newSchema || get().schema
 
-		let { value, isDisabled, isReadonly, validators = [], asyncValidators = [], parse = null } = schema
+		const config = getFieldConfig(schema)
+		const { value, isDisabled, isReadonly, isIndeterminate, validators, asyncValidators, debounceMs } = config
 
-		value = parse ? parse(value) : value
-
-		let update: Mutable<Partial<FormControl<T> & AbstractInternal>> = { value, isDisabled, isReadonly, validators, asyncValidators, parse }
+		let update: Mutable<Partial<FormControl<T> & AbstractInternal>> = { value, schema, isDisabled, isReadonly, isIndeterminate, validators, asyncValidators, debounceMs }
 
 		let { error, status } = getErrors({ value, validators, parent })
 		if (!error && asyncValidators.length > 0) status = "validating"
@@ -127,7 +125,7 @@ export function reset<T>({ get, set, debounce }: ControlApi<T>) {
 			}
 
 			if (debounce) {
-				debounce(() => getAsyncErrors({ value, validators: asyncValidators, parent }).then(applyResult))
+				debounce(() => getAsyncErrors({ value, validators: asyncValidators, parent }).then(applyResult), debounceMs)
 				return
 			}
 			getAsyncErrors({ value, validators: asyncValidators, parent }).then(applyResult)
@@ -148,7 +146,7 @@ export function validate<T>({ get, set }: ControlApi<T>) {
 export function asyncValidate<T>({ get, set, debounce }: ControlApi<T>) {
 	return () => {
 		return new Promise<ValidateState>(async (resolve) => {
-			const { parent, value, error: oldError, status: oldStatus, asyncValidators } = get()
+			const { parent, value, error: oldError, status: oldStatus, asyncValidators, debounceMs } = get()
 			if (asyncValidators.length === 0) return resolve({ error: oldError, status: oldStatus })
 
 			if (debounce) {
@@ -156,7 +154,7 @@ export function asyncValidate<T>({ get, set, debounce }: ControlApi<T>) {
 					const { error, status } = await getAsyncErrors({ value, validators: asyncValidators, parent })
 					if (equals(get().value as any, value as any)) set({ error, status })
 					resolve({ error, status })
-				})
+				}, debounceMs)
 				return
 			}
 			const { error, status } = await getAsyncErrors({ value, validators: asyncValidators, parent })
@@ -268,8 +266,4 @@ export function indeterminate<T>({ set }: ControlApi<T>) {
 
 export function undeterminate<T>({ set }: ControlApi<T>) {
 	return () => set({ isIndeterminate: false })
-}
-
-export function setParse<T>({ set }: ControlApi<T>) {
-	return (parse: ParseFn) => set({ parse })
 }

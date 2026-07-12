@@ -1,7 +1,7 @@
 "use client"
 import { ComponentProps, useImperativeHandle, useRef, type Ref } from "react"
+import { z, ZodType } from "zod"
 import { useFormControl } from "../hooks/use-form-control"
-import { AsyncValidatorFn, ParseFn, ValidatorFn } from "../types/common"
 import { ControlStore, FormControl } from "../types/control"
 
 export type RadioRef = HTMLInputElement & {
@@ -11,18 +11,14 @@ export type RadioRef = HTMLInputElement & {
 export type RadioProps = Omit<ComponentProps<"input">, "type" | "ref"> & {
 	control?: ControlStore
 
-	validators?: ValidatorFn[]
-
-	asyncValidators?: AsyncValidatorFn[]
-
-	parse?: ParseFn
+	schema?: ZodType<string>
 
 	ref?: Ref<RadioRef>
 }
 
 export function Radio(props: RadioProps) {
-	const { name, control, value, checked, defaultChecked, disabled, readOnly, validators, asyncValidators, parse, ref, ...restProps } = props
-	const controller = useFormControl({ value: checked || defaultChecked ? value : undefined, isDisabled: disabled, isReadonly: readOnly, validators, asyncValidators, parse }, { name, control })
+	const { name, control, schema, value, checked, defaultChecked, disabled, readOnly, ref, ...restProps } = props
+	const controller = useFormControl(schema ?? z.any(), { name, control })
 	const inputRef = useRef<HTMLInputElement>(null)
 
 	useImperativeHandle<RadioRef, RadioRef>(
