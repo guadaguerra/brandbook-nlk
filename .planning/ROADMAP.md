@@ -15,8 +15,8 @@
 - [x] **Phase 3: Internationalization (cookie-based, no URL routing)** — next-intl integrado por cookie + Accept-Language, sin segmentos `/[locale]/`.
 - [x] **Phase 4: Theming (CSS vars + Tailwind 4)** — Dark/light mode vía `@theme` tokens + cookie + SSR sin flicker.
 - [x] **Phase 5: Adapters & Observability Hooks** — `EmailService`/`UploadService` con mocks default, hooks de `Logger`/`Exception` para transports remotos, correlation ID via `AsyncLocalStorage`. (completed 2026-06-04)
-- [ ] **Phase 6: UI Primitives & Toast** — Button/Link/overlays/feedback/navigation primitives + sistema de toast montado en root layout.
-- [ ] **Phase 7: Forms + Form Fields** — Sistema de forms Zustand+Zod custom, bridge a Exception fields, primitives `Input`/`Textarea`/`Select`/`Checkbox`/`Radio` + composición.
+- [x] **Phase 6: UI Primitives & Toast** — Button/Link/overlays/feedback/navigation primitives + sistema de toast montado en root layout. (completed 2026-06-06)
+- [x] **Phase 7: Forms + Form Fields** — Sistema de forms Zustand+Zod custom, bridge a Exception fields, primitives `Input`/`Textarea`/`Select`/`Checkbox`/`Radio` + composición. (completed 2026-07-12)
 - [ ] **Phase 8: Authentication (server side)** — Auth custom (argon2id + jose JWT + cookie), todas las server actions de session + rate-limit.
 - [ ] **Phase 9: Pages, Layouts & Templates** — Páginas de auth, layout autenticado (dashboard), settings como CRUD reference, plantillas `error/loading/not-found/global-error`.
 - [ ] **Phase 10: Testing (Vitest + Playwright)** — Setup completo + unit tests sobre primitives críticos + E2E del flujo sign-in y sign-up.

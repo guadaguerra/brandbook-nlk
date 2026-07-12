@@ -1,10 +1,10 @@
 "use client";
-import { useTranslations } from "next-intl";
-import { z } from "zod";
-import { useStore } from "zustand";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
 import { Input, useFormArray, type ControlStore, type FormArrayStore, type FormObjectStore } from "@/modules/forms";
+import { useTranslations } from "next-intl";
+import { z } from "zod";
+import { useStore } from "zustand";
 import { Section } from "./common";
 import { ExperienceItem, ExperienceList } from "./experience-demo.validator";
 
@@ -30,7 +30,19 @@ function Err({ store }: { store: ControlStore }) {
 	return <span className="text-label text-danger">{t(error.key)}</span>;
 }
 
-function ExperienceRow({ store, index, count, onMove, onRemove }: { store: FormObjectStore<ExperienceItem>; index: number; count: number; onMove: (from: number, to: number) => void; onRemove: (index: number) => void }) {
+function ExperienceRow({
+	store,
+	index,
+	count,
+	onMove,
+	onRemove,
+}: {
+	store: FormObjectStore<ExperienceItem>;
+	index: number;
+	count: number;
+	onMove: (from: number, to: number) => void;
+	onRemove: (index: number) => void;
+}) {
 	const item = useStore(store);
 	// Sub-stores anidados del item (D-36): un objeto (period) y un array (skills).
 	const period = useStore(item.controls.period as FormObjectStore<ExperienceItem["period"]>);
@@ -63,7 +75,9 @@ function ExperienceRow({ store, index, count, onMove, onRemove }: { store: FormO
 					<Input control={period.controls.from as ControlStore} placeholder="From (nested object)" className={fieldClass} />
 					<Err store={period.controls.from as ControlStore} />
 				</div>
-				<Input control={period.controls.to as ControlStore} placeholder="To" className={fieldClass} />
+				<div className="flex flex-1 flex-col gap-2xl">
+					<Input control={period.controls.to as ControlStore} placeholder="To" className={fieldClass} />
+				</div>
 			</div>
 
 			<span className="text-label text-foreground/70">Skills (nested array)</span>
@@ -93,8 +107,8 @@ export function ExperienceSection() {
 			<Card>
 				<CardContent className="flex flex-col gap-md pt-lg">
 					<p className="text-label text-foreground/70">
-						<code>useFormArray(z.array(z.object(...)))</code>: cada item es un objeto que a su vez anida un objeto (<code>period</code>) y un array (<code>skills</code>) — 3
-						niveles. Los botones ↑/↓ reordenan via <code>list.move(from, to)</code>; cada item y skill se agrega/quita dinámicamente.
+						<code>useFormArray(z.array(z.object(...)))</code>: cada item es un objeto que a su vez anida un objeto (<code>period</code>) y un array (<code>skills</code>
+						) — 3 niveles. Los botones ↑/↓ reordenan via <code>list.move(from, to)</code>; cada item y skill se agrega/quita dinámicamente.
 					</p>
 					{list.controls.map((store, i) => (
 						<ExperienceRow key={i} store={store as FormObjectStore<ExperienceItem>} index={i} count={list.length} onMove={list.move} onRemove={list.remove} />
