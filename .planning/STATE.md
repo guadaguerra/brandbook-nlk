@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: ready_to_plan
-stopped_at: Completed 07-19-PLAN.md (Zod-native docs + invariants sync)
-last_updated: "2026-07-11T19:05:43.315Z"
+status: executing
+stopped_at: Phase 7 redesign context captured (Zod-native)
+last_updated: "2026-07-13T00:55:24.069Z"
 progress:
-  total_phases: 14
+  total_phases: 15
   completed_phases: 7
-  total_plans: 67
+  total_plans: 71
   completed_plans: 67
-  percent: 50
+  percent: 94
 ---
 
 # State: template-next-wolfden
@@ -29,8 +29,8 @@ progress:
 
 ## Current Focus
 
-**Phase:** 12
-**Status:** Ready to plan
+**Phase:** 07.1
+**Status:** Ready to execute
 
 ## Current Position
 
@@ -133,6 +133,10 @@ Plan: 8 of 8 (07-19 complete: AGENTS.md §Forms + ROADMAP Phase 7 Goal/Success C
 | 07-16 | form-store-native-schema | ~20min | 1 | 4 modified | 2026-07-11 |
 
 ## Accumulated Context
+
+### Roadmap Evolution
+
+- Phase 07.1 inserted after Phase 7: Forms Hardening & Showcase — auditar motor, fix move/swap, minimizar opts, limpiar API v1, showcase /form (URGENT)
 
 ### Key Decisions (project-wide, frozen at init)
 
