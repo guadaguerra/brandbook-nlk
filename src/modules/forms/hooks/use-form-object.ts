@@ -8,15 +8,6 @@ import { FormObjectControl, FormObjectSchema } from "../types/object"
 import { useDebounceMap } from "./use-debounce"
 
 /**
- * Opciones de configuración para el hook useFormObject.
- *
- * Tipo vacío reservado para configuración futura: el valor inicial de cada campo viene de
- * `.default()` en el propio Zod schema y el override de field-schema es escribir el schema
- * directamente en el shape del objeto (D-27/D-30 -- ya no existen `initial`/`fields`/`debounce`).
- */
-export type UseFormObjectProps<T extends object = any> = {}
-
-/**
  * Hook para manejar un formulario como objeto con múltiples campos.
  * Ideal para formularios complejos con validación de campos individuales y del conjunto.
  *
@@ -25,7 +16,6 @@ export type UseFormObjectProps<T extends object = any> = {}
  *
  * @template S - Zod object schema del formulario
  * @param schema - Zod object schema; `z.infer<S>` infiere el tipo del objeto automáticamente
- * @param opt - Opciones adicionales de configuración (reservado)
  * @returns Control del formulario objeto con estado y métodos para manipularlo
  *
  * @example
@@ -41,7 +31,7 @@ export type UseFormObjectProps<T extends object = any> = {}
  * const isValid = userForm.isValid
  * ```
  */
-export function useFormObject<S extends ZodObject>(schema: S | z.ZodDefault<S>, opt: UseFormObjectProps<z.infer<S>> = {}): FormObjectControl<z.infer<S>> {
+export function useFormObject<S extends ZodObject>(schema: S | z.ZodDefault<S>): FormObjectControl<z.infer<S>> {
 	const debounceMap = useDebounceMap()
 
 	const [formObject] = useState(() => {
