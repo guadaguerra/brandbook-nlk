@@ -164,64 +164,6 @@ export function asyncValidate<T>({ get, set, debounce }: ControlApi<T>) {
 	}
 }
 
-export function addValidators<T>({ get, set }: ControlApi<T>) {
-	return (validators: ValidatorFn<T>[], { evaluateValidators = true }: FnOptions = {}) => {
-		const { validators: currentValidators, validate } = get()
-		const newValidators = validators.filter((v) => !currentValidators.includes(v))
-
-		set({ validators: [...currentValidators, ...newValidators] })
-		if (evaluateValidators) validate()
-	}
-}
-
-export function addAsyncValidators<T>({ get, set }: ControlApi<T>) {
-	return (validators: AsyncValidatorFn<T>[], { evaluateValidators = true }: FnOptions = {}) => {
-		const { asyncValidators: currentAsyncValidators, asyncValidate } = get()
-		const newAsyncValidators = validators.filter((v) => !currentAsyncValidators.includes(v))
-
-		set({ asyncValidators: [...currentAsyncValidators, ...newAsyncValidators] })
-		if (evaluateValidators) asyncValidate()
-	}
-}
-
-export function removeValidators<T>({ get, set }: ControlApi<T>) {
-	return (validator: ValidatorFn<T>, { evaluateValidators = true }: FnOptions = {}) => {
-		const { validators: currentValidators, validate } = get()
-
-		const newValidators = currentValidators.filter((v) => v !== validator)
-
-		set({ validators: newValidators })
-		if (evaluateValidators) validate()
-	}
-}
-
-export function removeAsyncValidators<T>({ get, set }: ControlApi<T>) {
-	return (validator: AsyncValidatorFn<T>, { evaluateValidators = true }: FnOptions = {}) => {
-		const { asyncValidators: currentAsyncValidators, asyncValidate } = get()
-
-		const newAsyncValidators = currentAsyncValidators.filter((v) => v !== validator)
-
-		set({ asyncValidators: newAsyncValidators })
-		if (evaluateValidators) asyncValidate()
-	}
-}
-
-export function clearValidators<T>({ get, set }: ControlApi<T>) {
-	return ({ evaluateValidators = true }: FnOptions = {}) => {
-		const { validate } = get()
-		set({ validators: [] })
-		if (evaluateValidators) validate()
-	}
-}
-
-export function clearAsyncValidators<T>({ get, set }: ControlApi<T>) {
-	return ({ evaluateValidators = true }: FnOptions = {}) => {
-		const { asyncValidate } = get()
-		set({ asyncValidators: [] })
-		if (evaluateValidators) asyncValidate()
-	}
-}
-
 export function setError<T>({ set }: ControlApi<T>) {
 	return (error: ValidatorError | null, { captureChange = true }: FnOptions = {}) => {
 		set({ error, status: error ? "invalid" : "valid", captureChange })

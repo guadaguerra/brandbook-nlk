@@ -1,30 +1,7 @@
 "use client"
 import { ZodType } from "zod"
 import { createStore } from "zustand"
-import {
-	addAsyncValidators,
-	addValidators,
-	asyncValidate,
-	clearAsyncValidators,
-	clearValidators,
-	disable,
-	enable,
-	getErrors,
-	indeterminate,
-	markAsDirty,
-	markAsPristine,
-	markAsTouched,
-	markAsUntouched,
-	readonly,
-	readwrite,
-	removeAsyncValidators,
-	removeValidators,
-	reset,
-	setError,
-	setValue,
-	undeterminate,
-	validate,
-} from "../functions/control"
+import { asyncValidate, disable, enable, getErrors, indeterminate, markAsDirty, markAsPristine, markAsTouched, markAsUntouched, readonly, readwrite, reset, setError, setValue, undeterminate, validate } from "../functions/control"
 import { getFieldConfig } from "../functions/zod-adapter"
 import { AbstractControl, AbstractInternal, AbstractStore } from "../types/abstract"
 import { DebounceFn } from "../types/common"
@@ -63,15 +40,9 @@ export type CreateControlOptions<P = any> = {
  *
  * @example
  * ```typescript
- * const nameControl = createControl({
- *   value: '',
- *   validators: [Validators.required, Validators.minLength(2)]
- * })
+ * const nameControl = createControl(z.string().min(2, "forms.min_length"))
  *
- * const emailControl = createControl({
- *   value: '',
- *   validators: [Validators.required, Validators.email]
- * }, { name: 'email' })
+ * const emailControl = createControl(z.email("forms.required"), { name: "email" })
  * ```
  */
 export function createControl<T = any, P = any>(schema: ZodType<T>, options?: CreateControlOptions<P>): ControlStore<T>
@@ -121,12 +92,6 @@ export function createControl(schema: ZodType, { name = "", parent = null, debou
 			reset: reset({ get, set, debounce }),
 			validate: validate({ get, set }),
 			asyncValidate: asyncValidate({ get, set, debounce }),
-			addValidators: addValidators({ get, set }),
-			addAsyncValidators: addAsyncValidators({ get, set }),
-			removeValidators: removeValidators({ get, set }),
-			removeAsyncValidators: removeAsyncValidators({ get, set }),
-			clearValidators: clearValidators({ get, set }),
-			clearAsyncValidators: clearAsyncValidators({ get, set }),
 			setError: setError({ get, set }),
 			markAsDirty: markAsDirty({ get, set }),
 			markAsPristine: markAsPristine({ get, set }),

@@ -57,18 +57,6 @@ export type FormControlAction<T = any> = {
 	validate: () => ValidateState
 	/** Valida el controlador de forma asíncrona */
 	asyncValidate: () => Promise<ValidateState>
-	/** Agrega validadores al controlador */
-	addValidators: (validators: ValidatorFn<T>[], opt?: FnOptions) => void
-	/** Agrega validadores asíncronos al controlador */
-	addAsyncValidators: (validators: AsyncValidatorFn<T>[], opt?: FnOptions) => void
-	/** Elimina un validador del controlador */
-	removeValidators: (validator: ValidatorFn<T>, opt?: FnOptions) => void
-	/** Elimina un validador asíncrono del controlador */
-	removeAsyncValidators: (validator: AsyncValidatorFn<T>, opt?: FnOptions) => void
-	/** Elimina todos los validadores del controlador */
-	clearValidators: (opt?: FnOptions) => void
-	/** Elimina todos los validadores asíncronos del controlador */
-	clearAsyncValidators: (opt?: FnOptions) => void
 	/** Establece el error del controlador */
 	setError: (error: ValidatorError | null, opt?: FnOptions) => void
 	/** El contralador es marcado como modificado */

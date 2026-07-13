@@ -43,16 +43,10 @@ export type CreateObjectOptions<P = any> = {
  * @example
  * ```typescript
  * const userFormControl = createObject({
- *   name: { value: '', validators: [Validators.required] },
- *   email: { value: '', validators: [Validators.required, Validators.email] },
- *   age: { value: 0, validators: [Validators.min(18)] }
+ *   name: z.string().min(1, "forms.required"),
+ *   email: z.email("forms.required"),
+ *   age: z.number().min(18, "forms.min"),
  * })
- *
- * // Uso con contexto
- * const loginFormControl = createObject({
- *   username: { value: '', validators: [Validators.required] },
- *   password: { value: '', validators: [Validators.required] }
- * }, { name: 'loginForm' })
  * ```
  */
 export function createObject<T extends object = any, P = any>(schema: FormObjectSchema<T>, options?: CreateObjectOptions<P>): FormObjectStore<T>
