@@ -1,6 +1,6 @@
 "use client"
 import { ZodType } from "zod"
-import { createStore } from "zustand"
+import { createStore, StoreApi } from "zustand"
 import { getArrayControl, getArrayState } from "../functions/array"
 import { AbstractControl, AbstractInternal, AbstractStore } from "../types/abstract"
 import { FormArray, FormArrayStore } from "../types/array"
@@ -34,19 +34,12 @@ export type CreateArrayOptions<T = any, P = any> = {
  *
  * @example
  * ```typescript
- * const todoListControl = createArray({
- *   value: [
- *     { value: 'Tarea 1', validators: [Validators.required] },
- *     { value: 'Tarea 2', validators: [Validators.required] }
- *   ],
- *   template: { value: '', validators: [Validators.required] }
+ * const todoListControl = createArray(z.string().min(1, "forms.required"), {
+ *   initial: ["Tarea 1", "Tarea 2"],
  * })
  *
- * // Array vacío con plantilla
- * const skillsControl = createArray({
- *   value: [],
- *   template: { value: '', validators: [Validators.required] }
- * }, { name: 'skills' })
+ * // Array vacío con nombre
+ * const skillsControl = createArray(z.string().min(1, "forms.required"), { name: "skills" })
  * ```
  */
 export function createArray<T = any>(schema: ZodType<T>, options?: CreateArrayOptions<T>): FormArrayStore<T>
@@ -153,17 +146,21 @@ export function createArray(schema: ZodType, { name = "", parent = null, debounc
 			},
 			move: (from, to) => {
 				const { controls } = get()
-				controls.splice(to, 0, controls.splice(from, 1)[0])
-				const states = getArrayState(controls)
-				set({ ...states, controls })
+				const newControls = [...(controls as StoreApi<any>[])]
+				newControls.splice(to, 0, newControls.splice(from, 1)[0])
+				newControls.forEach((control, index) => control.setState({ name: index }))
+				const states = getArrayState(newControls)
+				set({ ...states, controls: newControls })
 			},
 			swap: (index1, index2) => {
 				const { controls } = get()
-				const temp = controls[index1]
-				controls[index1] = controls[index2]
-				controls[index2] = temp
-				const states = getArrayState(controls)
-				set({ ...states, controls })
+				const newControls = [...(controls as StoreApi<any>[])]
+				const temp = newControls[index1]
+				newControls[index1] = newControls[index2]
+				newControls[index2] = temp
+				newControls.forEach((control, index) => control.setState({ name: index }))
+				const states = getArrayState(newControls)
+				set({ ...states, controls: newControls })
 			},
 			at: (index) => get().controls.at(index)?.getState(),
 			find: (fn) =>
