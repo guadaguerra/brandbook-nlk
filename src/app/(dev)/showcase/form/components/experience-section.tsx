@@ -2,10 +2,10 @@
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
 import { Input, useFormArray, type ControlStore, type FormArrayStore, type FormObjectStore } from "@/modules/forms";
-import { useTranslations } from "next-intl";
 import { z } from "zod";
 import { useStore } from "zustand";
-import { Section } from "./common";
+import { Section } from "@/app/(dev)/showcase/components/common";
+import { Err } from "./err";
 import { ExperienceItem, ExperienceList } from "./experience-demo.validator";
 
 // Valor runtime (output de Zod, campos resueltos) que consumen `.default()`/`push` del array.
@@ -20,15 +20,6 @@ const INITIAL: ExperienceValue[] = [
 ];
 
 const EMPTY_ITEM: ExperienceValue = { company: "", role: "", period: { from: "", to: "" }, skills: [] };
-
-/** Error inline mínimo para el caso standalone (sin `<Form>`/`FieldError` de contexto). */
-function Err({ store }: { store: ControlStore }) {
-	const t = useTranslations();
-	const error = useStore(store, (s) => s.error);
-	const touched = useStore(store, (s) => s.isTouched);
-	if (!error || !touched) return null;
-	return <span className="text-label text-danger">{t(error.key)}</span>;
-}
 
 function ExperienceRow({
 	store,

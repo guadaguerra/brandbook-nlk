@@ -3,7 +3,7 @@ import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
 import { FieldError, Form, Input, useFormObject } from "@/modules/forms";
 import { useStore } from "zustand";
-import { Section } from "./common";
+import { Section } from "@/app/(dev)/showcase/components/common";
 import { ProfileFormBody } from "./profile-demo.validator";
 
 /**

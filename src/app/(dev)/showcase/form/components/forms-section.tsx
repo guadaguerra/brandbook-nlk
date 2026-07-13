@@ -2,7 +2,7 @@
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
 import { Checkbox, FieldError, Form, Input, Radio, Select, Textarea, useFormObject } from "@/modules/forms";
-import { Section } from "./common";
+import { Section } from "@/app/(dev)/showcase/components/common";
 import { submitDemoForm } from "./forms-demo.actions";
 import { DemoFormBody } from "./forms-demo.validator";
 

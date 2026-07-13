@@ -23,3 +23,15 @@
 
 **Scope decision:** Out of scope for 07.1-01 (a forms-engine code plan). Recommend a dedicated STATE.md cleanup pass (or a `/gsd-transition`-style structural repair) before the next milestone boundary.
 
+## 07.1-04: Pre-existing eslint debt in `src/app/(dev)/showcase/components` (UI-primitives sections)
+
+**Found during:** Plan 07.1-04 (Task 1 verification step, `bunx eslint "src/app/(dev)/showcase"`).
+
+**Issue:** 11 pre-existing errors + 2 pre-existing warnings across files this plan never touched: `@typescript-eslint/no-empty-object-type` in `kbd-section.tsx`, `skeleton-section.tsx`, `spinner-section.tsx`, `table-section.tsx`, `tabs-section.tsx`; `@typescript-eslint/no-explicit-any` + an unused-var warning in `tooltip-section.tsx`. None of these files were created, moved, or edited by this plan (Task 1 only touched `forms-section.tsx`, `profile-section.tsx`, `experience-section.tsx`, the new `form/` directory, and `showcase/page.tsx`).
+
+**Also found:** `src/app/(dev)/showcase/page.tsx` line 23 — `const t = await getTranslations("ui")` is assigned but never used (`@typescript-eslint/no-unused-vars` warning). Confirmed via `git show HEAD:"src/app/(dev)/showcase/page.tsx" | grep "t("` (before this plan's edits) that `t` was already dead — the removed `<FormsSection />`/`<ProfileSection />`/`<ExperienceSection />` JSX never called `t()` either (each section component resolves its own translations internally). Not a regression introduced by removing the forms sections.
+
+**Scope decision:** Out of scope for 07.1-04 per the executor's scope-boundary rule — none of these violations are caused by this plan's file moves/edits. `bunx tsc --noEmit` (the plan's actual verification gate) passes clean.
+
+**Recommendation:** A future lint-debt sweep should replace the `{}` empty-object-type patterns with `Record<string, never>` or remove the unused generic constraint, fix the `tooltip-section.tsx` `any`, and either wire `t` into `showcase/page.tsx`'s JSX or drop the unused `getTranslations` call.
+
