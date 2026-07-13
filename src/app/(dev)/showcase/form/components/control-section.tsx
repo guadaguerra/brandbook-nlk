@@ -1,9 +1,8 @@
 "use client";
-import { Card, CardContent } from "@/components/card";
-import { Input, useFormControl } from "@/modules/forms";
-import { z } from "zod";
 import { Section } from "@/app/(dev)/showcase/components/common";
-import { Err } from "./err";
+import { Card, CardContent } from "@/components/card";
+import { FieldError, Input, useFormControl } from "@/modules/forms";
+import { z } from "zod";
 
 /**
  * Estilos de campo LOCAL a esta demo. Los field primitives del template son headless
@@ -29,7 +28,7 @@ export function ControlSection() {
 							<code>Input</code> y el error se renderea afuera con <code>Err</code>.
 						</p>
 						<Input control={emailControl.store} placeholder="Standalone via useFormControl" className={fieldClass} />
-						<Err store={emailControl.store} />
+						<FieldError store={emailControl.store} className="text-label text-danger" />
 					</div>
 
 					<div className="flex flex-col gap-2xs">
@@ -38,7 +37,11 @@ export function ControlSection() {
 							el patron standalone documentado en el propio JSDoc de <code>Input</code>. El error de este campo es interno-only (headless, D-15) -- no se renderea
 							afuera, a diferencia del entrypoint 1.
 						</p>
-						<Input schema={z.string().min(2, "forms.min_length").default("")} placeholder="Standalone via schema prop (Input owns its own control)" className={fieldClass} />
+						<Input
+							schema={z.string().min(2, "forms.min_length").default("")}
+							placeholder="Standalone via schema prop (Input owns its own control)"
+							className={fieldClass}
+						/>
 					</div>
 				</CardContent>
 			</Card>

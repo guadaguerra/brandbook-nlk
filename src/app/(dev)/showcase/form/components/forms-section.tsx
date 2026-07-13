@@ -1,8 +1,8 @@
 "use client";
+import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
 import { Checkbox, FieldError, Form, Input, Radio, Select, Textarea, useFormObject } from "@/modules/forms";
-import { Section } from "@/app/(dev)/showcase/components/common";
 import { submitDemoForm } from "./forms-demo.actions";
 import { DemoFormBody } from "./forms-demo.validator";
 
@@ -43,7 +43,7 @@ export function FormsSection() {
 		console.log("onChangeError form store", state.error);
 	}); */
 
-	function handleSuccess(data: unknown) {
+	function handleSuccess(data: Awaited<ReturnType<typeof submitDemoForm>>[1]) {
 		console.log("[forms-demo] submit success", data);
 	}
 
@@ -67,7 +67,7 @@ export function FormsSection() {
 										Name
 									</label>
 									<Input id="demo-name" name="name" placeholder="Name" className={fieldClass} />
-									<FieldError name="name" />
+									<FieldError name="name" className="text-label text-danger" />
 								</div>
 
 								<div className="flex flex-col gap-2xs">
@@ -75,7 +75,7 @@ export function FormsSection() {
 										Email
 									</label>
 									<Input id="demo-email" name="email" type="email" placeholder="taken@example.com" className={fieldClass} />
-									<FieldError name="email" />
+									<FieldError name="email" className="text-label text-danger" />
 								</div>
 
 								<div className="flex flex-col gap-2xs">
@@ -83,7 +83,7 @@ export function FormsSection() {
 										Bio
 									</label>
 									<Textarea id="demo-bio" name="bio" placeholder="Bio (optional, max 200 chars)" className={`${fieldClass} min-h-24 resize-y`} />
-									<FieldError name="bio" />
+									<FieldError name="bio" className="text-label text-danger" />
 								</div>
 
 								<div className="flex flex-col gap-2xs">
@@ -112,7 +112,7 @@ export function FormsSection() {
 											<Radio name="role" value="guest" className="size-4 accent-primary" /> Guest
 										</label>
 									</div>
-									<FieldError name="role" />
+									<FieldError name="role" className="text-label text-danger" />
 								</div>
 
 								<div className="flex items-center gap-2xs">
@@ -121,7 +121,7 @@ export function FormsSection() {
 										Accept terms
 									</label>
 								</div>
-								<FieldError name="terms" />
+								<FieldError name="terms" className="text-label text-danger" />
 
 								<Button type="submit" disabled={isSubmitting} color="primary">
 									{isSubmitting ? "Submitting..." : "Submit"}

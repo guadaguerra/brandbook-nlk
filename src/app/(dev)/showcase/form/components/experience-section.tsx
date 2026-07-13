@@ -1,11 +1,10 @@
 "use client";
+import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
-import { Input, useFormArray, type ControlStore, type FormArrayStore, type FormObjectStore } from "@/modules/forms";
+import { FieldError, Input, useFormArray, type FormArrayStore, type FormObjectStore } from "@/modules/forms";
 import { z } from "zod";
 import { useStore } from "zustand";
-import { Section } from "@/app/(dev)/showcase/components/common";
-import { Err } from "./err";
 import { ExperienceItem, ExperienceList } from "./experience-demo.validator";
 
 // Valor runtime (output de Zod, campos resueltos) que consumen `.default()`/`push` del array.
@@ -56,18 +55,18 @@ function ExperienceRow({
 				</div>
 			</div>
 
-			<Input control={item.controls.company as ControlStore} placeholder="Company" className={fieldClass} />
-			<Err store={item.controls.company as ControlStore} />
-			<Input control={item.controls.role as ControlStore} placeholder="Role" className={fieldClass} />
-			<Err store={item.controls.role as ControlStore} />
+			<Input control={item.controls.company} placeholder="Company" className={fieldClass} />
+			<FieldError store={item.controls.company} className="text-label text-danger" />
+			<Input control={item.controls.role} placeholder="Role" className={fieldClass} />
+			<FieldError store={item.controls.role} className="text-label text-danger" />
 
 			<div className="flex gap-2xs">
 				<div className="flex flex-1 flex-col gap-2xs">
-					<Input control={period.controls.from as ControlStore} placeholder="From (nested object)" className={fieldClass} />
-					<Err store={period.controls.from as ControlStore} />
+					<Input control={period.controls.from} placeholder="From (nested object)" className={fieldClass} />
+					<FieldError store={period.controls.from} className="text-label text-danger" />
 				</div>
 				<div className="flex flex-1 flex-col gap-2xl">
-					<Input control={period.controls.to as ControlStore} placeholder="To" className={fieldClass} />
+					<Input control={period.controls.to} placeholder="To" className={fieldClass} />
 				</div>
 			</div>
 
@@ -75,8 +74,8 @@ function ExperienceRow({
 			{skills.controls.map((skillStore, j) => (
 				<div key={j} className="flex items-start gap-2xs">
 					<div className="flex flex-1 flex-col gap-2xs">
-						<Input control={skillStore as ControlStore} placeholder={`skill ${j + 1}`} className={fieldClass} />
-						<Err store={skillStore as ControlStore} />
+						<Input control={skillStore} placeholder={`skill ${j + 1}`} className={fieldClass} />
+						<FieldError store={skillStore} className="text-label text-danger" />
 					</div>
 					<Button type="button" color="danger" variant="soft" onClick={() => skills.remove(j)}>
 						×

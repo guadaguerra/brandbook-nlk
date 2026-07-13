@@ -1,10 +1,9 @@
 "use client";
+import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
-import { Input, useFormArray, type ControlStore } from "@/modules/forms";
+import { FieldError, Input, useFormArray } from "@/modules/forms";
 import { z } from "zod";
-import { Section } from "@/app/(dev)/showcase/components/common";
-import { Err } from "./err";
 
 /**
  * Estilos de campo LOCAL a esta demo. Mismo string usado en el resto de las secciones de forms
@@ -22,17 +21,17 @@ export function ArrayMethodsSection() {
 			<Card>
 				<CardContent className="flex flex-col gap-md pt-lg">
 					<p className="text-label text-foreground/70">
-						Cada uno de los 12 metodos de <code>FormArrayAction</code> tiene un boton dedicado. Los botones ↑/↓/Remove viven por-item; el resto de los metodos
-						operan sobre el array completo. Los readouts abajo confirman visualmente el efecto de cada click -- incluyendo <code>move</code>/<code>swap</code>, la
-						prueba concreta del fix de reactividad de Plan 07.1-01.
+						Cada uno de los 12 metodos de <code>FormArrayAction</code> tiene un boton dedicado. Los botones ↑/↓/Remove viven por-item; el resto de los metodos operan
+						sobre el array completo. Los readouts abajo confirman visualmente el efecto de cada click -- incluyendo <code>move</code>/<code>swap</code>, la prueba
+						concreta del fix de reactividad de Plan 07.1-01.
 					</p>
 
 					<div className="flex flex-col gap-2xs">
 						{list.controls.map((store, i) => (
 							<div key={i} className="flex items-start gap-2xs">
 								<div className="flex flex-1 flex-col gap-2xs">
-									<Input control={store as ControlStore} className={fieldClass} />
-									<Err store={store as ControlStore} />
+									<Input control={store} className={fieldClass} />
+									<FieldError store={store} className="text-label text-danger" />
 								</div>
 								<Button type="button" variant="soft" disabled={i === 0} onClick={() => list.move(i, i - 1)} aria-label="Move up">
 									↑

@@ -1,9 +1,9 @@
 "use client";
+import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
 import { FieldError, Form, Input, useFormObject } from "@/modules/forms";
 import { useStore } from "zustand";
-import { Section } from "@/app/(dev)/showcase/components/common";
 import { ProfileFormBody } from "./profile-demo.validator";
 
 /**
@@ -48,15 +48,15 @@ export function ProfileSection() {
 								Name
 							</label>
 							<Input id="profile-name" name="name" placeholder="Name" className={fieldClass} />
-							<FieldError name="name" />
+							<FieldError name="name" className="text-label text-danger" />
 						</div>
 
 						<fieldset className="flex flex-col gap-2xs rounded-md border border-divider p-md">
 							<legend className="text-label text-foreground/70 px-2xs">Address (nested object)</legend>
 							<Input name="address.street" placeholder="Street" className={fieldClass} />
-							<FieldError name="address.street" />
+							<FieldError name="address.street" className="text-label text-danger" />
 							<Input name="address.city" placeholder="City" className={fieldClass} />
-							<FieldError name="address.city" />
+							<FieldError name="address.city" className="text-label text-danger" />
 						</fieldset>
 
 						<div className="flex flex-col gap-xs">
@@ -65,7 +65,7 @@ export function ProfileSection() {
 								<div key={index} className="flex items-start gap-2xs">
 									<div className="flex flex-1 flex-col gap-2xs">
 										<Input name={`tags.${index}`} placeholder={`tag ${index + 1}`} className={fieldClass} />
-										<FieldError name={`tags.${index}`} />
+										<FieldError name={`tags.${index}`} className="text-label text-danger" />
 									</div>
 									<Button type="button" color="danger" variant="soft" onClick={() => tags.remove(index)}>
 										Remove
