@@ -17,6 +17,7 @@
 - [x] **Phase 5: Adapters & Observability Hooks** — `EmailService`/`UploadService` con mocks default, hooks de `Logger`/`Exception` para transports remotos, correlation ID via `AsyncLocalStorage`. (completed 2026-06-04)
 - [x] **Phase 6: UI Primitives & Toast** — Button/Link/overlays/feedback/navigation primitives + sistema de toast montado en root layout. (completed 2026-06-06)
 - [x] **Phase 7: Forms + Form Fields** — Sistema de forms Zustand+Zod custom, bridge a Exception fields, primitives `Input`/`Textarea`/`Select`/`Checkbox`/`Radio` + composición. (completed 2026-07-12)
+- [ ] **Phase 7.1: Forms Hardening & Showcase** *(INSERTED)* — Auditar el motor de forms end-to-end, fix `move`/`swap`, minimizar opts de hooks, limpiar restos de API v1, showcase dedicado `/showcase/form`.
 - [ ] **Phase 8: Authentication (server side)** — Auth custom (argon2id + jose JWT + cookie), todas las server actions de session + rate-limit.
 - [ ] **Phase 9: Pages, Layouts & Templates** — Páginas de auth, layout autenticado (dashboard), settings como CRUD reference, plantillas `error/loading/not-found/global-error`.
 - [ ] **Phase 10: Testing (Vitest + Playwright)** — Setup completo + unit tests sobre primitives críticos + E2E del flujo sign-in y sign-up.
@@ -287,6 +288,32 @@ Plans:
 **Wave 11** *(blocked en Wave 10; 2 plans paralelos, sin overlap de archivos; 07-18 tiene checkpoint)*
 - [x] 07-18-PLAN.md — showcase demo reescrita a la API Zod-nativa final (D-34: sin asFormAction, sin Form.schema, sin useAsyncFieldValidation) + checkpoint humano (Wave 11)
 - [x] 07-19-PLAN.md — AGENTS.md §Forms re-redactada (D-24), ROADMAP.md Phase 7 Goal/Success Criteria corregidos (D-01), scripts/check-foundations.ts invariantes actualizadas a las firmas nuevas + 2 invariantes D-29 nuevas (Wave 11)
+
+### Phase 07.1: Forms Hardening & Showcase (INSERTED)
+
+**Goal:** El motor de forms (`src/modules/forms/`) queda auditado end-to-end tras el redesign Zod-native de Phase 7 — sin restos de la API v1, con las opciones de los hooks raíz minimizadas, los métodos de `FormArray`/`FormObject`/anidamiento verificados uno por uno, y un showcase dedicado y documentado en `/showcase/form`.
+**Depends on:** Phase 7 (motor Zod-native ya en su lugar).
+**Requirements:** FORM-01, FORM-02, FORM-03, FORM-04 (hardening — no suma requirements nuevos).
+**Success Criteria** (what must be TRUE):
+  1. `useFormObject(schema)` y `useFormArray(schema)` ya NO aceptan un segundo parámetro `opt` — el prellenado runtime de un array se declara con `.default([...])` a nivel array (D-35), no con `opt.initial`. Solo `useFormControl(schema, { name, control })` conserva opciones, por ser el único que se resuelve por contexto o controlador externo. AGENTS.md §Forms refleja el cambio (revierte D-30).
+  2. `list.move(from, to)` y `list.swap(a, b)` reordenan visiblemente en el showcase: `contexts/array.ts` clona `[...controls]` antes de mutar (nueva referencia) para que el `useShallow` de `useFormArray` dispare re-render; el `name`/`index` interno de cada control queda consistente con su nueva posición (no rompe `getControlByPath` ni el keying de debounce).
+  3. Los 12 métodos de `FormArray` (push/unshift/insert/replace/remove/clear/move/swap/setValue/reset/validate/markAll*), los de `FormObject`, y el anidamiento recursivo D-36 (object dentro de array, array dentro de object, N niveles) están ejercitados con casos concretos en el showcase y se comportan correctamente.
+  4. Existe la ruta dev-only `/showcase/form` separada de la de UI primitives, con una sección documentada por capacidad: object, control standalone, array, anidamiento, validación async debounced, modo edición (`.default({...})` D-35).
+  5. Cero JSDoc que referencie la API v1 (`Validators.required`, `template: { value, validators }`) en `contexts/`, `hooks/`, `functions/`. Los métodos imperativos `addValidators`/`removeValidators`/`clearValidators` (+ variantes async) se eliminan del control si ningún consumidor los usa. El motor interno `validators`/`asyncValidators` se conserva intacto (D-06).
+
+**Plans:** 4 plans (3 waves)
+
+Plans:
+
+**Wave 1** *(parallel — no file overlap)*
+- [ ] 07.1-01-PLAN.md — FormArray move/swap clone+reindex fix (SC2) + remove dead imperative validator mutators + Zod-native JSDoc cleanup (SC5) (Wave 1, FORM-02/FORM-03)
+- [ ] 07.1-02-PLAN.md — useFormObject/useFormArray drop the `opt` parameter; runtime array prefill moves to array-level `.default()` (SC1) (Wave 1, FORM-01)
+
+**Wave 2** *(blocked on Wave 1)*
+- [ ] 07.1-03-PLAN.md — new showcase content: standalone control section + full 12-method FormArray matrix section (Wave 2, FORM-04/FORM-01)
+
+**Wave 3** *(blocked on Wave 2; has checkpoint)*
+- [ ] 07.1-04-PLAN.md — wire dedicated `/showcase/form` route, move existing demos out of the UI-primitives showcase, update AGENTS.md §Forms + check-foundations.ts invariants, human checkpoint (Wave 3, FORM-01/02/03/04)
 
 ### Phase 8: Authentication (server side)
 **Goal:** Las primitivas y server actions de auth funcionan end-to-end (sign-in/up/out/forgot/reset/verify-email) con argon2id + JWT + cookie de sesión, rate-limit aplicado, y `authorization()` reemplaza al mock manteniendo el contrato actual.
