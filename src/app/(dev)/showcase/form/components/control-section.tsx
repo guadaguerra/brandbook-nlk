@@ -38,7 +38,7 @@ export function ControlSection() {
 							el patron standalone documentado en el propio JSDoc de <code>Input</code>. El error de este campo es interno-only (headless, D-15) -- no se renderea
 							afuera, a diferencia del entrypoint 1.
 						</p>
-						<Input schema={z.string().min(2, "forms.min_length")} placeholder="Standalone via schema prop (Input owns its own control)" className={fieldClass} />
+						<Input schema={z.string().min(2, "forms.min_length").default("")} placeholder="Standalone via schema prop (Input owns its own control)" className={fieldClass} />
 					</div>
 				</CardContent>
 			</Card>

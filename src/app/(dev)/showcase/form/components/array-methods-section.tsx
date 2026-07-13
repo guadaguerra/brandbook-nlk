@@ -15,7 +15,7 @@ const fieldClass =
 
 export function ArrayMethodsSection() {
 	// schema-only (SC1) -- prellenado runtime via .default() a nivel array (D-35), no opt.initial.
-	const list = useFormArray(z.array(z.string().min(1, "forms.required")).default(["alpha", "beta", "gamma"]));
+	const list = useFormArray(z.array(z.string().min(1, "forms.required").default("")).default(["alpha", "beta", "gamma"]));
 
 	return (
 		<Section title="FormArray — full method matrix (push/unshift/insert/replace/remove/clear/move/swap/setValue/reset/validate/markAllAsTouched)">
