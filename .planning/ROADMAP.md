@@ -301,13 +301,13 @@ Plans:
   4. Existe la ruta dev-only `/showcase/form` separada de la de UI primitives, con una sección documentada por capacidad: object, control standalone, array, anidamiento, validación async debounced, modo edición (`.default({...})` D-35).
   5. Cero JSDoc que referencie la API v1 (`Validators.required`, `template: { value, validators }`) en `contexts/`, `hooks/`, `functions/`. Los métodos imperativos `addValidators`/`removeValidators`/`clearValidators` (+ variantes async) se eliminan del control si ningún consumidor los usa. El motor interno `validators`/`asyncValidators` se conserva intacto (D-06).
 
-**Plans:** 1/4 plans executed
+**Plans:** 2/4 plans executed
 
 Plans:
 
 **Wave 1** *(parallel — no file overlap)*
 - [x] 07.1-01-PLAN.md — FormArray move/swap clone+reindex fix (SC2) + remove dead imperative validator mutators + Zod-native JSDoc cleanup (SC5) (Wave 1, FORM-02/FORM-03)
-- [ ] 07.1-02-PLAN.md — useFormObject/useFormArray drop the `opt` parameter; runtime array prefill moves to array-level `.default()` (SC1) (Wave 1, FORM-01)
+- [x] 07.1-02-PLAN.md — useFormObject/useFormArray drop the `opt` parameter; runtime array prefill moves to array-level `.default()` (SC1) (Wave 1, FORM-01)
 
 **Wave 2** *(blocked on Wave 1)*
 - [ ] 07.1-03-PLAN.md — new showcase content: standalone control section + full 12-method FormArray matrix section (Wave 2, FORM-04/FORM-01)

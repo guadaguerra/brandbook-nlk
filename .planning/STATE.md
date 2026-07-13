@@ -4,13 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Phase 7 redesign context captured (Zod-native)
-last_updated: "2026-07-13T01:57:19.368Z"
+last_updated: "2026-07-13T02:02:27.716Z"
 progress:
   total_phases: 15
   completed_phases: 7
   total_plans: 71
-  completed_plans: 68
-  percent: 96
+  completed_plans: 69
+  percent: 97
 ---
 
 # State: template-next-wolfden
@@ -35,14 +35,14 @@ progress:
 ## Current Position
 
 Phase: 07.1 (Forms Hardening & Showcase) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 
 - **Milestone:** v1 (the only milestone)
 - **Phase:** 05-adapters-observability-hooks (0/8 plans, planning complete 2026-05-30)
-- **Plan:** 2 of 4
+- **Plan:** 3 of 4
 - **Node:** none
 - **Status:** Phase 5 planned (RESEARCH + VALIDATION + PATTERNS + 8 PLANs committed). Critical override applied: CONTEXT D-33 verbatim (`correlation.run` wrap in `proxy.ts`) is **superseded** by RESEARCH §Pattern 3 — Next 16 does not propagate ALS from proxy to downstream handlers (vercel/next.js #67305, #69298; proxy.md line 19). The bridge moves to `safe.ts` reading `await headers()` and wrapping the work in `correlation.run`. Next: `/clear` + `/gsd-execute-phase 5`.
-- **Progress:** [██████████] 96%
+- **Progress:** [██████████] 97%
 
 ### Open Override
 
@@ -93,6 +93,7 @@ Plan: 2 of 4
 | Phase 04 P12 | 8min | 2 tasks | 2 files |
 | Phase 07 P19 | ~12min | 3 tasks | 3 files |
 | Phase 07.1 P01 | 5min | 2 tasks | 5 files |
+| Phase 07.1 P02 | 6min | 2 tasks | 3 files |
 
 ### Plan Execution Log
 
@@ -236,7 +237,7 @@ None at roadmap level.
 - **Next command:** Phase 3 is **DONE** (12/12 plans). Recommended next: spawn the Phase 3 verifier + code-reviewer, then open Phase 4 (Theming) using the same primitives this phase established (server-resolved root layout context + cookie + opportunistic user sync + `revalidatePath("/", "layout")` as the final step). The smoke check (`bun run check:foundations`) is the regression net; expect 63 OK assertions.
 - **Last command:** Executed Plan 03-12-locale-switcher-agents-and-smoke.
 - **Awaiting:** None. Plan 03-12 landed clean — `<LocaleSwitcher />` standalone client component lives at `src/modules/intl/client/locale-switcher.tsx` (re-exported from `@/modules/intl`), AGENTS.md gained the `### i18n (next-intl 4, cookie-based)` section with resolution order + conventions + anti-patterns + Turbopack HMR caveat (D-51 / Next issue #91768 workaround `bun dev --turbo=false`), and `scripts/check-foundations.ts` extended with 22 Phase 3 assertions (total 63 OK). Three atomic commits (`f9f9d61`, `a277a3e`, `2b80a2f`), one deviation auto-fixed (Rule 1 — bumped formatNumber test value 1234.56 → 1234567.89 because CLDR `es` inherits minimumGroupingDigits=2 from Spain, in-line comment captures the rule). All gates green: `npx tsc --noEmit` exit 0, `bun lint` exit 0 (only pre-existing boundaries v5→v6 deprecation warnings), `bun run build` exit 0, `bun run check:foundations` exit 0 with 63 OK. I18N-05 and I18N-06 closed.
-- **Last session:** 2026-07-13T01:57:19.358Z
+- **Last session:** 2026-07-13T02:01:49.247Z
 - **Stopped at:** Phase 7 redesign context captured (Zod-native)
 
 ---
