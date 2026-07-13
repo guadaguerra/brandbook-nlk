@@ -8,7 +8,7 @@ import { useStore } from "zustand";
 import { Section } from "./common";
 import { ExperienceItem, ExperienceList } from "./experience-demo.validator";
 
-// Valor runtime (output de Zod, campos resueltos) que consumen `initial`/`push` del array.
+// Valor runtime (output de Zod, campos resueltos) que consumen `.default()`/`push` del array.
 type ExperienceValue = z.infer<typeof ExperienceItem>;
 
 const fieldClass =
@@ -100,7 +100,7 @@ function ExperienceRow({
 }
 
 export function ExperienceSection() {
-	const list = useFormArray(ExperienceList, { initial: INITIAL });
+	const list = useFormArray(ExperienceList.default(INITIAL));
 
 	return (
 		<Section title="Array de objetos + ordenamiento + anidamiento (useFormArray — D-36)">
