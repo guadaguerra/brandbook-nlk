@@ -301,7 +301,7 @@ Plans:
   4. Existe la ruta dev-only `/showcase/form` separada de la de UI primitives, con una sección documentada por capacidad: object, control standalone, array, anidamiento, validación async debounced, modo edición (`.default({...})` D-35).
   5. Cero JSDoc que referencie la API v1 (`Validators.required`, `template: { value, validators }`) en `contexts/`, `hooks/`, `functions/`. Los métodos imperativos `addValidators`/`removeValidators`/`clearValidators` (+ variantes async) se eliminan del control si ningún consumidor los usa. El motor interno `validators`/`asyncValidators` se conserva intacto (D-06).
 
-**Plans:** 2/4 plans executed
+**Plans:** 3/4 plans executed
 
 Plans:
 
@@ -310,7 +310,7 @@ Plans:
 - [x] 07.1-02-PLAN.md — useFormObject/useFormArray drop the `opt` parameter; runtime array prefill moves to array-level `.default()` (SC1) (Wave 1, FORM-01)
 
 **Wave 2** *(blocked on Wave 1)*
-- [ ] 07.1-03-PLAN.md — new showcase content: standalone control section + full 12-method FormArray matrix section (Wave 2, FORM-04/FORM-01)
+- [x] 07.1-03-PLAN.md — new showcase content: standalone control section + full 12-method FormArray matrix section (Wave 2, FORM-04/FORM-01)
 
 **Wave 3** *(blocked on Wave 2; has checkpoint)*
 - [ ] 07.1-04-PLAN.md — wire dedicated `/showcase/form` route, move existing demos out of the UI-primitives showcase, update AGENTS.md §Forms + check-foundations.ts invariants, human checkpoint (Wave 3, FORM-01/02/03/04)
