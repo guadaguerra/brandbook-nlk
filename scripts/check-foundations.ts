@@ -37,6 +37,7 @@ import { equals } from "@/modules/forms/functions/equals";
 import { distillIssue } from "@/modules/forms/functions/distill-issue";
 import { zodSyncValidator, getFieldConfig } from "@/modules/forms/functions/zod-adapter";
 import { getErrors } from "@/modules/forms/functions/control";
+import * as formsControlFns from "@/modules/forms/functions/control";
 import { Exception, ExceptionCode } from "@/services/exception";
 import { correlation } from "@/services/correlation";
 import { Logger } from "@/services/logger";
@@ -650,6 +651,39 @@ const formsKeys = ["forms.required", "forms.min_length", "forms.max_length", "fo
 for (const key of formsKeys) {
 	assert(enKeys.includes(key) && esKeys.includes(key), `Phase 7 — clave i18n '${key}' presente en en.json y es.json`);
 }
+
+// =============================================================================
+// Phase 7.1 — Forms Hardening & Showcase (SC1/SC2/SC4/SC5)
+// =============================================================================
+
+// SC1 — useFormObject/useFormArray son schema-only: perdieron el segundo parámetro `opt`
+// (revierte D-30 para useFormArray). useFormControl es la única excepción (D-27, resuelto por contexto/controller).
+const useFormArraySrc = await readFile("src/modules/forms/hooks/use-form-array.ts", "utf8");
+assert(!useFormArraySrc.includes("UseFormArrayProps"), "Phase 7.1 (SC1) — use-form-array.ts ya no declara el tipo UseFormArrayProps");
+assert(!useFormArraySrc.includes("opt.initial"), "Phase 7.1 (SC1) — use-form-array.ts ya no lee opt.initial (prellenado runtime vía .default() a nivel array, D-35)");
+const useFormObjectSrc = await readFile("src/modules/forms/hooks/use-form-object.ts", "utf8");
+assert(!useFormObjectSrc.includes("UseFormObjectProps"), "Phase 7.1 (SC1) — use-form-object.ts ya no declara el tipo UseFormObjectProps");
+
+// SC2 — FormArray.move/swap construyen una referencia nueva (newControls) y reindexan cada
+// control, en vez de mutar `controls` in place (bug de reactividad useShallow, ver 07.1-01).
+const arrayContextSrc = await readFile("src/modules/forms/contexts/array.ts", "utf8");
+assert(!arrayContextSrc.includes("controls.splice(to, 0, controls.splice(from, 1)[0])"), "Phase 7.1 (SC2) — array.ts ya no mutan `controls` in place con el splice-in-splice buggy");
+assert(arrayContextSrc.includes("newControls.forEach((control, index) => control.setState({ name: index }))"), "Phase 7.1 (SC2) — array.ts reindexa cada control's name tras move/swap sobre `newControls`");
+
+// SC5 — los seis mutadores imperativos de validators (sync + async) fueron removidos de functions/control.ts
+// (cero consumidores repo-wide); el motor read-only validators/asyncValidators (D-06) sigue intacto.
+assert(
+	!("addValidators" in formsControlFns) &&
+		!("removeValidators" in formsControlFns) &&
+		!("clearValidators" in formsControlFns) &&
+		!("addAsyncValidators" in formsControlFns) &&
+		!("removeAsyncValidators" in formsControlFns) &&
+		!("clearAsyncValidators" in formsControlFns),
+	"Phase 7.1 (SC5) — functions/control.ts ya no exporta los seis mutadores imperativos de validators",
+);
+
+// SC4 — la ruta dev-only dedicada /showcase/form existe (separada del /showcase de UI primitives).
+assert(existsSync("src/app/(dev)/showcase/form/page.tsx"), "Phase 7.1 (SC4) — src/app/(dev)/showcase/form/page.tsx existe");
 
 logger.info("All foundations checks passed.");
 process.exit(0);
