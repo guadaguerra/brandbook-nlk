@@ -688,22 +688,22 @@ assert(existsSync("src/app/(dev)/showcase/form/page.tsx"), "Phase 7.1 (SC4) — 
 
 // ─── Phase 07.2: reactive root-level validation ──────────────────────────────────────────────
 // Las constraints de nivel raíz (array `.min/.max/.length/.refine`, object `.refine/.superRefine`)
-// se reflejan en isValid/rootError en vivo, no solo en el submit gate de <Form>.
+// se reflejan en isValid/formError en vivo, no solo en el submit gate de <Form>.
 const rootEl = z.string().min(1, "forms.required").default("");
 const emptyMinArray = createArray(rootEl, { initial: [], rootSchema: z.array(rootEl).min(1, "forms.min") });
 assert(emptyMinArray.getState().isValid === false, "Phase 07.2 — array vacío con .min(1) es isValid=false en vivo");
-assert(emptyMinArray.getState().rootError?.key === "forms.min", "Phase 07.2 — array vacío con .min(1) expone rootError con clave i18n");
+assert(emptyMinArray.getState().formError?.key === "forms.min", "Phase 07.2 — array vacío con .min(1) expone formError con clave i18n");
 const filledMinArray = createArray(rootEl, { initial: ["a"], rootSchema: z.array(rootEl).min(1, "forms.min") });
-assert(filledMinArray.getState().isValid === true && filledMinArray.getState().rootError === null, "Phase 07.2 — array con el mínimo alcanzado es isValid=true, rootError=null");
+assert(filledMinArray.getState().isValid === true && filledMinArray.getState().formError === null, "Phase 07.2 — array con el mínimo alcanzado es isValid=true, formError=null");
 const noRootArray = createArray(rootEl, { initial: [], rootSchema: z.array(rootEl) });
-assert(noRootArray.getState().isValid === true && noRootArray.getState().rootError === null, "Phase 07.2 — array sin constraint raíz queda válido vacío (no regresión)");
+assert(noRootArray.getState().isValid === true && noRootArray.getState().formError === null, "Phase 07.2 — array sin constraint raíz queda válido vacío (no regresión)");
 
 const refineShape = { a: z.string().default(""), b: z.string().default("") };
 const refineSchema = z.object(refineShape).refine((v) => v.a === v.b, "forms.mismatch");
 const mismatchObj = createObject(refineShape, { zodSchema: refineSchema, defaults: { a: "x", b: "y" } });
-assert(mismatchObj.getState().isValid === false && mismatchObj.getState().rootError?.key === "forms.mismatch", "Phase 07.2 — object .refine cross-field fallando es isValid=false + rootError en vivo");
+assert(mismatchObj.getState().isValid === false && mismatchObj.getState().formError?.key === "forms.mismatch", "Phase 07.2 — object .refine cross-field fallando es isValid=false + formError en vivo");
 const matchObj = createObject(refineShape, { zodSchema: refineSchema, defaults: { a: "x", b: "x" } });
-assert(matchObj.getState().isValid === true && matchObj.getState().rootError === null, "Phase 07.2 — object .refine cross-field pasando es isValid=true, rootError=null");
+assert(matchObj.getState().isValid === true && matchObj.getState().formError === null, "Phase 07.2 — object .refine cross-field pasando es isValid=true, formError=null");
 
 logger.info("All foundations checks passed.");
 process.exit(0);

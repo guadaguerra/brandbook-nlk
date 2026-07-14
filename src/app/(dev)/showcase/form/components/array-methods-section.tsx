@@ -16,7 +16,7 @@ const fieldClass =
 export function ArrayMethodsSection() {
 	const t = useTranslations();
 	// schema-only (SC1) -- prellenado runtime via .default() a nivel array (D-35), no opt.initial.
-	// `.min(2)` a nivel array (07.2): la constraint raíz se refleja en `list.isValid`/`list.rootError`
+	// `.min(2)` a nivel array (07.2): la constraint raíz se refleja en `list.isValid`/`list.formError`
 	// en vivo -- al bajar de 2 items (Remove/Clear) el form queda inválido sin necesidad de submit.
 	const list = useFormArray(z.array(z.string().min(1, "forms.required").default("")).min(2, "forms.min").default(["alpha", "beta", "gamma"]));
 
@@ -94,7 +94,7 @@ export function ArrayMethodsSection() {
 							isAllTouched: <code>{String(list.isAllTouched)}</code>
 						</p>
 						<p className="text-label text-foreground/70">
-							rootError (array <code>.min(2)</code>): <code>{list.rootError ? t(list.rootError.key, list.rootError.params as Record<string, string | number | Date> | undefined) : "null"}</code>
+							formError (array <code>.min(2)</code>): <code>{list.formError ? t(list.formError.key, list.formError.params as Record<string, string | number | Date> | undefined) : "null"}</code>
 						</p>
 					</div>
 				</CardContent>

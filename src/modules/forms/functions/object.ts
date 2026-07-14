@@ -33,7 +33,7 @@ export function getObjectControl(path: string, fieldSchema: ZodType<any> | Abstr
 export function getObjectState(
 	controls: Record<string, AbstractStore<any>>,
 	rootSchema?: ZodType<any>,
-): Pick<FormObjectState, "value" | "error" | "rootError" | "status" | "isValid" | "isInvalid" | "isPending" | "isAllTouched" | "isDirty"> {
+): Pick<FormObjectState, "value" | "error" | "formError" | "status" | "isValid" | "isInvalid" | "isPending" | "isAllTouched" | "isDirty"> {
 	const defaultState: { value: Record<string, any>; error: Record<string, ObjectControlError>; status: ValidatorStatus[]; touched: boolean[]; dirty: boolean[] } = {
 		value: {},
 		error: {},
@@ -56,12 +56,12 @@ export function getObjectState(
 	// Validación de nivel raíz del objeto (`.refine`/`.superRefine` cross-field) sobre el valor
 	// agregado, plegada en el verdicto: un objeto con todos sus campos válidos pero que falla el
 	// refine cross-field (ej. password !== confirm) queda inválido en vivo, no solo al submit.
-	const rootError = getRootError(rootSchema, states.value)
+	const formError = getRootError(rootSchema, states.value)
 	const childrenValid = states.status.every((status: ValidatorStatus) => status === "valid")
 	const childrenInvalid = states.status.some((status: ValidatorStatus) => status === "invalid")
 	const isPending = states.status.some((status: ValidatorStatus) => status === "validating")
-	const isInvalid = childrenInvalid || rootError !== null
-	const isValid = childrenValid && rootError === null
+	const isInvalid = childrenInvalid || formError !== null
+	const isValid = childrenValid && formError === null
 	const status = isInvalid ? "invalid" : isPending ? "validating" : "valid"
 	const isAllTouched = states.touched.every((touched: boolean) => touched)
 	const isDirty = states.dirty.some((dirty: boolean) => dirty)
@@ -69,7 +69,7 @@ export function getObjectState(
 	return {
 		value: states.value,
 		error: states.error as FormObjectState["error"],
-		rootError,
+		formError,
 		status,
 		isValid,
 		isInvalid,

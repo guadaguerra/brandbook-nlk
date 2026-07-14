@@ -1,6 +1,5 @@
 import { ZodType } from "zod"
 import { StoreApi } from "zustand"
-import { ExceptionPrimitive } from "@/services/exception"
 import { AbstractControl, AbstractStore } from "./abstract"
 import { ValidatorError, ValidatorStatus } from "./common"
 
@@ -41,8 +40,6 @@ export type FormObjectState<T extends Object = any, P = any> = {
 	readonly value: T
 	/** Errores del objeto, se usan para acceder a los errores de los campos del objeto */
 	readonly error: { [K in keyof T]?: ValidatorError }
-	/** Error de nivel raíz del objeto (`.refine`/`.superRefine` cross-field), separado de los errores por-campo (`error`) y del `formError` de negocio del submit. Null si no hay refine raíz o pasa. */
-	readonly rootError: ValidatorError | null
 	/** Estado del objeto, se usa para acceder al estado del objeto */
 	readonly status: ValidatorStatus
 
@@ -60,8 +57,8 @@ export type FormObjectState<T extends Object = any, P = any> = {
 
 	/** Indica si el formulario esta siendo enviado (submit en curso via <Form> action) */
 	readonly isSubmitting: boolean
-	/** Error de negocio del ultimo submit sin details.fields (D-16) */
-	readonly formError: ExceptionPrimitive | null
+	/** Error de validación de nivel raíz del formulario (`.refine`/`.superRefine` del objeto), reactivo. El error de negocio del server (ExceptionPrimitive) NO vive acá — es concern local de `<Form>` (D-16, 07.2). */
+	readonly formError: ValidatorError | null
 }
 
 export type FormObjectAction<T extends Object = any> = {
@@ -95,8 +92,6 @@ export type FormObjectAction<T extends Object = any> = {
 
 	/** Establece si el formulario esta siendo enviado */
 	setSubmitting(value: boolean): void
-	/** Establece el error de negocio del ultimo submit */
-	setFormError(error: ExceptionPrimitive | null): void
 }
 export type FormObjectControl<T extends Object = any> = FormObjectState<T> & FormObjectAction<T>
 

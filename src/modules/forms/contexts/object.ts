@@ -81,7 +81,7 @@ export function createObject(schema: FormObjectSchema<any>, { name = "root", par
 			controls,
 			value: states.value,
 			error: states.error,
-			rootError: states.rootError,
+			formError: states.formError,
 			status: states.status,
 			isValid: states.isValid,
 			isInvalid: states.isInvalid,
@@ -89,7 +89,6 @@ export function createObject(schema: FormObjectSchema<any>, { name = "root", par
 			isAllTouched: states.isAllTouched,
 			isDirty: states.isDirty,
 			isSubmitting: false,
-			formError: null,
 			captureChange: true,
 			syncFromChild: () => {
 				const { controls } = get()
@@ -198,9 +197,6 @@ export function createObject(schema: FormObjectSchema<any>, { name = "root", par
 			},
 			setSubmitting: (value) => {
 				set({ isSubmitting: value })
-			},
-			setFormError: (error) => {
-				set({ formError: error })
 			},
 		}
 	})

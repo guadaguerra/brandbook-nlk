@@ -24,7 +24,7 @@ export function getArrayControl(index: number, elementSchema: ZodType<any>, valu
 export function getArrayState(
 	controls: Array<AbstractStore<any>>,
 	rootSchema?: ZodType<any>,
-): Pick<FormArrayState, "value" | "error" | "rootError" | "status" | "isValid" | "isInvalid" | "isPending" | "isAllTouched" | "isDirty" | "length" | "isEmpty"> {
+): Pick<FormArrayState, "value" | "error" | "formError" | "status" | "isValid" | "isInvalid" | "isPending" | "isAllTouched" | "isDirty" | "length" | "isEmpty"> {
 	const defaultState: { value: any[]; error: ArrayControlError[]; status: ValidatorStatus[]; touched: boolean[]; dirty: boolean[] } = {
 		value: [],
 		error: [],
@@ -46,15 +46,15 @@ export function getArrayState(
 
 	// Validación de nivel raíz (array `.min/.max/.length/.refine`) sobre el valor agregado, plegada
 	// en el verdicto: un array vacío con `.min(1)` queda inválido aunque todos los hijos lo estén.
-	const rootError = getRootError(rootSchema, states.value)
+	const formError = getRootError(rootSchema, states.value)
 	const childrenValid = states.status.every((status: ValidatorStatus) => status === "valid")
 	const childrenInvalid = states.status.some((status: ValidatorStatus) => status === "invalid")
 	const isPending = states.status.some((status: ValidatorStatus) => status === "validating")
-	const isInvalid = childrenInvalid || rootError !== null
-	const isValid = childrenValid && rootError === null
+	const isInvalid = childrenInvalid || formError !== null
+	const isValid = childrenValid && formError === null
 	const status = isInvalid ? "invalid" : isPending ? "validating" : "valid"
 	const isAllTouched = states.touched.every((touched: boolean) => touched)
 	const isDirty = states.dirty.some((dirty: boolean) => dirty)
 
-	return { value: states.value, error: states.error as FormArrayState["error"], rootError, status, isValid, isInvalid, isPending, isAllTouched, isDirty, length: controls.length, isEmpty: controls.length === 0 }
+	return { value: states.value, error: states.error as FormArrayState["error"], formError, status, isValid, isInvalid, isPending, isAllTouched, isDirty, length: controls.length, isEmpty: controls.length === 0 }
 }

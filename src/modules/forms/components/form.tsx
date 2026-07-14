@@ -96,7 +96,9 @@ export function Form<T extends object = any, FD extends boolean = false, R = unk
 	...props
 }: FormProps<T, FD, "form", R>) {
 	const isSubmitting = useStore(store, (state) => state.isSubmitting)
-	const formError = useStore(store, (state) => state.formError)
+	// El error de negocio del server (ExceptionPrimitive) es concern LOCAL de <Form>, no del store (07.2):
+	// el store expone `formError: ValidatorError` (validación raíz reactiva), un concepto distinto.
+	const [formError, setFormError] = React.useState<ExceptionPrimitive | null>(null)
 
 	async function handleOnSubmit(e: React.FormEvent<HTMLFormElement>) {
 		e.preventDefault()
@@ -125,7 +127,7 @@ export function Form<T extends object = any, FD extends boolean = false, R = unk
 		}
 
 		store.getState().setSubmitting(true)
-		store.getState().setFormError(null)
+		setFormError(null)
 
 		const payload = formData ? toFormData(state.value as Record<string, unknown>) : state.value
 
@@ -146,7 +148,7 @@ export function Form<T extends object = any, FD extends boolean = false, R = unk
 		}
 
 		if (error) {
-			store.getState().setFormError(error)
+			setFormError(error)
 			onError?.(error)
 			return
 		}

@@ -69,7 +69,7 @@ export function createArray(schema: ZodType, { name = "", parent = null, debounc
 			controls,
 			value: states.value,
 			error: states.error,
-			rootError: states.rootError,
+			formError: states.formError,
 			status: states.status,
 			isValid: states.isValid,
 			isInvalid: states.isInvalid,
@@ -134,7 +134,7 @@ export function createArray(schema: ZodType, { name = "", parent = null, debounc
 			},
 			clear: () => {
 				// Recomputar vía getArrayState para que la constraint raíz aplique tras vaciar
-				// (ej. `.min(1)`: array vacío queda inválido con su rootError, no forzado a valid).
+				// (ej. `.min(1)`: array vacío queda inválido con su formError, no forzado a valid).
 				const states = getArrayState([], rootSchema)
 				set({ ...states, controls: [] })
 			},
