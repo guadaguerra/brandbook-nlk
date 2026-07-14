@@ -473,4 +473,29 @@ Notes:
 
 ---
 
+### Phase 999.3: FormArray/FormObject reactive root-level validation (BACKLOG)
+
+**Goal:** Make the reactive engine reflect **root-level** (not just per-field) validation constraints in the live `isValid`/`status`/error state of `useFormArray` and `useFormObject`. Today the engine aggregates only child validity: `getArrayState`/`getObjectState` compute `isValid` from `controls.every(valid)`, so array-level constraints (`z.array().min(1)/.max/.length/.nonempty` and array `.refine`) and object-level cross-field constraints (`z.object().refine/.superRefine`, e.g. `password === confirm`) are **silently ignored in live state**. Confirmed empirically for both: an empty array with `.min(1)` reports `isValid: true`; an object with a failing `.refine` reports `isValid: true` until submit.
+
+**Scope:**
+- `useFormArray`/`useFormObject` pass the root schema (the `ZodArray`/`ZodObject`, not just `.element`/`.shape`) into `createArray`/`createObject`.
+- The engine runs a **sync-only, root-level-issues-only** pass: `rootSchema.safeParse(value)` filtered to `issue.path.length === 0` (root issues have empty path; element/field issues carry an index/key — verified). Fold the root verdict into `isValid`/`isInvalid`/`status`.
+- New `formError: ValidatorError | null` field on `FormArrayState`/`FormObjectState`, mirroring the existing `<Form>.formError` slot. Per-element/per-field errors stay where they are (`error[]` / `error{}`).
+- Propagate the root schema through `materializeField` so **nested** arrays/objects (D-36) get root-level validation at every depth.
+- Async caveat: root-level checks (min/max/length) are sync, but `safeParse` on a schema whose element/field is async can throw `$ZodAsyncError`. Wrap in try/catch and swallow (skip root pass) — same D-28 pattern the control sync validator already uses.
+
+**Not a data-integrity bug:** root-level constraints ARE already enforced at the `<Form>` submit gate (`store.getState().zodSchema.safeParseAsync(value)` runs the full schema incl. root refinements). This is a **live-feedback** gap only — standalone `useFormArray`/`useFormObject` and pre-submit UI state don't see it.
+
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+Notes:
+- Surfaced at the Phase 07.1-04 human-verify checkpoint (2026-07-14): owner tested `z.array().min(1)` on the array-methods showcase and observed `isValid` stayed `true` when empty; extended the concern to object-level validation.
+- Deliberately deferred out of Phase 07.1 to keep that phase's 5 Success Criteria + verification scope clean.
+
+---
+
 *Roadmap created: 2026-05-10*
