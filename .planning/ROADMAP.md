@@ -323,7 +323,7 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. `useFormArray(schema)` refleja las constraints de nivel array en el `isValid`/`isInvalid`/`status` reactivo: un array vacío con `.min(1)` da `isValid: false` en vivo (sin submit), y vuelve a `true` al alcanzar el mínimo. Ídem `.max`/`.length`/`.nonempty`/`.refine` a nivel array.
   2. `useFormObject(schema)` refleja la validación de nivel objeto (`.refine`/`.superRefine` cross-field, ej. `password === confirm`) en el `isValid`/`status` reactivo, no solo al submit.
-  3. El error de nivel raíz se expone en un nuevo campo `formError: ValidatorError | null` en `FormArrayState`/`FormObjectState`, espejando el slot `formError` de `<Form>`; los errores por-elemento/por-campo permanecen donde están (`error[]` / `error{}`).
+  3. El error de nivel raíz se expone en un nuevo campo `rootError: ValidatorError | null` en `FormArrayState`/`FormObjectState`. NO reusa el `formError` existente de `FormObjectState` (que es `ExceptionPrimitive | null`, reservado al error de negocio del submit vía `setFormError`/`<Form>`). Los errores por-elemento/por-campo permanecen donde están (`error[]` / `error{}`).
   4. La pasada raíz es sync-only y aísla los issues de path vacío (`issue.path.length === 0`); un schema con leaf async no rompe (try/catch swallow de `$ZodAsyncError`, patrón D-28). Arrays/objetos anidados (D-36) reciben validación raíz a cualquier profundidad vía `materializeField`.
   5. `bunx tsc --noEmit` + `bun run check:foundations` verdes; el showcase `/showcase/form` demuestra `.min(1)` de array reordenando `isValid` en vivo, con un invariante nuevo en `check-foundations.ts`.
 **Plans:** TBD (run /gsd-plan-phase 07.2)
