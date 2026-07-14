@@ -18,7 +18,7 @@
 - [x] **Phase 6: UI Primitives & Toast** — Button/Link/overlays/feedback/navigation primitives + sistema de toast montado en root layout. (completed 2026-06-06)
 - [x] **Phase 7: Forms + Form Fields** — Sistema de forms Zustand+Zod custom, bridge a Exception fields, primitives `Input`/`Textarea`/`Select`/`Checkbox`/`Radio` + composición. (completed 2026-07-12)
 - [x] **Phase 7.1: Forms Hardening & Showcase** *(INSERTED)* — Auditar el motor de forms end-to-end, fix `move`/`swap`, minimizar opts de hooks, limpiar restos de API v1, showcase dedicado `/showcase/form`. (completed 2026-07-14)
-- [ ] **Phase 7.2: Forms — Reactive Root-Level Validation** *(INSERTED, promoted from backlog 999.3)* — `useFormArray`/`useFormObject` reflejan constraints de nivel raíz (array `.min/.max/.length/.refine`, object `.refine/.superRefine`) en el `isValid`/`status` reactivo + nuevo `formError`. Cierre definitivo de forms.
+- [x] **Phase 7.2: Forms — Reactive Root-Level Validation** *(INSERTED, promoted from backlog 999.3)* — `useFormArray`/`useFormObject` reflejan constraints de nivel raíz (array `.min/.max/.length/.refine`, object `.refine/.superRefine`) en el `isValid`/`status` reactivo + nuevo `rootError`. Cierre definitivo de forms. (completed 2026-07-14)
 - [ ] **Phase 8: Authentication (server side)** — Auth custom (argon2id + jose JWT + cookie), todas las server actions de session + rate-limit.
 - [ ] **Phase 9: Pages, Layouts & Templates** — Páginas de auth, layout autenticado (dashboard), settings como CRUD reference, plantillas `error/loading/not-found/global-error`.
 - [ ] **Phase 10: Testing (Vitest + Playwright)** — Setup completo + unit tests sobre primitives críticos + E2E del flujo sign-in y sign-up.
@@ -326,7 +326,9 @@ Plans:
   3. El error de nivel raíz se expone en un nuevo campo `rootError: ValidatorError | null` en `FormArrayState`/`FormObjectState`. NO reusa el `formError` existente de `FormObjectState` (que es `ExceptionPrimitive | null`, reservado al error de negocio del submit vía `setFormError`/`<Form>`). Los errores por-elemento/por-campo permanecen donde están (`error[]` / `error{}`).
   4. La pasada raíz es sync-only y aísla los issues de path vacío (`issue.path.length === 0`); un schema con leaf async no rompe (try/catch swallow de `$ZodAsyncError`, patrón D-28). Arrays/objetos anidados (D-36) reciben validación raíz a cualquier profundidad vía `materializeField`.
   5. `bunx tsc --noEmit` + `bun run check:foundations` verdes; el showcase `/showcase/form` demuestra `.min(1)` de array reordenando `isValid` en vivo, con un invariante nuevo en `check-foundations.ts`.
-**Plans:** TBD (run /gsd-plan-phase 07.2)
+**Plans:** 1 plan (1 wave)
+Plans:
+- [x] 07.2-01-PLAN.md — reactive root-level validation (getRootError helper, rootError on FormArray/FormObject state, nested propagation, showcase .min(2) + check-foundations Phase 07.2 block) ✓ Completed 2026-07-14
 
 ### Phase 8: Authentication (server side)
 **Goal:** Las primitivas y server actions de auth funcionan end-to-end (sign-in/up/out/forgot/reset/verify-email) con argon2id + JWT + cookie de sesión, rate-limit aplicado, y `authorization()` reemplaza al mock manteniendo el contrato actual.
