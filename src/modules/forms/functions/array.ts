@@ -20,7 +20,7 @@ export function getArrayControl(index: number, elementSchema: ZodType<any>, valu
 	return materializeField(index, elementSchema, parent, debounce, value)
 }
 
-export function getArrayState(controls: Array<AbstractStore<any>>): Pick<FormArrayState, "value" | "error" | "status" | "isValid" | "isInvalid" | "isPending" | "isAllTouched" | "isDirty"> {
+export function getArrayState(controls: Array<AbstractStore<any>>): Pick<FormArrayState, "value" | "error" | "status" | "isValid" | "isInvalid" | "isPending" | "isAllTouched" | "isDirty" | "length" | "isEmpty"> {
 	const defaultState: { value: any[]; error: ArrayControlError[]; status: ValidatorStatus[]; touched: boolean[]; dirty: boolean[] } = {
 		value: [],
 		error: [],
@@ -47,5 +47,5 @@ export function getArrayState(controls: Array<AbstractStore<any>>): Pick<FormArr
 	const isAllTouched = states.touched.every((touched: boolean) => touched)
 	const isDirty = states.dirty.some((dirty: boolean) => dirty)
 
-	return { value: states.value, error: states.error as FormArrayState["error"], status, isValid, isInvalid, isPending, isAllTouched, isDirty }
+	return { value: states.value, error: states.error as FormArrayState["error"], status, isValid, isInvalid, isPending, isAllTouched, isDirty, length: controls.length, isEmpty: controls.length === 0 }
 }
