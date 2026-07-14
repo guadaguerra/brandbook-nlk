@@ -13,10 +13,13 @@ import { AbstractControl, AbstractInternal, AbstractStore } from "../types/abstr
  *
  * @example
  * ```typescript
- * const passwordControl = useFormControl({
- *   value: '',
- *   asyncValidators: [checkPasswordStrength]
- * })
+ * const passwordControl = useFormControl(
+ *   z
+ *     .string()
+ *     .min(8, "forms.min_length")
+ *     .and(z.string().refine(async (v) => await checkPasswordStrength(v), "forms.async_error").meta({ async: true }))
+ *     .default(""),
+ * );
  *
  * useChangeStatus(passwordControl.store, (current, previous) => {
  *   switch (current.status) {

@@ -14,7 +14,7 @@ import { AbstractControl, AbstractInternal, AbstractStore } from "../types/abstr
  *
  * @example
  * ```typescript
- * const nameControl = useFormControl({ value: '' })
+ * const nameControl = useFormControl(z.string().min(1, "forms.required").default(""));
  *
  * useChangeValue(nameControl.store, (current, previous) => {
  *   console.log('Valor cambió de', previous.value, 'a', current.value)

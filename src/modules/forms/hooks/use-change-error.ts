@@ -14,10 +14,7 @@ import { AbstractControl, AbstractInternal, AbstractStore } from "../types/abstr
  *
  * @example
  * ```typescript
- * const emailControl = useFormControl({
- *   value: '',
- *   validators: [Validators.required, Validators.email]
- * })
+ * const emailControl = useFormControl(z.email("forms.required"));
  *
  * useChangeError(emailControl.store, (current, previous) => {
  *   if (current.error) {
