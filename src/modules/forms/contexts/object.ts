@@ -68,7 +68,7 @@ export function createObject(schema: FormObjectSchema<any>, { name = "root", par
 			}
 		}
 
-		const states = getObjectState(controls)
+		const states = getObjectState(controls, zodSchema)
 
 		return {
 			store: store,
@@ -81,6 +81,7 @@ export function createObject(schema: FormObjectSchema<any>, { name = "root", par
 			controls,
 			value: states.value,
 			error: states.error,
+			rootError: states.rootError,
 			status: states.status,
 			isValid: states.isValid,
 			isInvalid: states.isInvalid,
@@ -92,7 +93,7 @@ export function createObject(schema: FormObjectSchema<any>, { name = "root", par
 			captureChange: true,
 			syncFromChild: () => {
 				const { controls } = get()
-				const states = getObjectState(controls)
+				const states = getObjectState(controls, zodSchema)
 				set({ ...states })
 			},
 			get: (path) => {
@@ -112,7 +113,7 @@ export function createObject(schema: FormObjectSchema<any>, { name = "root", par
 				const control = getObjectControl(path as string, schema, store, debounce)
 				const controls = { ...currentControls, [path]: control }
 
-				const states = getObjectState(controls)
+				const states = getObjectState(controls, zodSchema)
 
 				set({ ...states, controls: { ...controls } })
 			},
@@ -123,7 +124,7 @@ export function createObject(schema: FormObjectSchema<any>, { name = "root", par
 
 				delete controls[path]
 
-				const states = getObjectState(controls)
+				const states = getObjectState(controls, zodSchema)
 
 				set({ ...states, controls: { ...controls } })
 			},

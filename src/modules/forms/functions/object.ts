@@ -4,6 +4,7 @@ import { AbstractStore } from "../types/abstract"
 import { DebounceMapFn, ValidatorError, ValidatorStatus } from "../types/common"
 import { FormObjectState } from "../types/object"
 import { materializeField } from "./materialize"
+import { getRootError } from "./root-error"
 
 /**
  * Shape real (heterogénea) del error de cada control agregado por `getObjectState` -- refleja los
@@ -29,7 +30,10 @@ export function getObjectControl(path: string, fieldSchema: ZodType<any> | Abstr
 	return materializeField(path, fieldSchema as ZodType<any>, parent, debounce, initialValue)
 }
 
-export function getObjectState(controls: Record<string, AbstractStore<any>>): Pick<FormObjectState, "value" | "error" | "status" | "isValid" | "isInvalid" | "isPending" | "isAllTouched" | "isDirty"> {
+export function getObjectState(
+	controls: Record<string, AbstractStore<any>>,
+	rootSchema?: ZodType<any>,
+): Pick<FormObjectState, "value" | "error" | "rootError" | "status" | "isValid" | "isInvalid" | "isPending" | "isAllTouched" | "isDirty"> {
 	const defaultState: { value: Record<string, any>; error: Record<string, ObjectControlError>; status: ValidatorStatus[]; touched: boolean[]; dirty: boolean[] } = {
 		value: {},
 		error: {},
@@ -49,9 +53,15 @@ export function getObjectState(controls: Record<string, AbstractStore<any>>): Pi
 			return acc
 		}, defaultState)
 
-	const isValid = states.status.every((status: ValidatorStatus) => status === "valid")
-	const isInvalid = states.status.some((status: ValidatorStatus) => status === "invalid")
+	// Validación de nivel raíz del objeto (`.refine`/`.superRefine` cross-field) sobre el valor
+	// agregado, plegada en el verdicto: un objeto con todos sus campos válidos pero que falla el
+	// refine cross-field (ej. password !== confirm) queda inválido en vivo, no solo al submit.
+	const rootError = getRootError(rootSchema, states.value)
+	const childrenValid = states.status.every((status: ValidatorStatus) => status === "valid")
+	const childrenInvalid = states.status.some((status: ValidatorStatus) => status === "invalid")
 	const isPending = states.status.some((status: ValidatorStatus) => status === "validating")
+	const isInvalid = childrenInvalid || rootError !== null
+	const isValid = childrenValid && rootError === null
 	const status = isInvalid ? "invalid" : isPending ? "validating" : "valid"
 	const isAllTouched = states.touched.every((touched: boolean) => touched)
 	const isDirty = states.dirty.some((dirty: boolean) => dirty)
@@ -59,6 +69,7 @@ export function getObjectState(controls: Record<string, AbstractStore<any>>): Pi
 	return {
 		value: states.value,
 		error: states.error as FormObjectState["error"],
+		rootError,
 		status,
 		isValid,
 		isInvalid,

@@ -41,6 +41,8 @@ export type FormObjectState<T extends Object = any, P = any> = {
 	readonly value: T
 	/** Errores del objeto, se usan para acceder a los errores de los campos del objeto */
 	readonly error: { [K in keyof T]?: ValidatorError }
+	/** Error de nivel raíz del objeto (`.refine`/`.superRefine` cross-field), separado de los errores por-campo (`error`) y del `formError` de negocio del submit. Null si no hay refine raíz o pasa. */
+	readonly rootError: ValidatorError | null
 	/** Estado del objeto, se usa para acceder al estado del objeto */
 	readonly status: ValidatorStatus
 
