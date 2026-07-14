@@ -45,7 +45,7 @@ export function useFormArray<S extends ZodArray<ZodType>>(schema: S | z.ZodDefau
 	const initial = (rawDefault as z.infer<S>[number][] | undefined) ?? []
 
 	// schema.element pierde el tipo del elemento (ZodArray<ZodType> -> output unknown); se recupera via z.infer<S>[number]
-	const [formArray] = useState(() => createArray(array.element as ZodType<z.infer<S>[number]>, { debounce: debounceMap, initial }))
+	const [formArray] = useState(() => createArray(array.element as ZodType<z.infer<S>[number]>, { debounce: debounceMap, initial, rootSchema: array as unknown as ZodType<z.infer<S>[number][]> }))
 
 	const store = useStore(
 		formArray,

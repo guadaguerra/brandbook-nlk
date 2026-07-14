@@ -21,6 +21,8 @@ export type CreateArrayOptions<T = any, P = any> = {
 	debounce?: DebounceMapFn
 	/** Valores a sembrar como items iniciales; cada uno deriva su control del `elementSchema` (D-27) */
 	initial?: T[]
+	/** Schema RAÍZ del array (el `ZodArray` completo, no el elemento) para validar `.min/.max/.length/.refine` en vivo (07.2). */
+	rootSchema?: ZodType<T[]>
 }
 
 /**
@@ -43,7 +45,7 @@ export type CreateArrayOptions<T = any, P = any> = {
  * ```
  */
 export function createArray<T = any>(schema: ZodType<T>, options?: CreateArrayOptions<T>): FormArrayStore<T>
-export function createArray(schema: ZodType, { name = "", parent = null, debounce, initial = [] }: CreateArrayOptions = {}): FormArrayStore {
+export function createArray(schema: ZodType, { name = "", parent = null, debounce, initial = [], rootSchema }: CreateArrayOptions = {}): FormArrayStore {
 	return createStore<FormArray & AbstractInternal>()((_set, get, store) => {
 		// El DebounceMapFn raíz se pasa entero; materializeField lo keyea por índice (o `${index}.${sub}` anidado).
 		let controls: AbstractStore<any>[] = initial.map((value, index) => getArrayControl(index, schema, value, store, debounce))
@@ -58,7 +60,7 @@ export function createArray(schema: ZodType, { name = "", parent = null, debounc
 			}
 		}
 
-		const states = getArrayState(controls)
+		const states = getArrayState(controls, rootSchema)
 		return {
 			schema,
 			name,
@@ -67,6 +69,7 @@ export function createArray(schema: ZodType, { name = "", parent = null, debounc
 			controls,
 			value: states.value,
 			error: states.error,
+			rootError: states.rootError,
 			status: states.status,
 			isValid: states.isValid,
 			isInvalid: states.isInvalid,
@@ -78,7 +81,7 @@ export function createArray(schema: ZodType, { name = "", parent = null, debounc
 			captureChange: true,
 			syncFromChild: () => {
 				const { controls } = get()
-				const states = getArrayState(controls)
+				const states = getArrayState(controls, rootSchema)
 				set({ ...states })
 			},
 			push: (value) => {
@@ -87,7 +90,7 @@ export function createArray(schema: ZodType, { name = "", parent = null, debounc
 				const control = getArrayControl(controls.length, schema, value, store, debounce)
 				const newControls = [...controls, control]
 
-				const states = getArrayState(newControls)
+				const states = getArrayState(newControls, rootSchema)
 
 				set({ ...states, controls: newControls })
 			},
@@ -97,7 +100,7 @@ export function createArray(schema: ZodType, { name = "", parent = null, debounc
 				const control = getArrayControl(0, schema, value, store, debounce)
 				const newControls = [control, ...controls]
 
-				const states = getArrayState(newControls)
+				const states = getArrayState(newControls, rootSchema)
 
 				set({ ...states, controls: newControls })
 			},
@@ -110,14 +113,14 @@ export function createArray(schema: ZodType, { name = "", parent = null, debounc
 					index++
 				}
 
-				const states = getArrayState(newControls)
+				const states = getArrayState(newControls, rootSchema)
 				set({ ...states, controls: newControls })
 			},
 			replace: (index, value) => {
 				const { controls } = get()
 				const newControls = [...controls]
 				newControls[index] = getArrayControl(index, schema, value, store, debounce)
-				const states = getArrayState(newControls)
+				const states = getArrayState(newControls, rootSchema)
 				set({ ...states, controls: newControls })
 			},
 			remove: (index) => {
@@ -125,31 +128,22 @@ export function createArray(schema: ZodType, { name = "", parent = null, debounc
 				if (index >= 0 && index < controls.length) {
 					const newControls = [...controls]
 					newControls.splice(index, 1)
-					const states = getArrayState(newControls)
+					const states = getArrayState(newControls, rootSchema)
 					set({ ...states, controls: newControls })
 				}
 			},
 			clear: () => {
-				set({
-					controls: [],
-					value: [],
-					error: [],
-					status: "valid",
-					isValid: true,
-					isInvalid: false,
-					isPending: false,
-					isAllTouched: false,
-					isDirty: false,
-					length: 0,
-					isEmpty: true,
-				})
+				// Recomputar vía getArrayState para que la constraint raíz aplique tras vaciar
+				// (ej. `.min(1)`: array vacío queda inválido con su rootError, no forzado a valid).
+				const states = getArrayState([], rootSchema)
+				set({ ...states, controls: [] })
 			},
 			move: (from, to) => {
 				const { controls } = get()
 				const newControls = [...(controls as StoreApi<any>[])]
 				newControls.splice(to, 0, newControls.splice(from, 1)[0])
 				newControls.forEach((control, index) => control.setState({ name: index }))
-				const states = getArrayState(newControls)
+				const states = getArrayState(newControls, rootSchema)
 				set({ ...states, controls: newControls })
 			},
 			swap: (index1, index2) => {
@@ -159,7 +153,7 @@ export function createArray(schema: ZodType, { name = "", parent = null, debounc
 				newControls[index1] = newControls[index2]
 				newControls[index2] = temp
 				newControls.forEach((control, index) => control.setState({ name: index }))
-				const states = getArrayState(newControls)
+				const states = getArrayState(newControls, rootSchema)
 				set({ ...states, controls: newControls })
 			},
 			at: (index) => get().controls.at(index)?.getState(),

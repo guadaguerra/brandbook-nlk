@@ -14,6 +14,8 @@ export type FormArrayState<T = any, P = any> = {
 
 	readonly value: T[]
 	readonly error: Array<T extends Object ? Record<keyof T, ValidatorError> : ValidatorError>
+	/** Error de nivel raíz del array (`.min/.max/.length/.nonempty/.refine`), separado de los errores por-elemento (`error[]`). Null si no hay constraint raíz o pasa. */
+	readonly rootError: ValidatorError | null
 	readonly status: ValidatorStatus
 
 	readonly isValid: boolean
