@@ -35,7 +35,9 @@ export function materializeField(name: string | number, schema: ZodType<any>, pa
 
 	if (kind === "array") {
 		const nested: DebounceMapFn | undefined = debounce && ((idx, fn, delay) => debounce(`${key}.${idx}`, fn, delay))
-		return createArray(getArrayElement(schema), { name: key, parent, debounce: nested, initial: (initialValue as unknown[] | undefined) ?? [] }) as AbstractStore<any>
+		// rootSchema = el ZodArray anidado completo (07.2): habilita `.min/.max/.length/.refine` a nivel
+		// array en cualquier profundidad D-36. safeParse ignora los wrappers `.default()`/`.optional()`.
+		return createArray(getArrayElement(schema), { name: key, parent, debounce: nested, initial: (initialValue as unknown[] | undefined) ?? [], rootSchema: schema as ZodType<unknown[]> }) as AbstractStore<any>
 	}
 
 	const scalar: DebounceFn | undefined = debounce && ((fn, delay) => debounce(key, fn, delay))

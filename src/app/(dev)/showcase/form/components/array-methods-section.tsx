@@ -3,6 +3,7 @@ import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
 import { FieldError, Input, useFormArray } from "@/modules/forms";
+import { useTranslations } from "next-intl";
 import { z } from "zod";
 
 /**
@@ -13,8 +14,11 @@ const fieldClass =
 	"w-full rounded-md border border-divider bg-base px-md py-sm text-body text-foreground placeholder:text-foreground/40 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary";
 
 export function ArrayMethodsSection() {
+	const t = useTranslations();
 	// schema-only (SC1) -- prellenado runtime via .default() a nivel array (D-35), no opt.initial.
-	const list = useFormArray(z.array(z.string().min(1, "forms.required").default("")).default(["alpha", "beta", "gamma"]));
+	// `.min(2)` a nivel array (07.2): la constraint raíz se refleja en `list.isValid`/`list.rootError`
+	// en vivo -- al bajar de 2 items (Remove/Clear) el form queda inválido sin necesidad de submit.
+	const list = useFormArray(z.array(z.string().min(1, "forms.required").default("")).min(2, "forms.min").default(["alpha", "beta", "gamma"]));
 
 	return (
 		<Section title="FormArray — full method matrix (push/unshift/insert/replace/remove/clear/move/swap/setValue/reset/validate/markAllAsTouched)">
@@ -88,6 +92,9 @@ export function ArrayMethodsSection() {
 						</p>
 						<p className="text-label text-foreground/70">
 							isAllTouched: <code>{String(list.isAllTouched)}</code>
+						</p>
+						<p className="text-label text-foreground/70">
+							rootError (array <code>.min(2)</code>): <code>{list.rootError ? t(list.rootError.key, list.rootError.params as Record<string, string | number | Date> | undefined) : "null"}</code>
 						</p>
 					</div>
 				</CardContent>
