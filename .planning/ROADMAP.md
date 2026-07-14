@@ -18,6 +18,7 @@
 - [x] **Phase 6: UI Primitives & Toast** — Button/Link/overlays/feedback/navigation primitives + sistema de toast montado en root layout. (completed 2026-06-06)
 - [x] **Phase 7: Forms + Form Fields** — Sistema de forms Zustand+Zod custom, bridge a Exception fields, primitives `Input`/`Textarea`/`Select`/`Checkbox`/`Radio` + composición. (completed 2026-07-12)
 - [x] **Phase 7.1: Forms Hardening & Showcase** *(INSERTED)* — Auditar el motor de forms end-to-end, fix `move`/`swap`, minimizar opts de hooks, limpiar restos de API v1, showcase dedicado `/showcase/form`. (completed 2026-07-14)
+- [ ] **Phase 7.2: Forms — Reactive Root-Level Validation** *(INSERTED, promoted from backlog 999.3)* — `useFormArray`/`useFormObject` reflejan constraints de nivel raíz (array `.min/.max/.length/.refine`, object `.refine/.superRefine`) en el `isValid`/`status` reactivo + nuevo `formError`. Cierre definitivo de forms.
 - [ ] **Phase 8: Authentication (server side)** — Auth custom (argon2id + jose JWT + cookie), todas las server actions de session + rate-limit.
 - [ ] **Phase 9: Pages, Layouts & Templates** — Páginas de auth, layout autenticado (dashboard), settings como CRUD reference, plantillas `error/loading/not-found/global-error`.
 - [ ] **Phase 10: Testing (Vitest + Playwright)** — Setup completo + unit tests sobre primitives críticos + E2E del flujo sign-in y sign-up.
@@ -315,6 +316,18 @@ Plans:
 **Wave 3** *(blocked on Wave 2; has checkpoint)*
 - [x] 07.1-04-PLAN.md — wire dedicated `/showcase/form` route, move existing demos out of the UI-primitives showcase, update AGENTS.md §Forms + check-foundations.ts invariants, human checkpoint (Wave 3, FORM-01/02/03/04)
 
+### Phase 07.2: Forms — Reactive Root-Level Validation (INSERTED, promoted from backlog 999.3)
+**Goal:** El estado reactivo de `useFormArray` y `useFormObject` refleja las constraints de **nivel raíz** del schema, no solo la validez de los hijos. Hoy `getArrayState`/`getObjectState` computan `isValid` con `controls.every(valid)`, así que las constraints de array (`z.array().min/.max/.length/.nonempty` + `.refine`) y las de objeto (`z.object().refine/.superRefine`, cross-field) se ignoran en vivo — solo se cazan en el submit gate de `<Form>`. Esta fase cierra ese gap de feedback y da por finalizado el motor de forms.
+**Depends on:** Phase 07.1 (motor auditado + showcase como baseline).
+**Requirements:** FORM-01, FORM-02 (hardening — no suma requirements nuevos).
+**Success Criteria** (what must be TRUE):
+  1. `useFormArray(schema)` refleja las constraints de nivel array en el `isValid`/`isInvalid`/`status` reactivo: un array vacío con `.min(1)` da `isValid: false` en vivo (sin submit), y vuelve a `true` al alcanzar el mínimo. Ídem `.max`/`.length`/`.nonempty`/`.refine` a nivel array.
+  2. `useFormObject(schema)` refleja la validación de nivel objeto (`.refine`/`.superRefine` cross-field, ej. `password === confirm`) en el `isValid`/`status` reactivo, no solo al submit.
+  3. El error de nivel raíz se expone en un nuevo campo `formError: ValidatorError | null` en `FormArrayState`/`FormObjectState`, espejando el slot `formError` de `<Form>`; los errores por-elemento/por-campo permanecen donde están (`error[]` / `error{}`).
+  4. La pasada raíz es sync-only y aísla los issues de path vacío (`issue.path.length === 0`); un schema con leaf async no rompe (try/catch swallow de `$ZodAsyncError`, patrón D-28). Arrays/objetos anidados (D-36) reciben validación raíz a cualquier profundidad vía `materializeField`.
+  5. `bunx tsc --noEmit` + `bun run check:foundations` verdes; el showcase `/showcase/form` demuestra `.min(1)` de array reordenando `isValid` en vivo, con un invariante nuevo en `check-foundations.ts`.
+**Plans:** TBD (run /gsd-plan-phase 07.2)
+
 ### Phase 8: Authentication (server side)
 **Goal:** Las primitivas y server actions de auth funcionan end-to-end (sign-in/up/out/forgot/reset/verify-email) con argon2id + JWT + cookie de sesión, rate-limit aplicado, y `authorization()` reemplaza al mock manteniendo el contrato actual.
 **Depends on:** Phase 2 (UserModel real), Phase 5 (EmailService mock), Phase 1 (Exception codes nuevos + `proxy.ts`).
@@ -473,31 +486,6 @@ Plans:
 
 Notes:
 - Depends on all service modules (database/upload/email) living behind the factory pattern — Phase 12 (promoted from 999.1) is a prerequisite for the DB/storage portion.
-
----
-
-### Phase 999.3: FormArray/FormObject reactive root-level validation (BACKLOG)
-
-**Goal:** Make the reactive engine reflect **root-level** (not just per-field) validation constraints in the live `isValid`/`status`/error state of `useFormArray` and `useFormObject`. Today the engine aggregates only child validity: `getArrayState`/`getObjectState` compute `isValid` from `controls.every(valid)`, so array-level constraints (`z.array().min(1)/.max/.length/.nonempty` and array `.refine`) and object-level cross-field constraints (`z.object().refine/.superRefine`, e.g. `password === confirm`) are **silently ignored in live state**. Confirmed empirically for both: an empty array with `.min(1)` reports `isValid: true`; an object with a failing `.refine` reports `isValid: true` until submit.
-
-**Scope:**
-- `useFormArray`/`useFormObject` pass the root schema (the `ZodArray`/`ZodObject`, not just `.element`/`.shape`) into `createArray`/`createObject`.
-- The engine runs a **sync-only, root-level-issues-only** pass: `rootSchema.safeParse(value)` filtered to `issue.path.length === 0` (root issues have empty path; element/field issues carry an index/key — verified). Fold the root verdict into `isValid`/`isInvalid`/`status`.
-- New `formError: ValidatorError | null` field on `FormArrayState`/`FormObjectState`, mirroring the existing `<Form>.formError` slot. Per-element/per-field errors stay where they are (`error[]` / `error{}`).
-- Propagate the root schema through `materializeField` so **nested** arrays/objects (D-36) get root-level validation at every depth.
-- Async caveat: root-level checks (min/max/length) are sync, but `safeParse` on a schema whose element/field is async can throw `$ZodAsyncError`. Wrap in try/catch and swallow (skip root pass) — same D-28 pattern the control sync validator already uses.
-
-**Not a data-integrity bug:** root-level constraints ARE already enforced at the `<Form>` submit gate (`store.getState().zodSchema.safeParseAsync(value)` runs the full schema incl. root refinements). This is a **live-feedback** gap only — standalone `useFormArray`/`useFormObject` and pre-submit UI state don't see it.
-
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd-review-backlog when ready)
-
-Notes:
-- Surfaced at the Phase 07.1-04 human-verify checkpoint (2026-07-14): owner tested `z.array().min(1)` on the array-methods showcase and observed `isValid` stayed `true` when empty; extended the concern to object-level validation.
-- Deliberately deferred out of Phase 07.1 to keep that phase's 5 Success Criteria + verification scope clean.
 
 ---
 
