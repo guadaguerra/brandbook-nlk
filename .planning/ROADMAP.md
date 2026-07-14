@@ -2,8 +2,8 @@
 
 **Created:** 2026-05-10
 **Granularity:** fine (8–12 phases)
-**Total v1 requirements:** 85
-**Coverage:** 85/85 mapped (100%)
+**Total v1 requirements:** 88
+**Coverage:** 88/88 mapped (100%)
 **Core value:** Convenciones tan claras y replicables que cualquier IA escribe código indistinguible del que escribiría el dueño.
 
 ---
@@ -341,15 +341,18 @@ Plans:
 **UI hint**: yes
 
 ### Phase 10: Testing (Vitest + Playwright)
-**Goal:** Un consumidor que clona el template y corre `bun test` y `bun test:e2e` obtiene un test suite verde que cubre los primitives críticos y los flujos auth end-to-end, con `test-utils` reutilizables para sus propios tests.
-**Depends on:** Phase 8 (Auth backend listo para E2E), Phase 9 (sign-in/up pages para E2E).
-**Requirements:** TEST-01, TEST-02, TEST-03, TEST-04, TEST-05, TEST-06, TEST-07
+**Goal:** Un consumidor que clona el template y corre `bun test` y `bun test:e2e` obtiene un test suite verde que cubre los primitives críticos de `services/`, **el motor de forms end-to-end, los UI primitives y los forms field components**, más los flujos auth end-to-end, con `test-utils` reutilizables para sus propios tests.
+**Depends on:** Phase 8 (Auth backend listo para E2E), Phase 9 (sign-in/up pages para E2E). Phase 07.1 (motor de forms auditado + showcase) es el baseline de comportamiento que TEST-08/TEST-10 congelan como regresión.
+**Requirements:** TEST-01, TEST-02, TEST-03, TEST-04, TEST-05, TEST-06, TEST-07, TEST-08, TEST-09, TEST-10
 **Success Criteria** (what must be TRUE):
   1. `bun test` corre Vitest con jsdom + RTL + `vite-tsconfig-paths` resolviendo `@/*` y termina verde sin configuración adicional en un clone fresco.
   2. Hay unit tests para `safe`, `validate`, `serialize`, `Exception` (incluye regression específica para el bug de `declare enum` arreglado en Phase 1), `Logger`, `password.hash/verify` (argon2id), `signJwt/verifyJwt` (jose), y schemas zod con claves i18n.
   3. `bun test:e2e` levanta Playwright contra Next 16 con `mongodb-memory-server` como replica set; un test del flujo completo de sign-in pasa (form → action → cookie → redirect a dashboard).
   4. Un test E2E de sign-up + verify-email completa el flujo capturando el token desde el mock del `EmailService`.
   5. `test-utils/` exporta providers compuestos (Session + Intl + Theme) que tests de componentes pueden usar con una sola llamada.
+  6. **(TEST-08)** El motor de forms (`src/modules/forms/`) tiene unit tests que ejercitan la máquina de estados control/object/array, los 12 métodos de `FormArray`, el anidamiento recursivo D-36, la validación sync/async + debounce, y el bridge de errores server → field. Incluye regression explícita de los 3 bugs de Phase 07.1: move/swap reactividad (nueva referencia de array + reindex), `length`/`isEmpty` tras cada mutación, y el crash de tipo-null en Reset (element `.default("")`).
+  7. **(TEST-09)** Cada UI primitive (`src/components/*`) tiene un test de render por variant/size/color + el contrato común de props (ref-as-prop, `cn()` merge del `className` del consumidor, `...props` spread al root, focus-visible ring vía `--ui-divider`), y respeta su boundary RSC-vs-client (D-21).
+  8. **(TEST-10)** Los forms field components (`Input`/`Textarea`/`Select`/`Checkbox`/`Radio`/`FieldError`/`Form`) tienen tests RTL de binding a control, validación en change/blur, render de error i18n vía `<FieldError>`, y el submit gate de `<Form>` (incluye el bridge `details.fields` → field + `formError` de negocio).
 **Plans**: TBD
 
 ### Phase 11: DevX + SEO + Security + Observability

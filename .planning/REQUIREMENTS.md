@@ -107,6 +107,9 @@
 - [ ] **TEST-05**: Playwright E2E del flujo sign-in completo (form → action → cookie → dashboard redirect).
 - [ ] **TEST-06**: Playwright E2E del flujo sign-up + verify-email (mock email service capturando el token).
 - [ ] **TEST-07**: `test-utils/` con providers de Session, Intl, Theme para usar en tests de componentes.
+- [ ] **TEST-08**: Vitest unit tests del **motor de forms** (`src/modules/forms/`): máquina de estados control/object/array, los 12 métodos de `FormArray` (incluye regression de move/swap reactividad, `length`/`isEmpty`, y el crash de tipo-null en Reset — bugs hallados en Phase 07.1), anidamiento recursivo D-36, validación sync/async + debounce, y el bridge de errores server → field.
+- [ ] **TEST-09**: Vitest + RTL unit tests de los **UI primitives** (`src/components/*`): render por-variante/size/color, contrato común de props (ref, className merge, `...props` spread, focus-visible ring), y RSC-vs-client boundary.
+- [ ] **TEST-10**: Vitest + RTL tests de los **forms field components** (`Input`/`Textarea`/`Select`/`Checkbox`/`Radio`/`FieldError`/`Form`): binding a control, validación en change/blur, render de error i18n, y submit gate.
 
 ### DevX
 
@@ -259,6 +262,9 @@ Cuál fase cubre cuál requirement — esta tabla se llena durante la creación 
 | TEST-05 | Phase 10 | Pending |
 | TEST-06 | Phase 10 | Pending |
 | TEST-07 | Phase 10 | Pending |
+| TEST-08 | Phase 10 | Pending |
+| TEST-09 | Phase 10 | Pending |
+| TEST-10 | Phase 10 | Pending |
 | DEVX-01 | Phase 11 | Pending |
 | DEVX-02 | Phase 11 | Pending |
 | DEVX-03 | Phase 11 | Pending |
@@ -274,8 +280,8 @@ Cuál fase cubre cuál requirement — esta tabla se llena durante la creación 
 | OBS-02 | Phase 11 | Pending |
 
 **Coverage:**
-- v1 requirements: 85 total
-- Mapped to phases: 85 (100%)
+- v1 requirements: 88 total
+- Mapped to phases: 88 (100%)
 - Unmapped: 0
 
 ---
