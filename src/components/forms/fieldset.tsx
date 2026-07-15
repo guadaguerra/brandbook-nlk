@@ -57,8 +57,12 @@ export type FieldsetProps = React.ComponentProps<"fieldset"> & {
 	 */
 	infoTip?: React.ReactNode | ((control: FormControl) => React.ReactNode);
 
-	/** Recibe el `ValidatorError` resuelto del control vinculado (`control.error`), reactivo igual que `infoTip`. */
-	errorTip?: React.ReactNode | ((error: ValidatorError) => React.ReactNode);
+	/**
+	 * Recibe el `ValidatorError` resuelto del control vinculado (`control.error`), reactivo igual que
+	 * `infoTip`. El parámetro es `NonNullable` porque la forma función solo se invoca cuando hay un
+	 * error VISIBLE (mismo gate que el color `danger`) -- el callback nunca ve `null`.
+	 */
+	errorTip?: React.ReactNode | ((error: NonNullable<ValidatorError>) => React.ReactNode);
 
 	startContent?: React.ReactNode;
 
@@ -93,7 +97,11 @@ export function Fieldset({
 	const resolvedColor: FieldColor | "danger" = hasVisibleError ? "danger" : color;
 
 	const infoContent = typeof infoTip === "function" ? infoTip(state) : infoTip;
-	const errorContent = typeof errorTip === "function" ? errorTip(state.error) : errorTip;
+
+	// El errorTip comparte el gate de `hasVisibleError` con el color: sin error visible no se invoca
+	// la forma función. El check de `state.error` estrecha `ValidatorError` (que incluye `null` en su
+	// propia definición) a la forma no-nullable que declara el callback.
+	const errorContent = typeof errorTip === "function" ? (hasVisibleError && state.error ? errorTip(state.error) : null) : errorTip;
 
 	return (
 		<fieldset ref={ref} name={name} className={cn("flex flex-col gap-2xs border-0 p-0 disabled:pointer-events-none disabled:opacity-60", className)} {...props}>

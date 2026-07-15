@@ -118,7 +118,7 @@ export function FieldsetSection() {
 								variant="soft"
 								color="secondary"
 								control={errorControl.store}
-								errorTip={(error) => error && `⚠ ${error.key}`}
+								errorTip={(error) => `⚠ ${error.key}`}
 							>
 								<Input control={errorControl.store} placeholder="username" className={fieldClass} />
 							</Fieldset>
