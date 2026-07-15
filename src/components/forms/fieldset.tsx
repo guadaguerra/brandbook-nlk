@@ -1,14 +1,49 @@
+"use client";
 import { cn } from "@/helpers/cn";
-import { ControlStore, ValidatorError } from "@/modules/forms";
+import { ControlStore, FormControl, useControlContext, ValidatorError } from "@/modules/forms";
 import React from "react";
+import { useStore } from "zustand";
 import { FieldColor, FieldLabelPosition, FieldSize, FieldVariant } from "./types";
 import { fieldsetVariants } from "./variants";
 
+/**
+ * Snapshot estable para el caso sin `name`/`control` resuelto (mismo patrón que
+ * `emptyControlStore` de `FieldError`, `src/modules/forms/components/field-error.tsx`).
+ * CRÍTICO: es una constante módulo-level reusada en cada llamada a `getState`/`getInitialState`.
+ * `Fieldset` (a diferencia de `FieldError`) se suscribe SIN selector -- si `getState` devolviera
+ * un objeto literal nuevo por llamada, `useSyncExternalStore` vería una referencia distinta en
+ * cada invocación y entraría en loop de re-render infinito.
+ */
+const EMPTY_CONTROL_STATE = { error: null, isTouched: false, isDirty: false } as unknown as FormControl;
+
+const emptyControlStore: ControlStore = {
+	getState: () => EMPTY_CONTROL_STATE,
+	getInitialState: () => EMPTY_CONTROL_STATE,
+	subscribe: () => () => {},
+	setState: () => {},
+};
+
 export type FieldsetProps = React.ComponentProps<"fieldset"> & {
+	/**
+	 * Nombre del campo cuyo control se resuelve desde el contexto de forms (`useControlContext`,
+	 * mismo mecanismo que `FieldError`/`Input`). Se reenvía también al atributo HTML nativo `name`
+	 * del `<fieldset>` (dual-purpose, igual que `Input` hace con su propio `name`).
+	 */
+	name?: string;
+
+	/**
+	 * Store de control externo. Mismo tipo que el `store?: ControlStore` de `FieldError` --
+	 * naming inconsistente preexistente en el módulo, no resuelto acá (fuera de alcance). `Fieldset`
+	 * usa `control` (nombre de `Input`) porque normalmente se compone junto a un field primitive
+	 * pasándole el MISMO store bajo el MISMO nombre de prop.
+	 */
+	control?: ControlStore;
+
 	variant?: FieldVariant;
 
 	size?: FieldSize;
 
+	/** Solo brand + neutral -- ver `FieldColor`. El color de feedback (`danger`) se deriva del control. */
 	color?: FieldColor;
 
 	labelPosition?: FieldLabelPosition;
@@ -16,14 +51,14 @@ export type FieldsetProps = React.ComponentProps<"fieldset"> & {
 	label?: React.ReactNode;
 
 	/**
-	 * `Fieldset` no expone prop `name` ni se suscribe al contexto de forms (`useControlContext`),
-	 * por lo que no puede resolver un `ControlStore` real. La rama función queda inerte hasta que
-	 * un consumidor externo la invoque él mismo — hoy solo se renderiza la rama `ReactNode`.
+	 * Recibe el `FormControl` resuelto (via `name`/`control`) cuando se usa la forma función --
+	 * reactivo por construcción, ya que `Fieldset` se suscribe al control con `useStore`. Sin
+	 * binding resuelto, recibe el snapshot vacío `EMPTY_CONTROL_STATE`.
 	 */
-	infoTip?: React.ReactNode | ((control: ControlStore) => React.ReactNode);
+	infoTip?: React.ReactNode | ((control: FormControl) => React.ReactNode);
 
-	/** Misma limitación que `infoTip` — ver arriba. */
-	errorTip?: React.ReactNode | ((control: ValidatorError) => React.ReactNode);
+	/** Recibe el `ValidatorError` resuelto del control vinculado (`control.error`), reactivo igual que `infoTip`. */
+	errorTip?: React.ReactNode | ((error: ValidatorError) => React.ReactNode);
 
 	startContent?: React.ReactNode;
 
@@ -32,6 +67,8 @@ export type FieldsetProps = React.ComponentProps<"fieldset"> & {
 
 export function Fieldset({
 	className,
+	name,
+	control,
 	variant,
 	size,
 	color = "neutral",
@@ -45,11 +82,21 @@ export function Fieldset({
 	children,
 	...props
 }: FieldsetProps) {
-	const infoContent = typeof infoTip === "function" ? null : infoTip;
-	const errorContent = typeof errorTip === "function" ? null : errorTip;
+	const controlContext = useControlContext<ControlStore>(name || "");
+	const resolvedControl = control ?? controlContext ?? emptyControlStore;
+	const state = useStore(resolvedControl);
+
+	// Mismo gate que el default de FieldError (mode="on-any"): un campo pristine no debe mostrar
+	// error apenas monta. Solo `danger` tiene derivación -- success/warning/info no tienen señal
+	// de control equivalente hoy y agregarlos sería sobre-construir sin pedido (ver Objetivo).
+	const hasVisibleError = Boolean(state.error) && (state.isTouched || state.isDirty);
+	const resolvedColor: FieldColor | "danger" = hasVisibleError ? "danger" : color;
+
+	const infoContent = typeof infoTip === "function" ? infoTip(state) : infoTip;
+	const errorContent = typeof errorTip === "function" ? errorTip(state.error) : errorTip;
 
 	return (
-		<fieldset ref={ref} className={cn("flex flex-col gap-2xs border-0 p-0 disabled:pointer-events-none disabled:opacity-60", className)} {...props}>
+		<fieldset ref={ref} name={name} className={cn("flex flex-col gap-2xs border-0 p-0 disabled:pointer-events-none disabled:opacity-60", className)} {...props}>
 			{/* Nombre accesible real del grupo — única fuente para AT. <legend> solo puede ser hijo
 			    directo de <fieldset>, y "inside" pide el label DENTRO del box con su propio border/bg,
 			    así que el label VISIBLE se duplica más abajo (afuera o adentro del box), marcado aria-hidden. */}
@@ -61,7 +108,7 @@ export function Fieldset({
 				</span>
 			)}
 
-			<div className={cn(fieldsetVariants({ variant, size }), color && `color-${color}`)}>
+			<div className={cn(fieldsetVariants({ variant, size }), `color-${resolvedColor}`)}>
 				{labelPosition === "inside" && label && (
 					<span aria-hidden className="block text-label text-(--ui-bg)">
 						{label}

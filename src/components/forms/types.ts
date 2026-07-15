@@ -2,7 +2,12 @@ import { ColorUI, SizeUI, VariantUI } from "@/types/ui";
 
 export type FieldVariant = VariantUI;
 
-export type FieldColor = ColorUI;
+/**
+ * Solo brand + neutral. Los colores de feedback (`success`/`warning`/`danger`/`info`) NO son
+ * seleccionables via prop -- `Fieldset` deriva `danger` del estado del control vinculado
+ * (ver `fieldset.tsx`), nunca se elige a mano.
+ */
+export type FieldColor = Exclude<ColorUI, "success" | "warning" | "danger" | "info">;
 
 export type FieldSize = Exclude<SizeUI, "xs" | "xl">;
 
