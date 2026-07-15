@@ -1,6 +1,7 @@
 import { ArrayMethodsSection } from "./components/array-methods-section";
 import { ControlSection } from "./components/control-section";
 import { ExperienceSection } from "./components/experience-section";
+import { FieldsetSection } from "./components/fieldset-section";
 import { FormsSection } from "./components/forms-section";
 import { ProfileSection } from "./components/profile-section";
 
@@ -17,6 +18,9 @@ export default async function ShowcaseFormPage() {
 
 			{/* ── Standalone control ───────────────────────────────────────────── */}
 			<ControlSection />
+
+			{/* ── Fieldset (visual field wrapper — variant/color/size/label/tips) ── */}
+			<FieldsetSection />
 
 			{/* ── Object form (async debounce + business-error bridge) ────────── */}
 			<FormsSection />
