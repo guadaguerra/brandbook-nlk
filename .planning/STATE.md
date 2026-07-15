@@ -72,6 +72,7 @@ Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14)
 | 260606-2wi | 2026-06-06 | Fase 6 UI fixes (ronda 2): width-collapse fix Modal/Dialog/Tooltip/Popover, Button polymorphism + ButtonGroup + iconOnly/fullWidth + variant text colors, Link anchor look, Card/Badge/Alert/overlay variants, Toast outline + layout/position showcase, Avatar xs + AvatarGroup, Spinner sizes, Skeleton contrast | complete ✓ |
 | 260625-ewp | 2026-06-25 | Estandarizar componentes UI al molde de la referencia: breadcrumb→2 componentes (variant/color/herencia/last-disabled/link-or-page), split card en archivos (arquitectura de tipos = button), file-per-component en tabs/dialog/popover/sheet/table (mirror dropdown), tipos centrales @/types/ui en button/link/tooltip/pagination | complete ✓ |
 | 260715-09t | 2026-07-15 | Diseño visual de `src/components/forms/fieldset.tsx` (CVA solid/soft/outline/glass sobre `--ui-*`, eje color, size sm/md/lg, labelPosition outside/inside, start/endContent, info/errorTip), barrel `index.ts` faltante (D-16), y sección `fieldset-section.tsx` en `/showcase/form` | complete ✓ |
+| 260715-3ed | 2026-07-15 | Fieldset vinculado al control real via `name`/`control` (`useControlContext` + `useStore`, read-only — mismo patrón que `FieldError`; pasa a client component): info/errorTip reactivos de verdad, `FieldColor` acotado a brand+neutral con `danger` derivado del estado del control, `useControlContext` expuesto en el barrel de forms, y showcase reagrupado por variant/color/size/tips | complete ✓ |
 
 ## Performance Metrics
 
