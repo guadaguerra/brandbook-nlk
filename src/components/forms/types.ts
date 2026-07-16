@@ -16,3 +16,6 @@ export type FieldLabelPosition = "outside" | "inside";
 
 /** Mismo union que `FieldError` (`@/modules/forms`) -- gatea la visibilidad del error Y de `errorTip`. */
 export type FieldMode = FieldErrorProps["mode"];
+
+/** Mismo contrato que `FieldError.errorTip` -- `Fieldset` lo reenvía sin bifurcar. */
+export type FieldErrorTip = FieldErrorProps["errorTip"];

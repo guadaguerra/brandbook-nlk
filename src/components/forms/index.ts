@@ -1,4 +1,4 @@
 export { FieldError, type FieldErrorProps } from "./field-error";
 export { Fieldset, type FieldsetProps } from "./fieldset";
-export type { FieldColor, FieldLabelPosition, FieldMode, FieldSize, FieldVariant } from "./types";
+export type { FieldColor, FieldErrorTip, FieldLabelPosition, FieldMode, FieldSize, FieldVariant } from "./types";
 export { fieldsetVariants } from "./variants";

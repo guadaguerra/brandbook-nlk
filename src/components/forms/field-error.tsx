@@ -21,13 +21,23 @@ export type FieldErrorProps = React.ComponentProps<"span"> & {
 	store?: ControlStore;
 	/** Modo de renderizado */
 	mode?: "on-touched" | "on-dirty" | "on-any" | "always" | "never";
+	/**
+	 * Contrato único que cubre extensión Y reemplazo del contenido del error.
+	 * - `undefined` (default): se renderiza el mensaje traducido por defecto.
+	 * - función: se invoca con ESE MISMO mensaje ya traducido como argumento; su resultado
+	 *   reemplaza el render -- permite envolver/extender el mensaje real (ej. anteponer un
+	 *   ícono, o concatenar texto adicional), sin perder el default traducido.
+	 * - nodo/string literal (no función): reemplaza el mensaje entero por completo, sin ver
+	 *   el default -- override puro.
+	 */
+	errorTip?: React.ReactNode | ((message: string) => React.ReactNode);
 };
 
 /**
  * Renderiza el error i18n distilado de un campo, separado del rendering del input (input-only, D-15).
  * No renderiza nada si el control no tiene error o si aun no fue tocado.
  */
-export function FieldError({ name, store, mode = "on-any", ...props }: FieldErrorProps) {
+export function FieldError({ name, store, mode = "on-any", errorTip, ...props }: FieldErrorProps) {
 	const controlContext = useControlContext<ControlStore>(name || "");
 	const control = store ?? controlContext ?? emptyControlStore;
 	const t = useTranslations();
@@ -51,9 +61,12 @@ export function FieldError({ name, store, mode = "on-any", ...props }: FieldErro
 	// es seguro -- ver AGENTS.md § i18n. Cero cambio de runtime, solo satisface el tipo de next-intl.
 	const params = error.params as Record<string, string | number | Date> | undefined;
 
+	const message = t(error.key, params);
+	const content = errorTip === undefined ? message : typeof errorTip === "function" ? errorTip(message) : errorTip;
+
 	return (
 		<span role="alert" {...props}>
-			{t(error.key, params)}
+			{content}
 		</span>
 	);
 }

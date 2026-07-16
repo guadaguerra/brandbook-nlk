@@ -1,10 +1,10 @@
 "use client";
 import { cn } from "@/helpers/cn";
-import { ControlStore, FormControl, useControlContext, ValidatorError } from "@/modules/forms";
+import { ControlStore, FormControl, useControlContext } from "@/modules/forms";
 import React from "react";
 import { useStore } from "zustand";
 import { FieldError } from "./field-error";
-import { FieldColor, FieldLabelPosition, FieldMode, FieldSize, FieldVariant } from "./types";
+import { FieldColor, FieldErrorTip, FieldLabelPosition, FieldMode, FieldSize, FieldVariant } from "./types";
 import { fieldsetVariants } from "./variants";
 
 /**
@@ -69,13 +69,12 @@ export type FieldsetProps = React.ComponentProps<"fieldset"> & {
 	infoTip?: React.ReactNode | ((control: FormControl) => React.ReactNode);
 
 	/**
-	 * Extensión/override MANUAL del error: si se provee (string/node o función), reemplaza el
-	 * `<FieldError>` que `Fieldset` renderiza por defecto para el control vinculado (que ya trae
-	 * su propia traducción i18n -- sin `errorTip`, el error NUNCA se muestra como clave cruda).
-	 * Comparte el mismo gate que el color `danger` (`mode` + error presente) -- la forma función
-	 * sólo se invoca cuando ese gate está activo, por eso el parámetro es `NonNullable`.
+	 * PASS-THROUGH puro hacia `<FieldError errorTip={errorTip} />` -- `Fieldset` ya no decide
+	 * reemplazo vs. default, sólo reenvía la prop. Ver `FieldErrorTip`/`FieldErrorProps.errorTip`
+	 * (`./field-error`) para el contrato completo (default traducido / extensión vía función que
+	 * recibe el mensaje ya traducido / reemplazo vía nodo literal).
 	 */
-	errorTip?: React.ReactNode | ((error: NonNullable<ValidatorError>) => React.ReactNode);
+	errorTip?: FieldErrorTip;
 
 	startContent?: React.ReactNode;
 
@@ -119,16 +118,17 @@ export function Fieldset({
 	// Error XOR info: info sólo se calcula/renderiza cuando NO hay error visible.
 	const infoContent = !hasVisibleError && (typeof infoTip === "function" ? infoTip(state) : infoTip);
 
-	// errorTip es una extensión/override manual (ver FieldsetProps) -- si el consumidor lo provee,
-	// gana sobre el <FieldError> por defecto. Comparte el gate `hasVisibleError` (mode incluido): la
-	// forma función sólo se invoca cuando hay error visible, nunca ve `null`.
-	const errorOverrideContent = hasVisibleError && (typeof errorTip === "function" ? (state.error ? errorTip(state.error) : null) : errorTip);
-
 	return (
 		<fieldset ref={ref} name={name} className={cn("flex flex-col gap-2xs border-0 p-0 disabled:pointer-events-none disabled:opacity-60", className)} {...props}>
-			{/* Nombre accesible real del grupo — única fuente para AT. <legend> solo puede ser hijo
-			    directo de <fieldset>, y "inside" pide el label DENTRO del box con su propio border/bg,
-			    así que el label VISIBLE se duplica más abajo (afuera o adentro del box), marcado aria-hidden. */}
+			{/* <legend className="sr-only"> nombra el <fieldset> en sí (nodo de accesibilidad distinto
+			    al control) -- <legend> solo puede ser hijo directo de <fieldset>. El <label> de abajo
+			    nombra el CONTROL específico. Para "outside", el span visible del label es HERMANO del
+			    <label> (no descendiente) -- el legend es ahí la única fuente de nombre accesible real
+			    para el control, ya que un <label> sin texto propio no aporta nombre. Para "inside", el
+			    span del label SÍ es descendiente del <label> -- su texto cuenta como nombre accesible
+			    real vía el algoritmo de asociación implícita del navegador (por eso no lleva
+			    aria-hidden), y el legend queda como redundancia intencional (fieldset > legend + label
+			    es la composición estándar, no una duplicación de la misma anotación). */}
 			{label && <legend className="sr-only">{label}</legend>}
 
 			{labelPosition === "outside" && label && (
@@ -137,11 +137,15 @@ export function Fieldset({
 				</span>
 			)}
 
-			<div className={cn(fieldsetVariants({ variant, size }), `color-${resolvedColor}`)}>
+			{/* <label> nativo: envolver el control (vía `children`) lo asocia implícitamente sin
+			    `htmlFor`/`id` -- clic en cualquier parte del box enfoca el control. Asume que
+			    `children` renderiza exactamente un elemento nativo labelable (así es hoy en los cinco
+			    field primitives del módulo; ningún `Fieldset` del repo envuelve más de un control). Si
+			    en el futuro `Fieldset` llegara a envolver varios controles (ej. un grupo de
+			    checkboxes), la asociación implícita se vuelve ambigua y habría que revisarla. */}
+			<label className={cn(fieldsetVariants({ variant, size }), `color-${resolvedColor}`)}>
 				{labelPosition === "inside" && label && (
-					<span aria-hidden className="block text-label text-(--ui-bg)">
-						{label}
-					</span>
+					<span className="block text-label text-(--ui-bg)">{label}</span>
 				)}
 
 				<div className="flex items-center gap-sm">
@@ -149,18 +153,10 @@ export function Fieldset({
 					<div className="min-w-0 flex-1">{children}</div>
 					{endContent && <span className="shrink-0 text-(--ui-bg)">{endContent}</span>}
 				</div>
-			</div>
+			</label>
 
 			{hasVisibleError ? (
-				errorTip !== undefined ? (
-					errorOverrideContent && (
-						<p role="alert" className="text-label text-danger">
-							{errorOverrideContent}
-						</p>
-					)
-				) : (
-					<FieldError store={resolvedControl} mode={mode} className="block text-label text-danger" />
-				)
+				<FieldError store={resolvedControl} mode={mode} errorTip={errorTip} className="block text-label text-danger" />
 			) : (
 				infoContent && <p className="text-label text-foreground/60">{infoContent}</p>
 			)}
