@@ -4,6 +4,7 @@ import { ControlStore, FormControl, useControlContext } from "@/modules/forms";
 import React from "react";
 import { useStore } from "zustand";
 import { FieldError } from "./field-error";
+import { resolveColor, resolveShowError } from "./helper";
 import { FieldColor, FieldErrorTip, FieldLabelPosition, FieldMode, FieldSize, FieldVariant } from "./types";
 import { fieldsetVariants } from "./variants";
 
@@ -114,15 +115,10 @@ export function Fieldset({
 
 	// Mismo ladder que el default de `mode` en FieldError (field-error.tsx) -- duplicado deliberado,
 	// no extraído a un helper compartido (el módulo no tiene ese precedente hoy, D-06 no lo pide).
-	let modeAllows: boolean;
-	if (mode === "never") modeAllows = false;
-	else if (mode === "always") modeAllows = true;
-	else if (mode === "on-dirty") modeAllows = state.isDirty;
-	else if (mode === "on-touched") modeAllows = state.isTouched;
-	else modeAllows = state.isDirty || state.isTouched; // "on-any"
+	const showError = resolveShowError(mode, state);
 
-	const hasVisibleError = Boolean(state.error) && modeAllows;
-	const resolvedColor: FieldColor | "danger" = hasVisibleError ? "danger" : color;
+	const hasVisibleError = Boolean(state.error) && showError;
+	const resolvedColor = resolveColor(color, showError, state);
 
 	// Error XOR info: info sólo se calcula/renderiza cuando NO hay error visible.
 	const infoContent = !hasVisibleError && (typeof infoTip === "function" ? infoTip(state) : infoTip);
@@ -155,41 +151,39 @@ export function Fieldset({
 
 	return (
 		<fieldset ref={ref} name={name} className={cn("flex flex-col gap-2xs border-0 p-0 disabled:pointer-events-none disabled:opacity-60", className)} {...props}>
-			{/* <legend className="sr-only"> nombra el <fieldset> en sí (nodo de accesibilidad distinto
-			    al control) -- <legend> solo puede ser hijo directo de <fieldset>. El <label> de abajo
-			    nombra el CONTROL específico. Para "outside", el span visible del label es HERMANO del
-			    <label> (no descendiente) -- el legend es ahí la única fuente de nombre accesible real
-			    para el control, ya que un <label> sin texto propio no aporta nombre. Para "inside", el
-			    span del label SÍ es descendiente del <label> -- su texto cuenta como nombre accesible
-			    real vía el algoritmo de asociación implícita del navegador (por eso no lleva
-			    aria-hidden), y el legend queda como redundancia intencional (fieldset > legend + label
-			    es la composición estándar, no una duplicación de la misma anotación). */}
-			{label && <legend className="sr-only">{label}</legend>}
+			{/* <label> nativo: envolver el control (vía `children`, en cualquier profundidad de
+			    anidamiento) lo asocia implícitamente sin `htmlFor`/`id` -- clic en cualquier parte del
+			    <label> (span visible incluido) enfoca el control. Por eso este <label> se iza para
+			    envolver TANTO el span visible (labelPosition="outside") COMO el box entero: el span
+			    pasa a ser, en ambas posiciones, la ÚNICA fuente de nombre accesible del control -- ya
+			    no hace falta el `<legend>` oculto (visualmente hidden) que existía antes acá como
+			    redundancia. Asume que `children` (dentro del box) renderiza exactamente un elemento
+			    nativo labelable (así es hoy en los cinco field primitives del módulo; ningún `Fieldset`
+			    del repo envuelve más de un control). Si en el futuro `Fieldset` llegara a envolver
+			    varios controles (ej. un grupo de checkboxes), la asociación implícita se vuelve
+			    ambigua y habría que revisarla. */}
+			<label className="flex flex-col gap-2xs">
+				{labelPosition === "outside" && label && <span className="px-2xs text-label text-foreground/70">{label}</span>}
 
-			{labelPosition === "outside" && label && (
-				<span aria-hidden className="px-2xs text-label text-foreground/70">
-					{label}
-				</span>
-			)}
+				{/* Box: `<fieldset>` interno, no `<div>` -- sin `<legend>` adentro se comporta
+				    exactamente como un `<div>` (anidar `<fieldset>` dentro de `<fieldset>` es HTML
+				    válido); el notch real de `size="sm"` necesita este `<legend>` nativo. `min-w-0`
+				    neutraliza el `min-inline-size: min-content` que los navegadores aplican por default
+				    a `<fieldset>` -- el Preflight de Tailwind no lo resetea, y sin esto el box no podría
+				    encoger dentro de la columna flex. */}
+				<fieldset className={cn(fieldsetVariants({ variant, size }), `color-${resolvedColor}`, "min-w-0")}>
+					{labelPosition === "inside" && label && (
+						<span data-floating={isLabelFloating || undefined} className={floatingLabelClasses}>
+							{label}
+						</span>
+					)}
 
-			{/* <label> nativo: envolver el control (vía `children`) lo asocia implícitamente sin
-			    `htmlFor`/`id` -- clic en cualquier parte del box enfoca el control. Asume que
-			    `children` renderiza exactamente un elemento nativo labelable (así es hoy en los cinco
-			    field primitives del módulo; ningún `Fieldset` del repo envuelve más de un control). Si
-			    en el futuro `Fieldset` llegara a envolver varios controles (ej. un grupo de
-			    checkboxes), la asociación implícita se vuelve ambigua y habría que revisarla. */}
-			<label className={cn(fieldsetVariants({ variant, size }), `color-${resolvedColor}`)}>
-				{labelPosition === "inside" && label && (
-					<span data-floating={isLabelFloating || undefined} className={floatingLabelClasses}>
-						{label}
-					</span>
-				)}
-
-				<div className="flex items-center gap-sm">
-					{startContent && <span className="shrink-0 text-(--ui-bg)">{startContent}</span>}
-					<div className="min-w-0 flex-1">{children}</div>
-					{endContent && <span className="shrink-0 text-(--ui-bg)">{endContent}</span>}
-				</div>
+					<div className="flex items-center gap-sm">
+						{startContent && <span className="shrink-0 text-(--ui-bg)">{startContent}</span>}
+						<div className="min-w-0 flex-1">{children}</div>
+						{endContent && <span className="shrink-0 text-(--ui-bg)">{endContent}</span>}
+					</div>
+				</fieldset>
 			</label>
 
 			{hasVisibleError ? (
