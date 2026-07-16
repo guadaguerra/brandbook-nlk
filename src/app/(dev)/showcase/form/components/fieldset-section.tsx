@@ -50,14 +50,27 @@ export function FieldsetSection() {
 						<code>Fieldset</code> es la base UI headless sobre la que se van a montar los futuros field wrappers del módulo (ej. un futuro{" "}
 						<code>TextField</code>). Se vincula a un control real via <code>name</code> (resuelto por contexto, igual que <code>Input</code>/
 						<code>FieldError</code>) o <code>control</code> (store externo) — el color de feedback (<code>danger</code>) se deriva automáticamente
-						del estado del control vinculado, nunca se selecciona a mano vía prop.
+						del estado del control vinculado, nunca se selecciona a mano vía prop. Sin <code>errorTip</code>, <code>Fieldset</code> renderiza su
+						propio <code>&lt;FieldError&gt;</code> (traducido) por defecto; <code>infoTip</code> y el error comparten el mismo slot afuera del box
+						y son mutuamente excluyentes.
 					</p>
 
 					<div className="flex flex-col gap-sm">
 						<p className="text-label font-medium text-muted-foreground">Variant</p>
+
+						<p className="text-label text-foreground/50">labelPosition=&quot;outside&quot;</p>
 						<div className="grid grid-cols-1 gap-md md:grid-cols-4">
 							{VARIANTS.map((variant) => (
-								<Fieldset key={variant} label={variant} labelPosition="outside" variant={variant} color="primary">
+								<Fieldset key={`outside-${variant}`} label={variant} labelPosition="outside" variant={variant} color="primary">
+									<Input schema={z.string().default("")} placeholder={variant} className={fieldClass} />
+								</Fieldset>
+							))}
+						</div>
+
+						<p className="text-label text-foreground/50">labelPosition=&quot;inside&quot;</p>
+						<div className="grid grid-cols-1 gap-md md:grid-cols-4">
+							{VARIANTS.map((variant) => (
+								<Fieldset key={`inside-${variant}`} label={variant} labelPosition="inside" variant={variant} color="primary">
 									<Input schema={z.string().default("")} placeholder={variant} className={fieldClass} />
 								</Fieldset>
 							))}
@@ -77,9 +90,20 @@ export function FieldsetSection() {
 
 					<div className="flex flex-col gap-sm">
 						<p className="text-label font-medium text-muted-foreground">Size</p>
+
+						<p className="text-label text-foreground/50">labelPosition=&quot;outside&quot;</p>
 						<div className="grid grid-cols-1 gap-md md:grid-cols-3">
 							{SIZES.map((size) => (
-								<Fieldset key={size} label={size} labelPosition="outside" variant="solid" color="secondary" size={size}>
+								<Fieldset key={`outside-${size}`} label={size} labelPosition="outside" variant="solid" color="secondary" size={size}>
+									<Input schema={z.string().default("")} placeholder={size} className={fieldClass} />
+								</Fieldset>
+							))}
+						</div>
+
+						<p className="text-label text-foreground/50">labelPosition=&quot;inside&quot;</p>
+						<div className="grid grid-cols-1 gap-md md:grid-cols-3">
+							{SIZES.map((size) => (
+								<Fieldset key={`inside-${size}`} label={size} labelPosition="inside" variant="solid" color="secondary" size={size}>
 									<Input schema={z.string().default("")} placeholder={size} className={fieldClass} />
 								</Fieldset>
 							))}
@@ -112,14 +136,7 @@ export function FieldsetSection() {
 								<Input control={charCountControl.store} placeholder="Search..." className={fieldClass} />
 							</Fieldset>
 
-							<Fieldset
-								label="Username"
-								labelPosition="outside"
-								variant="soft"
-								color="secondary"
-								control={errorControl.store}
-								errorTip={(error) => `⚠ ${error.key}`}
-							>
+							<Fieldset label="Username" labelPosition="outside" variant="soft" color="secondary" control={errorControl.store}>
 								<Input control={errorControl.store} placeholder="username" className={fieldClass} />
 							</Fieldset>
 						</div>
