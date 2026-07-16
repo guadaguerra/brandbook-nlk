@@ -1,9 +1,9 @@
 "use client";
 import { cn } from "@/helpers/cn";
-import { ControlStore, FormControl, useControlContext, ValidatorError } from "@/modules/forms";
+import { ControlStore, FieldError, FormControl, useControlContext, ValidatorError } from "@/modules/forms";
 import React from "react";
 import { useStore } from "zustand";
-import { FieldColor, FieldLabelPosition, FieldSize, FieldVariant } from "./types";
+import { FieldColor, FieldLabelPosition, FieldMode, FieldSize, FieldVariant } from "./types";
 import { fieldsetVariants } from "./variants";
 
 /**
@@ -51,16 +51,28 @@ export type FieldsetProps = React.ComponentProps<"fieldset"> & {
 	label?: React.ReactNode;
 
 	/**
+	 * Modo de disparo del error -- mismo union que `FieldErrorProps["mode"]` (`@/modules/forms`).
+	 * Gatea el color `danger` del box, el `<FieldError>` interno por defecto, Y `errorTip` (la
+	 * extensión manual respeta el mismo gate, nunca se dispara fuera de él). Default `"on-any"`
+	 * (tocado O modificado) -- mismo default que `FieldError`.
+	 */
+	mode?: FieldMode;
+
+	/**
 	 * Recibe el `FormControl` resuelto (via `name`/`control`) cuando se usa la forma función --
 	 * reactivo por construcción, ya que `Fieldset` se suscribe al control con `useStore`. Sin
-	 * binding resuelto, recibe el snapshot vacío `EMPTY_CONTROL_STATE`.
+	 * binding resuelto, recibe el snapshot vacío `EMPTY_CONTROL_STATE`. Se renderiza AFUERA del
+	 * box, en el mismo slot que el error, y sólo cuando NO hay error visible (mutuamente
+	 * excluyente con el error -- ver `mode`).
 	 */
 	infoTip?: React.ReactNode | ((control: FormControl) => React.ReactNode);
 
 	/**
-	 * Recibe el `ValidatorError` resuelto del control vinculado (`control.error`), reactivo igual que
-	 * `infoTip`. El parámetro es `NonNullable` porque la forma función solo se invoca cuando hay un
-	 * error VISIBLE (mismo gate que el color `danger`) -- el callback nunca ve `null`.
+	 * Extensión/override MANUAL del error: si se provee (string/node o función), reemplaza el
+	 * `<FieldError>` que `Fieldset` renderiza por defecto para el control vinculado (que ya trae
+	 * su propia traducción i18n -- sin `errorTip`, el error NUNCA se muestra como clave cruda).
+	 * Comparte el mismo gate que el color `danger` (`mode` + error presente) -- la forma función
+	 * sólo se invoca cuando ese gate está activo, por eso el parámetro es `NonNullable`.
 	 */
 	errorTip?: React.ReactNode | ((error: NonNullable<ValidatorError>) => React.ReactNode);
 
@@ -78,6 +90,7 @@ export function Fieldset({
 	color = "neutral",
 	labelPosition = "outside",
 	label,
+	mode = "on-any",
 	infoTip,
 	errorTip,
 	startContent,
@@ -90,18 +103,25 @@ export function Fieldset({
 	const resolvedControl = control ?? controlContext ?? emptyControlStore;
 	const state = useStore(resolvedControl);
 
-	// Mismo gate que el default de FieldError (mode="on-any"): un campo pristine no debe mostrar
-	// error apenas monta. Solo `danger` tiene derivación -- success/warning/info no tienen señal
-	// de control equivalente hoy y agregarlos sería sobre-construir sin pedido (ver Objetivo).
-	const hasVisibleError = Boolean(state.error) && (state.isTouched || state.isDirty);
+	// Mismo ladder que el default de `mode` en FieldError (field-error.tsx) -- duplicado deliberado,
+	// no extraído a un helper compartido (el módulo no tiene ese precedente hoy, D-06 no lo pide).
+	let modeAllows: boolean;
+	if (mode === "never") modeAllows = false;
+	else if (mode === "always") modeAllows = true;
+	else if (mode === "on-dirty") modeAllows = state.isDirty;
+	else if (mode === "on-touched") modeAllows = state.isTouched;
+	else modeAllows = state.isDirty || state.isTouched; // "on-any"
+
+	const hasVisibleError = Boolean(state.error) && modeAllows;
 	const resolvedColor: FieldColor | "danger" = hasVisibleError ? "danger" : color;
 
-	const infoContent = typeof infoTip === "function" ? infoTip(state) : infoTip;
+	// Error XOR info: info sólo se calcula/renderiza cuando NO hay error visible.
+	const infoContent = !hasVisibleError && (typeof infoTip === "function" ? infoTip(state) : infoTip);
 
-	// El errorTip comparte el gate de `hasVisibleError` con el color: sin error visible no se invoca
-	// la forma función. El check de `state.error` estrecha `ValidatorError` (que incluye `null` en su
-	// propia definición) a la forma no-nullable que declara el callback.
-	const errorContent = typeof errorTip === "function" ? (hasVisibleError && state.error ? errorTip(state.error) : null) : errorTip;
+	// errorTip es una extensión/override manual (ver FieldsetProps) -- si el consumidor lo provee,
+	// gana sobre el <FieldError> por defecto. Comparte el gate `hasVisibleError` (mode incluido): la
+	// forma función sólo se invoca cuando hay error visible, nunca ve `null`.
+	const errorOverrideContent = hasVisibleError && (typeof errorTip === "function" ? (state.error ? errorTip(state.error) : null) : errorTip);
 
 	return (
 		<fieldset ref={ref} name={name} className={cn("flex flex-col gap-2xs border-0 p-0 disabled:pointer-events-none disabled:opacity-60", className)} {...props}>
@@ -128,14 +148,20 @@ export function Fieldset({
 					<div className="min-w-0 flex-1">{children}</div>
 					{endContent && <span className="shrink-0 text-(--ui-bg)">{endContent}</span>}
 				</div>
-
-				{infoContent && <p className="text-label text-foreground/60">{infoContent}</p>}
 			</div>
 
-			{errorContent && (
-				<p role="alert" className="text-label text-danger">
-					{errorContent}
-				</p>
+			{hasVisibleError ? (
+				errorTip !== undefined ? (
+					errorOverrideContent && (
+						<p role="alert" className="text-label text-danger">
+							{errorOverrideContent}
+						</p>
+					)
+				) : (
+					<FieldError store={resolvedControl} mode={mode} className="block text-label text-danger" />
+				)
+			) : (
+				infoContent && <p className="text-label text-foreground/60">{infoContent}</p>
 			)}
 		</fieldset>
 	);

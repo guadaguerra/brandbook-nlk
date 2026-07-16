@@ -1,3 +1,4 @@
+import { FieldErrorProps } from "@/modules/forms";
 import { ColorUI, SizeUI, VariantUI } from "@/types/ui";
 
 export type FieldVariant = VariantUI;
@@ -12,3 +13,6 @@ export type FieldColor = Exclude<ColorUI, "success" | "warning" | "danger" | "in
 export type FieldSize = Exclude<SizeUI, "xs" | "xl">;
 
 export type FieldLabelPosition = "outside" | "inside";
+
+/** Mismo union que `FieldError` (`@/modules/forms`) -- gatea la visibilidad del error Y de `errorTip`. */
+export type FieldMode = FieldErrorProps["mode"];
