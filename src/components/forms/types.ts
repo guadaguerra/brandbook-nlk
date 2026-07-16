@@ -1,7 +1,7 @@
 import { ColorUI, SizeUI, VariantUI } from "@/types/ui";
 import { FieldErrorProps } from "./field-error";
 
-export type FieldVariant = VariantUI;
+export type FieldVariant = VariantUI | "underline";
 
 /**
  * Solo brand + neutral. Los colores de feedback (`success`/`warning`/`danger`/`info`) NO son

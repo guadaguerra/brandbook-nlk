@@ -1,9 +1,9 @@
 "use client";
 import { Section } from "@/app/(dev)/showcase/components/common";
 import { Card, CardContent } from "@/components/card";
-import { Fieldset } from "@/components/forms";
+import { Fieldset, type FieldVariant } from "@/components/forms";
 import { Input, useFormControl } from "@/modules/forms";
-import { ColorUI, SizeUI, VariantUI } from "@/types/ui";
+import { ColorUI, SizeUI } from "@/types/ui";
 import { Mail, Search } from "lucide-react";
 import { useEffect } from "react";
 import { z } from "zod";
@@ -15,7 +15,7 @@ import { z } from "zod";
  */
 const fieldClass = "w-full bg-transparent text-body text-foreground placeholder:text-foreground/40 focus-visible:outline-none";
 
-const VARIANTS: VariantUI[] = ["solid", "soft", "outline", "glass"];
+const VARIANTS: FieldVariant[] = ["solid", "soft", "outline", "glass", "underline"];
 const BRAND_COLORS: Exclude<ColorUI, "success" | "warning" | "danger" | "info">[] = ["neutral", "primary", "secondary", "accent"];
 const SIZES: Exclude<SizeUI, "xs" | "xl">[] = ["sm", "md", "lg"];
 
@@ -50,16 +50,21 @@ export function FieldsetSection() {
 						<code>Fieldset</code> es la base UI headless sobre la que se van a montar los futuros field wrappers del módulo (ej. un futuro{" "}
 						<code>TextField</code>). Se vincula a un control real via <code>name</code> (resuelto por contexto, igual que <code>Input</code>/
 						<code>FieldError</code>) o <code>control</code> (store externo) — el color de feedback (<code>danger</code>) se deriva automáticamente
-						del estado del control vinculado, nunca se selecciona a mano vía prop. Sin <code>errorTip</code>, <code>Fieldset</code> renderiza su
-						propio <code>&lt;FieldError&gt;</code> (traducido) por defecto; <code>infoTip</code> y el error comparten el mismo slot afuera del box
-						y son mutuamente excluyentes.
+						del estado del control vinculado, nunca se selecciona a mano vía prop. <code>Fieldset</code> ya no decide el contenido del error --
+						reenvía <code>errorTip</code> tal cual a <code>&lt;FieldError&gt;</code>, que lo resuelve solo: sin <code>errorTip</code> renderiza el
+						mensaje traducido por defecto; con una función, la invoca con ese mismo mensaje ya traducido (extensión); con un nodo/string literal,
+						lo reemplaza entero (override). <code>infoTip</code> y el error comparten el mismo slot afuera del box y son mutuamente excluyentes.
+						La variant <code>underline</code> suma un quinto tratamiento geométrico (borde inferior, sin relleno) alineado a{" "}
+						<code>src/components/tabs/variants.ts</code>. En <code>labelPosition=&quot;inside&quot;</code>, el label flota (encoge + se traslada
+						arriba) al enfocar, al tener valor, o al forzarlo con <code>blockedLabel</code> -- en <code>size=&quot;sm&quot;</code> queda montado
+						sobre el borde superior del box (notch); en <code>md</code>/<code>lg</code> flota dentro del padding.
 					</p>
 
 					<div className="flex flex-col gap-sm">
 						<p className="text-label font-medium text-muted-foreground">Variant</p>
 
 						<p className="text-label text-foreground/50">labelPosition=&quot;outside&quot;</p>
-						<div className="grid grid-cols-1 gap-md md:grid-cols-4">
+						<div className="grid grid-cols-1 gap-md md:grid-cols-5">
 							{VARIANTS.map((variant) => (
 								<Fieldset key={`outside-${variant}`} label={variant} labelPosition="outside" variant={variant} color="primary">
 									<Input schema={z.string().default("")} placeholder={variant} className={fieldClass} />
@@ -68,7 +73,7 @@ export function FieldsetSection() {
 						</div>
 
 						<p className="text-label text-foreground/50">labelPosition=&quot;inside&quot;</p>
-						<div className="grid grid-cols-1 gap-md md:grid-cols-4">
+						<div className="grid grid-cols-1 gap-md md:grid-cols-5">
 							{VARIANTS.map((variant) => (
 								<Fieldset key={`inside-${variant}`} label={variant} labelPosition="inside" variant={variant} color="primary">
 									<Input schema={z.string().default("")} placeholder={variant} className={fieldClass} />
@@ -138,6 +143,19 @@ export function FieldsetSection() {
 
 							<Fieldset label="Username" labelPosition="outside" variant="soft" color="secondary" control={errorControl.store}>
 								<Input control={errorControl.store} placeholder="username" className={fieldClass} />
+							</Fieldset>
+						</div>
+					</div>
+
+					<div className="flex flex-col gap-sm">
+						<p className="text-label font-medium text-muted-foreground">blockedLabel (fuerza el label flotante sin foco ni valor)</p>
+						<p className="text-label text-foreground/50">
+							Cubre el caso <code>startContent</code> (deliberadamente NO implementado como disparador automático) -- el consumidor fuerza el
+							label a mano cuando lo necesita.
+						</p>
+						<div className="grid grid-cols-1 gap-md md:grid-cols-3">
+							<Fieldset label="Amount" labelPosition="inside" variant="outline" color="primary" startContent={<Mail className="size-4" />} blockedLabel>
+								<Input schema={z.string().default("")} placeholder="" className={fieldClass} />
 							</Fieldset>
 						</div>
 					</div>

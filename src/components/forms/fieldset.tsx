@@ -79,6 +79,14 @@ export type FieldsetProps = React.ComponentProps<"fieldset"> & {
 	startContent?: React.ReactNode;
 
 	endContent?: React.ReactNode;
+
+	/**
+	 * Fuerza el estado "flotante" del label interno (`labelPosition="inside"`) independientemente
+	 * de foco o valor. Cubre el caso `startContent` (deliberadamente NO implementado como disparador
+	 * automático -- decisión del brief) dejando al consumidor forzarlo a mano cuando lo necesite.
+	 * Default `false`.
+	 */
+	blockedLabel?: boolean;
 };
 
 export function Fieldset({
@@ -95,6 +103,7 @@ export function Fieldset({
 	errorTip,
 	startContent,
 	endContent,
+	blockedLabel = false,
 	ref,
 	children,
 	...props
@@ -117,6 +126,32 @@ export function Fieldset({
 
 	// Error XOR info: info sólo se calcula/renderiza cuando NO hay error visible.
 	const infoContent = !hasVisibleError && (typeof infoTip === "function" ? infoTip(state) : infoTip);
+
+	// `0` cuenta como "con valor" -- un chequeo `Boolean(state.value)` ingenuo lo trataría como vacío.
+	const hasValue = state.value !== null && state.value !== undefined && state.value !== "";
+	const isLabelFloating = Boolean(blockedLabel) || hasValue;
+
+	// Mismo default que `defaultVariants.size` de `fieldsetVariants` (variants.ts) -- necesitamos el
+	// tamaño resuelto acá para la rama JS (nunca cva compound variant, D-09) del notch de size="sm".
+	const resolvedSize: FieldSize = size ?? "md";
+
+	// Label flotante de `labelPosition="inside"`: `group-focus-within:` (foco) y `data-[floating=true]:`
+	// (valor u `blockedLabel`) SIEMPRE apuntan al MISMO destino visual -- ver bloque `size === "sm"`
+	// más abajo para el tratamiento "notch" (label a caballo del borde superior, size="sm" únicamente).
+	const floatingLabelClasses = cn(
+		"pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-body text-(--ui-bg) transition-[top,font-size,background-color,padding-inline] duration-(--duration-fast) ease-standard",
+		resolvedSize === "sm"
+			? cn(
+					"group-focus-within:top-0 group-focus-within:-translate-y-1/2 group-focus-within:text-label",
+					"group-focus-within:bg-(--color-background) group-focus-within:px-2xs",
+					"data-[floating=true]:top-0 data-[floating=true]:-translate-y-1/2 data-[floating=true]:text-label",
+					"data-[floating=true]:bg-(--color-background) data-[floating=true]:px-2xs",
+				)
+			: cn(
+					"group-focus-within:top-2 group-focus-within:-translate-y-1/2 group-focus-within:text-label",
+					"data-[floating=true]:top-2 data-[floating=true]:-translate-y-1/2 data-[floating=true]:text-label",
+				),
+	);
 
 	return (
 		<fieldset ref={ref} name={name} className={cn("flex flex-col gap-2xs border-0 p-0 disabled:pointer-events-none disabled:opacity-60", className)} {...props}>
@@ -145,7 +180,9 @@ export function Fieldset({
 			    checkboxes), la asociación implícita se vuelve ambigua y habría que revisarla. */}
 			<label className={cn(fieldsetVariants({ variant, size }), `color-${resolvedColor}`)}>
 				{labelPosition === "inside" && label && (
-					<span className="block text-label text-(--ui-bg)">{label}</span>
+					<span data-floating={isLabelFloating || undefined} className={floatingLabelClasses}>
+						{label}
+					</span>
 				)}
 
 				<div className="flex items-center gap-sm">
