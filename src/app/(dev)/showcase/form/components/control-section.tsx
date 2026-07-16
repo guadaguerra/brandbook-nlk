@@ -1,7 +1,8 @@
 "use client";
 import { Section } from "@/app/(dev)/showcase/components/common";
 import { Card, CardContent } from "@/components/card";
-import { FieldError, Input, useFormControl } from "@/modules/forms";
+import { FieldError } from "@/components/forms";
+import { Input, useFormControl } from "@/modules/forms";
 import { z } from "zod";
 
 /**

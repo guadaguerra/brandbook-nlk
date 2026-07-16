@@ -1,8 +1,9 @@
 "use client";
 import { cn } from "@/helpers/cn";
-import { ControlStore, FieldError, FormControl, useControlContext, ValidatorError } from "@/modules/forms";
+import { ControlStore, FormControl, useControlContext, ValidatorError } from "@/modules/forms";
 import React from "react";
 import { useStore } from "zustand";
+import { FieldError } from "./field-error";
 import { FieldColor, FieldLabelPosition, FieldMode, FieldSize, FieldVariant } from "./types";
 import { fieldsetVariants } from "./variants";
 

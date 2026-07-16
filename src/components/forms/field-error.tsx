@@ -1,8 +1,7 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { useStore } from "zustand";
-import { useControlContext } from "../hooks/use-control-context";
-import { ControlStore, FormControl } from "../types/control";
+import { ControlStore, FormControl, useControlContext } from "@/modules/forms";
 
 /**
  * Store fallback null-safe para cuando el control aun no existe en el contexto

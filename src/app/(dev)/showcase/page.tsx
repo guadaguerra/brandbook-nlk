@@ -8,6 +8,7 @@ import { CardSection } from "./components/card-section";
 import { DialogSection } from "./components/dialog-section";
 import { DropdownSection } from "./components/dropdown-section";
 import { EmptySection } from "./components/empty-section";
+import { FieldsetSection } from "./components/fieldset-section";
 import { KbdSection } from "./components/kbd-section";
 import { PaginationSection } from "./components/pagination";
 import { PopoverSection } from "./components/popover-section";
@@ -45,6 +46,9 @@ export default async function ShowcasePage() {
 
 			{/* ── Card ──────────────────────────────────────────────────────────── */}
 			<CardSection />
+
+			{/* ── Fieldset (visual field wrapper — variant/color/size/label/tips) ── */}
+			<FieldsetSection />
 
 			{/* ── Badge ─────────────────────────────────────────────────────────── */}
 			<BadgeSection />

@@ -2,7 +2,8 @@
 import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
-import { FieldError, Form, Input, useFormObject } from "@/modules/forms";
+import { FieldError } from "@/components/forms";
+import { Form, Input, useFormObject } from "@/modules/forms";
 import { useStore } from "zustand";
 import { ProfileFormBody } from "./profile-demo.validator";
 

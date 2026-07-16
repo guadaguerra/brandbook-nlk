@@ -2,7 +2,8 @@
 import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
-import { Checkbox, FieldError, Form, Input, Radio, Select, Textarea, useFormObject } from "@/modules/forms";
+import { FieldError } from "@/components/forms";
+import { Checkbox, Form, Input, Radio, Select, Textarea, useFormObject } from "@/modules/forms";
 import { submitDemoForm } from "./forms-demo.actions";
 import { DemoFormBody } from "./forms-demo.validator";
 

@@ -2,7 +2,8 @@
 import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
-import { FieldError, Input, useFormArray } from "@/modules/forms";
+import { FieldError } from "@/components/forms";
+import { Input, useFormArray } from "@/modules/forms";
 import { useTranslations } from "next-intl";
 import { z } from "zod";
 

@@ -1,5 +1,5 @@
-import { FieldErrorProps } from "@/modules/forms";
 import { ColorUI, SizeUI, VariantUI } from "@/types/ui";
+import { FieldErrorProps } from "./field-error";
 
 export type FieldVariant = VariantUI;
 
