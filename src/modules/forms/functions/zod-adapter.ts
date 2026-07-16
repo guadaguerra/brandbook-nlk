@@ -187,6 +187,31 @@ function isAsyncLeaf(leaf: ZodType<any>): boolean {
 }
 
 /**
+ * Recorre recursivamente un schema (objeto/array/escalar -- D-36, cualquier profundidad) buscando un
+ * leaf marcado async (`.meta({ async: true })`) SIN ejecutar ningún parse -- side-effect-free por
+ * construcción: sólo lee `_zod.def` (getSchemaKind/getObjectShape/getArrayElement/flattenIntersection)
+ * y `.meta()` (isAsyncLeaf), nunca invoca `safeParse`/`safeParseAsync`.
+ *
+ * Usado por `getRootError` (`root-error.ts`) como guard ESTÁTICO previo a su `safeParse`: Zod INVOCA
+ * el cuerpo de un refine async ANTES de tirar `$ZodAsyncError` (mismo hazard documentado arriba para
+ * `zodSyncValidator`, D-28) -- un `try/catch` alrededor de `safeParse` NO evita ese side-effect, sólo lo
+ * atrapa DESPUÉS de que ya corrió. Este walk detecta la marca ANTES de parsear, así el caller puede
+ * saltarse el `safeParse` por completo.
+ *
+ * Sólo detecta leaves marcados EXPLÍCITAMENTE. Un `.refine(async)` suelto sin `.meta({ async: true })`
+ * (D-29, patrón ya marcado como anti-pattern en AGENTS.md) no es detectable sin invocarlo -- ese caso
+ * ya paga un side-effect de una sola vez vía `probeIsAsync` cuando `getFieldConfig` construye el CAMPO
+ * individual; repetir esa detección acá (por agregación, no por construcción) reintroduciría el mismo
+ * bug que este guard corrige.
+ */
+export function schemaHasAsyncLeaf(schema: ZodType<any>): boolean {
+	const kind = getSchemaKind(schema)
+	if (kind === "object") return Object.values(getObjectShape(schema)).some(schemaHasAsyncLeaf)
+	if (kind === "array") return schemaHasAsyncLeaf(getArrayElement(schema))
+	return flattenIntersection(unwrapToCore(schema)).some(isAsyncLeaf)
+}
+
+/**
  * Deriva TODA la configuración de un control desde un Zod schema (D-27/D-28/D-29/D-30/D-31).
  *
  * Split sync/async (D-28 revisado): un campo compone validación sync (instantánea) y async
