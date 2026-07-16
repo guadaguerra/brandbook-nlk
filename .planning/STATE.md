@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 07.2 complete — reactive root-level validation (array/object). Forms finalized. Next: Phase 8 (Auth).
-last_updated: "2026-07-14T00:00:00.000Z"
+stopped_at: Quick 260715-wu1 complete — Fieldset/FieldError como UI primitives (errorTip en FieldError, label click-to-focus, variant underline, floating label). Next: Phase 8 (Auth).
+last_updated: "2026-07-16T02:38:27.817Z"
 progress:
   total_phases: 16
   completed_phases: 9
@@ -74,6 +74,7 @@ Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14)
 | 260715-09t | 2026-07-15 | Diseño visual de `src/components/forms/fieldset.tsx` (CVA solid/soft/outline/glass sobre `--ui-*`, eje color, size sm/md/lg, labelPosition outside/inside, start/endContent, info/errorTip), barrel `index.ts` faltante (D-16), y sección `fieldset-section.tsx` en `/showcase/form` | complete ✓ |
 | 260715-3ed | 2026-07-15 | Fieldset vinculado al control real via `name`/`control` (`useControlContext` + `useStore`, read-only — mismo patrón que `FieldError`; pasa a client component): info/errorTip reactivos de verdad, `FieldColor` acotado a brand+neutral con `danger` derivado del estado del control, `useControlContext` expuesto en el barrel de forms, y showcase reagrupado por variant/color/size/tips | complete ✓ |
 | 260715-uuu | 2026-07-15 | **Fix loop infinito de server actions** (bug preexistente de 07.2): `getRootError` corría `safeParse` sobre schemas con leaf async y Zod **invoca** el refine async antes de tirar `$ZodAsyncError` — el `try/catch` atrapaba el error pero el server action ya había salido, y su respuesta re-disparaba la agregación (auto-alimentado). Nuevo guard estático `schemaHasAsyncLeaf` (side-effect-free, solo lee `.meta({async:true})`) corta antes del parse. Además: Fieldset consume `<FieldError>` (i18n traducido, `errorTip` pasa a override manual), extiende `mode`, tips afuera del box y mutuamente excluyentes, y showcase con filas espejo `labelPosition="inside"` | complete ✓ |
+| 260715-wu1 | 2026-07-16 | Fieldset pasa a ser UI de pleno derecho: `field-error.tsx` migra de `src/modules/forms/components/` a `src/components/forms/` y `fieldset-section.tsx` del showcase de forms al de UI primitives. `FieldError` gana la prop `errorTip` y **decide él** el contenido final del error (nodo = reemplazo, función = extensión sobre el mensaje ya traducido) — `Fieldset` deja de bifurcar y solo reenvía. El box vuelve a ser `<label>` (recupera click-to-focus sin `htmlFor`/`id`). Nueva variant `underline` + geometría de las otras alineada a `src/components/tabs/variants.ts`, floating label animado en `labelPosition="inside"` (focus vía `group-focus-within`, valor/`blockedLabel` vía `data-floating`, tokens `--duration-*`/`--ease-*`) con caja más compacta y label montado sobre el borde en `size="sm"` | complete ✓ |
 
 ## Performance Metrics
 
