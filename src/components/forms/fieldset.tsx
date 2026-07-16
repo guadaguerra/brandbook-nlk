@@ -131,22 +131,78 @@ export function Fieldset({
 	// tamaño resuelto acá para la rama JS (nunca cva compound variant, D-09) del notch de size="sm".
 	const resolvedSize: FieldSize = size ?? "md";
 
-	// Label flotante de `labelPosition="inside"`: `group-focus-within:` (foco) y `data-[floating=true]:`
-	// (valor u `blockedLabel`) SIEMPRE apuntan al MISMO destino visual -- ver bloque `size === "sm"`
-	// más abajo para el tratamiento "notch" (label a caballo del borde superior, size="sm" únicamente).
+	// Mismo default que `defaultVariants.variant` de `fieldsetVariants` -- necesitamos la variant
+	// resuelta acá para descartar `underline` del notch (no tiene borde superior que recortar).
+	const resolvedVariant: FieldVariant = variant ?? "solid";
+
+	// Notch real de borde (recorte vía <legend>): sólo aplica a `inside` + `sm` + una variant CON
+	// borde superior. `underline` no tiene borde arriba -- su label flota dentro del padding, igual
+	// que md/lg.
+	const hasNotch = labelPosition === "inside" && resolvedSize === "sm" && resolvedVariant !== "underline";
+
+	// Banda superior reservada para el label flotante en reposo, en AMBOS estados (reposo y
+	// flotando) para que la altura del box no salte al enfocar. Con `hasNotch` el `<legend>` vive en
+	// flujo pero colapsado a `h-0` (ver comentario junto al `<legend>` más abajo) -- no aporta banda
+	// propia, así que el label resting ahí usa el `py-*` NATIVO del box (`top-xs`, ver
+	// `floatingLabelClasses`) en vez de un `pt-*` extra. En el resto de los casos `inside`, un `pt-*`
+	// posterior gana sobre el `pt` que trae `py-*` de `fieldsetVariants` (tailwind-merge resuelve el
+	// conflicto de padding-top sin tocar padding-bottom, que sigue viniendo de `py-*`).
+	const insidePtClass =
+		labelPosition === "inside" && !hasNotch
+			? resolvedSize === "sm"
+				? "pt-lg" // sm + underline -- el único caso "sm" sin notch
+				: resolvedSize === "md"
+					? "pt-xl"
+					: "pt-2xl" // lg
+			: undefined;
+
+	// `variant="solid"` pinta el box con `bg-(--ui-bg)` A OPACIDAD PLENA (variants.ts) -- un label en
+	// `text-(--ui-bg)` ahí sería texto invisible sobre fondo del mismo color. El resto de las
+	// variants (soft/glass tintadas, outline/underline transparentes) sí legen bien en
+	// `text-(--ui-bg)`. `--ui-fg` es exactamente el par de D-09 pensado para texto SOBRE `--ui-bg`.
+	const restingLabelColor = resolvedVariant === "solid" ? "text-(--ui-fg)" : "text-(--ui-bg)";
+
+	// Label flotante de `labelPosition="inside"`: `group-focus-within:` (foco) y
+	// `group-data-[floating=true]:` (valor u `blockedLabel`, leído del `data-floating` del box -- ver
+	// más abajo) SIEMPRE apuntan al MISMO destino visual. En reposo el label ocupa exactamente la
+	// banda donde arrancaría el texto del input -- para los casos con `insidePtClass` (md/lg, sm +
+	// underline) ese offset coincide con el propio `pt-*` reservado (mismo valor). `hasNotch` NO
+	// reserva `pt-*` (el <legend> vive en flujo con `h-0`, sin aportar alto) -- ahí el offset debe
+	// coincidir en cambio con el `py-*` PROPIO de `sm` en `fieldsetVariants` (`top-xs` = padding-top
+	// nativo de `sm`), o el label arranca más abajo de lo que el box mide y desborda por el fondo.
+	// El contenido (`startContent`+`children`+`endContent`) queda oculto en esa misma banda vía
+	// `contentRevealClasses`, eliminando la superposición "solid" + "solid" del centrado vertical
+	// anterior (`top-1/2 -translate-y-1/2` sobre todo el box).
 	const floatingLabelClasses = cn(
-		"pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-body text-(--ui-bg) transition-[top,font-size,background-color,padding-inline] duration-(--duration-fast) ease-standard",
-		resolvedSize === "sm"
-			? cn(
-					"group-focus-within:top-0 group-focus-within:-translate-y-1/2 group-focus-within:text-label",
-					"group-focus-within:bg-(--color-background) group-focus-within:px-2xs",
-					"data-[floating=true]:top-0 data-[floating=true]:-translate-y-1/2 data-[floating=true]:text-label",
-					"data-[floating=true]:bg-(--color-background) data-[floating=true]:px-2xs",
+		"pointer-events-none absolute left-0 rounded-sm bg-transparent text-body transition-[top,font-size,background-color,color,padding-inline] duration-(--duration-fast) ease-standard",
+		restingLabelColor,
+		hasNotch ? "top-xs" : resolvedSize === "sm" ? "top-lg" : resolvedSize === "md" ? "top-xl" : "top-2xl",
+		hasNotch
+			? // A caballo del borde superior, dentro del hueco que abre el <legend> -- chip del color
+				// ACTIVO del componente: `bg-(--ui-bg) text-(--ui-fg)` (mismo par de D-09 que usa el
+				// borde activo, cada utilidad prefijada por variant abajo -- Tailwind escanea el
+				// código fuente por token literal, así que cada clase necesita su propio prefijo).
+				// `resolvedColor` ya vira a "danger" con error visible, y `.color-danger` re-apunta esos
+				// mismos tokens -- el chip y el recorte siguen el estado de error gratis.
+				cn(
+					"group-focus-within:top-0 group-focus-within:-translate-y-1/2 group-focus-within:text-label group-focus-within:px-2xs group-focus-within:bg-(--ui-bg) group-focus-within:text-(--ui-fg)",
+					"group-data-[floating=true]:top-0 group-data-[floating=true]:-translate-y-1/2 group-data-[floating=true]:text-label group-data-[floating=true]:px-2xs group-data-[floating=true]:bg-(--ui-bg) group-data-[floating=true]:text-(--ui-fg)",
 				)
-			: cn(
-					"group-focus-within:top-2 group-focus-within:-translate-y-1/2 group-focus-within:text-label",
-					"data-[floating=true]:top-2 data-[floating=true]:-translate-y-1/2 data-[floating=true]:text-label",
-				),
+			: resolvedSize === "sm" // sm + underline: sin borde superior que recortar, sin chip.
+				? cn("group-focus-within:top-2xs group-focus-within:text-label", "group-data-[floating=true]:top-2xs group-data-[floating=true]:text-label")
+				: resolvedSize === "md"
+					? cn("group-focus-within:top-xs group-focus-within:text-label", "group-data-[floating=true]:top-xs group-data-[floating=true]:text-label")
+					: cn("group-focus-within:top-sm group-focus-within:text-label", "group-data-[floating=true]:top-sm group-data-[floating=true]:text-label"), // lg
+	);
+
+	// Revela el contenido (`startContent`+`children`+`endContent`) recién cuando el label flota -- en
+	// reposo queda en `opacity-0` (NUNCA `hidden`/`display:none`, para que el box no cambie de alto)
+	// ocupando la misma banda donde reposa el label flotante. Distancia de traslado por tamaño =
+	// mismo token que el `gap-*` de ese tamaño en `fieldsetVariants` (reuso deliberado).
+	const contentRevealClasses = cn(
+		"transition-[opacity,transform] duration-(--duration-fast) ease-standard opacity-0",
+		"group-focus-within:opacity-100 group-focus-within:translate-y-0 group-data-[floating=true]:opacity-100 group-data-[floating=true]:translate-y-0",
+		resolvedSize === "sm" ? "translate-y-2xs" : resolvedSize === "md" ? "translate-y-xs" : "translate-y-sm",
 	);
 
 	return (
@@ -170,15 +226,46 @@ export function Fieldset({
 				    válido); el notch real de `size="sm"` necesita este `<legend>` nativo. `min-w-0`
 				    neutraliza el `min-inline-size: min-content` que los navegadores aplican por default
 				    a `<fieldset>` -- el Preflight de Tailwind no lo resetea, y sin esto el box no podría
-				    encoger dentro de la columna flex. */}
-				<fieldset className={cn(fieldsetVariants({ variant, size }), `color-${resolvedColor}`, "min-w-0")}>
-					{labelPosition === "inside" && label && (
-						<span data-floating={isLabelFloating || undefined} className={floatingLabelClasses}>
-							{label}
-						</span>
+				    encoger dentro de la columna flex. `data-floating` vive acá (el box ya es el `.group`
+				    vía `fieldsetVariants`) -- un único atributo en el ancestro común, consumido por los
+				    tres hijos que lo necesitan (legend, span visible, div de contenido) vía
+				    `group-data-[floating=true]:*`, sin duplicar el flag ni arriesgar desincronización. */}
+				<fieldset data-floating={isLabelFloating || undefined} className={cn(fieldsetVariants({ variant, size }), `color-${resolvedColor}`, "min-w-0", insidePtClass)}>
+					{hasNotch && label && (
+						// Técnica `NotchedOutline` (MUI): `width: auto` SIEMPRE (no animable) + `max-width`
+						// animado de `0.01px` a `100%` (sí animable) -- el navegador interrumpe nativamente
+						// el borde superior del <fieldset> justo donde está este <legend>. `overflow-hidden`
+						// evita que el ghost desborde con el recorte cerrado; `float-none` neutraliza el
+						// float que algún navegador aplica a legends por default (fix conocido de MUI);
+						// `p-0` anula su padding default. `h-0` es CRÍTICO: un <legend> real (a diferencia
+						// de un <div>) crea una "anonymous fieldset content box" que arranca DESPUÉS de su
+						// alto en flujo, y desplaza tanto a los hijos absolutos (su containing block deja de
+						// ser el borde del box) como el alto total del `<fieldset>` -- el recorte del borde
+						// depende SÓLO del ancho del legend, nunca de su alto, así que colapsarlo a `h-0`
+						// (con `overflow-hidden` reteniendo el ghost) neutraliza el desplazamiento sin tocar
+						// el recorte. `aria-hidden` es obligatorio: el algoritmo de accname que computa el
+						// nombre del control desde el <label> exterior recorre TODO su subárbol, y el texto
+						// del ghost (aunque `opacity-0`) quedaría concatenado al del span visible ("solid
+						// solid") -- `aria-hidden` excluye al legend (y a su subárbol) de ese cálculo. Efecto
+						// colateral aceptado: el <fieldset> interno queda sin nombre accesible propio (rol
+						// "group" anónimo), igual que el <fieldset> raíz tras Task 1.
+						<legend
+							aria-hidden
+							className={cn(
+								"float-none h-0 w-auto max-w-[0.01px] overflow-hidden p-0 transition-[max-width] duration-(--duration-fast) ease-standard",
+								"group-focus-within:max-w-full group-data-[floating=true]:max-w-full",
+							)}
+						>
+							{/* Ghost invisible: sólo existe para que el layout engine mida el ancho del
+							    recorte. `px-2xs`/`text-label` DEBEN calzar con el span visible flotado para
+							    que el ancho recortado coincida con el texto real. */}
+							<span className="inline-block px-2xs text-label opacity-0">{label}</span>
+						</legend>
 					)}
 
-					<div className="flex items-center gap-sm">
+					{labelPosition === "inside" && label && <span className={floatingLabelClasses}>{label}</span>}
+
+					<div className={cn("flex items-center gap-sm", labelPosition === "inside" && contentRevealClasses)}>
 						{startContent && <span className="shrink-0 text-(--ui-bg)">{startContent}</span>}
 						<div className="min-w-0 flex-1">{children}</div>
 						{endContent && <span className="shrink-0 text-(--ui-bg)">{endContent}</span>}

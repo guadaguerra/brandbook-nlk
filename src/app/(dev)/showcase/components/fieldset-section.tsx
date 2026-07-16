@@ -47,17 +47,20 @@ export function FieldsetSection() {
 			<Card>
 				<CardContent className="flex flex-col gap-2xl pt-lg">
 					<p className="text-label text-foreground/70">
-						<code>Fieldset</code> es la base UI headless sobre la que se van a montar los futuros field wrappers del módulo (ej. un futuro{" "}
-						<code>TextField</code>). Se vincula a un control real via <code>name</code> (resuelto por contexto, igual que <code>Input</code>/
-						<code>FieldError</code>) o <code>control</code> (store externo) — el color de feedback (<code>danger</code>) se deriva automáticamente
-						del estado del control vinculado, nunca se selecciona a mano vía prop. <code>Fieldset</code> ya no decide el contenido del error --
-						reenvía <code>errorTip</code> tal cual a <code>&lt;FieldError&gt;</code>, que lo resuelve solo: sin <code>errorTip</code> renderiza el
-						mensaje traducido por defecto; con una función, la invoca con ese mismo mensaje ya traducido (extensión); con un nodo/string literal,
-						lo reemplaza entero (override). <code>infoTip</code> y el error comparten el mismo slot afuera del box y son mutuamente excluyentes.
-						La variant <code>underline</code> suma un quinto tratamiento geométrico (borde inferior, sin relleno) alineado a{" "}
-						<code>src/components/tabs/variants.ts</code>. En <code>labelPosition=&quot;inside&quot;</code>, el label flota (encoge + se traslada
-						arriba) al enfocar, al tener valor, o al forzarlo con <code>blockedLabel</code> -- en <code>size=&quot;sm&quot;</code> queda montado
-						sobre el borde superior del box (notch); en <code>md</code>/<code>lg</code> flota dentro del padding.
+						<code>Fieldset</code> es la base UI headless sobre la que se van a montar los futuros field wrappers del módulo (ej. un futuro <code>TextField</code>). Se
+						vincula a un control real via <code>name</code> (resuelto por contexto, igual que <code>Input</code>/<code>FieldError</code>) o <code>control</code> (store
+						externo) — el color de feedback (<code>danger</code>) se deriva automáticamente del estado del control vinculado, nunca se selecciona a mano vía prop.{" "}
+						<code>Fieldset</code> ya no decide el contenido del error -- reenvía <code>errorTip</code> tal cual a <code>&lt;FieldError&gt;</code>, que lo resuelve solo:
+						sin <code>errorTip</code> renderiza el mensaje traducido por defecto; con una función, la invoca con ese mismo mensaje ya traducido (extensión); con un
+						nodo/string literal, lo reemplaza entero (override). <code>infoTip</code> y el error comparten el mismo slot afuera del box y son mutuamente excluyentes. La
+						variant <code>underline</code> suma un quinto tratamiento geométrico (borde inferior, sin relleno) alineado a <code>src/components/tabs/variants.ts</code>.
+						En <code>labelPosition=&quot;inside&quot;</code>, en reposo el label ocupa la banda donde arrancaría el texto del input y el contenido (
+						<code>startContent</code>+<code>children</code>+<code>endContent</code>) queda oculto ahí (opacidad + traslado, nunca superpuesto) -- al enfocar, tener
+						valor, o forzarlo con <code>blockedLabel</code>, el label encoge y sube mientras el contenido se revela. En <code>size=&quot;sm&quot;</code> (con una
+						variant que tiene borde superior) el label queda montado sobre el borde dentro de un recorte REAL abierto por un <code>&lt;legend&gt;</code> nativo (técnica{" "}
+						<code>NotchedOutline</code>, sin máscara de fondo -- correcto sobre <code>Card</code>/<code>glass</code>/cualquier superficie) y se pinta como chip del
+						color activo del componente (<code>--ui-bg</code>/<code>--ui-fg</code>, siguiendo también al <code>danger</code> derivado del error); en <code>md</code>/
+						<code>lg</code> (y en <code>sm</code> + <code>underline</code>, que no tiene borde superior) el label flota dentro del padding del box, sin chip.
 					</p>
 
 					<div className="flex flex-col gap-sm">
@@ -150,8 +153,8 @@ export function FieldsetSection() {
 					<div className="flex flex-col gap-sm">
 						<p className="text-label font-medium text-muted-foreground">blockedLabel (fuerza el label flotante sin foco ni valor)</p>
 						<p className="text-label text-foreground/50">
-							Cubre el caso <code>startContent</code> (deliberadamente NO implementado como disparador automático) -- el consumidor fuerza el
-							label a mano cuando lo necesita.
+							Cubre el caso <code>startContent</code> (deliberadamente NO implementado como disparador automático) -- el consumidor fuerza el label a mano cuando lo
+							necesita.
 						</p>
 						<div className="grid grid-cols-1 gap-md md:grid-cols-3">
 							<Fieldset label="Amount" labelPosition="inside" variant="outline" color="primary" startContent={<Mail className="size-4" />} blockedLabel>
