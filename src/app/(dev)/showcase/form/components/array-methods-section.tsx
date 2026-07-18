@@ -2,17 +2,13 @@
 import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
-import { FieldError } from "@/components/forms";
+import { Fieldset } from "@/components/forms";
 import { Input, useFormArray } from "@/modules/forms";
 import { useTranslations } from "next-intl";
 import { z } from "zod";
 
-/**
- * Estilos de campo LOCAL a esta demo. Mismo string usado en el resto de las secciones de forms
- * (forms-section.tsx/profile-section.tsx/experience-section.tsx/control-section.tsx).
- */
-const fieldClass =
-	"w-full rounded-md border border-divider bg-base px-md py-sm text-body text-foreground placeholder:text-foreground/40 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary";
+// Clase BARE del input hijo. El box lo aporta el <Fieldset> que envuelve cada item.
+const fieldClass = "w-full bg-transparent text-body text-foreground placeholder:text-foreground/40 focus-visible:outline-none";
 
 export function ArrayMethodsSection() {
 	const t = useTranslations();
@@ -34,10 +30,9 @@ export function ArrayMethodsSection() {
 					<div className="flex flex-col gap-2xs">
 						{list.controls.map((store, i) => (
 							<div key={i} className="flex items-start gap-2xs">
-								<div className="flex flex-1 flex-col gap-2xs">
+								<Fieldset control={store} className="flex-1">
 									<Input control={store} className={fieldClass} />
-									<FieldError store={store} className="text-label text-danger" />
-								</div>
+								</Fieldset>
 								<Button type="button" variant="soft" disabled={i === 0} onClick={() => list.move(i, i - 1)} aria-label="Move up">
 									↑
 								</Button>
