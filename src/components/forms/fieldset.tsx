@@ -34,7 +34,7 @@ const emptyControlStore: ControlStore = {
 	setState: () => {},
 };
 
-export type FieldsetProps = React.ComponentProps<"fieldset"> & {
+export type FieldsetProps = React.ComponentProps<"div"> & {
 	/**
 	 * Nombre del campo cuyo control se resuelve desde el contexto de forms (`useControlContext`,
 	 * mismo mecanismo que `FieldError`/`Input`). Se reenvía también al atributo HTML nativo `name`
@@ -150,7 +150,7 @@ export function Fieldset({
 	const hasNotch = labelPosition === "inside" && resolvedSize === "sm" && resolvedVariant !== "underline";
 
 	return (
-		<fieldset ref={ref} name={name} className={cn(fieldRootVariants(), className)} {...props}>
+		<div ref={ref} className={cn(fieldRootVariants(), className)} {...props}>
 			<label className={fieldLabelWrapVariants()}>
 				{labelPosition === "outside" && label && <span className={fieldOutsideLabelVariants()}>{label}</span>}
 
@@ -179,6 +179,6 @@ export function Fieldset({
 			) : (
 				infoContent && <p className="text-label text-foreground/60">{infoContent}</p>
 			)}
-		</fieldset>
+		</div>
 	);
 }
