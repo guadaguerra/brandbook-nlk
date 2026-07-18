@@ -2,17 +2,16 @@
 import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
-import { FieldError } from "@/components/forms";
+import { Fieldset } from "@/components/forms";
 import { Form, Input, useFormObject } from "@/modules/forms";
 import { useStore } from "zustand";
 import { ProfileFormBody } from "./profile-demo.validator";
 
 /**
- * Estilos de campo LOCAL a la demo (los field primitives son headless, D-18). Igual que en
- * forms-section; desaparece cuando Phase 13 componetice la UI de forms.
+ * Clase BARE del input hijo. El box (border/bg/padding/radio/focus-ring) lo aporta el <Fieldset>
+ * que envuelve cada campo -- aca el input solo llena el ancho y queda transparente.
  */
-const fieldClass =
-	"w-full rounded-md border border-divider bg-base px-md py-sm text-body text-foreground placeholder:text-foreground/40 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary";
+const fieldClass = "w-full bg-transparent text-body text-foreground placeholder:text-foreground/40 focus-visible:outline-none";
 
 /**
  * Datos de edición precargados a NIVEL OBJETO (D-35): jerarquía superior al `.default()` por-campo.
@@ -44,30 +43,29 @@ export function ProfileSection() {
 						(D-36).
 					</p>
 					<Form store={form.store} onSubmit={(data) => console.log("[profile-demo] submit", data)} className="flex w-full flex-col gap-md">
-						<div className="flex flex-col gap-2xs">
-							<label className="text-label text-foreground/70" htmlFor="profile-name">
-								Name
-							</label>
+						<Fieldset name="name" label="Name">
 							<Input id="profile-name" name="name" placeholder="Name" className={fieldClass} />
-							<FieldError name="name" className="text-label text-danger" />
-						</div>
+						</Fieldset>
 
-						<fieldset className="flex flex-col gap-2xs rounded-md border border-divider p-md">
-							<legend className="text-label text-foreground/70 px-2xs">Address (nested object)</legend>
-							<Input name="address.street" placeholder="Street" className={fieldClass} />
-							<FieldError name="address.street" className="text-label text-danger" />
-							<Input name="address.city" placeholder="City" className={fieldClass} />
-							<FieldError name="address.city" className="text-label text-danger" />
-						</fieldset>
+						{/* Grupo plano (span, no <fieldset>/<legend>): cada input interno ya trae su propio box
+							via Fieldset -- anidar un borde extra alrededor duplicaria cajas. */}
+						<div className="flex flex-col gap-xs">
+							<span className="text-label text-foreground/70 px-2xs">Address (nested object)</span>
+							<Fieldset name="address.street" label="Street">
+								<Input name="address.street" placeholder="Street" className={fieldClass} />
+							</Fieldset>
+							<Fieldset name="address.city" label="City">
+								<Input name="address.city" placeholder="City" className={fieldClass} />
+							</Fieldset>
+						</div>
 
 						<div className="flex flex-col gap-xs">
 							<span className="text-label text-foreground/70">Tags (nested array — add/remove)</span>
 							{tags.controls.map((_, index) => (
 								<div key={index} className="flex items-start gap-2xs">
-									<div className="flex flex-1 flex-col gap-2xs">
+									<Fieldset name={`tags.${index}`} label={`Tag ${index + 1}`} className="flex-1">
 										<Input name={`tags.${index}`} placeholder={`tag ${index + 1}`} className={fieldClass} />
-										<FieldError name={`tags.${index}`} className="text-label text-danger" />
-									</div>
+									</Fieldset>
 									<Button type="button" color="danger" variant="soft" onClick={() => tags.remove(index)}>
 										Remove
 									</Button>

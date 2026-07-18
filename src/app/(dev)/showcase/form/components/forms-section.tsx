@@ -2,20 +2,16 @@
 import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
-import { FieldError } from "@/components/forms";
+import { FieldError, Fieldset } from "@/components/forms";
 import { Checkbox, Form, Input, Radio, Select, Textarea, useFormObject } from "@/modules/forms";
 import { submitDemoForm } from "./forms-demo.actions";
 import { DemoFormBody } from "./forms-demo.validator";
 
 /**
- * Estilos de campo LOCAL a esta demo. Los field primitives del template son headless
- * a proposito (D-18: estetica/variant/size diferidos a la fase de UI-de-Forms, Phase 13).
- * Aca solo se les da lo minimo para poder verlos/usarlos en el showcase via className
- * passthrough -- NO se toca ningun primitive. Cuando Phase 13 componetice la UI, este
- * bloque desaparece.
+ * Clase BARE del input hijo. El box (border/bg/padding/radio/focus-ring) lo aporta el
+ * <Fieldset> que envuelve cada campo -- aca el input solo llena el ancho y queda transparente.
  */
-const fieldClass =
-	"w-full rounded-md border border-divider bg-base px-md py-sm text-body text-foreground placeholder:text-foreground/40 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary";
+const fieldClass = "w-full bg-transparent text-body text-foreground placeholder:text-foreground/40 focus-visible:outline-none";
 
 export function FormsSection() {
 	const form = useFormObject(DemoFormBody);
@@ -63,43 +59,30 @@ export function FormsSection() {
 					<Form store={form.store} action={submitDemoForm} onSuccess={handleSuccess} className="flex w-full flex-col gap-md">
 						{({ isSubmitting, formError }) => (
 							<>
-								<div className="flex flex-col gap-2xs">
-									<label className="text-label text-foreground/70" htmlFor="demo-name">
-										Name
-									</label>
+								<Fieldset name="name" label="Name">
 									<Input id="demo-name" name="name" placeholder="Name" className={fieldClass} />
-									<FieldError name="name" className="text-label text-danger" />
-								</div>
+								</Fieldset>
 
-								<div className="flex flex-col gap-2xs">
-									<label className="text-label text-foreground/70" htmlFor="demo-email">
-										Email
-									</label>
+								<Fieldset name="email" label="Email">
 									<Input id="demo-email" name="email" type="email" placeholder="taken@example.com" className={fieldClass} />
-									<FieldError name="email" className="text-label text-danger" />
-								</div>
+								</Fieldset>
 
-								<div className="flex flex-col gap-2xs">
-									<label className="text-label text-foreground/70" htmlFor="demo-bio">
-										Bio
-									</label>
+								<Fieldset name="bio" label="Bio">
 									<Textarea id="demo-bio" name="bio" placeholder="Bio (optional, max 200 chars)" className={`${fieldClass} min-h-24 resize-y`} />
-									<FieldError name="bio" className="text-label text-danger" />
-								</div>
+								</Fieldset>
 
-								<div className="flex flex-col gap-2xs">
-									<label className="text-label text-foreground/70" htmlFor="demo-role">
-										Role
-									</label>
+								<Fieldset name="role" label="Role">
 									<Select id="demo-role" name="role" className={fieldClass}>
 										<option value="admin">Admin</option>
 										<option value="member">Member</option>
 										<option value="guest">Guest</option>
 									</Select>
-								</div>
+								</Fieldset>
 
 								{/* Mismo control "role" expuesto tambien via Radio -- demuestra que multiples
-									primitives sincronizan contra el mismo control reactivo por `name` (D-09/contexto). */}
+									primitives sincronizan contra el mismo control reactivo por `name` (D-09/contexto).
+									NO se envuelve en <Fieldset> ni lleva <FieldError name="role">: el Fieldset del
+									Select de arriba ya renderea el error de `role`; duplicarlo aca lo mostraria dos veces. */}
 								<div className="flex flex-col gap-2xs">
 									<span className="text-label text-foreground/70">Role (radio, mismo campo)</span>
 									<div className="flex gap-md">
@@ -113,7 +96,6 @@ export function FormsSection() {
 											<Radio name="role" value="guest" className="size-4 accent-primary" /> Guest
 										</label>
 									</div>
-									<FieldError name="role" className="text-label text-danger" />
 								</div>
 
 								<div className="flex items-center gap-2xs">
