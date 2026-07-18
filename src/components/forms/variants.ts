@@ -33,11 +33,11 @@ export const fieldsetVariants = cva(cx("group relative flex flex-col min-w-0 tra
 				"focus-within:ring-2 focus-within:ring-(--ui-bg) focus-within:ring-offset-2 focus-within:ring-offset-background hover:focus-within:ring-(--ui-bg)",
 			),
 			glass: cx(
-				"rounded-xl shadow-sm backdrop-blur-md",
+				"rounded-xl shadow-sm hover:shadow-md backdrop-blur-md",
 				"border border-(--ui-bg)/20 bg-(--ui-bg)/10",
 				"focus-within:ring-2 focus-within:ring-(--ui-bg) focus-within:ring-offset-2 focus-within:ring-offset-background hover:focus-within:ring-(--ui-bg)",
 			),
-			underline: cx("rounded-t-lg bg-surface border-b-2 border-divider hover:border-(--ui-bg)/60 focus-within:border-(--ui-bg)"),
+			underline: cx("rounded-t-lg bg-surface border-b-2 border-divider hover:border-(--ui-bg)/60 focus-within:border-(--ui-bg) hover:focus-within:border-(--ui-bg)"),
 		},
 		size: {
 			sm: "gap-2xs px-sm py-xs",
