@@ -30,7 +30,7 @@ export function ArrayMethodsSection() {
 					<div className="flex flex-col gap-2xs">
 						{list.controls.map((store, i) => (
 							<div key={i} className="flex items-start gap-2xs">
-								<Fieldset control={store} className="flex-1">
+								<Fieldset control={store} variant="underline" size="sm" className="flex-1">
 									<Input control={store} className={fieldClass} />
 								</Fieldset>
 								<Button type="button" variant="soft" disabled={i === 0} onClick={() => list.move(i, i - 1)} aria-label="Move up">
@@ -90,7 +90,8 @@ export function ArrayMethodsSection() {
 							isAllTouched: <code>{String(list.isAllTouched)}</code>
 						</p>
 						<p className="text-label text-foreground/70">
-							formError (array <code>.min(2)</code>): <code>{list.formError ? t(list.formError.key, list.formError.params as Record<string, string | number | Date> | undefined) : "null"}</code>
+							formError (array <code>.min(2)</code>):{" "}
+							<code>{list.formError ? t(list.formError.key, list.formError.params as Record<string, string | number | Date> | undefined) : "null"}</code>
 						</p>
 					</div>
 				</CardContent>

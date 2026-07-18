@@ -59,19 +59,21 @@ export function FormsSection() {
 					<Form store={form.store} action={submitDemoForm} onSuccess={handleSuccess} className="flex w-full flex-col gap-md">
 						{({ isSubmitting, formError }) => (
 							<>
-								<Fieldset name="name" label="Name">
+								{/* size=md (formulario primario). Variante intercalada por campo; label flotante
+									(inside) en inputs de una linea, outside en el textarea multilinea. */}
+								<Fieldset name="name" label="Name" variant="solid" labelPosition="inside">
 									<Input id="demo-name" name="name" placeholder="Name" className={fieldClass} />
 								</Fieldset>
 
-								<Fieldset name="email" label="Email">
+								<Fieldset name="email" label="Email" variant="outline" labelPosition="inside">
 									<Input id="demo-email" name="email" type="email" placeholder="taken@example.com" className={fieldClass} />
 								</Fieldset>
 
-								<Fieldset name="bio" label="Bio">
+								<Fieldset name="bio" label="Bio" variant="soft">
 									<Textarea id="demo-bio" name="bio" placeholder="Bio (optional, max 200 chars)" className={`${fieldClass} min-h-24 resize-y`} />
 								</Fieldset>
 
-								<Fieldset name="role" label="Role">
+								<Fieldset name="role" label="Role" variant="glass" labelPosition="inside">
 									<Select id="demo-role" name="role" className={fieldClass}>
 										<option value="admin">Admin</option>
 										<option value="member">Member</option>

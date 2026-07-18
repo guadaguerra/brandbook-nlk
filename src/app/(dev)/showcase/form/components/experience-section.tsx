@@ -56,21 +56,21 @@ function ExperienceRow({
 				</div>
 			</div>
 
-			<Fieldset control={item.controls.company} label="Company">
+			<Fieldset control={item.controls.company} label="Company" variant="solid" labelPosition="inside" size="sm">
 				<Input control={item.controls.company} placeholder="Company" className={fieldClass} />
 			</Fieldset>
-			<Fieldset control={item.controls.role} label="Role">
+			<Fieldset control={item.controls.role} label="Role" variant="outline" labelPosition="inside" size="sm">
 				<Input control={item.controls.role} placeholder="Role" className={fieldClass} />
 			</Fieldset>
 
 			<div className="flex gap-2xs">
 				<div className="flex flex-1 flex-col gap-2xs">
-					<Fieldset control={period.controls.from} label="From">
+					<Fieldset control={period.controls.from} label="From" variant="soft" labelPosition="inside" size="sm">
 						<Input control={period.controls.from} placeholder="From (nested object)" className={fieldClass} />
 					</Fieldset>
 				</div>
 				<div className="flex flex-1 flex-col gap-2xs">
-					<Fieldset control={period.controls.to} label="To">
+					<Fieldset control={period.controls.to} label="To" variant="glass" labelPosition="inside" size="sm">
 						<Input control={period.controls.to} placeholder="To" className={fieldClass} />
 					</Fieldset>
 				</div>
@@ -79,7 +79,7 @@ function ExperienceRow({
 			<span className="text-label text-foreground/70">Skills (nested array)</span>
 			{skills.controls.map((skillStore, j) => (
 				<div key={j} className="flex items-start gap-2xs">
-					<Fieldset control={skillStore} label={`Skill ${j + 1}`} className="flex-1">
+					<Fieldset control={skillStore} label={`Skill ${j + 1}`} variant="underline" labelPosition="inside" size="sm" className="flex-1">
 						<Input control={skillStore} placeholder={`skill ${j + 1}`} className={fieldClass} />
 					</Fieldset>
 					<Button type="button" color="danger" variant="soft" onClick={() => skills.remove(j)}>

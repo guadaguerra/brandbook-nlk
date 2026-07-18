@@ -43,7 +43,7 @@ export function ProfileSection() {
 						(D-36).
 					</p>
 					<Form store={form.store} onSubmit={(data) => console.log("[profile-demo] submit", data)} className="flex w-full flex-col gap-md">
-						<Fieldset name="name" label="Name">
+						<Fieldset name="name" label="Name" variant="solid" labelPosition="inside">
 							<Input id="profile-name" name="name" placeholder="Name" className={fieldClass} />
 						</Fieldset>
 
@@ -51,10 +51,10 @@ export function ProfileSection() {
 							via Fieldset -- anidar un borde extra alrededor duplicaria cajas. */}
 						<div className="flex flex-col gap-xs">
 							<span className="text-label text-foreground/70 px-2xs">Address (nested object)</span>
-							<Fieldset name="address.street" label="Street">
+							<Fieldset name="address.street" label="Street" variant="outline" labelPosition="inside" size="sm">
 								<Input name="address.street" placeholder="Street" className={fieldClass} />
 							</Fieldset>
-							<Fieldset name="address.city" label="City">
+							<Fieldset name="address.city" label="City" variant="soft" labelPosition="inside" size="sm">
 								<Input name="address.city" placeholder="City" className={fieldClass} />
 							</Fieldset>
 						</div>
@@ -63,7 +63,7 @@ export function ProfileSection() {
 							<span className="text-label text-foreground/70">Tags (nested array — add/remove)</span>
 							{tags.controls.map((_, index) => (
 								<div key={index} className="flex items-start gap-2xs">
-									<Fieldset name={`tags.${index}`} label={`Tag ${index + 1}`} className="flex-1">
+									<Fieldset name={`tags.${index}`} label={`Tag ${index + 1}`} variant="glass" labelPosition="inside" size="sm" className="flex-1">
 										<Input name={`tags.${index}`} placeholder={`tag ${index + 1}`} className={fieldClass} />
 									</Fieldset>
 									<Button type="button" color="danger" variant="soft" onClick={() => tags.remove(index)}>

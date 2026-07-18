@@ -27,7 +27,7 @@ export function ControlSection() {
 							<code>Fieldset</code> (bindean al control independientemente). Vitrina de variedad: <code>{'variant="outline"'}</code> + label flotante (
 							<code>{'labelPosition="inside"'}</code>).
 						</p>
-						<Fieldset control={emailControl.store} variant="outline" labelPosition="inside" label="Email (standalone)">
+						<Fieldset control={emailControl.store} variant="outline" labelPosition="inside" size="lg" label="Email (standalone)">
 							<Input control={emailControl.store} placeholder="Standalone via useFormControl" className={fieldClass} />
 						</Fieldset>
 					</div>
@@ -40,7 +40,7 @@ export function ControlSection() {
 						</p>
 						{/* El Input es dueño de su propio control interno; no hay store externo que bindear al box.
 							Por eso el Fieldset va SIN name/control -- decorativo (variant + label), sin error externo (D-15). */}
-						<Fieldset variant="soft" label="Min length 2 (schema-owned)">
+						<Fieldset variant="soft" labelPosition="inside" size="lg" label="Min length 2 (schema-owned)">
 							<Input
 								schema={z.string().min(2, "forms.min_length").default("")}
 								placeholder="Standalone via schema prop (Input owns its own control)"
