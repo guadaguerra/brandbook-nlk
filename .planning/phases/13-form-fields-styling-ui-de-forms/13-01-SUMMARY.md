@@ -114,3 +114,8 @@ None - no external service configuration required.
 ---
 *Phase: 13-form-fields-styling-ui-de-forms*
 *Completed: 2026-07-19*
+
+## Self-Check: PASSED
+
+- FOUND: src/types/global.d.ts (weekInfo augmentation present)
+- FOUND: 945b6de (feat(13-01): add ambient Intl.Locale.weekInfo augmentation)
