@@ -15,3 +15,13 @@ export type PolymorphicProps<E extends ElementType, P = {}> = P &
 	PolymorphicAsProp<E> & {
 		ref?: PolymorphicRef<E>;
 	};
+
+// Not yet in TS's bundled Intl types (typescript@5.9.3) — consumed by the calendar submodule's
+// week-start resolution (src/components/forms/calendar/helpers.ts, built in a later phase-13 plan).
+declare global {
+	namespace Intl {
+		interface Locale {
+			readonly weekInfo: { firstDay: number; weekend: number[]; minimalDays: number };
+		}
+	}
+}
