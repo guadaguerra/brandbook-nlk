@@ -2,8 +2,8 @@
 import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
-import { Fieldset } from "@/components/forms";
-import { NativeInput, useFormArray, type FormArrayStore, type FormObjectStore } from "@/modules/forms";
+import { TextField } from "@/components/forms/textfield";
+import { useFormArray, type FormArrayStore, type FormObjectStore } from "@/modules/forms";
 import { z } from "zod";
 import { useStore } from "zustand";
 import { ExperienceItem, ExperienceList } from "./experience-demo.validator";
@@ -40,8 +40,8 @@ function ExperienceRow({
 	const skills = useStore(item.controls.skills as FormArrayStore<string>);
 
 	return (
-		<div className="flex flex-col gap-xs rounded-md border border-divider p-md">
-			<div className="flex items-center justify-between">
+		<div className="flex flex-col gap-lg rounded-md border border-divider p-md">
+			<div className="flex items-center justify-between gap-md">
 				<span className="text-label text-foreground/70">#{index + 1}</span>
 				<div className="flex gap-2xs">
 					<Button type="button" variant="soft" disabled={index === 0} onClick={() => onMove(index, index - 1)} aria-label="Move up">
@@ -56,32 +56,22 @@ function ExperienceRow({
 				</div>
 			</div>
 
-			<Fieldset control={item.controls.company} label="Company" variant="solid" labelPosition="inside" size="sm">
-				<NativeInput control={item.controls.company} placeholder="Company" className={fieldClass} />
-			</Fieldset>
-			<Fieldset control={item.controls.role} label="Role" variant="outline" labelPosition="inside" size="sm">
-				<NativeInput control={item.controls.role} placeholder="Role" className={fieldClass} />
-			</Fieldset>
+			<TextField control={item.controls.company} label="Company" placeholder="Company" variant="glass" color="primary" labelPosition="inside" size="sm" />
+			<TextField control={item.controls.role} label="Role" placeholder="Role" variant="glass" color="primary" labelPosition="inside" size="sm" />
 
 			<div className="flex gap-2xs">
 				<div className="flex flex-1 flex-col gap-2xs">
-					<Fieldset control={period.controls.from} label="From" variant="soft" labelPosition="inside" size="sm">
-						<NativeInput control={period.controls.from} placeholder="From (nested object)" className={fieldClass} />
-					</Fieldset>
+					<TextField control={period.controls.from} label="From" variant="glass" color="primary" labelPosition="inside" size="sm" />
 				</div>
 				<div className="flex flex-1 flex-col gap-2xs">
-					<Fieldset control={period.controls.to} label="To" variant="glass" labelPosition="inside" size="sm">
-						<NativeInput control={period.controls.to} placeholder="To" className={fieldClass} />
-					</Fieldset>
+					<TextField control={period.controls.to} label="To" variant="glass" color="primary" labelPosition="inside" size="sm" />
 				</div>
 			</div>
 
 			<span className="text-label text-foreground/70">Skills (nested array)</span>
 			{skills.controls.map((skillStore, j) => (
 				<div key={j} className="flex items-start gap-2xs">
-					<Fieldset control={skillStore} label={`Skill ${j + 1}`} variant="underline" labelPosition="inside" size="sm" className="flex-1">
-						<NativeInput control={skillStore} placeholder={`skill ${j + 1}`} className={fieldClass} />
-					</Fieldset>
+					<TextField control={skillStore} label={`Skill ${j + 1}`} variant="glass" color="primary" labelPosition="inside" size="sm" className="flex-1" />
 					<Button type="button" color="danger" variant="soft" onClick={() => skills.remove(j)}>
 						×
 					</Button>

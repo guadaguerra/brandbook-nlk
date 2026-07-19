@@ -2,8 +2,8 @@
 import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
-import { Fieldset } from "@/components/forms";
-import { Form, NativeInput, useFormObject } from "@/modules/forms";
+import { TextField } from "@/components/forms/textfield";
+import { Form, useFormObject } from "@/modules/forms";
 import { Trash } from "lucide-react";
 import { useStore } from "zustand";
 import { ProfileFormBody } from "./profile-demo.validator";
@@ -44,21 +44,15 @@ export function ProfileSection() {
 						(D-36).
 					</p>
 					<Form store={form.store} onSubmit={(data) => console.log("[profile-demo] submit", data)} className="flex w-full flex-col gap-md">
-						<Fieldset name="name" label="Name" variant="soft" labelPosition="inside">
-							<NativeInput id="profile-name" name="name" placeholder="Name" className={fieldClass} />
-						</Fieldset>
+						<TextField id="profile-name" name="name" label="Name" placeholder="Name" variant="soft" labelPosition="inside" />
 
 						{/* Grupo plano (span, no <fieldset>/<legend>): cada input interno ya trae su propio box
 							via Fieldset -- anidar un borde extra alrededor duplicaria cajas. */}
 						<div className="flex flex-col gap-xs">
 							<span className="text-label text-foreground/70 px-2xs">Address (nested object)</span>
 							<div className="flex gap-sm">
-								<Fieldset name="address.street" label="Street" variant="soft" labelPosition="inside" className="flex-1">
-									<NativeInput name="address.street" placeholder="Street" className={fieldClass} />
-								</Fieldset>
-								<Fieldset name="address.city" label="City" variant="soft" labelPosition="inside" className="flex-1">
-									<NativeInput name="address.city" placeholder="City" className={fieldClass} />
-								</Fieldset>
+								<TextField name="address.street" label="Street" variant="soft" labelPosition="inside" className="flex-1" />
+								<TextField name="address.city" label="City" variant="soft" labelPosition="inside" className="flex-1" />
 							</div>
 						</div>
 
@@ -66,7 +60,7 @@ export function ProfileSection() {
 							<span className="text-label text-foreground/70">Tags (nested array — add/remove)</span>
 							{tags.controls.map((_, index) => (
 								<div key={index} className="flex items-start gap-xs">
-									<Fieldset
+									<TextField
 										name={`tags.${index}`}
 										label={`Tag ${index + 1}`}
 										variant="soft"
@@ -78,9 +72,7 @@ export function ProfileSection() {
 												<Trash className="size-4" />
 											</Button>
 										}
-									>
-										<NativeInput name={`tags.${index}`} placeholder={`tag ${index + 1}`} className={fieldClass} />
-									</Fieldset>
+									/>
 								</div>
 							))}
 							<div className="flex justify-end">
