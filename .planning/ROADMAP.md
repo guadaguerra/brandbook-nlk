@@ -400,13 +400,13 @@ Plans:
 **Goal:** Entregar la capa estilada de campos de formulario en `src/components/forms/`, con `Fieldset` "a la cabeza" de cada campo (patrón de composición ya establecido por `TextField`). Incluye: (a) refactor de `Fieldset` (perf `useShallow`, `hasValue` no-string, `data-disabled` real, prop `active` para focus con popup portaleado, a11y `aria-labelledby`); (b) rename de los primitives NATIVOS del módulo a `Native*` (libera los nombres limpios); (c) `TextField` gana `type="textarea"`; (d) rich fields estilados nuevos `Select` (single+multi), `Combobox`, `DatePicker` y `DateRangePicker` (calendario PROPIO, sin librería externa, tipeable + picker, valor `Date`); (e) `Switch`/`Checkbox`/`Radio` estilados sobre las variants de `Fieldset`. Base UI 1.5.0 detrás de wrappers propios; el motor reactivo de `src/modules/forms` (functions/hooks/contexts/types) y el bridge de errores de `<Form>` NO se tocan. Supersede el goal original ("los primitives del módulo adoptan tokens") — la estética vive en `components/forms/`, no en el módulo.
 **Depends on:** Phase 6 (UI Primitives — tokens/surface variants), Phase 7 (Forms — motor + `Fieldset`/`TextField`).
 **Requirements:** UI-03, UI-04
-**Plans:** 2/10 plans executed
+**Plans:** 3/10 plans executed
 Plans:
 
 **Wave 1** *(parallel — no file overlap)*
 - [x] 13-01-PLAN.md — Wave-0 spike (`.and()` self-intersection escape hatch verification) + `Intl.Locale.weekInfo` ambient augmentation (Wave 1, supports UI-03)
 - [x] 13-02-PLAN.md — `Fieldset` refactor: `useShallow` selector, `hasFieldValue` non-string floating label, real `data-disabled`, `active`/`data-active` ring, caller-controllable `labelId` (D-05..D-09) (Wave 1, UI-04)
-- [ ] 13-03-PLAN.md — `Native*` rename of the module's native primitives (D-04) + consumer updates + AGENTS.md correction (Wave 1, UI-03)
+- [x] 13-03-PLAN.md — `Native*` rename of the module's native primitives (D-04) + consumer updates + AGENTS.md correction (Wave 1, UI-03)
 
 **Wave 2** *(blocked on Wave 1; parallel — no file overlap)*
 - [ ] 13-04-PLAN.md — `TextField` gains `type="textarea"` (Wave 2, UI-03)
@@ -443,7 +443,7 @@ Plans:
 | 10. Testing | 0/? | Not started | - |
 | 11. DevX + SEO + Security + Observability | 0/? | Not started | - |
 | 12. Database/storage adapter factory | 0/? | Not started | - |
-| 13. Form Fields Styling (UI-de-Forms) | 2/10 | In Progress|  |
+| 13. Form Fields Styling (UI-de-Forms) | 3/10 | In Progress|  |
 
 ---
 

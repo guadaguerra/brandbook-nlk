@@ -15,3 +15,16 @@ SCOPE BOUNDARY rule (only auto-fix issues directly caused by the current task's 
   src/components/forms/helper.ts` (the three files this plan touched) passes with zero
   errors/warnings. Not fixed here — out of scope for a Fieldset behavior refactor; flagging
   for a future dedicated lint-debt plan.
+
+## 13-03
+
+- **`bun lint` still fails project-wide (same pre-existing baseline as 13-02, unaffected by
+  this plan's rename).** 222 problems, identical count confirmed via `git stash` both after
+  Task 1 (rename) and with Task 2's consumer changes applied — the pre-existing `any`-typed
+  forms engine files (`src/modules/forms/{hooks,types,contexts}/*.ts`, `src/types/global.d.ts`)
+  are untouched by this plan. Scoped `npx eslint` on every file this plan touched (5 renamed
+  `native-*.tsx` primitives, `index.ts` barrel, 5 consumers, `AGENTS.md`) passes with zero
+  errors (one expected "file ignored" warning for `AGENTS.md`, a markdown file outside
+  eslint's glob). `bun run tsc --noEmit` and `bun run next build` both exit 0. Not fixed here —
+  same pre-existing lint debt flagged in 13-02, still deferred to a future dedicated
+  lint-debt plan.
