@@ -1,5 +1,12 @@
-import IMask, { MaskedRange } from "imask";
+import IMask, { MaskedRange, type MaskedDateOptions } from "imask";
 import type { SupportedLocale } from "@/modules/intl";
+
+// `MaskedDateFactoryOptions` (imask's `{ mask: DateConstructor } & Omit<MaskedDateOptions, "mask">`)
+// is internal, not re-exported from the package root -- reproduced here as an explicit return type
+// so `IMask(el, deriveDateMaskPattern(locale))`'s generic `Opts extends FactoryArg` resolves to the
+// correct union branch instead of TS picking an unrelated `FactoryInstanceOpts` member during
+// inference (verified: an untyped return produced a spurious `mask: MaskedDate` mismatch error).
+export type DateMaskPattern = Omit<MaskedDateOptions, "mask"> & { mask: DateConstructor };
 
 /**
  * Deriva el patrón/blocks/format/parse de `IMask` para un `Date` a partir del orden de campos
@@ -8,7 +15,7 @@ import type { SupportedLocale } from "@/modules/intl";
  * planning (13-RESEARCH.md Pattern 5). `MaskedRange` es un named export de la raíz del paquete
  * `imask`, NO `IMask.MaskedRange`.
  */
-export function deriveDateMaskPattern(locale: SupportedLocale) {
+export function deriveDateMaskPattern(locale: SupportedLocale): DateMaskPattern {
 	const parts = new Intl.DateTimeFormat(locale).formatToParts(new Date(2000, 0, 2)); // 2 de enero de 2000 -- día/mes inequívocos
 	const order = parts.filter((p) => ["day", "month", "year"].includes(p.type)).map((p) => p.type);
 	const sep = parts.find((p) => p.type === "literal")?.value ?? "/";
@@ -22,7 +29,11 @@ export function deriveDateMaskPattern(locale: SupportedLocale) {
 			m: { mask: MaskedRange, from: 1, to: 12, maxLength: 2 },
 			Y: { mask: MaskedRange, from: 1900, to: 2999 },
 		},
-		format: (date: Date) => new Intl.DateTimeFormat(locale).format(date),
+		// `MaskedDateOptions.format`'s declared signature is `(value: DateValue, masked: Masked) =>
+		// string` (`DateValue = Date | null`, strict property-function contravariance) -- the
+		// `date: Date`-only signature the plan's illustrative snippet uses does not satisfy that
+		// contract (Rule 1 fix), so the null case is handled explicitly here.
+		format: (date) => (date ? new Intl.DateTimeFormat(locale).format(date) : ""),
 		parse: (str: string) => {
 			const segments = str.split(sep);
 			const get = (type: "day" | "month" | "year") => Number(segments[order.indexOf(type)]);
