@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 13-06-PLAN.md
-last_updated: "2026-07-19T05:18:55.000Z"
+stopped_at: Completed 13-07-PLAN.md
+last_updated: "2026-07-19T05:35:00.000Z"
 progress:
   total_phases: 16
   completed_phases: 9
   total_plans: 82
-  completed_plans: 78
-  percent: 95
+  completed_plans: 79
+  percent: 96
 ---
 
 # State: template-next-wolfden
@@ -30,16 +30,16 @@ progress:
 ## Current Focus
 
 **Phase:** 13
-**Status:** Executing Phase 13 — Plan 6 of 10 complete (13-06), Plan 7 next
+**Status:** Executing Phase 13 — Plan 7 of 10 complete (13-07), Plan 8 next
 
 ## Current Position
 
 Phase: 13 (form-fields-styling-ui-de-forms) — EXECUTING
-Plan: 7 of 10 (13-06 complete, wave 2)
+Plan: 8 of 10 (13-07 complete, wave 3)
 Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 COMPLETE
 
 - **Milestone:** v1 (the only milestone)
-- **Progress:** [█████████░] 95%
+- **Progress:** [█████████░] 96%
 
 > Note: the previous revision of this section retained a stale Phase 5 snapshot
 > ("Plan: 4 of 4", "Phase 5 planned...") from 2026-05-30, long superseded by 9
@@ -95,6 +95,7 @@ Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 C
 | Phase 13 P04 | 5min | 2 tasks | 2 files |
 | Phase 13 PP05 | 7min | 3 tasks | 7 files |
 | Phase 13 P06 | 7min | 3 tasks | 8 files |
+| Phase 13 P07 | ~25min | 3 tasks | 7 files |
 
 ### Plan Execution Log
 
@@ -241,10 +242,10 @@ None at roadmap level.
 ## Session Continuity
 
 - **Next command:** Phase 3 is **DONE** (12/12 plans). Recommended next: spawn the Phase 3 verifier + code-reviewer, then open Phase 4 (Theming) using the same primitives this phase established (server-resolved root layout context + cookie + opportunistic user sync + `revalidatePath("/", "layout")` as the final step). The smoke check (`bun run check:foundations`) is the regression net; expect 63 OK assertions.
-- **Last command:** Executed Plan 13-06-calendar-submodule (form-fields-styling-ui-de-forms).
-- **Awaiting:** None. Plan 13-06 landed clean — built the internal-only `src/components/forms/calendar/` submodule (`functions.ts`/`helpers.ts`/`types.ts`/`calendar-grid.tsx`/`calendar.tsx`/`index.ts`): 100%-hand-rolled month-grid calendar (native `Date`+`Intl`, no external date library) supporting single-date and two-click date-range selection, locale-correct month/weekday names and week-start day (spike-verified for `en`/`es`), full keyboard navigation (arrows/Enter/Space/PageUp/PageDown, roving-tabindex), and NOT re-exported from the top-level `src/components/forms/index.ts` barrel by design (confirmed `grep -c "Calendar" src/components/forms/index.ts` === 0) — `DatePicker` (13-08) and `DateRangePicker` (13-09) will consume it unmodified via `../calendar`. Three atomic commits (`235b410`, `9905c7a`, `68a9940`) plus a deferred-items log commit (`20edfe9`). Two Rule-1 deviations, both verification-method corrections with zero production-code behavior change: (1) the weekInfo-dependent spike assertion was run under `node --experimental-strip-types` instead of `bun run`, because Bun's own JS engine doesn't implement `Intl.Locale.weekInfo` (flagged by 13-01-SUMMARY); (2) reworded a comment in `functions.ts` that literally contained the substring `Date.UTC`, tripping the "no UTC construction" acceptance grep despite being prose, not code. `bun run tsc --noEmit` exits 0; scoped `bunx eslint src/components/forms/calendar/` is clean; bare `bun lint` still fails on the same pre-existing 222-problem baseline documented in 13-02/13-03 (unrelated forms-engine `any` types), logged in `deferred-items.md`, not fixed here (out of scope). UI-03 progressed.
-- **Last session:** 2026-07-19T05:18:55.000Z
-- **Stopped at:** Completed 13-06-PLAN.md
+- **Last command:** Executed Plan 13-07-combobox (form-fields-styling-ui-de-forms).
+- **Awaiting:** None. Plan 13-07 landed clean — built `Combobox` (`src/components/forms/combobox/`), a filterable/typeable rich field composing `Fieldset` (D-08 `active`, D-09 `labelId`) with Base UI's controlled `combobox` primitive, mirroring 13-05's `Select` recipe: single-value typed filtering (Base UI's built-in filter engine, `inputValue` deliberately left uncontrolled per Pitfall 4 — typing never calls `controller.setValue`, only committing a selection does) and multi-value native removable chips (D-10, the only rich field in this phase with chip support — `select/` has no chip module). Three atomic commits (`0aaf647`, `70e029d`, `ecf40db`) plus the summary commit (`be53d2d`). One load-bearing Rule-1 fix discovered by reading Base UI source before implementing (per the plan's own `<read_first>` instruction): items MUST render via `<Combobox.List>{(option) => <Combobox.Item .../>}</Combobox.List>` (implicitly wraps `Combobox.Collection`, reads `filteredItems` from the derived-items context) rather than the plan's illustrative static `options.map()` — verified against `combobox/item/ComboboxItem.js` that per-item visibility bookkeeping only runs when the Root has NO `items` prop; with `items` set (our case, required for the filter engine to exist), a static map would have silently rendered every option regardless of the typed query, breaking the plan's first must-have truth. Also confirmed (per the plan's explicit ask) that `Combobox.ChipRemove` needs no `onClick` — it self-wires through `store.state.setSelectedValue` into the Root's `onValueChange`. `bun run tsc --noEmit` and `bun run build` both exit 0; targeted `bunx eslint` on every file this plan touched is clean (bare `bun lint` still fails on the same pre-existing 222-problem baseline confirmed via `git stash` to predate this plan, unrelated `src/modules/forms/**` `any` debt, out of scope). Unlike 13-05, this plan's showcase was interactively verified end-to-end via a scratch Playwright script against the running dev server: filter narrowed 10→2 options on a "script" query without resetting the typed text, selection committed the value, the "No results" empty state showed for zero matches, and multi-chip add/remove worked (2 added, 1 removed) — screenshotted in both light and dark themes. UI-03 progressed.
+- **Last session:** 2026-07-19T05:35:00.000Z
+- **Stopped at:** Completed 13-07-PLAN.md
 
 ---
 
