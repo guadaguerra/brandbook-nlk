@@ -397,10 +397,10 @@ Plans:
 ---
 
 ### Phase 13: Form Fields Styling (UI-de-Forms)
-**Goal:** Los field primitives de `src/modules/forms` (Input/Textarea/Select/Checkbox/Radio) adoptan el sistema de tokens de Phase 6 — color/variant/size, CSS vars `--ui-*`, CVA folder-per-primitive — sin tocar el motor reactivo ni el bridge de errores ya construidos en Phase 7.
-**Depends on:** Phase 6 (UI Primitives — tokens), Phase 7 (Forms — motor funcional).
+**Goal:** Entregar la capa estilada de campos de formulario en `src/components/forms/`, con `Fieldset` "a la cabeza" de cada campo (patrón de composición ya establecido por `TextField`). Incluye: (a) refactor de `Fieldset` (perf `useShallow`, `hasValue` no-string, `data-disabled` real, prop `active` para focus con popup portaleado, a11y `aria-labelledby`); (b) rename de los primitives NATIVOS del módulo a `Native*` (libera los nombres limpios); (c) `TextField` gana `type="textarea"`; (d) rich fields estilados nuevos `Select` (single+multi), `Combobox`, `DatePicker` y `DateRangePicker` (calendario PROPIO, sin librería externa, tipeable + picker, valor `Date`); (e) `Switch`/`Checkbox`/`Radio` estilados sobre las variants de `Fieldset`. Base UI 1.5.0 detrás de wrappers propios; el motor reactivo de `src/modules/forms` (functions/hooks/contexts/types) y el bridge de errores de `<Form>` NO se tocan. Supersede el goal original ("los primitives del módulo adoptan tokens") — la estética vive en `components/forms/`, no en el módulo.
+**Depends on:** Phase 6 (UI Primitives — tokens/surface variants), Phase 7 (Forms — motor + `Fieldset`/`TextField`).
 **Requirements:** UI-03, UI-04
-**Plans**: TBD
+**Plans**: TBD (ver `.planning/phases/13-form-fields-styling-ui-de-forms/13-CONTEXT.md`)
 
 ---
 
