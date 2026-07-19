@@ -1,4 +1,5 @@
 import { ArrayMethodsSection } from "./components/array-methods-section";
+import { ComboboxSection } from "./components/combobox-section";
 import { ControlSection } from "./components/control-section";
 import { ExperienceSection } from "./components/experience-section";
 import { FormsSection } from "./components/forms-section";
@@ -24,6 +25,9 @@ export default async function ShowcaseFormPage() {
 
 			{/* ── Select (Fieldset-head + Base UI select, single + multi) ─────── */}
 			<SelectSection />
+
+			{/* ── Combobox (Fieldset-head + Base UI combobox, filterable + chips) */}
+			<ComboboxSection />
 
 			{/* ── Nested object + array, edit mode via .default() ─────────────── */}
 			<ProfileSection />
