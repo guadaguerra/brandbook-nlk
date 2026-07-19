@@ -190,6 +190,20 @@ export function FieldsetSection() {
 					</div>
 
 					<div className="flex flex-col gap-sm">
+						<p className="text-label font-medium text-muted-foreground">type=&quot;textarea&quot; (NativeTextarea dentro del mismo box de Fieldset)</p>
+						<div className="grid grid-cols-1 gap-md md:grid-cols-3">
+							<TextField
+								type="textarea"
+								label="Bio"
+								labelPosition="outside"
+								variant="solid"
+								schema={z.string().max(200, "forms.max_length").default("")}
+								placeholder="Tell us about yourself..."
+							/>
+						</div>
+					</div>
+
+					<div className="flex flex-col gap-sm">
 						<p className="text-label font-medium text-muted-foreground">blockedLabel (fuerza el label flotante sin foco ni valor)</p>
 						<p className="text-label text-foreground/50">
 							Cubre el caso <code>startContent</code> (deliberadamente NO implementado como disparador automático) -- el consumidor fuerza el label a mano cuando lo
