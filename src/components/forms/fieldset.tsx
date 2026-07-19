@@ -3,8 +3,9 @@ import { cn } from "@/helpers/cn";
 import { ControlStore, FormControl, useControlContext } from "@/modules/forms";
 import React from "react";
 import { useStore } from "zustand";
+import { useShallow } from "zustand/shallow";
 import { FieldError } from "./field-error";
-import { resolveColor, resolveShowError } from "./helper";
+import { hasFieldValue, resolveColor, resolveShowError } from "./helper";
 import { FieldColor, FieldErrorTip, FieldLabelPosition, FieldMode, FieldSize, FieldVariant } from "./types";
 import { fieldContentRevealVariants, fieldFloatingLabelVariants, fieldsetVariants } from "./variants";
 
@@ -24,6 +25,12 @@ const emptyControlStore: ControlStore = {
 	subscribe: () => () => {},
 	setState: () => {},
 };
+
+/**
+ * Shape exacto que el selector `useShallow` de `Fieldset` extrae del `FormControl` (D-05) -- NO el
+ * `FormControl` completo. `infoTip` (forma función) recibe este subset, no el control entero.
+ */
+type FieldsetControlState = Pick<FormControl, "error" | "isTouched" | "isDirty" | "value" | "isDisabled">;
 
 export type FieldsetProps = React.ComponentProps<"div"> & {
 	/**
@@ -67,7 +74,7 @@ export type FieldsetProps = React.ComponentProps<"div"> & {
 	 * box, en el mismo slot que el error, y sólo cuando NO hay error visible (mutuamente
 	 * excluyente con el error -- ver `mode`).
 	 */
-	infoTip?: React.ReactNode | ((control: FormControl) => React.ReactNode);
+	infoTip?: React.ReactNode | ((control: FieldsetControlState) => React.ReactNode);
 
 	/**
 	 * PASS-THROUGH puro hacia `<FieldError errorTip={errorTip} />` -- `Fieldset` ya no decide
@@ -111,7 +118,12 @@ export function Fieldset({
 }: FieldsetProps) {
 	const controlContext = useControlContext<ControlStore>(name || "");
 	const resolvedControl = control ?? controlContext ?? emptyControlStore;
-	const state = useStore(resolvedControl);
+	// D-05: selector explícito sobre las 5 keys que este componente realmente lee -- evita re-render
+	// en cada cambio de cualquier otra key de FormControl (ej. status/isValid) que Fieldset ignora.
+	const state = useStore(
+		resolvedControl,
+		useShallow((s) => ({ error: s.error, isTouched: s.isTouched, isDirty: s.isDirty, value: s.value, isDisabled: s.isDisabled })),
+	);
 
 	// Mismo ladder que el default de `mode` en FieldError (field-error.tsx) -- duplicado deliberado,
 	// no extraído a un helper compartido (el módulo no tiene ese precedente hoy, D-06 no lo pide).
@@ -123,8 +135,9 @@ export function Fieldset({
 	// Error XOR info: info sólo se calcula/renderiza cuando NO hay error visible.
 	const infoContent = !hasVisibleError && (typeof infoTip === "function" ? infoTip(state) : infoTip);
 
-	// `0` cuenta como "con valor" -- un chequeo `Boolean(state.value)` ingenuo lo trataría como vacío.
-	const hasValue = state.value !== null && state.value !== undefined && state.value !== "";
+	// D-06: `0`/arrays/`Date`/objetos (incluido el shape `{from,to}` vacío de un DateRangePicker)
+	// cuentan correctamente -- ver `hasFieldValue` (./helper).
+	const hasValue = hasFieldValue(state.value);
 	const isLabelFloating = Boolean(blockedLabel) || hasValue;
 
 	// Mismo default que `defaultVariants.size` de `fieldsetVariants` (variants.ts) -- necesitamos el
@@ -137,7 +150,12 @@ export function Fieldset({
 	const hasNotch = labelPosition === "inside" && resolvedSize === "sm";
 
 	return (
-		<div ref={ref} className={cn("flex flex-col gap-2xs border-0 p-0 disabled:pointer-events-none disabled:opacity-60", className)} {...props}>
+		<div
+			ref={ref}
+			data-disabled={state.isDisabled || undefined}
+			className={cn("flex flex-col gap-2xs border-0 p-0 data-disabled:pointer-events-none data-disabled:opacity-60", className)}
+			{...props}
+		>
 			<label className="flex flex-col gap-2xs">
 				{labelPosition === "outside" && label && <span className="px-2xs text-label text-foreground/70">{label}</span>}
 
