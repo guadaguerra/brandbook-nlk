@@ -1,6 +1,7 @@
 export { Combobox, type ComboboxProps } from "./combobox";
 export type { ComboboxOption, ComboboxPopupVariant } from "./combobox";
 export { DatePicker, type DatePickerProps } from "./date-picker";
+export { DateRangePicker, type DateRangePickerProps } from "./date-range-picker";
 export { FieldError, type FieldErrorProps } from "./field-error";
 export { Fieldset, type FieldsetProps } from "./fieldset";
 export { Select, type SelectProps } from "./select";
