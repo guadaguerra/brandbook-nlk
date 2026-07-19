@@ -16,6 +16,17 @@ SCOPE BOUNDARY rule (only auto-fix issues directly caused by the current task's 
   errors/warnings. Not fixed here — out of scope for a Fieldset behavior refactor; flagging
   for a future dedicated lint-debt plan.
 
+## 13-06
+
+- **`bun lint` (bare, project-wide) still fails with the same pre-existing baseline (222
+  problems: 192 errors, 30 warnings) as 13-02/13-03, unaffected by this plan's new
+  `calendar/` submodule.** All failures live in `src/modules/forms/{hooks,types}/*.ts` and
+  `src/types/global.d.ts` (`@typescript-eslint/no-explicit-any` /
+  `@typescript-eslint/no-wrapper-object-types`), none of which this plan touches. Scoped
+  `bunx eslint src/components/forms/calendar/` (all 6 files this plan created) passes with
+  zero errors/warnings. `bun run tsc --noEmit` exits 0. Not fixed here — same pre-existing
+  lint debt flagged in 13-02/13-03, still deferred to a future dedicated lint-debt plan.
+
 ## 13-03
 
 - **`bun lint` still fails project-wide (same pre-existing baseline as 13-02, unaffected by
