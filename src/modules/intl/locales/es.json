@@ -80,6 +80,10 @@
 			"previous": "Página anterior",
 			"next": "Página siguiente"
 		},
+		"calendar": {
+			"previousMonth": "Mes anterior",
+			"nextMonth": "Mes siguiente"
+		},
 		"breadcrumb": {
 			"label": "breadcrumb"
 		}
