@@ -3,7 +3,7 @@ import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
 import { Fieldset } from "@/components/forms";
-import { Form, Input, useFormObject } from "@/modules/forms";
+import { Form, NativeInput, useFormObject } from "@/modules/forms";
 import { Trash } from "lucide-react";
 import { useStore } from "zustand";
 import { ProfileFormBody } from "./profile-demo.validator";
@@ -45,7 +45,7 @@ export function ProfileSection() {
 					</p>
 					<Form store={form.store} onSubmit={(data) => console.log("[profile-demo] submit", data)} className="flex w-full flex-col gap-md">
 						<Fieldset name="name" label="Name" variant="soft" labelPosition="inside">
-							<Input id="profile-name" name="name" placeholder="Name" className={fieldClass} />
+							<NativeInput id="profile-name" name="name" placeholder="Name" className={fieldClass} />
 						</Fieldset>
 
 						{/* Grupo plano (span, no <fieldset>/<legend>): cada input interno ya trae su propio box
@@ -54,10 +54,10 @@ export function ProfileSection() {
 							<span className="text-label text-foreground/70 px-2xs">Address (nested object)</span>
 							<div className="flex gap-sm">
 								<Fieldset name="address.street" label="Street" variant="soft" labelPosition="inside" className="flex-1">
-									<Input name="address.street" placeholder="Street" className={fieldClass} />
+									<NativeInput name="address.street" placeholder="Street" className={fieldClass} />
 								</Fieldset>
 								<Fieldset name="address.city" label="City" variant="soft" labelPosition="inside" className="flex-1">
-									<Input name="address.city" placeholder="City" className={fieldClass} />
+									<NativeInput name="address.city" placeholder="City" className={fieldClass} />
 								</Fieldset>
 							</div>
 						</div>
@@ -79,7 +79,7 @@ export function ProfileSection() {
 											</Button>
 										}
 									>
-										<Input name={`tags.${index}`} placeholder={`tag ${index + 1}`} className={fieldClass} />
+										<NativeInput name={`tags.${index}`} placeholder={`tag ${index + 1}`} className={fieldClass} />
 									</Fieldset>
 								</div>
 							))}

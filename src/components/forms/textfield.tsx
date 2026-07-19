@@ -1,10 +1,10 @@
 import { cn } from "@/helpers/cn";
-import { Input, InputProps, useFormControl } from "@/modules/forms";
+import { NativeInput, NativeInputProps, useFormControl } from "@/modules/forms";
 import z from "zod";
 import { Fieldset, FieldsetProps } from "./fieldset";
 import { textFieldVariants } from "./variants";
 
-type ControlProps = Pick<InputProps, "name" | "type" | "control" | "schema" | "mask" | "ref" | "placeholder">;
+type ControlProps = Pick<NativeInputProps, "name" | "type" | "control" | "schema" | "mask" | "ref" | "placeholder">;
 
 type FieldsetUtilsProps = Omit<FieldsetProps, "name" | "control">;
 
@@ -15,7 +15,7 @@ export function TextField({ name, control, schema, type, mask, ref, variant, col
 
 	return (
 		<Fieldset name={controller.name.toString()} control={controller.store} variant={variant} color={color} {...props}>
-			<Input
+			<NativeInput
 				ref={ref}
 				className={cn(textFieldVariants({ variant }))}
 				name={controller.name.toString()}

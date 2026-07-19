@@ -3,7 +3,7 @@ import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
 import { FieldError, Fieldset } from "@/components/forms";
-import { Checkbox, Form, Input, Radio, Select, Textarea, useFormObject } from "@/modules/forms";
+import { Form, NativeCheckbox, NativeInput, NativeRadio, NativeSelect, NativeTextarea, useFormObject } from "@/modules/forms";
 import { submitDemoForm } from "./forms-demo.actions";
 import { DemoFormBody } from "./forms-demo.validator";
 
@@ -38,46 +38,46 @@ export function FormsSection() {
 								{/* size=md (formulario primario). Variante intercalada por campo; label flotante
 									(inside) en inputs de una linea, outside en el textarea multilinea. */}
 								<Fieldset name="name" label="Name" variant="solid">
-									<Input id="demo-name" name="name" placeholder="Name" className={fieldClass} />
+									<NativeInput id="demo-name" name="name" placeholder="Name" className={fieldClass} />
 								</Fieldset>
 
 								<Fieldset name="email" label="Email" variant="solid">
-									<Input id="demo-email" name="email" type="email" placeholder="taken@example.com" className={fieldClass} />
+									<NativeInput id="demo-email" name="email" type="email" placeholder="taken@example.com" className={fieldClass} />
 								</Fieldset>
 
 								<Fieldset name="bio" label="Bio" variant="solid">
-									<Textarea id="demo-bio" name="bio" placeholder="Bio (optional, max 200 chars)" className={`${fieldClass} min-h-24 resize-y`} />
+									<NativeTextarea id="demo-bio" name="bio" placeholder="Bio (optional, max 200 chars)" className={`${fieldClass} min-h-24 resize-y`} />
 								</Fieldset>
 
 								<Fieldset name="role" label="Role" variant="solid">
-									<Select id="demo-role" name="role" className={fieldClass}>
+									<NativeSelect id="demo-role" name="role" className={fieldClass}>
 										<option value="admin">Admin</option>
 										<option value="member">Member</option>
 										<option value="guest">Guest</option>
-									</Select>
+									</NativeSelect>
 								</Fieldset>
 
-								{/* Mismo control "role" expuesto tambien via Radio -- demuestra que multiples
+								{/* Mismo control "role" expuesto tambien via NativeRadio -- demuestra que multiples
 									primitives sincronizan contra el mismo control reactivo por `name` (D-09/contexto).
 									NO se envuelve en <Fieldset> ni lleva <FieldError name="role">: el Fieldset del
-									Select de arriba ya renderea el error de `role`; duplicarlo aca lo mostraria dos veces. */}
+									NativeSelect de arriba ya renderea el error de `role`; duplicarlo aca lo mostraria dos veces. */}
 								<div className="flex flex-col gap-2xs">
 									<span className="text-label text-foreground/70">Role (radio, mismo campo)</span>
 									<div className="flex gap-md">
 										<label className="flex items-center gap-2xs text-label">
-											<Radio name="role" value="admin" className="size-4 accent-primary" /> Admin
+											<NativeRadio name="role" value="admin" className="size-4 accent-primary" /> Admin
 										</label>
 										<label className="flex items-center gap-2xs text-label">
-											<Radio name="role" value="member" className="size-4 accent-primary" /> Member
+											<NativeRadio name="role" value="member" className="size-4 accent-primary" /> Member
 										</label>
 										<label className="flex items-center gap-2xs text-label">
-											<Radio name="role" value="guest" className="size-4 accent-primary" /> Guest
+											<NativeRadio name="role" value="guest" className="size-4 accent-primary" /> Guest
 										</label>
 									</div>
 								</div>
 
 								<div className="flex items-center gap-2xs">
-									<Checkbox id="demo-terms" name="terms" className="size-4 accent-primary" />
+									<NativeCheckbox id="demo-terms" name="terms" className="size-4 accent-primary" />
 									<label className="text-label" htmlFor="demo-terms">
 										Accept terms
 									</label>

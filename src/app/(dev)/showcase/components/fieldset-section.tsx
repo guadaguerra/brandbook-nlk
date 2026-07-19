@@ -3,7 +3,7 @@ import { Section } from "@/app/(dev)/showcase/components/common";
 import { Card, CardContent } from "@/components/card";
 import { Fieldset, type FieldVariant } from "@/components/forms";
 import { TextField } from "@/components/forms/textfield";
-import { Input, useFormControl } from "@/modules/forms";
+import { NativeInput, useFormControl } from "@/modules/forms";
 import { ColorUI, SizeUI } from "@/types/ui";
 import { Mail, Search } from "lucide-react";
 import { useEffect } from "react";
@@ -21,7 +21,7 @@ const BRAND_COLORS: Exclude<ColorUI, "success" | "warning" | "danger" | "info">[
 const SIZES: Exclude<SizeUI, "xs" | "xl">[] = ["sm", "md", "lg"];
 
 // "use client" (mismo patrón que el resto de secciones del showcase de forms): los Zod schemas
-// pasados a `<Input schema={...}>` son instancias de clase, no serializables a través del boundary
+// pasados a `<NativeInput schema={...}>` son instancias de clase, no serializables a través del boundary
 // RSC Server→Client. Además `Fieldset` en sí ahora es Client Component (se suscribe con `useStore`
 // para leer estado real de control) y esta sección crea dos controles reales via `useFormControl`
 // para los demos de `infoTip`/`errorTip`.
@@ -33,7 +33,7 @@ export function FieldsetSection() {
 	const errorControl = useFormControl(z.string().min(3, "forms.min_length").default("ab"));
 
 	// Control real vacío -- alimenta el demo de infoTip función con un contador de caracteres
-	// que se actualiza en vivo mientras se escribe (Fieldset y el Input comparten el MISMO store).
+	// que se actualiza en vivo mientras se escribe (Fieldset y el NativeInput comparten el MISMO store).
 	const charCountControl = useFormControl(z.string().default(""));
 
 	useEffect(() => {
@@ -49,7 +49,7 @@ export function FieldsetSection() {
 				<CardContent className="flex flex-col gap-2xl pt-lg">
 					<p className="text-label text-foreground/70">
 						<code>Fieldset</code> es la base UI headless sobre la que se van a montar los futuros field wrappers del módulo (ej. un futuro <code>TextField</code>). Se
-						vincula a un control real via <code>name</code> (resuelto por contexto, igual que <code>Input</code>/<code>FieldError</code>) o <code>control</code> (store
+						vincula a un control real via <code>name</code> (resuelto por contexto, igual que <code>NativeInput</code>/<code>FieldError</code>) o <code>control</code> (store
 						externo) — el color de feedback (<code>danger</code>) se deriva automáticamente del estado del control vinculado, nunca se selecciona a mano vía prop.{" "}
 						<code>Fieldset</code> ya no decide el contenido del error -- reenvía <code>errorTip</code> tal cual a <code>&lt;FieldError&gt;</code>, que lo resuelve solo:
 						sin <code>errorTip</code> renderiza el mensaje traducido por defecto; con una función, la invoca con ese mismo mensaje ya traducido (extensión); con un
@@ -197,7 +197,7 @@ export function FieldsetSection() {
 						</p>
 						<div className="grid grid-cols-1 gap-md md:grid-cols-3">
 							<Fieldset label="Amount" labelPosition="inside" variant="outline" color="primary" startContent={<Mail className="size-4" />} blockedLabel>
-								<Input schema={z.string().default("")} placeholder="" className={fieldClass} />
+								<NativeInput schema={z.string().default("")} placeholder="" className={fieldClass} />
 							</Fieldset>
 						</div>
 					</div>
