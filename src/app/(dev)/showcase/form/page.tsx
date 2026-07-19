@@ -3,6 +3,7 @@ import { ControlSection } from "./components/control-section";
 import { ExperienceSection } from "./components/experience-section";
 import { FormsSection } from "./components/forms-section";
 import { ProfileSection } from "./components/profile-section";
+import { SelectSection } from "./components/select-section";
 
 export default async function ShowcaseFormPage() {
 	return (
@@ -20,6 +21,9 @@ export default async function ShowcaseFormPage() {
 
 			{/* ── Object form (async debounce + business-error bridge) ────────── */}
 			<FormsSection />
+
+			{/* ── Select (Fieldset-head + Base UI select, single + multi) ─────── */}
+			<SelectSection />
 
 			{/* ── Nested object + array, edit mode via .default() ─────────────── */}
 			<ProfileSection />
