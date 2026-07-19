@@ -215,8 +215,8 @@ Cuál fase cubre cuál requirement — esta tabla se llena durante la creación 
 | THEME-05 | Phase 4 | Pending |
 | UI-01 | Phase 6 | Pending |
 | UI-02 | Phase 6 | Pending |
-| UI-03 | Phase 13 | Pending (functional wiring delivered Phase 7 per D-18) |
-| UI-04 | Phase 13 | Pending (functional wiring delivered Phase 7 per D-18) |
+| UI-03 | Phase 13 | Complete (13-10) |
+| UI-04 | Phase 13 | Complete (13-10) |
 | UI-05 | Phase 6 | Pending |
 | UI-06 | Phase 6 | Pending |
 | UI-07 | Phase 6 | Pending |
