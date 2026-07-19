@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 13-05-PLAN.md
-last_updated: "2026-07-19T05:10:37.688Z"
+stopped_at: Completed 13-06-PLAN.md
+last_updated: "2026-07-19T05:18:55.000Z"
 progress:
   total_phases: 16
   completed_phases: 9
   total_plans: 82
-  completed_plans: 77
-  percent: 94
+  completed_plans: 78
+  percent: 95
 ---
 
 # State: template-next-wolfden
@@ -30,16 +30,16 @@ progress:
 ## Current Focus
 
 **Phase:** 13
-**Status:** Executing Phase 13 — Plan 5 of 10 complete (13-05), Plan 6 next
+**Status:** Executing Phase 13 — Plan 6 of 10 complete (13-06), Plan 7 next
 
 ## Current Position
 
 Phase: 13 (form-fields-styling-ui-de-forms) — EXECUTING
-Plan: 6 of 10 (13-05 complete, wave 2)
+Plan: 7 of 10 (13-06 complete, wave 2)
 Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 COMPLETE
 
 - **Milestone:** v1 (the only milestone)
-- **Progress:** [█████████░] 94%
+- **Progress:** [█████████░] 95%
 
 > Note: the previous revision of this section retained a stale Phase 5 snapshot
 > ("Plan: 4 of 4", "Phase 5 planned...") from 2026-05-30, long superseded by 9
@@ -94,6 +94,7 @@ Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 C
 | Phase 13 P03 | 8min | 2 tasks | 12 files |
 | Phase 13 P04 | 5min | 2 tasks | 2 files |
 | Phase 13 PP05 | 7min | 3 tasks | 7 files |
+| Phase 13 P06 | 7min | 3 tasks | 8 files |
 
 ### Plan Execution Log
 
@@ -240,10 +241,10 @@ None at roadmap level.
 ## Session Continuity
 
 - **Next command:** Phase 3 is **DONE** (12/12 plans). Recommended next: spawn the Phase 3 verifier + code-reviewer, then open Phase 4 (Theming) using the same primitives this phase established (server-resolved root layout context + cookie + opportunistic user sync + `revalidatePath("/", "layout")` as the final step). The smoke check (`bun run check:foundations`) is the regression net; expect 63 OK assertions.
-- **Last command:** Executed Plan 03-12-locale-switcher-agents-and-smoke.
-- **Awaiting:** None. Plan 03-12 landed clean — `<LocaleSwitcher />` standalone client component lives at `src/modules/intl/client/locale-switcher.tsx` (re-exported from `@/modules/intl`), AGENTS.md gained the `### i18n (next-intl 4, cookie-based)` section with resolution order + conventions + anti-patterns + Turbopack HMR caveat (D-51 / Next issue #91768 workaround `bun dev --turbo=false`), and `scripts/check-foundations.ts` extended with 22 Phase 3 assertions (total 63 OK). Three atomic commits (`f9f9d61`, `a277a3e`, `2b80a2f`), one deviation auto-fixed (Rule 1 — bumped formatNumber test value 1234.56 → 1234567.89 because CLDR `es` inherits minimumGroupingDigits=2 from Spain, in-line comment captures the rule). All gates green: `npx tsc --noEmit` exit 0, `bun lint` exit 0 (only pre-existing boundaries v5→v6 deprecation warnings), `bun run build` exit 0, `bun run check:foundations` exit 0 with 63 OK. I18N-05 and I18N-06 closed.
-- **Last session:** 2026-07-19T05:10:37.676Z
-- **Stopped at:** Completed 13-05-PLAN.md
+- **Last command:** Executed Plan 13-06-calendar-submodule (form-fields-styling-ui-de-forms).
+- **Awaiting:** None. Plan 13-06 landed clean — built the internal-only `src/components/forms/calendar/` submodule (`functions.ts`/`helpers.ts`/`types.ts`/`calendar-grid.tsx`/`calendar.tsx`/`index.ts`): 100%-hand-rolled month-grid calendar (native `Date`+`Intl`, no external date library) supporting single-date and two-click date-range selection, locale-correct month/weekday names and week-start day (spike-verified for `en`/`es`), full keyboard navigation (arrows/Enter/Space/PageUp/PageDown, roving-tabindex), and NOT re-exported from the top-level `src/components/forms/index.ts` barrel by design (confirmed `grep -c "Calendar" src/components/forms/index.ts` === 0) — `DatePicker` (13-08) and `DateRangePicker` (13-09) will consume it unmodified via `../calendar`. Three atomic commits (`235b410`, `9905c7a`, `68a9940`) plus a deferred-items log commit (`20edfe9`). Two Rule-1 deviations, both verification-method corrections with zero production-code behavior change: (1) the weekInfo-dependent spike assertion was run under `node --experimental-strip-types` instead of `bun run`, because Bun's own JS engine doesn't implement `Intl.Locale.weekInfo` (flagged by 13-01-SUMMARY); (2) reworded a comment in `functions.ts` that literally contained the substring `Date.UTC`, tripping the "no UTC construction" acceptance grep despite being prose, not code. `bun run tsc --noEmit` exits 0; scoped `bunx eslint src/components/forms/calendar/` is clean; bare `bun lint` still fails on the same pre-existing 222-problem baseline documented in 13-02/13-03 (unrelated forms-engine `any` types), logged in `deferred-items.md`, not fixed here (out of scope). UI-03 progressed.
+- **Last session:** 2026-07-19T05:18:55.000Z
+- **Stopped at:** Completed 13-06-PLAN.md
 
 ---
 
