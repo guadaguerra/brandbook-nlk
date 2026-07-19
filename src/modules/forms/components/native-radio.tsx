@@ -4,38 +4,39 @@ import { z, ZodType } from "zod"
 import { useFormControl } from "../hooks/use-form-control"
 import { ControlStore, FormControl } from "../types/control"
 
-export type TextareaRef = HTMLTextAreaElement & {
+export type NativeRadioRef = HTMLInputElement & {
 	controller: FormControl
 }
 
-export type TextareaProps = Omit<ComponentProps<"textarea">, "ref"> & {
+export type NativeRadioProps = Omit<ComponentProps<"input">, "type" | "ref"> & {
 	control?: ControlStore
 
 	schema?: ZodType<string>
 
-	ref?: Ref<TextareaRef>
+	ref?: Ref<NativeRadioRef>
 }
 
-export function Textarea(props: TextareaProps) {
-	const { name, control, schema, value, disabled, readOnly, ref, ...restProps } = props
+export function NativeRadio(props: NativeRadioProps) {
+	const { name, control, schema, value, checked, defaultChecked, disabled, readOnly, ref, ...restProps } = props
 	const controller = useFormControl(schema ?? z.any(), { name, control })
+	const inputRef = useRef<HTMLInputElement>(null)
 
-	const textareaRef = useRef<HTMLTextAreaElement>(null)
-
-	useImperativeHandle<TextareaRef, TextareaRef>(
+	useImperativeHandle<NativeRadioRef, NativeRadioRef>(
 		ref,
 		() => {
-			const element = textareaRef.current!
-			return Object.assign(element, { controller }) as TextareaRef
+			const element = inputRef.current!
+			return Object.assign(element, { controller }) as NativeRadioRef
 		},
 		[controller]
 	)
 
 	return (
-		<textarea
-			ref={textareaRef}
+		<input
+			ref={inputRef}
+			type="radio"
 			name={name}
-			value={controller.value ?? ""}
+			value={value}
+			checked={controller.value === value}
 			disabled={controller.isDisabled}
 			readOnly={controller.isReadonly}
 			onChange={(e) => controller.setValue(e.currentTarget.value)}

@@ -4,28 +4,28 @@ import { z, ZodType } from "zod"
 import { useFormControl } from "../hooks/use-form-control"
 import { ControlStore, FormControl } from "../types/control"
 
-export type SelectRef = HTMLSelectElement & {
+export type NativeSelectRef = HTMLSelectElement & {
 	controller: FormControl
 }
 
-export type SelectProps = Omit<ComponentProps<"select">, "ref"> & {
+export type NativeSelectProps = Omit<ComponentProps<"select">, "ref"> & {
 	control?: ControlStore
 
 	schema?: ZodType<string | string[]>
 
-	ref?: Ref<SelectRef>
+	ref?: Ref<NativeSelectRef>
 }
 
-export function Select(props: SelectProps) {
+export function NativeSelect(props: NativeSelectProps) {
 	const { name, control, schema, value, disabled, ref, ...restProps } = props
 	const controller = useFormControl(schema ?? z.any(), { name, control })
 	const selectRef = useRef<HTMLSelectElement>(null)
 
-	useImperativeHandle<SelectRef, SelectRef>(
+	useImperativeHandle<NativeSelectRef, NativeSelectRef>(
 		ref,
 		() => {
 			const element = selectRef.current!
-			return Object.assign(element, { controller }) as SelectRef
+			return Object.assign(element, { controller }) as NativeSelectRef
 		},
 		[controller]
 	)

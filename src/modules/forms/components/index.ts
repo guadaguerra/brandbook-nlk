@@ -1,7 +1,7 @@
 export { Form, type FormProps } from "./form"
 
-export { Checkbox, type CheckboxProps } from "./checkbox"
-export { Input, type InputProps } from "./input"
-export { Radio, type RadioProps } from "./radio"
-export { Select, type SelectProps } from "./select"
-export { Textarea, type TextareaProps } from "./textarea"
+export { NativeCheckbox, type NativeCheckboxProps } from "./native-checkbox"
+export { NativeInput, type NativeInputProps } from "./native-input"
+export { NativeRadio, type NativeRadioProps } from "./native-radio"
+export { NativeSelect, type NativeSelectProps } from "./native-select"
+export { NativeTextarea, type NativeTextareaProps } from "./native-textarea"

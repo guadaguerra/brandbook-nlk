@@ -4,28 +4,28 @@ import { z, ZodType } from "zod"
 import { useFormControl } from "../hooks/use-form-control"
 import { ControlStore, FormControl } from "../types/control"
 
-export type CheckboxRef = HTMLInputElement & {
+export type NativeCheckboxRef = HTMLInputElement & {
 	controller: FormControl<boolean>
 }
 
-export type CheckboxProps = Omit<ComponentProps<"input">, "type" | "ref"> & {
+export type NativeCheckboxProps = Omit<ComponentProps<"input">, "type" | "ref"> & {
 	control?: ControlStore<boolean>
 
 	schema?: ZodType<boolean>
 
-	ref?: Ref<CheckboxRef>
+	ref?: Ref<NativeCheckboxRef>
 }
 
-export function Checkbox(props: CheckboxProps) {
+export function NativeCheckbox(props: NativeCheckboxProps) {
 	const { name, control, schema, checked, defaultChecked, disabled, readOnly, ref, ...restProps } = props
 	const controller = useFormControl(schema ?? z.any(), { name, control })
 	const inputRef = useRef<HTMLInputElement>(null)
 
-	useImperativeHandle<CheckboxRef, CheckboxRef>(
+	useImperativeHandle<NativeCheckboxRef, NativeCheckboxRef>(
 		ref,
 		() => {
 			const element = inputRef.current!
-			return Object.assign(element, { controller }) as CheckboxRef
+			return Object.assign(element, { controller }) as NativeCheckboxRef
 		},
 		[controller]
 	)
