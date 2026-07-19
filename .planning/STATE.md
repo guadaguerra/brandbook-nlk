@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 13 context gathered
-last_updated: "2026-07-19T04:02:52.593Z"
+stopped_at: Completed 13-01-PLAN.md
+last_updated: "2026-07-19T04:29:03.658Z"
 progress:
   total_phases: 16
   completed_phases: 9
   total_plans: 82
-  completed_plans: 72
-  percent: 88
+  completed_plans: 73
+  percent: 89
 ---
 
 # State: template-next-wolfden
@@ -29,14 +29,14 @@ progress:
 
 ## Current Focus
 
-**Phase:** 07.2
-**Status:** Ready to execute
+**Phase:** 13
+**Status:** Executing Phase 13 — Plan 1 of 10 complete (13-01), Plan 2 (13-02) next
 
 ## Current Position
 
-Phase: 07.2 (Forms — Reactive Root-Level Validation) — COMPLETE
-Plan: 1 of 1 (07.2-01 complete)
-Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14)
+Phase: 13 (form-fields-styling-ui-de-forms) — EXECUTING
+Plan: 2 of 10 (13-01 complete, wave 1)
+Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 COMPLETE
 
 - **Milestone:** v1 (the only milestone)
 - **Phase:** 05-adapters-observability-hooks (0/8 plans, planning complete 2026-05-30)
@@ -104,6 +104,7 @@ Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14)
 | Phase 07.1 P01 | 5min | 2 tasks | 5 files |
 | Phase 07.1 P02 | 6min | 2 tasks | 3 files |
 | Phase 07.1 P03 | 6min | 2 tasks | 3 files |
+| Phase 13 P01 | 2min | 2 tasks | 1 files |
 
 ### Plan Execution Log
 
@@ -194,6 +195,8 @@ Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14)
 | `createControl` es 100% Zod-nativo via `getFieldConfig`; debounce por-campo (`debounceMs`), sin `ControlSchema`/`parse`/`setParse` | Plan 07-13 (D-27/D-29/D-31) | `createControl(schema: ZodType<T>)` deriva value/flags/validators/asyncValidators/debounceMs de `getFieldConfig`. `CreateControlOptions.initialValue` (chequeo `!== undefined`) es override reservado al motor de arrays (07-14, D-30). `setValue`/`reset`/`asyncValidate` pasan `debounceMs` por-campo a `debounce(fn, delay)`; `useDebounce`/`useDebounceMap` resuelven delay por-invocación. `reset(newSchema?)` re-deriva config y persiste el schema nuevo. Guards last-wins de Finding 3 (07-02) intactos. El control guarda input crudo (sin `parse` intermedio, D-31). |
 | Los 3 hooks raiz de forms aceptan un unico Zod schema restringido por generic bound; `useAsyncFieldValidation` eliminado; Audit Finding 8 cerrado | Plan 07-15 (D-26/D-27/D-28/D-30) | `useFormObject<S extends ZodObject>` deriva el fieldMap de `schema.shape` (cada valor ya es Zod, pasado directo a `createObject`); `useFormControl<S extends ZodType<any>>` pasa el schema directo a `createControl`; `useFormArray<S extends ZodArray<ZodType>>` pasa `schema.element` a `createArray`. Cero ramas `isZodSchema`/`safeParse`; `z.infer<S>` infiere `T` sin anotacion en el call-site (pasar el tipo incorrecto = error de compilacion). El valor inicial y el field-override viven en el schema (`.default()`/shape, D-30); `UseFormArrayProps` conserva `initial` (items runtime). `use-async-field-validation.ts` ELIMINADO (D-28: la validacion async server-backed se declara con `.refine(async)`+meta debounce dentro del schema). `getControlByPath` reemplaza el `return currentStore` inalcanzable por un throw defensivo documentado (Audit Finding 8/T-07-25). Dos deviations Rule 3 (type-plumbing): controller tipado `ControlStore<z.infer<S>>` en control, y cast `schema.element as ZodType<z.infer<S>[number]>` en array — cero cambio runtime. tsc 17->13; los 13 restantes son downstream (components 07-17/18, showcase/check-foundations 07-18/19). |
 | `<Form>` sin prop `schema` (gate lee `store.getState().zodSchema`, D-32) + `action` tipado condicional sobre `formData` (D-33) | Plan 07-16 (D-32/D-33) | `FormProps<T, FD extends boolean = false, E>`: `FormAction<T, FD>` = `FD extends true ? (data: FormData)=>... : (data: T)=>...`; con `formData` omitido `action={signIn}` tipa exacto sin cast (elimina el `asFormAction` de v1). El ZodObject original se expone en el store: `readonly zodSchema: ZodType<T>` en `FormObjectState`, opcion `zodSchema` en `createObject`, poblado por `useFormObject` (desviacion anticipada por el plan — 3 archivos fuera del `files_modified` declarado). `NoInfer<T>` en `action`/`onSubmit` deja a `store` como unico ancla de `T` (sin el, `formData=true` inferia `T=FormData`). Gate real (markAllAsTouched + safeParseAsync + isPending) y bridge `details.fields`↔`formError` intactos. tsc 13->14; el +1 es el showcase (`schema=` removida) esperando rewire en 07-18/07-19. |
+| Multi-value/range field schema escape hatch verified: `.and()` self-intersection (D-28's mechanism) forces top-level `z.array(...)`/`z.object(...)` field schemas to classify `scalar` via `getSchemaKind`, avoiding D-36 nested-materialization | Plan 13-01 (RESEARCH Pitfall 1 / Open Question 1) | `z.array(T).and(z.array(T)).default([])` and `z.object(shape).and(z.object(shape)).default(v)` both verified against the repo's real `getSchemaKind`/`getDefaultValue` via a Wave-0 spike script (run + deleted). `unwrapToCore` never unwraps `intersection`, so `.and()` output falls through to the `"scalar"` default. Select-multi, Combobox-multi, and DateRangePicker plans (13-05, 13-07, 13-09) copy this pattern verbatim. |
+| `Intl.Locale.prototype.weekInfo` works under Node.js (this repo's SSR runtime) and browsers (client runtime) but NOT under Bun's own JavaScriptCore-based script runtime | Plan 13-01 (RESEARCH Pattern 4 / Pitfall 3) | Runtime sanity-check MUST use `node -e`, not `bun -e`, to validate `weekInfo` — Bun is only this repo's package manager/script runner, never the JS engine serving `calendar/helpers.ts` (Next.js server code runs under Node.js per `AGENTS.md`; client code runs in the browser). Ambient augmentation added to `src/types/global.d.ts`. |
 
 ### Open Questions (deferred to plan-phase research)
 
@@ -247,8 +250,8 @@ None at roadmap level.
 - **Next command:** Phase 3 is **DONE** (12/12 plans). Recommended next: spawn the Phase 3 verifier + code-reviewer, then open Phase 4 (Theming) using the same primitives this phase established (server-resolved root layout context + cookie + opportunistic user sync + `revalidatePath("/", "layout")` as the final step). The smoke check (`bun run check:foundations`) is the regression net; expect 63 OK assertions.
 - **Last command:** Executed Plan 03-12-locale-switcher-agents-and-smoke.
 - **Awaiting:** None. Plan 03-12 landed clean — `<LocaleSwitcher />` standalone client component lives at `src/modules/intl/client/locale-switcher.tsx` (re-exported from `@/modules/intl`), AGENTS.md gained the `### i18n (next-intl 4, cookie-based)` section with resolution order + conventions + anti-patterns + Turbopack HMR caveat (D-51 / Next issue #91768 workaround `bun dev --turbo=false`), and `scripts/check-foundations.ts` extended with 22 Phase 3 assertions (total 63 OK). Three atomic commits (`f9f9d61`, `a277a3e`, `2b80a2f`), one deviation auto-fixed (Rule 1 — bumped formatNumber test value 1234.56 → 1234567.89 because CLDR `es` inherits minimumGroupingDigits=2 from Spain, in-line comment captures the rule). All gates green: `npx tsc --noEmit` exit 0, `bun lint` exit 0 (only pre-existing boundaries v5→v6 deprecation warnings), `bun run build` exit 0, `bun run check:foundations` exit 0 with 63 OK. I18N-05 and I18N-06 closed.
-- **Last session:** 2026-07-19T02:56:25.645Z
-- **Stopped at:** Phase 13 context gathered
+- **Last session:** 2026-07-19T04:29:03.647Z
+- **Stopped at:** Completed 13-01-PLAN.md
 
 ---
 

@@ -45,7 +45,7 @@
 
 - [ ] **UI-01**: `Button` con variantes `solid` / `outline` / `soft` / `text` (extensible) y colores semánticos TBD (primary, secondary, success, warning, danger). Sizes `sm` / `md` / `lg`. Estados disabled + loading.
 - [ ] **UI-02**: `Link` con las mismas variantes que `Button`, integrado con `next/link`.
-- [ ] **UI-03**: Form fields primitives: `Input`, `Textarea`, `Select`, `Checkbox`, `Radio` — todos consumen `useFormField` para estado de error i18n.
+- [x] **UI-03**: Form fields primitives: `Input`, `Textarea`, `Select`, `Checkbox`, `Radio` — todos consumen `useFormField` para estado de error i18n.
 - [ ] **UI-04**: Form composition primitives: `FormField`, `FormLabel`, `FormError`, `FormHint`, `FormDescription`.
 - [ ] **UI-05**: Overlays: `Modal`, `Dialog`, `Sheet`, `Popover` con focus trap, esc-to-close, click-outside, animaciones coherentes.
 - [ ] **UI-06**: `Toast` system: módulo `src/modules/toast/` con hook `useToast()` y `<Toaster />` montado en root layout. Tipos `success` / `error` / `warning` / `info`.
