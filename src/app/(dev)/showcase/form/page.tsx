@@ -1,6 +1,7 @@
 import { ArrayMethodsSection } from "./components/array-methods-section";
 import { ComboboxSection } from "./components/combobox-section";
 import { ControlSection } from "./components/control-section";
+import { DatePickerSection } from "./components/date-picker-section";
 import { ExperienceSection } from "./components/experience-section";
 import { FormsSection } from "./components/forms-section";
 import { ProfileSection } from "./components/profile-section";
@@ -28,6 +29,9 @@ export default async function ShowcaseFormPage() {
 
 			{/* ── Combobox (Fieldset-head + Base UI combobox, filterable + chips) */}
 			<ComboboxSection />
+
+			{/* ── DatePicker (Fieldset-head, typeable input + Popover calendar) ── */}
+			<DatePickerSection />
 
 			{/* ── Nested object + array, edit mode via .default() ─────────────── */}
 			<ProfileSection />
