@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 13-07-PLAN.md
-last_updated: "2026-07-19T05:35:00.000Z"
+stopped_at: Completed 13-08-PLAN.md
+last_updated: "2026-07-19T05:55:51.825Z"
 progress:
   total_phases: 16
   completed_phases: 9
   total_plans: 82
-  completed_plans: 79
-  percent: 96
+  completed_plans: 80
+  percent: 98
 ---
 
 # State: template-next-wolfden
@@ -30,16 +30,16 @@ progress:
 ## Current Focus
 
 **Phase:** 13
-**Status:** Executing Phase 13 — Plan 7 of 10 complete (13-07), Plan 8 next
+**Status:** Executing Phase 13 — Plan 8 of 10 complete (13-08), Plan 9 next
 
 ## Current Position
 
 Phase: 13 (form-fields-styling-ui-de-forms) — EXECUTING
-Plan: 8 of 10 (13-07 complete, wave 3)
+Plan: 9 of 10 (13-08 complete, wave 4)
 Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 COMPLETE
 
 - **Milestone:** v1 (the only milestone)
-- **Progress:** [█████████░] 96%
+- **Progress:** [██████████] 98%
 
 > Note: the previous revision of this section retained a stale Phase 5 snapshot
 > ("Plan: 4 of 4", "Phase 5 planned...") from 2026-05-30, long superseded by 9
@@ -96,6 +96,7 @@ Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 C
 | Phase 13 PP05 | 7min | 3 tasks | 7 files |
 | Phase 13 P06 | 7min | 3 tasks | 8 files |
 | Phase 13 P07 | ~25min | 3 tasks | 7 files |
+| Phase 13 P08 | 19min | 3 tasks | 8 files |
 
 ### Plan Execution Log
 
@@ -203,6 +204,7 @@ None at roadmap level.
 
 ### Recent Decisions Log
 
+- **2026-07-19**: Plan 13-08 complete — `DatePicker` (`src/components/forms/date-picker/`) lands: hybrid typeable + picker date field binding a native `Date` to `controller.value` (D-11, never a string), composing `Fieldset` with its OWN `IMask` instance (reads/writes `.typedValue` exclusively, never `.value` — Pitfall 2 avoided) for direct typing, and the internal `Calendar` submodule (13-06, `mode="single"`) inside a `Popover` (Phase 6) triggered by an icon button in `endContent`. Task 1 (`4e75734`, feat): `types.ts`/`variants.ts`/`helpers.ts` (`deriveDateMaskPattern(locale)`, locale-driven imask pattern/blocks derived from `Intl.DateTimeFormat`'s `formatToParts`). Task 2 (`d018b15`, feat): the component itself, two `useLayoutEffect`s (mask lifecycle keyed on `[locale]`; external-value sync compared by `getTime()`), `active={open}`/`labelId` wired per the 13-02 hand-off. Task 3 (`3369788`, docs): showcase section + a real bug fix (see below), manually verified end-to-end via a live Playwright pass against the running dev server (typing → readout, calendar pick → readout, `es` locale reorders mask to day/month/year + renders calendar in Spanish). **Significant Rule 1 bug found and fixed via a throwaway `scripts/dev/` spike (run, root-caused, deleted — same convention as 13-01/13-06):** the plan's own illustrative `format: (date) => new Intl.DateTimeFormat(locale).format(date)` silently and PERMANENTLY freezes typed input one digit short for any date whose day or month is 1-9 (roughly half of all real dates) — `Intl.DateTimeFormat` does not zero-pad (`"1/15/2024"`, not `"01/15/2024"`), while the mask's fixed-width blocks always produce zero-padded text; imask's internal `MaskedDate.isDateExist()` does a substring check between the two that never matches once the mask is complete, so `doValidate` rejects the last keystroke forever. Fixed by rebuilding `format()` with explicit `.padStart()` per segment, reusing the same `order`/`sep` already derived from `formatToParts` — **flagged for 13-09 (DateRangePicker), which will hit the identical bug with its two `MaskedDate` instances (from/to) unless it reuses this fixed `deriveDateMaskPattern`.** Also gave `deriveDateMaskPattern` an explicit exported `DateMaskPattern` return type (`Omit<MaskedDateOptions,"mask"> & {mask: DateConstructor}`) to satisfy `IMask()`'s generic inference and `format`'s strict contravariant signature — `date-picker.tsx`'s `maskRef` is typed `InputMask<DateMaskPattern>`, not `InputMask<any>` (avoids a NEW `@typescript-eslint/no-explicit-any` error, unlike the pre-existing `any` in `NativeInput` which stays out of scope). `tsc --noEmit`, scoped `eslint` (0 errors, 1 plan-mandated pre-existing warning on `helpers.ts`'s unused `IMask` default import — required verbatim by Task 1's own acceptance grep), and `bun run build` all exit 0. Project-wide `bun lint` still fails on the same pre-existing baseline (225 problems, none in this plan's files) documented since 13-02. `gsd-sdk query state.add-decision`/`state.advance-plan` again failed with the same section-heading/field-format mismatches already flagged in 13-04's entry below — logged manually here, STATE.md's `Current Focus`/`Current Position`/frontmatter updated by hand, `state.update-progress`/`state.record-metric` (called with `--phase`/`--plan`/... named flags, not positional) worked fine. An unrelated commit (`c9a089f "change: styles"`) landed mid-execution, made directly by the repository owner outside this plan (touching `experience-section.tsx`/`profile-section.tsx`) — left untouched, out of scope.
 - **2026-07-19**: Plan 13-03 complete — renamed the five native field primitives in `src/modules/forms/components/` to their `Native*`-prefixed forms (`Input`→`NativeInput`, `Textarea`→`NativeTextarea`, `Select`→`NativeSelect`, `Checkbox`→`NativeCheckbox`, `Radio`→`NativeRadio`, D-04), executed BEFORE any styled wrapper exists so the styled rich-field wrappers this phase builds next (`src/components/forms/`) can claim the clean names from creation with zero naming-collision window. Task 1 (`b69b2a0`, refactor): 5 files renamed via `git mv` + identifiers renamed with `perl -pi -e 's/\bXxx\b/.../g'` (BSD `sed -E` on macOS silently fails to substitute with `\b` word-boundary anchors — caught before commit, see Issues Encountered in 13-03-SUMMARY.md); module barrel updated to export only `Native*` names. Task 2 (`b6785fa`, refactor): all 5 grep-verified consumers (`textfield.tsx` + 4 showcase sections) updated to import/render the `Native*` names; AGENTS.md's 5 identified field-primitive prose locations corrected (motor description, `<FieldError>` D-15, barrel-surface list, imask masking sentence, "Field primitives (D-26/D-27/D-31)"). `tsc --noEmit` and `next build` both exit 0; scoped `eslint` on every touched file passes clean. Project-wide `bun lint` still fails with the same 222 pre-existing problems documented in 13-02 (confirmed identical via `git stash`, unrelated `any`-typed forms-engine internals) — logged to `deferred-items.md`, out of scope.
 - **2026-07-19**: STATE.md hygiene fix (not part of a numbered plan) — removed a stale Phase-5-era snapshot block from "## Current Position" (a bolded `**Plan:** 4 of 4` bullet left over from 2026-05-30, long superseded by 9 completed phases) after discovering it was the root cause of `gsd-sdk query state.advance-plan` incorrectly reporting `reason: last_plan` / `status: ready_for_verification` for Phase 13 after 13-03 (which still has 7 plans remaining, not 0) — the tool's field-extraction picks the first bolded `**Plan:**` match in the file rather than the correct "Plan: 4 of 10" plain-text line above it. Corrected `STATE.md`'s `status`/`stopped_at` frontmatter and Current Focus/Position prose manually; flagged for a future `state.advance-plan` fix.
 - **2026-07-19**: Plan 13-04 complete — `TextField` (`src/components/forms/textfield.tsx`) now accepts `type="textarea"`, branching its render to `NativeTextarea` (no `mask`/`type` forwarded) inside the exact same `Fieldset`-head composition used for every native input type; every other `type` value keeps the unchanged `NativeInput` path, narrowed correctly by TS's equality-check control flow. `ref` widened to `NativeInputProps["ref"] | NativeTextareaProps["ref"]` (picked from each native component's own `Props`, since the module barrel doesn't re-export the `Native*Ref` types directly) and resolved per-branch via a targeted type assertion — no `any` introduced. Task 1 (`720e5a2`, feat): the `TextField` branch itself. Task 2 (`5ae9366`, feat): new showcase demo card in `fieldset-section.tsx` (`type="textarea"`, label "Bio", `variant="solid"`, `schema={z.string().max(200, "forms.max_length").default("")}`). `tsc --noEmit`, scoped `eslint` on both touched files, and full `next build` all exit 0. Manual `/showcase` visual check could not be completed — the route sits behind an unrelated session auth gate in this environment (`307` → `/login`), unrelated to this plan's change; not a code defect, not deferred as scope-boundary debt (see 13-04-SUMMARY.md `## Issues Encountered`). `gsd-sdk query state.add-decision` also failed here (`"Decisions section not found in STATE.md"` — this file uses `### Recent Decisions Log`, not `## Decisions`); logged manually instead, alongside the pre-existing `state.advance-plan` bug noted above (both are `stateExtractField`/section-heading mismatches between this project's STATE.md conventions and the SDK's expectations).
@@ -244,8 +246,8 @@ None at roadmap level.
 - **Next command:** Phase 3 is **DONE** (12/12 plans). Recommended next: spawn the Phase 3 verifier + code-reviewer, then open Phase 4 (Theming) using the same primitives this phase established (server-resolved root layout context + cookie + opportunistic user sync + `revalidatePath("/", "layout")` as the final step). The smoke check (`bun run check:foundations`) is the regression net; expect 63 OK assertions.
 - **Last command:** Executed Plan 13-07-combobox (form-fields-styling-ui-de-forms).
 - **Awaiting:** None. Plan 13-07 landed clean — built `Combobox` (`src/components/forms/combobox/`), a filterable/typeable rich field composing `Fieldset` (D-08 `active`, D-09 `labelId`) with Base UI's controlled `combobox` primitive, mirroring 13-05's `Select` recipe: single-value typed filtering (Base UI's built-in filter engine, `inputValue` deliberately left uncontrolled per Pitfall 4 — typing never calls `controller.setValue`, only committing a selection does) and multi-value native removable chips (D-10, the only rich field in this phase with chip support — `select/` has no chip module). Three atomic commits (`0aaf647`, `70e029d`, `ecf40db`) plus the summary commit (`be53d2d`). One load-bearing Rule-1 fix discovered by reading Base UI source before implementing (per the plan's own `<read_first>` instruction): items MUST render via `<Combobox.List>{(option) => <Combobox.Item .../>}</Combobox.List>` (implicitly wraps `Combobox.Collection`, reads `filteredItems` from the derived-items context) rather than the plan's illustrative static `options.map()` — verified against `combobox/item/ComboboxItem.js` that per-item visibility bookkeeping only runs when the Root has NO `items` prop; with `items` set (our case, required for the filter engine to exist), a static map would have silently rendered every option regardless of the typed query, breaking the plan's first must-have truth. Also confirmed (per the plan's explicit ask) that `Combobox.ChipRemove` needs no `onClick` — it self-wires through `store.state.setSelectedValue` into the Root's `onValueChange`. `bun run tsc --noEmit` and `bun run build` both exit 0; targeted `bunx eslint` on every file this plan touched is clean (bare `bun lint` still fails on the same pre-existing 222-problem baseline confirmed via `git stash` to predate this plan, unrelated `src/modules/forms/**` `any` debt, out of scope). Unlike 13-05, this plan's showcase was interactively verified end-to-end via a scratch Playwright script against the running dev server: filter narrowed 10→2 options on a "script" query without resetting the typed text, selection committed the value, the "No results" empty state showed for zero matches, and multi-chip add/remove worked (2 added, 1 removed) — screenshotted in both light and dark themes. UI-03 progressed.
-- **Last session:** 2026-07-19T05:35:00.000Z
-- **Stopped at:** Completed 13-07-PLAN.md
+- **Last session:** 2026-07-19T05:55:51.814Z
+- **Stopped at:** Completed 13-08-PLAN.md
 
 ---
 
