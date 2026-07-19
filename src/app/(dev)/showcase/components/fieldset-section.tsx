@@ -2,6 +2,7 @@
 import { Section } from "@/app/(dev)/showcase/components/common";
 import { Card, CardContent } from "@/components/card";
 import { Fieldset, type FieldVariant } from "@/components/forms";
+import { TextField } from "@/components/forms/textfield";
 import { Input, useFormControl } from "@/modules/forms";
 import { ColorUI, SizeUI } from "@/types/ui";
 import { Mail, Search } from "lucide-react";
@@ -15,7 +16,7 @@ import { z } from "zod";
  */
 const fieldClass = "w-full bg-transparent text-body text-foreground placeholder:text-foreground/40 focus-visible:outline-none";
 
-const VARIANTS: FieldVariant[] = ["solid", "soft", "outline", "glass", "underline"];
+const VARIANTS: FieldVariant[] = ["solid", "underline", "outline", "glass", "soft"];
 const BRAND_COLORS: Exclude<ColorUI, "success" | "warning" | "danger" | "info">[] = ["neutral", "primary", "secondary", "accent"];
 const SIZES: Exclude<SizeUI, "xs" | "xl">[] = ["sm", "md", "lg"];
 
@@ -69,29 +70,50 @@ export function FieldsetSection() {
 						<p className="text-label text-foreground/50">labelPosition=&quot;outside&quot;</p>
 						<div className="grid grid-cols-1 gap-md md:grid-cols-5">
 							{VARIANTS.map((variant) => (
-								<Fieldset key={`outside-${variant}`} label={variant} labelPosition="outside" variant={variant} color="primary">
-									<Input schema={z.string().default("")} placeholder={variant} className={fieldClass} />
-								</Fieldset>
+								<TextField
+									key={`outside-${variant}`}
+									schema={z.string().default("")}
+									variant={variant}
+									label={variant}
+									labelPosition="outside"
+									placeholder="Placeholder"
+								/>
 							))}
 						</div>
 
 						<p className="text-label text-foreground/50">labelPosition=&quot;inside&quot;</p>
 						<div className="grid grid-cols-1 gap-md md:grid-cols-5">
 							{VARIANTS.map((variant) => (
-								<Fieldset key={`inside-${variant}`} label={variant} labelPosition="inside" variant={variant} color="primary">
-									<Input schema={z.string().default("")} placeholder={variant} className={fieldClass} />
-								</Fieldset>
+								<TextField
+									key={`inside-${variant}`}
+									schema={z.string().default("")}
+									variant={variant}
+									label={variant}
+									labelPosition="inside"
+									placeholder="Placeholder"
+								/>
 							))}
 						</div>
 					</div>
 
 					<div className="flex flex-col gap-sm">
 						<p className="text-label font-medium text-muted-foreground">Color (brand + neutral — feedback queda fuera de la selección)</p>
-						<div className="grid grid-cols-1 gap-md md:grid-cols-4">
-							{BRAND_COLORS.map((color) => (
-								<Fieldset key={color} label={color} labelPosition="outside" variant="solid" color={color}>
-									<Input schema={z.string().default("")} placeholder={color} className={fieldClass} />
-								</Fieldset>
+						<div className="grid grid-cols-1 gap-md md:grid-cols-5">
+							{VARIANTS.map((variant) => (
+								<div key={variant} className="flex flex-col gap-lg">
+									{BRAND_COLORS.map((color) => (
+										<TextField
+											key={`${variant}-${color}`}
+											schema={z.string().min(2, "forms.min_length").default("")}
+											variant={variant}
+											label={`${variant}-${color}`}
+											labelPosition="inside"
+											size="sm"
+											placeholder={variant}
+											color={color}
+										/>
+									))}
+								</div>
 							))}
 						</div>
 					</div>
@@ -100,20 +122,40 @@ export function FieldsetSection() {
 						<p className="text-label font-medium text-muted-foreground">Size</p>
 
 						<p className="text-label text-foreground/50">labelPosition=&quot;outside&quot;</p>
-						<div className="grid grid-cols-1 gap-md md:grid-cols-3">
-							{SIZES.map((size) => (
-								<Fieldset key={`outside-${size}`} label={size} labelPosition="outside" variant="solid" color="secondary" size={size}>
-									<Input schema={z.string().default("")} placeholder={size} className={fieldClass} />
-								</Fieldset>
+						<div className="grid grid-cols-1 gap-md md:grid-cols-5">
+							{VARIANTS.map((variant) => (
+								<div key={variant} className="flex flex-col gap-4">
+									{SIZES.map((size) => (
+										<TextField
+											key={`${size}-${variant}`}
+											schema={z.string().default("")}
+											placeholder={size}
+											label={`${size}-${variant}`}
+											labelPosition="outside"
+											variant={variant}
+											size={size}
+										/>
+									))}
+								</div>
 							))}
 						</div>
 
 						<p className="text-label text-foreground/50">labelPosition=&quot;inside&quot;</p>
-						<div className="grid grid-cols-1 gap-md md:grid-cols-3">
-							{SIZES.map((size) => (
-								<Fieldset key={`inside-${size}`} label={size} labelPosition="inside" variant="solid" color="secondary" size={size}>
-									<Input schema={z.string().default("")} placeholder={size} className={fieldClass} />
-								</Fieldset>
+						<div className="grid grid-cols-1 gap-md md:grid-cols-5">
+							{VARIANTS.map((variant) => (
+								<div key={variant} className="flex flex-col gap-4">
+									{SIZES.map((size) => (
+										<TextField
+											key={`${size}-${variant}`}
+											schema={z.string().default("")}
+											placeholder={size}
+											label={`${size}-${variant}`}
+											labelPosition="inside"
+											variant={variant}
+											size={size}
+										/>
+									))}
+								</div>
 							))}
 						</div>
 					</div>
@@ -121,18 +163,18 @@ export function FieldsetSection() {
 					<div className="flex flex-col gap-sm">
 						<p className="text-label font-medium text-muted-foreground">infoTip / errorTip (control real vinculado)</p>
 						<div className="grid grid-cols-1 gap-md md:grid-cols-3">
-							<Fieldset
+							<TextField
 								label="Email"
 								labelPosition="outside"
 								variant="solid"
 								color="primary"
 								startContent={<Mail className="size-4" />}
 								infoTip="We'll never share your email"
-							>
-								<Input schema={z.email("forms.required").default("")} placeholder="you@example.com" className={fieldClass} />
-							</Fieldset>
+								schema={z.email("forms.required").default("")}
+								placeholder="you@example.com"
+							/>
 
-							<Fieldset
+							<TextField
 								label="Search"
 								labelPosition="inside"
 								variant="outline"
@@ -140,13 +182,10 @@ export function FieldsetSection() {
 								startContent={<Search className="size-4" />}
 								control={charCountControl.store}
 								infoTip={(control) => `${String(control.value ?? "").length} chars`}
-							>
-								<Input control={charCountControl.store} placeholder="Search..." className={fieldClass} />
-							</Fieldset>
+								placeholder="Search..."
+							/>
 
-							<Fieldset label="Username" labelPosition="outside" variant="soft" color="secondary" control={errorControl.store}>
-								<Input control={errorControl.store} placeholder="username" className={fieldClass} />
-							</Fieldset>
+							<TextField label="Username" labelPosition="outside" variant="soft" color="secondary" control={errorControl.store} placeholder="username" />
 						</div>
 					</div>
 

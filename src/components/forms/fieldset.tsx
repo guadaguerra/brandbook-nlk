@@ -6,16 +6,7 @@ import { useStore } from "zustand";
 import { FieldError } from "./field-error";
 import { resolveColor, resolveShowError } from "./helper";
 import { FieldColor, FieldErrorTip, FieldLabelPosition, FieldMode, FieldSize, FieldVariant } from "./types";
-import {
-	fieldContentRevealVariants,
-	fieldFloatingLabelVariants,
-	fieldLabelWrapVariants,
-	fieldLegendVariants,
-	fieldOutsideLabelVariants,
-	fieldRootVariants,
-	fieldSideContentVariants,
-	fieldsetVariants,
-} from "./variants";
+import { fieldContentRevealVariants, fieldFloatingLabelVariants, fieldsetVariants } from "./variants";
 
 /**
  * Snapshot estable para el caso sin `name`/`control` resuelto (mismo patrón que
@@ -140,36 +131,39 @@ export function Fieldset({
 	// tamaño resuelto acá para la rama JS (nunca cva compound variant, D-09) del notch de size="sm".
 	const resolvedSize: FieldSize = size ?? "md";
 
-	// Mismo default que `defaultVariants.variant` de `fieldsetVariants` -- necesitamos la variant
-	// resuelta acá para descartar `underline` del notch (no tiene borde superior que recortar).
-	const resolvedVariant: FieldVariant = variant ?? "solid";
-
 	// Notch real de borde (recorte vía <legend>): sólo aplica a `inside` + `sm` + una variant CON
 	// borde superior. `underline` no tiene borde arriba -- su label flota dentro del padding, igual
 	// que md/lg.
-	const hasNotch = labelPosition === "inside" && resolvedSize === "sm" && resolvedVariant !== "underline";
+	const hasNotch = labelPosition === "inside" && resolvedSize === "sm";
 
 	return (
-		<div ref={ref} className={cn(fieldRootVariants(), className)} {...props}>
-			<label className={fieldLabelWrapVariants()}>
-				{labelPosition === "outside" && label && <span className={fieldOutsideLabelVariants()}>{label}</span>}
+		<div ref={ref} className={cn("flex flex-col gap-2xs border-0 p-0 disabled:pointer-events-none disabled:opacity-60", className)} {...props}>
+			<label className="flex flex-col gap-2xs">
+				{labelPosition === "outside" && label && <span className="px-2xs text-label text-foreground/70">{label}</span>}
 
 				<fieldset
+					data-has-error={hasVisibleError || undefined}
 					data-floating={isLabelFloating || undefined}
 					className={cn(fieldsetVariants({ variant, size, labelPosition, notch: hasNotch }), `color-${resolvedColor}`)}
 				>
 					{hasNotch && label && (
-						<legend aria-hidden className={fieldLegendVariants()}>
+						<legend
+							aria-hidden
+							className={cn(
+								"float-none h-0 w-auto max-w-[0.01px] overflow-hidden p-0 transition-[max-width] duration-(--duration-fast) ease-standard",
+								"group-focus-within:max-w-full group-data-[floating=true]:max-w-full",
+							)}
+						>
 							<span className="inline-block px-2xs text-label opacity-0">{label}</span>
 						</legend>
 					)}
 
-					{labelPosition === "inside" && label && <span className={fieldFloatingLabelVariants({ size: resolvedSize, notch: hasNotch })}>{label}</span>}
+					{labelPosition === "inside" && label && <span className={fieldFloatingLabelVariants({ variant, size: resolvedSize, notch: hasNotch })}>{label}</span>}
 
 					<div className={cn("flex items-center gap-sm", labelPosition === "inside" && fieldContentRevealVariants({ size: resolvedSize }))}>
-						{startContent && <span className={fieldSideContentVariants()}>{startContent}</span>}
-						<div className="min-w-0 flex-1">{children}</div>
-						{endContent && <span className={fieldSideContentVariants()}>{endContent}</span>}
+						{startContent && <span className="shrink-0 text-(--ui-bg)">{startContent}</span>}
+						<div className="min-w-0 text-current flex-1">{children}</div>
+						{endContent && <span className="shrink-0 text-(--ui-bg)">{endContent}</span>}
 					</div>
 				</fieldset>
 			</label>

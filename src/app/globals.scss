@@ -203,6 +203,18 @@
 	--color-accent-foreground: var(--color-light);
 }
 
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: #000000;
+	transition: background-color 5000s ease-in-out 0s;
+	box-shadow: inset 0 0 20px 20px #ffffff00;
+	background-color: transparent;
+	-webkit-text-fill-color: #000000;
+}
+
 /*
  * Dark theme overrides. Aplicados en dos selectores. Los bloques estan
  * duplicados a proposito. Ver AGENTS.md, Theming, Dark mode strategy.
@@ -228,6 +240,15 @@
 		--color-accent: var(--color-accent-400);
 		--color-accent-foreground: var(--color-dark);
 	}
+	input:-webkit-autofill,
+	input:-webkit-autofill:hover,
+	input:-webkit-autofill:focus,
+	input:-webkit-autofill:active {
+		-webkit-text-fill-color: #ffffff;
+		box-shadow: inset 0 0 20px 20px #00000000;
+		background-color: transparent;
+		-webkit-text-fill-color: #ffffff;
+	}
 }
 [data-theme="dark"] {
 	color-scheme: dark;
@@ -246,6 +267,16 @@
 	--color-secondary-foreground: var(--color-dark);
 	--color-accent: var(--color-accent-400);
 	--color-accent-foreground: var(--color-dark);
+}
+
+[data-theme="dark"] input:-webkit-autofill,
+[data-theme="dark"] input:-webkit-autofill:hover,
+[data-theme="dark"] input:-webkit-autofill:focus,
+[data-theme="dark"] input:-webkit-autofill:active {
+	-webkit-text-fill-color: #ffffff;
+	box-shadow: inset 0 0 20px 20px #00000000;
+	background-color: transparent;
+	-webkit-text-fill-color: #ffffff;
 }
 
 body {

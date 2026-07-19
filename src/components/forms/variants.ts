@@ -7,73 +7,58 @@ export const DEFAULT_SIZE: FieldSize = "md";
 
 export const DEFAULT_LABEL_POSITION: FieldLabelPosition = "outside";
 
-/** El `<fieldset>` raíz -- layout vertical + reset nativo + estado disabled. */
-export const fieldRootVariants = cva("flex flex-col gap-2xs border-0 p-0 disabled:pointer-events-none disabled:opacity-60");
+export const fieldsetVariants = cva(
+	cx("group relative flex flex-col min-w-0 transition-all duration-(--duration-fast) ease-standard", "selection:bg-(--ui-bg) selection:text-(--ui-fg)"),
+	{
+		variants: {
+			variant: {
+				solid: cx(
+					"rounded-xl border border-transparent shadow-md",
+					"bg-surface hover:brightness-110",
+					"hover:ring-1 hover:ring-(--ui-bg)/60 hover:ring-offset-2 hover:ring-offset-background hover:focus-within:ring-(--ui-bg) hover:focus-within:ring-2",
+					"focus-within:ring-2 focus-within:ring-(--ui-bg) focus-within:ring-offset-2 focus-within:ring-offset-background",
+				),
+				underline: cx(
+					"rounded-t-md rounded-b-xs border-b-2 border-divider",
+					"bg-surface hover:brightness-110",
+					"hover:border-(--ui-bg)/60 focus-within:border-(--ui-bg) hover:focus-within:border-(--ui-bg)",
+					"data-[has-error=true]:border-danger/60 data-[has-error=true]:focus-within:border-danger",
+				),
 
-/** El `<label>` wrapper que asocia implícitamente el span visible con el control interno (cualquier `labelPosition`). */
-export const fieldLabelWrapVariants = cva("flex flex-col gap-2xs");
-
-/** Label visible cuando `labelPosition="outside"`. */
-export const fieldOutsideLabelVariants = cva("px-2xs text-label text-foreground/70");
-
-export const fieldsetVariants = cva(cx("group relative flex flex-col min-w-0 transition-all duration-(--duration-fast) ease-standard"), {
-	variants: {
-		// Cada variant declara su propio radio de esquina -- mismo patrón que `tabListVariants`
-		// (`src/components/tabs/variants.ts`), nunca heredado del string base compartido.
-		variant: {
-			solid: cx(
-				"rounded-xl shadow-md",
-				"bg-surface hover:brightness-110",
-				"focus-within:ring-2 focus-within:ring-(--ui-bg) focus-within:ring-offset-2 focus-within:ring-offset-background",
-			),
-			soft: cx("rounded-xl", "bg-(--ui-bg)/15 hover:bg-(--ui-bg)/20 focus-within:bg-(--ui-bg)/20"),
-			outline: cx(
-				"rounded-xl",
-				"ring-1 ring-divider bg-transparent hover:ring-(--ui-bg)/60",
-				"focus-within:ring-2 focus-within:ring-(--ui-bg) focus-within:ring-offset-2 focus-within:ring-offset-background hover:focus-within:ring-(--ui-bg)",
-			),
-			glass: cx(
-				"rounded-xl shadow-sm hover:shadow-md backdrop-blur-md",
-				"border border-(--ui-bg)/20 bg-(--ui-bg)/10",
-				"focus-within:ring-2 focus-within:ring-(--ui-bg) focus-within:ring-offset-2 focus-within:ring-offset-background hover:focus-within:ring-(--ui-bg)",
-			),
-			underline: cx("rounded-t-lg bg-surface border-b-2 border-divider hover:border-(--ui-bg)/60 focus-within:border-(--ui-bg) hover:focus-within:border-(--ui-bg)"),
+				outline: cx(
+					"rounded-xl border border-transparent",
+					"ring-1 ring-divider bg-transparent hover:ring-(--ui-bg)/60",
+					"focus-within:ring-2 focus-within:ring-(--ui-bg) focus-within:ring-offset-2 focus-within:ring-offset-background hover:focus-within:ring-(--ui-bg) focus-within:data-[has-error=true]:ring-2",
+					"data-[has-error=true]:ring-1 data-[has-error=true]:ring-danger data-[has-error=true]:ring-offset-2 data-[has-error=true]:ring-offset-background",
+				),
+				soft: cx("rounded-xl border border-transparent", "bg-(--ui-bg)/15 hover:bg-(--ui-bg)/25 focus-within:bg-(--ui-bg)/25"),
+				glass: cx(
+					"rounded-xl shadow-sm backdrop-blur-md",
+					"bg-linear-to-tr from-(--ui-bg)/15 to-(--ui-bg)/35 hover:to-(--ui-bg)/40",
+					"border border-(--ui-bg)/20 hover:border-(--ui-bg)/30",
+					"focus-within:to-(--ui-bg)/50 focus-within:hover:to-(--ui-bg)/50 focus-within:hover:border-(--ui-bg)/30",
+				),
+			},
+			size: {
+				sm: "gap-2xs px-md py-xs",
+				md: "gap-xs px-md py-sm",
+				lg: "gap-sm px-md py-md",
+			},
+			labelPosition: { outside: "", inside: "" },
+			notch: { true: "", false: "" },
 		},
-		size: {
-			sm: "gap-2xs px-sm py-xs",
-			md: "gap-xs px-md py-sm",
-			lg: "gap-sm px-lg py-md",
-		},
-		// Vacíos a propósito -- D-2 (compoundVariants es la herramienta correcta para el cruce
-		// size × labelPosition × notch, mismo patrón que `paginationItemVariants`). Declarar
-		// contenido real acá Y en compoundVariants para el mismo eje concatenaría ambos strings
-		// (cva nunca reemplaza), produciendo tokens `pt-*` en conflicto.
-		labelPosition: { outside: "", inside: "" },
-		notch: { true: "", false: "" },
+		// Banda superior reservada para el label flotante en reposo (labelPosition="inside" sin
+		// notch), en AMBOS estados (reposo y flotando) para que la altura del box no salte al
+		// enfocar. Cuando `notch` es true (sólo `size="sm"` + variant con borde) el `<legend>` vive en
+		// flujo pero colapsado a `h-0` -- no aporta banda propia, así que ninguna entrada matchea acá
+		// (sin override de padding, el label resting usa el `py-*` nativo de `sm`).
+		compoundVariants: [
+			{ labelPosition: "inside", notch: true, size: "sm", class: "pt-sm pb-xs" },
+			{ labelPosition: "inside", notch: false, size: "md", class: "pt-lg" },
+			{ labelPosition: "inside", notch: false, size: "lg", class: "pt-xl" },
+		],
+		defaultVariants: { variant: DEFAULT_VARIANT, size: DEFAULT_SIZE, labelPosition: DEFAULT_LABEL_POSITION, notch: false },
 	},
-	// Banda superior reservada para el label flotante en reposo (labelPosition="inside" sin
-	// notch), en AMBOS estados (reposo y flotando) para que la altura del box no salte al
-	// enfocar. Cuando `notch` es true (sólo `size="sm"` + variant con borde) el `<legend>` vive en
-	// flujo pero colapsado a `h-0` -- no aporta banda propia, así que ninguna entrada matchea acá
-	// (sin override de padding, el label resting usa el `py-*` nativo de `sm`).
-	compoundVariants: [
-		/* { labelPosition: "inside", notch: false, size: "sm", class: "pt-lg" }, */
-		{ labelPosition: "inside", notch: false, size: "md", class: "pt-lg" },
-		{ labelPosition: "inside", notch: false, size: "lg", class: "pt-xl" },
-	],
-	defaultVariants: { variant: DEFAULT_VARIANT, size: DEFAULT_SIZE, labelPosition: DEFAULT_LABEL_POSITION, notch: false },
-});
-
-// Técnica MUI NotchedOutline: el <legend> nativo recorta el borde superior según SU propio ancho
-// renderizado -- `width: auto` siempre, `max-width` animado de 0.01px a 100% en foco/floating.
-// `h-0` colapsa su alto de flujo (un <legend> con alto natural desplaza el "anonymous fieldset
-// content box" que sirve de containing block a los descendientes absolutos -- ver 260716-1jp).
-// `overflow-hidden` retiene el texto ghost invisible que mide el ancho sin pintarlo.
-export const fieldLegendVariants = cva(
-	cx(
-		"float-none h-0 w-auto max-w-[0.01px] overflow-hidden p-0 transition-[max-width] duration-(--duration-fast) ease-standard",
-		"group-focus-within:max-w-full group-data-[floating=true]:max-w-full",
-	),
 );
 
 // Label flotante de `labelPosition="inside"`: `group-focus-within:` (foco) y
@@ -109,33 +94,66 @@ export const fieldFloatingLabelVariants = cva(
 			{
 				size: "sm",
 				notch: false,
-				class: "top-lg left-sm group-focus-within:top-2xs group-focus-within:text-label group-data-[floating=true]:top-2xs group-data-[floating=true]:text-label",
+				class: cx("top-lg left-md", "group-focus-within:top-2xs group-focus-within:text-label", "group-data-[floating=true]:top-2xs group-data-[floating=true]:text-label"),
 			},
 			{
 				size: "md",
 				notch: false,
-				class: "top-lg left-md group-focus-within:top-2xs group-focus-within:text-label group-data-[floating=true]:top-2xs group-data-[floating=true]:text-label",
+				class: cx("top-lg left-md", "group-focus-within:top-2xs group-focus-within:text-label", "group-data-[floating=true]:top-2xs group-data-[floating=true]:text-label"),
 			},
 			{
 				size: "lg",
 				notch: false,
-				class: "top-xl left-lg group-focus-within:top-xs group-focus-within:text-label group-data-[floating=true]:top-xs group-data-[floating=true]:text-label",
+				class: cx("top-xl left-md", "group-focus-within:top-xs group-focus-within:text-label", "group-data-[floating=true]:top-xs group-data-[floating=true]:text-label"),
 			},
 			{
 				size: "sm",
 				notch: true,
-				// A caballo del borde superior, dentro del hueco que abre el <legend> -- chip del color
-				// ACTIVO del componente: `bg-(--ui-bg) text-(--ui-fg)` (mismo par de D-09 que usa el
-				// borde activo, cada utilidad prefijada por variant -- Tailwind escanea el código fuente
-				// por token literal, así que cada clase necesita su propio prefijo). `resolvedColor` ya
-				// vira a "danger" con error visible, y `.color-danger` re-apunta esos mismos tokens -- el
-				// chip y el recorte siguen el estado de error gratis.
 				class: cx(
-					"top-xs left-sm",
-					"group-focus-within:top-0 group-focus-within:-translate-y-1/2 group-focus-within:px-2xs",
-					"group-data-[floating=true]:top-0 group-data-[floating=true]:-translate-y-1/2 group-data-[floating=true]:px-2xs",
-					"group-focus-within:text-label group-focus-within:bg-(--ui-bg) group-focus-within:text-(--ui-fg)",
-					"group-data-[floating=true]:text-label group-data-[floating=true]:bg-(--ui-bg) group-data-[floating=true]:text-(--ui-fg)",
+					"top-sm left-md",
+					"group-focus-within:-top-2xs group-focus-within:-translate-y-1/2 group-focus-within:px-2xs",
+					"group-data-[floating=true]:-top-2xs group-data-[floating=true]:-translate-y-1/2 group-data-[floating=true]:px-2xs",
+				),
+			},
+			{
+				notch: true,
+				variant: ["solid", "outline"],
+				class: cx(
+					"group-focus-within:text-label group-data-[floating=true]:text-label",
+					"group-focus-within:bg-(--ui-bg) group-focus-within:text-(--ui-fg)",
+					"group-focus-within:ring-1 group-focus-within:ring-background",
+					"group-data-[floating=true]:bg-(--ui-bg) group-data-[floating=true]:text-(--ui-fg)",
+					"group-data-[floating=true]:ring-1 group-data-[floating=true]:ring-background",
+				),
+			},
+			{
+				notch: true,
+				variant: "underline",
+				class: cx(
+					"group-focus-within:top-0 group-data-[floating=true]:top-0",
+					"group-focus-within:text-label group-focus-within:bg-surface group-focus-within:text-foreground",
+					"group-data-[floating=true]:text-label group-data-[floating=true]:bg-surface group-data-[floating=true]:text-foreground",
+				),
+			},
+			{
+				notch: true,
+				variant: "soft",
+				class: cx(
+					"group-focus-within:top-0 group-data-[floating=true]:top-0",
+					"group-focus-within:text-label group-focus-within:bg-(--ui-bg)/15 group-focus-within:text-(--ui-bg) group-focus-within:backdrop-blur-2xl",
+					"group-data-[floating=true]:text-label group-data-[floating=true]:bg-(--ui-bg)/15 group-data-[floating=true]:text-(--ui-bg) group-data-[floating=true]:backdrop-blur-2xl",
+				),
+			},
+			{
+				notch: true,
+				variant: "glass",
+				class: cx(
+					"group-focus-within:top-0 group-data-[floating=true]:top-0",
+					"group-focus-within:text-label group-data-[floating=true]:text-label",
+					"group-focus-within:backdrop-blur-2xl group-data-[floating=true]:backdrop-blur-2xl",
+					"group-focus-within:text-(--ui-fg) group-data-[floating=true]:text-(--ui-fg)",
+					"group-focus-within:bg-linear-to-t group-focus-within:from-(--ui-bg)/30 group-focus-within:to-(--ui-bg)/50 group-focus-within:from-50% group-focus-within:to-50%",
+					"group-data-[floating=true]:bg-linear-to-t group-data-[floating=true]:from-(--ui-bg)/30 group-data-[floating=true]:to-(--ui-bg)/50 group-data-[floating=true]:from-50% group-data-[floating=true]:to-50%",
 				),
 			},
 		],
@@ -164,5 +182,14 @@ export const fieldContentRevealVariants = cva(
 	},
 );
 
-/** Reusado tanto para `startContent` como `endContent`. */
-export const fieldSideContentVariants = cva("shrink-0 text-(--ui-bg)");
+export const textFieldVariants = cva("w-full bg-transparent text-body  focus-visible:outline-none", {
+	variants: {
+		variant: {
+			solid: "text-foreground placeholder:text-foreground/40 group-data-[has-error=true]:text-danger group-data-[has-error=true]:placeholder:text-danger/70",
+			underline: "text-foreground placeholder:text-foreground/40 group-data-[has-error=true]:text-danger group-data-[has-error=true]:placeholder:text-danger/70",
+			outline: "text-foreground placeholder:text-foreground/40 group-data-[has-error=true]:text-danger group-data-[has-error=true]:placeholder:text-danger/70",
+			soft: "text-(--ui-bg) placeholder:text-(--ui-bg)/60",
+			glass: "text-(--ui-bg) placeholder:text-(--ui-bg)/60",
+		},
+	},
+});

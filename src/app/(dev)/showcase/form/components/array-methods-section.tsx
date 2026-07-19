@@ -2,8 +2,8 @@
 import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
-import { Fieldset } from "@/components/forms";
-import { Input, useFormArray } from "@/modules/forms";
+import { TextField } from "@/components/forms/textfield";
+import { useFormArray } from "@/modules/forms";
 import { useTranslations } from "next-intl";
 import { z } from "zod";
 
@@ -30,9 +30,7 @@ export function ArrayMethodsSection() {
 					<div className="flex flex-col gap-2xs">
 						{list.controls.map((store, i) => (
 							<div key={i} className="flex items-start gap-2xs">
-								<Fieldset control={store} variant="underline" size="sm" className="flex-1">
-									<Input control={store} className={fieldClass} />
-								</Fieldset>
+								<TextField control={store} variant="soft" color="primary" size="sm" className="flex-1" />
 								<Button type="button" variant="soft" disabled={i === 0} onClick={() => list.move(i, i - 1)} aria-label="Move up">
 									↑
 								</Button>

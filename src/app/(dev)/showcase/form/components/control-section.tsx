@@ -1,8 +1,8 @@
 "use client";
 import { Section } from "@/app/(dev)/showcase/components/common";
 import { Card, CardContent } from "@/components/card";
-import { Fieldset } from "@/components/forms";
-import { Input, useFormControl } from "@/modules/forms";
+import { TextField } from "@/components/forms/textfield";
+import { useFormControl } from "@/modules/forms";
 import { z } from "zod";
 
 /**
@@ -27,9 +27,14 @@ export function ControlSection() {
 							<code>Fieldset</code> (bindean al control independientemente). Vitrina de variedad: <code>{'variant="outline"'}</code> + label flotante (
 							<code>{'labelPosition="inside"'}</code>).
 						</p>
-						<Fieldset control={emailControl.store} variant="outline" labelPosition="inside" size="lg" label="Email (standalone)">
-							<Input control={emailControl.store} placeholder="Standalone via useFormControl" className={fieldClass} />
-						</Fieldset>
+						<TextField
+							control={emailControl.store}
+							variant="outline"
+							labelPosition="inside"
+							size="lg"
+							label="Email (standalone)"
+							placeholder="Standalone via useFormControl"
+						></TextField>
 					</div>
 
 					<div className="flex flex-col gap-2xs">
@@ -40,13 +45,15 @@ export function ControlSection() {
 						</p>
 						{/* El Input es dueño de su propio control interno; no hay store externo que bindear al box.
 							Por eso el Fieldset va SIN name/control -- decorativo (variant + label), sin error externo (D-15). */}
-						<Fieldset variant="soft" labelPosition="inside" size="lg" label="Min length 2 (schema-owned)">
-							<Input
-								schema={z.string().min(2, "forms.min_length").default("")}
-								placeholder="Standalone via schema prop (Input owns its own control)"
-								className={fieldClass}
-							/>
-						</Fieldset>
+						<TextField
+							schema={z.string().min(2, "forms.min_length").default("")}
+							placeholder="Standalone via schema prop (Input owns its own control)"
+							variant="outline"
+							labelPosition="inside"
+							color="primary"
+							size="lg"
+							label="Min length 2 (schema-owned)"
+						/>
 					</div>
 				</CardContent>
 			</Card>

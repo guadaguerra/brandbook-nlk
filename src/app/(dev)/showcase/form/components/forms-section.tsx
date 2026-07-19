@@ -16,30 +16,6 @@ const fieldClass = "w-full bg-transparent text-body text-foreground placeholder:
 export function FormsSection() {
 	const form = useFormObject(DemoFormBody);
 
-	/* useChangeValue(form.controls.email, (state) => {
-		console.log("onChangeValue email store", state.value);
-	});
-
-	useChangeStatus(form.controls.email, (state) => {
-		console.log("onChangeStatus email store", state.status);
-	});
-
-	useChangeError(form.controls.email, (state) => {
-		console.log("onChangeError email store", state.error);
-	});
-
-	useChangeValue(form.store, (state) => {
-		console.log("onChangeValue form store", state.value);
-	});
-
-	useChangeStatus(form.store, (state) => {
-		console.log("onChangeStatus form store", state.status);
-	});
-
-	useChangeError(form.store, (state) => {
-		console.log("onChangeError form store", state.error);
-	}); */
-
 	function handleSuccess(data: Awaited<ReturnType<typeof submitDemoForm>>[1]) {
 		console.log("[forms-demo] submit success", data);
 	}
@@ -61,19 +37,19 @@ export function FormsSection() {
 							<>
 								{/* size=md (formulario primario). Variante intercalada por campo; label flotante
 									(inside) en inputs de una linea, outside en el textarea multilinea. */}
-								<Fieldset name="name" label="Name" variant="solid" labelPosition="inside">
+								<Fieldset name="name" label="Name" variant="solid">
 									<Input id="demo-name" name="name" placeholder="Name" className={fieldClass} />
 								</Fieldset>
 
-								<Fieldset name="email" label="Email" variant="outline" labelPosition="inside">
+								<Fieldset name="email" label="Email" variant="solid">
 									<Input id="demo-email" name="email" type="email" placeholder="taken@example.com" className={fieldClass} />
 								</Fieldset>
 
-								<Fieldset name="bio" label="Bio" variant="soft">
+								<Fieldset name="bio" label="Bio" variant="solid">
 									<Textarea id="demo-bio" name="bio" placeholder="Bio (optional, max 200 chars)" className={`${fieldClass} min-h-24 resize-y`} />
 								</Fieldset>
 
-								<Fieldset name="role" label="Role" variant="glass" labelPosition="inside">
+								<Fieldset name="role" label="Role" variant="solid">
 									<Select id="demo-role" name="role" className={fieldClass}>
 										<option value="admin">Admin</option>
 										<option value="member">Member</option>

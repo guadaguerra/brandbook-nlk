@@ -4,6 +4,7 @@ import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
 import { Fieldset } from "@/components/forms";
 import { Form, Input, useFormObject } from "@/modules/forms";
+import { Trash } from "lucide-react";
 import { useStore } from "zustand";
 import { ProfileFormBody } from "./profile-demo.validator";
 
@@ -43,7 +44,7 @@ export function ProfileSection() {
 						(D-36).
 					</p>
 					<Form store={form.store} onSubmit={(data) => console.log("[profile-demo] submit", data)} className="flex w-full flex-col gap-md">
-						<Fieldset name="name" label="Name" variant="solid" labelPosition="inside">
+						<Fieldset name="name" label="Name" variant="soft" labelPosition="inside">
 							<Input id="profile-name" name="name" placeholder="Name" className={fieldClass} />
 						</Fieldset>
 
@@ -51,29 +52,42 @@ export function ProfileSection() {
 							via Fieldset -- anidar un borde extra alrededor duplicaria cajas. */}
 						<div className="flex flex-col gap-xs">
 							<span className="text-label text-foreground/70 px-2xs">Address (nested object)</span>
-							<Fieldset name="address.street" label="Street" variant="outline" labelPosition="inside" size="sm">
-								<Input name="address.street" placeholder="Street" className={fieldClass} />
-							</Fieldset>
-							<Fieldset name="address.city" label="City" variant="soft" labelPosition="inside" size="sm">
-								<Input name="address.city" placeholder="City" className={fieldClass} />
-							</Fieldset>
+							<div className="flex gap-sm">
+								<Fieldset name="address.street" label="Street" variant="soft" labelPosition="inside" className="flex-1">
+									<Input name="address.street" placeholder="Street" className={fieldClass} />
+								</Fieldset>
+								<Fieldset name="address.city" label="City" variant="soft" labelPosition="inside" className="flex-1">
+									<Input name="address.city" placeholder="City" className={fieldClass} />
+								</Fieldset>
+							</div>
 						</div>
 
-						<div className="flex flex-col gap-xs">
+						<div className="flex flex-col gap-md">
 							<span className="text-label text-foreground/70">Tags (nested array — add/remove)</span>
 							{tags.controls.map((_, index) => (
-								<div key={index} className="flex items-start gap-2xs">
-									<Fieldset name={`tags.${index}`} label={`Tag ${index + 1}`} variant="glass" labelPosition="inside" size="sm" className="flex-1">
+								<div key={index} className="flex items-start gap-xs">
+									<Fieldset
+										name={`tags.${index}`}
+										label={`Tag ${index + 1}`}
+										variant="soft"
+										labelPosition="inside"
+										size="sm"
+										className="flex-1"
+										endContent={
+											<Button type="button" color="danger" variant="ghost" size="sm" iconOnly onClick={() => tags.remove(index)}>
+												<Trash className="size-4" />
+											</Button>
+										}
+									>
 										<Input name={`tags.${index}`} placeholder={`tag ${index + 1}`} className={fieldClass} />
 									</Fieldset>
-									<Button type="button" color="danger" variant="soft" onClick={() => tags.remove(index)}>
-										Remove
-									</Button>
 								</div>
 							))}
-							<Button type="button" variant="soft" onClick={() => tags.push("")}>
-								+ Add tag
-							</Button>
+							<div className="flex justify-end">
+								<Button type="button" variant="soft" onClick={() => tags.push("")}>
+									+ Add tag
+								</Button>
+							</div>
 						</div>
 
 						<Button type="submit" color="primary">
