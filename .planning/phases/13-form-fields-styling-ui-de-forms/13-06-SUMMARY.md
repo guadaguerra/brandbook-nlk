@@ -132,3 +132,8 @@ None - no external service configuration required.
 ---
 *Phase: 13-form-fields-styling-ui-de-forms*
 *Completed: 2026-07-19*
+
+## Self-Check: PASSED
+
+- FOUND: src/components/forms/calendar/{types,functions,helpers,calendar-grid,calendar,index}.ts(x)
+- FOUND: 235b410, 9905c7a, 68a9940, 20edfe9 (task + deferred-items commits)
