@@ -95,6 +95,22 @@ export type FieldsetProps = React.ComponentProps<"div"> & {
 	 * Default `false`.
 	 */
 	blockedLabel?: boolean;
+
+	/**
+	 * D-08: fuerza el ring/borde de foco (`data-active` en el `<fieldset>`) sin que ningún
+	 * descendiente tenga foco DOM real -- caso de un popup portaleado abierto (Select/Combobox/
+	 * DatePicker de planes posteriores de esta fase, cuyo contenido vive fuera del subárbol del
+	 * `<fieldset>` por el portal). `undefined`/`false` no agrega el atributo. Default `undefined`.
+	 */
+	active?: boolean;
+
+	/**
+	 * D-09: id explícito para el `<span>` del label, en vez del `useId()` autogenerado. Un rich
+	 * field padre (Select/Combobox/DatePicker/DateRangePicker) genera su propio `useId()`, lo pasa
+	 * acá, y reusa ESE MISMO valor directamente en el `aria-labelledby` de su propio Trigger --
+	 * simple hand-off de prop, sin Context (ver la sección "Design correction" de este plan).
+	 */
+	labelId?: string;
 };
 
 export function Fieldset({
@@ -112,12 +128,18 @@ export function Fieldset({
 	startContent,
 	endContent,
 	blockedLabel = false,
+	active,
+	labelId: labelIdProp,
 	ref,
 	children,
 	...props
 }: FieldsetProps) {
 	const controlContext = useControlContext<ControlStore>(name || "");
 	const resolvedControl = control ?? controlContext ?? emptyControlStore;
+	// D-09: `useId()` incondicional (los hooks de React no pueden ser condicionales) -- se descarta
+	// cuando el caller provee `labelId` explícito.
+	const generatedLabelId = React.useId();
+	const labelId = labelIdProp ?? generatedLabelId;
 	// D-05: selector explícito sobre las 5 keys que este componente realmente lee -- evita re-render
 	// en cada cambio de cualquier otra key de FormControl (ej. status/isValid) que Fieldset ignora.
 	const state = useStore(
@@ -157,11 +179,16 @@ export function Fieldset({
 			{...props}
 		>
 			<label className="flex flex-col gap-2xs">
-				{labelPosition === "outside" && label && <span className="px-2xs text-label text-foreground/70">{label}</span>}
+				{labelPosition === "outside" && label && (
+					<span id={labelId} className="px-2xs text-label text-foreground/70">
+						{label}
+					</span>
+				)}
 
 				<fieldset
 					data-has-error={hasVisibleError || undefined}
 					data-floating={isLabelFloating || undefined}
+					data-active={active || undefined}
 					className={cn(fieldsetVariants({ variant, size, labelPosition, notch: hasNotch }), `color-${resolvedColor}`)}
 				>
 					{hasNotch && label && (
@@ -176,7 +203,11 @@ export function Fieldset({
 						</legend>
 					)}
 
-					{labelPosition === "inside" && label && <span className={fieldFloatingLabelVariants({ variant, size: resolvedSize, notch: hasNotch })}>{label}</span>}
+					{labelPosition === "inside" && label && (
+						<span id={labelId} className={fieldFloatingLabelVariants({ variant, size: resolvedSize, notch: hasNotch })}>
+							{label}
+						</span>
+					)}
 
 					<div className={cn("flex items-center gap-sm", labelPosition === "inside" && fieldContentRevealVariants({ size: resolvedSize }))}>
 						{startContent && <span className="shrink-0 text-(--ui-bg)">{startContent}</span>}
