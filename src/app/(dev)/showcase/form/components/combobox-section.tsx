@@ -2,11 +2,11 @@
 import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
-import { Combobox, ComboboxOption } from "@/components/forms";
+import { Combobox, ComboboxOptionData } from "@/components/forms";
 import { Form, useFormControl, useFormObject } from "@/modules/forms";
 import { z } from "zod";
 
-const languageOptions: ComboboxOption[] = [
+const languageOptions: ComboboxOptionData[] = [
 	{ value: "typescript", label: "TypeScript" },
 	{ value: "javascript", label: "JavaScript" },
 	{ value: "python", label: "Python" },
@@ -19,7 +19,7 @@ const languageOptions: ComboboxOption[] = [
 	{ value: "ruby", label: "Ruby (disabled)", disabled: true },
 ];
 
-const skillOptions: ComboboxOption[] = [
+const skillOptions: ComboboxOptionData[] = [
 	{ value: "frontend", label: "Frontend" },
 	{ value: "backend", label: "Backend" },
 	{ value: "design", label: "Design" },
@@ -69,7 +69,7 @@ export function ComboboxSection() {
 							Standalone single-value <code>{'<Combobox control={languageControl.store} />'}</code>, sin ningun <code>{"<Form>"}</code> circundante -- tipear narrowea
 							la lista (filtrado built-in de Base UI) sin que el cursor salte o el texto se resetee; la seleccion solo se compromete al elegir un item.
 						</p>
-						<Combobox control={languageControl.store} options={languageOptions} variant="outline" label="Language (standalone)" placeholder="Type to filter..." />
+						<Combobox control={languageControl.store} items={languageOptions} variant="outline" label="Language (standalone)" placeholder="Type to filter..." />
 					</div>
 
 					<div className="flex flex-col gap-md">
@@ -78,10 +78,16 @@ export function ComboboxSection() {
 							<code>{'<Combobox multiple name="skills" />'}</code> renderiza chips removibles nativos (<code>Combobox.Chips/Chip/ChipRemove</code>, D-10) -- Select no
 							tiene este modulo.
 						</p>
+						<p className="text-label text-foreground/70">
+							Regresion G-06/G-07: clickear el padding del box de Fieldset (NO un chip, NO el input) debe enfocar el input SIN remover ningun chip -- antes,
+							`Combobox.Chips` renderizaba antes que `Combobox.Input` en el DOM, y el label-forwarding nativo del browser (sin `htmlFor`/`id`, click-to-focus por
+							asociacion implicita) synthetizaba el click sobre el primer boton labelable, el remove del primer chip. Los chips tambien deben verse debajo del
+							input, alineados a la derecha -- no arriba.
+						</p>
 						<Form store={skillsForm.store} action={submitSkillsDemo} onSuccess={handleSkillsSuccess} className="flex flex-col gap-md">
 							{({ isSubmitting }) => (
 								<>
-									<Combobox multiple name="skills" options={skillOptions} variant="solid" label="Skills" placeholder="Type to add skills..." />
+									<Combobox multiple name="skills" items={skillOptions} variant="solid" label="Skills" placeholder="Type to add skills..." />
 									<Button type="submit" disabled={isSubmitting} color="primary" className="self-start">
 										{isSubmitting ? "Submitting..." : "Log selected skills"}
 									</Button>
