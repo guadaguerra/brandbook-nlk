@@ -400,7 +400,7 @@ Plans:
 **Goal:** Entregar la capa estilada de campos de formulario en `src/components/forms/`, con `Fieldset` "a la cabeza" de cada campo (patrón de composición ya establecido por `TextField`). Incluye: (a) refactor de `Fieldset` (perf `useShallow`, `hasValue` no-string, `data-disabled` real, prop `active` para focus con popup portaleado, a11y `aria-labelledby`); (b) rename de los primitives NATIVOS del módulo a `Native*` (libera los nombres limpios); (c) `TextField` gana `type="textarea"`; (d) rich fields estilados nuevos `Select` (single+multi), `Combobox`, `DatePicker` y `DateRangePicker` (calendario PROPIO, sin librería externa, tipeable + picker, valor `Date`); (e) `Switch`/`Checkbox`/`Radio` estilados sobre las variants de `Fieldset`. Base UI 1.5.0 detrás de wrappers propios; el motor reactivo de `src/modules/forms` (functions/hooks/contexts/types) y el bridge de errores de `<Form>` NO se tocan. Supersede el goal original ("los primitives del módulo adoptan tokens") — la estética vive en `components/forms/`, no en el módulo.
 **Depends on:** Phase 6 (UI Primitives — tokens/surface variants), Phase 7 (Forms — motor + `Fieldset`/`TextField`).
 **Requirements:** UI-03, UI-04
-**Plans:** 16/16 plans complete
+**Plans:** 17/18 plans executed
 Plans:
 
 **Wave 1** *(parallel — no file overlap)*
@@ -443,7 +443,7 @@ Plans:
 | 10. Testing | 0/? | Not started | - |
 | 11. DevX + SEO + Security + Observability | 0/? | Not started | - |
 | 12. Database/storage adapter factory | 0/? | Not started | - |
-| 13. Form Fields Styling (UI-de-Forms) | 16/16 | Complete   | 2026-07-20 |
+| 13. Form Fields Styling (UI-de-Forms) | 17/18 | In Progress|  |
 
 ---
 
