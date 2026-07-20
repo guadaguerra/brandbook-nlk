@@ -17,7 +17,8 @@ findings:
   warning: 3
   info: 1
   total: 5
-status: issues_found
+status: resolved
+resolved_note: "Todos los hallazgos (CR-01, WR-01, WR-02, WR-03, IN-01) corregidos y commiteados atómicamente (e6e9d15..d7b66c5)."
 ---
 
 # Phase 13: Code Review Report (re-review — gap-closure plans 13-17 / 13-18)
