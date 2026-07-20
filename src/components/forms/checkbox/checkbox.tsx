@@ -31,11 +31,13 @@ export type CheckboxProps = {
  * motor reactivo -- standalone, sin `Fieldset` (D-01). Primer consumidor real de
  * `controller.isIndeterminate` (ya existente en el motor, nunca antes wireado a UI).
  */
-export function Checkbox({ name, control, schema, label, variant = "solid", color = "neutral", size, className, ...props }: CheckboxProps) {
+export function Checkbox({ name, control, schema, label, variant, color = "neutral", size, className, ...props }: CheckboxProps) {
 	const controller = useFormControl(schema ?? z.any(), { name, control });
 
+	const resolvedColor = controller.error ? "danger" : color;
+
 	return (
-		<label className="inline-flex items-center gap-xs">
+		<label data-has-error={!!controller.error} className="group inline-flex items-center gap-xs">
 			<BaseCheckbox.Root
 				checked={controller.value ?? false}
 				indeterminate={controller.isIndeterminate}
@@ -43,14 +45,14 @@ export function Checkbox({ name, control, schema, label, variant = "solid", colo
 				disabled={controller.isDisabled}
 				readOnly={controller.isReadonly}
 				onBlur={() => !controller.isTouched && controller.markAsTouched()}
-				className={cn(checkboxRootVariants({ variant, size }), `color-${color}`, className)}
+				className={cn(checkboxRootVariants({ variant, size }), `color-${resolvedColor}`, className)}
 				{...props}
 			>
 				<BaseCheckbox.Indicator className={checkboxIndicatorVariants({ variant, size })}>
 					{controller.isIndeterminate ? <Minus className="size-3" aria-hidden /> : <Check className="size-3" aria-hidden />}
 				</BaseCheckbox.Indicator>
 			</BaseCheckbox.Root>
-			{label && <span className="text-label">{label}</span>}
+			{label && <span className="text-label select-none">{label}</span>}
 		</label>
 	);
 }

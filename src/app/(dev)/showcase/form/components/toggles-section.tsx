@@ -21,7 +21,12 @@ const roleOptions: RadioOption[] = [
  */
 export function TogglesSection() {
 	const switchControl = useFormControl(z.boolean().default(false));
-	const checkboxControl = useFormControl(z.boolean().default(false));
+	const checkboxControl = useFormControl(
+		z
+			.boolean()
+			.refine((value) => value === true, { message: "forms.required" })
+			.default(false),
+	);
 	const indeterminateControl = useFormControl(z.boolean().default(false));
 	const radioControl = useFormControl(z.string().default("member"));
 	const radioVerticalControl = useFormControl(z.string().default("member"));

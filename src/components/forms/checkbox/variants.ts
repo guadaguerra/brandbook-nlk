@@ -9,28 +9,32 @@ export const checkboxRootVariants = cva(
 		variants: {
 			variant: {
 				solid: cx(
-					"bg-surface hover:bg-surface/80 border border-transparent shadow-xs",
+					"bg-surface group-hover:bg-surface/80 border border-transparent shadow-xs",
+					"group-data-[has-error=true]:border-danger!",
 					"data-checked:border-(--ui-bg) data-indeterminate:border-(--ui-bg)",
 					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-bg) focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 				),
 				outline: cx(
 					"bg-transparent border border-transparent",
-					"ring-1 ring-divider hover:ring-(--ui-bg)",
+					"ring-1 ring-divider group-hover:ring-(--ui-bg)",
+					"group-data-[has-error=true]:ring-danger!",
 					"data-checked:ring-(--ui-bg) data-indeterminate:ring-(--ui-bg)",
 					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-bg) focus-visible:ring-offset-1 focus-visible:ring-offset-background",
 				),
 				soft: cx(
 					"border border-transparent",
-					"bg-(--ui-bg)/15 hover:bg-(--ui-bg)/25",
+					"bg-(--ui-bg)/15 group-hover:bg-(--ui-bg)/25",
+					"group-data-[has-error=true]:border-danger/25",
 					"data-checked:border-(--ui-bg)/25 data-indeterminate:border-(--ui-bg)/25",
 					"focus-visible:outline-none focus-visible:bg-(--ui-bg)/25",
 				),
 				glass: cx(
 					"backdrop-blur-md shadow-sm",
-					"bg-linear-to-br from-(--ui-bg)/5 to-(--ui-bg)/5 hover:from-(--ui-bg)/15 hover:to-(--ui-bg)/35",
-					"border border-(--ui-bg)/20 hover:border-(--ui-bg)/30",
+					"bg-linear-to-br from-(--ui-bg)/5 to-(--ui-bg)/5 group-hover:from-(--ui-bg)/15 group-hover:to-(--ui-bg)/35",
+					"group-data-[has-error=true]:border-danger/40",
+					"border border-(--ui-bg)/25 group-hover:border-(--ui-bg)/40",
 					"data-checked:from-(--ui-bg)/15 data-indeterminate:from-(--ui-bg)/15 data-checked:to-(--ui-bg)/40 data-indeterminate:to-(--ui-bg)/40",
-					"data-checked:border-(--ui-bg)/30 data-indeterminate:border-(--ui-bg)/30",
+					"data-checked:border-(--ui-bg)/40 data-indeterminate:border-(--ui-bg)/40",
 					"focus-visible:outline-none focus-visible:border-(--ui-bg)!",
 				),
 			},
