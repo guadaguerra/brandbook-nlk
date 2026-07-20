@@ -36,9 +36,41 @@ result: [pending]
 
 total: 4
 passed: 0
-issues: 0
-pending: 4
+issues: 6
+pending: 3
 skipped: 0
 blocked: 0
 
 ## Gaps
+
+Hallazgos del pase manual del dueño (2026-07-19), catalogados por componente. Severidad: 🔴 bug · 🟡 mejora/feature (gusto del dueño).
+
+### Showcase (infra de verificación)
+- **G-01** 🟡 — Los componentes que NO emiten vía un `<button>` (Select standalone, Radio, Switch, Checkbox, DatePicker, DateRangePicker) deben loguear su valor vía `useChangeValue` (o equivalente del motor) para comprobar funcionamiento en vivo. Hoy solo los que tienen botón "Log X" son verificables.
+
+### Select
+- **G-02** 🟡 — El item seleccionado en el dropdown no muestra ningún check/marca → no se puede identificar cuál está seleccionado. Agregar indicador de selección (check).
+- **G-03** 🔴 — El ancho de la caja no incluye la zona del trigger que contiene la flecha (chevron) — la flecha queda fuera del box.
+- **G-04** 🟡 (compartido con Combobox) — API por gusto del dueño: `Select` y `Combobox` deben aceptar `children` con sus `<Option>` respectivos, MÁS props `items?: T[]` (T definido por el usuario) y `children: ReactNode | ((item: T, index: number, array: T[]) => ReactNode)` (render-prop). Coexistencia items + render-prop.
+
+### Combobox
+- **G-05** 🔴 — Espacio espurio arriba del primer item del dropdown: es un `<div role="status">` (live region de Base UI) que ocupa alto. Colapsar/ocultar visualmente.
+- **G-06** 🟡 — Los Chips deben ir ABAJO del input (hoy van arriba) y alineados a la derecha, en línea con el input.
+- **G-07** 🔴 — Bug: clickear en CUALQUIER parte del fieldset elimina chips (no importa dónde toques el token/box). El click se propaga a un chip-remove.
+- **G-04** — (ver arriba, misma API que Select).
+
+### DatePicker
+- **G-08** 🟡/decisión — El dueño esperaba un `input type="date"` nativo, no imask+calendario hand-rolled. Además: soportar `datetime` y `time` (agregar ejemplos), y granularidad (pickers de mes y año). Requiere decisión arquitectónica (ver DECISIÓN abajo).
+
+### DateRangePicker
+- **G-09** 🔴 CRÍTICO — No funciona: al escribir una fecha se borra la otra; al seleccionar dos fechas en el picker se restablecen ambas. El sync from/to está roto (regresión del corte de API en 13-09 — nunca se verificó en vivo).
+
+### Switch / Checkbox / Radio
+- Sin issues reportados aún — el dueño sigue explorando. (Tests 3 y 4 quedan `pending`.)
+
+### DECISIÓN resuelta (G-08) — 2026-07-19
+DatePicker: **mantener el calendario custom** como picker y usar `<input type="date"|"datetime-local"|"time">` para el campo de texto, **deshabilitando el picker nativo del browser** (solo debe abrir NUESTRO calendario). Regla de fallback del dueño: **si es imposible suprimir el picker nativo en TODOS los browsers**, entonces se conserva imask, pero el input debe **asemejarse a cómo se comportan/formatean los inputs nativos**.
+- Implica un **spike Wave-0** que determine si el picker nativo (`::-webkit-calendar-picker-indicator`, `showPicker()`, focus/tap en Firefox y mobile) puede suprimirse de forma confiable cross-browser. El verdicto del spike bifurca la implementación:
+  - **Vía A (native suprimible):** `type=date/datetime-local/time` nativo + native picker off + custom calendar como único picker.
+  - **Vía B (no suprimible):** imask (enfoque actual) mimetizando formato/comportamiento nativo.
+- En ambas vías: agregar variantes **datetime** y **time**, navegación **granular mes/año** (dropdowns) en el calendario, y ejemplos en el showcase.
