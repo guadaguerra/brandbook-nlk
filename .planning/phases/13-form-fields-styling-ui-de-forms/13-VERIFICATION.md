@@ -1,168 +1,130 @@
 ---
 phase: 13-form-fields-styling-ui-de-forms
-verified: 2026-07-19T23:59:00Z
-status: gaps_found
-score: 10/10 UAT gaps (G-01..G-10) code-verified closed, but 2 new blockers surfaced by fresh code review (13-REVIEW.md) + 3 human-verification items remain open
+verified: 2026-07-20T02:00:00Z
+status: human_needed
+score: 13/13 code-level must-haves verified (0 blockers, 0 gaps); 3 items remain human-verification-only
 overrides_applied: 0
 re_verification:
-  previous_status: human_needed
-  previous_score: "16/16 code must-haves, 10 UAT gaps found (G-01..G-10), 4 human-verification items pending"
+  previous_status: gaps_found
+  previous_score: "10/10 UAT gaps (G-01..G-10) code-verified closed, 2 new blockers (CR-01 Calendar focus, WR-02 i18n strings)"
   gaps_closed:
-    - "G-01 — useChangeValue live-value logging wired for Select/RadioGroup/Switch/Checkbox/DatePicker/DateRangePicker standalone demos"
-    - "G-02 — Select dropdown shows a real selection check mark (BaseSelect.ItemIndicator + lucide Check)"
-    - "G-03 — Select chevron stays inside the Fieldset box (min-w-0/truncate/shrink-0 fix)"
-    - "G-04 — Select/Combobox/RadioGroup all accept items?:T[] + children render-prop (or static children) collection API"
-    - "G-05 — Combobox's role=status Empty live-region no longer leaves a visible gap above the first item"
-    - "G-06 — Combobox chips render below/right of the input"
-    - "G-07 — Combobox click-anywhere-removes-a-chip bug fixed via Input-before-Chips DOM reorder"
-    - "G-08 — Vía B verdict documented + DatePicker gains type=date|datetime|time + Calendar gains granular month/year <select> navigation"
-    - "G-09 — DateRangePicker stale-closure fix: accept handlers now read controller.store.getState().value instead of the stale render-closure controller.value"
-    - "G-10 — Radio split into RadioGroup (container) + Radio (item) compound flat named exports (D-18) with the same items/children API"
-  gaps_remaining:
-    - "G-09 live-browser confirmation of the fix itself was never performed (13-16-SUMMARY.md explicitly flags this) — moved to human_verification"
-    - "Visual/theme review of all 7 rich fields in light/dark on /showcase/form — still open (carried over)"
-    - "Checkbox indeterminate dash + Radio orientation visual confirmation — still open (carried over)"
+    - "CR-01 (original, 13-VERIFICATION.md) — Calendar roving-tabindex now imperatively calls .focus() via 13-17 (calendar.tsx useLayoutEffect + calendar-grid.tsx cellRef plumbing)"
+    - "WR-02 (original, 13-VERIFICATION.md) — hardcoded English strings in Select/Combobox/DatePicker/DateRangePicker extracted to next-intl via 13-18 (ui.select.selectedCount, ui.combobox.{removeChip,noResults}, ui.datePicker.openCalendar, ui.dateRangePicker.openCalendar)"
+    - "CR-01 (new regression found by 13-REVIEW.md re-review) — 13-17's containment gate (document.activeElement.contains) broke when a keyboard-focused cell unmounts on cross-month navigation into a startOffset=0 month; fixed by commit e6e9d15 replacing the gate with a keyboardNavRef boolean set on ArrowLeft/Right/Up/Down/PageUp/PageDown and consumed+reset inside the useLayoutEffect"
+    - "WR-01 (13-REVIEW.md) — DateRangePicker's visible 'From'/'To' labels were left hardcoded by 13-18's scope cut; fixed by commit 5175b1d adding ui.dateRangePicker.{from,to} keys to both catalogs and consuming via t('from')/t('to')"
+    - "WR-02 (13-REVIEW.md, header-nav focus sync — distinct from the original WR-02 i18n gap) — chevron/month-select/year-select header controls only updated displayedMonth, leaving focusedDate stale and potentially absent from the rendered grid (breaking roving-tabindex's tab-reachability guarantee); fixed by commit a160469 introducing a shared goToMonth() that syncs both displayedMonth and focusedDate (clamped to day 28) across all four header controls"
+    - "WR-03 (13-REVIEW.md) — getYearOptions could exclude the displayed year when minDate/maxDate is inconsistent with the current displayedMonth, producing a controlled <select> with no matching <option>; fixed by commit d8c6702 which computes minYear/maxYear via Math.min/Math.max against displayedYear, guaranteeing inclusion"
+    - "IN-01 (13-REVIEW.md) — select.tsx's selectedCount used plain interpolation producing grammatically-incorrect '1 seleccionados'; fixed by commit d7b66c5 switching both catalogs to ICU plural syntax ({count, plural, one {...} other {...}})"
+  gaps_remaining: []
   regressions: []
-gaps:
-  - truth: "Calendar keyboard navigation (roving tabindex) actually moves real DOM focus, not just the tabIndex attribute"
-    status: failed
-    reason: "CR-01 (13-REVIEW.md, Critical): CalendarGrid toggles tabIndex={0|-1} per cell on ArrowLeft/Right/Up/Down/PageUp/PageDown, but no code anywhere in src/components/forms/calendar/ ever calls .focus() on the newly-active cell. grep -rn \"focus()\" src/components/forms/calendar/ returns zero matches. Changing tabIndex does not move real browser focus off an already-focused element, so arrow-key navigation is non-functional for sighted keyboard users (focus-visible ring never moves) and screen-reader users (announced element never changes), even though Enter/Space still selects the logically-correct focusedDate via state."
-    artifacts:
-      - path: "src/components/forms/calendar/calendar.tsx"
-        issue: "moveFocus/handleKeyDown update focusedDate state (lines ~65-109) but never imperatively call .focus() on the corresponding DOM button"
-      - path: "src/components/forms/calendar/calendar-grid.tsx"
-        issue: "Renders tabIndex={isSameDay(day, focusedDate) ? 0 : -1} per cell (line 45) with no ref/cellRef callback to let the parent move focus"
-    missing:
-      - "A ref-per-cell mechanism (e.g. Map<number, HTMLButtonElement> keyed by day.getTime(), or a cellRef callback prop) plus a useEffect/useLayoutEffect keyed on focusedDate that calls .focus() on the matching cell"
-  - truth: "New rich-field UI strings follow the project's mandatory i18n convention (AGENTS.md: 'Hardcodear strings UI en componentes' is an explicit anti-pattern — usá t(\"namespace.key\"))"
-    status: failed
-    reason: "WR-02 (13-REVIEW.md): four hardcoded English strings ship in this phase's own new rich-field code, with no i18n key in src/modules/intl/locales/{en,es}.json, even though this same phase's Calendar component (same file set) already correctly uses useTranslations(\"ui.calendar\") for equivalent copy. grep -rn 'aria-label=\"[A-Z]' src/components/ confirms zero hits anywhere else in src/components/, i.e. this is a first-of-its-kind convention violation introduced by Phase 13's rich fields."
-    artifacts:
-      - path: "src/components/forms/select/select.tsx"
-        issue: "Line 60: `${values.length} selected` — hardcoded multi-select summary fallback"
-      - path: "src/components/forms/combobox/combobox.tsx"
-        issue: "Line 109: aria-label=\"Remove\" on chip-remove button; Line 131: <span>No results</span> empty-state text"
-      - path: "src/components/forms/date-picker/date-picker.tsx"
-        issue: "Line 78: aria-label=\"Open calendar\""
-      - path: "src/components/forms/date-range-picker/date-range-picker.tsx"
-        issue: "Line 98: aria-label=\"Open calendar\""
-    missing:
-      - "New keys under ui.select/ui.combobox/ui.datePicker/ui.dateRangePicker (mirroring ui.calendar's existing shape) in both en.json/es.json, consumed via useTranslations(...) exactly like calendar.tsx already does in this same phase"
 human_verification:
-  - test: "DateRangePicker (G-09 fix) live end-to-end interaction: type both from/to inputs, pick a start+end day in the shared range calendar, confirm both inputs and the calendar span stay in sync, and the popover closes only once both endpoints are set."
-    expected: "Typing either input updates controller.value.{from,to} without clobbering the other endpoint (the bug 13-16 fixed); picking two days updates both inputs' displayed text; popover auto-closes only when both from and to are non-null; no runtime error occurs."
-    why_human: "13-16-SUMMARY.md explicitly states the live-browser manual verification of the fix itself was NOT performed during execution (no Playwright/browser-automation tool available) — the code fix is grep-verified correct (controller.store.getState().value replaces the stale controller.value in both accept handlers, 0 remaining `...(controller.value ?? EMPTY_RANGE)` matches) and independently confirmed correct by the fresh 13-REVIEW.md code review, but the actual regression proof in a running browser is still outstanding."
-  - test: "Visual review of all 7 rich fields (Select, Combobox, DatePicker, DateRangePicker, Switch, Checkbox, RadioGroup/Radio) in both light and dark themes on /showcase/form, focusing on the elements changed by this gap-closure cycle: Select's new check-mark indicator and chevron positioning, Combobox's repositioned chips and collapsed Empty gap, DatePicker's new datetime/time variants and Calendar's month/year <select> dropdowns."
-    expected: "Popup surfaces, check marks, chips, and the new Calendar granular-navigation selects render with correct contrast/tokens/spacing in both themes, matching the showcase's ThemePair convention, with no visual regression from the DOM reorders (G-06/G-07) or new sub-components (G-02/G-10)."
-    why_human: "No browser available to this verifier; tsc/eslint/build confirm the code paths exist, compile, and are wired, but visual polish/contrast/layout cannot be assessed statically."
-  - test: "Checkbox indeterminate dash and RadioGroup horizontal/vertical orientation demos in toggles-section.tsx."
-    expected: "The forced-indeterminate Checkbox demo shows a dash icon (not a checkmark); the two RadioGroup orientation demos visibly differ (row vs. column layout)."
-    why_human: "Code wiring is confirmed in source (controller.isIndeterminate → <Minus>, orientation prop → flex-row/flex-col class) but the rendered result needs a browser to confirm."
+  - test: "Calendar keyboard navigation end-to-end in a real browser: Tab into a DatePicker/DateRangePicker's open calendar grid, press ArrowRight repeatedly across a month boundary where the destination month's day-1 falls on the locale's week-start day (e.g. en locale, Feb 2026 starts on Sunday), confirm the focus-visible ring visibly follows the cell instead of dropping to <body>; also test PageUp/PageDown and the header's month/year <select> jumps, then Tab away and confirm exactly one grid cell was ever tab-stopped through."
+    expected: "Focus-visible ring moves cell-to-cell continuously including across the startOffset=0 month-boundary case that caused the original regression (CR-01 new); after any header jump (chevron or select), Tab into the grid lands on a real cell, never on nothing (WR-02 fix); Enter/Space still selects the focused day; opening the popover never steals focus from the trigger button."
+    why_human: "No browser automation tool available to this verifier. The fix is code-correct by static analysis (keyboardNavRef set exactly on the six navigation keys, read-and-reset inside the useLayoutEffect keyed on focusedDate, goToMonth synchronizing focusedDate on all four header controls) and matches the exact repro scenario described in 13-REVIEW.md, but the live DOM focus movement itself requires a real rendering engine to confirm."
+  - test: "Visual/theme review of all 7 rich fields (Select, Combobox, DatePicker, DateRangePicker, Switch, Checkbox, RadioGroup/Radio) in light and dark themes on /showcase/form, with particular attention to the Calendar header's two new <select> elements (month/year) and the es-locale rendering of the newly-added i18n strings (From/Desde, To/Hasta, N seleccionado(s), Quitar, Sin resultados, Abrir calendario)."
+    expected: "All catalog additions render correctly in both locales without layout shift, truncation, or contrast issues; the header selects match the surrounding nav-button styling in both themes."
+    why_human: "No browser available to this verifier; tsc/eslint/build confirm the code compiles and the i18n keys resolve with no drift between catalogs, but visual polish/contrast/layout cannot be assessed statically. Carried over from the prior verification pass (this item is unaffected by the CR-01/WR-01/WR-02/WR-03/IN-01 fixes)."
+  - test: "DateRangePicker end-to-end interaction (typing both from/to inputs, picking a start+end day in the shared range calendar) and Checkbox indeterminate-dash / RadioGroup orientation demos in toggles-section.tsx."
+    expected: "Typing either input updates controller.value.{from,to} without clobbering the other endpoint; picking two days updates both inputs; popover auto-closes only when both endpoints are set; the forced-indeterminate Checkbox shows a dash icon; the two RadioGroup orientation demos visibly differ (row vs. column)."
+    why_human: "Carried over unresolved from the prior verification pass (G-09 live-browser proof, checkbox/radio visual confirmation) — code-level correctness for these was already independently confirmed in the previous cycle and is unaffected by this cycle's fixes; no browser available to close them out."
 ---
 
-# Phase 13: Form Fields Styling (UI de Forms) — Gap-Closure Verification Report
+# Phase 13: Form Fields Styling (UI de Forms) Verification Report
 
-**Phase Goal:** Entregar la capa estilada de campos de formulario en `src/components/forms/`, con `Fieldset` "a la cabeza" de cada campo, incluyendo rich fields (`Select`, `Combobox`, `DatePicker`, `DateRangePicker`) y toggles (`Switch`/`Checkbox`/`Radio`) estilados sobre Base UI. Este ciclo de verificación cubre el cierre de los 10 gaps (G-01..G-10) hallados en el pase manual de UAT del dueño (`13-HUMAN-UAT.md`), ejecutado por los planes 13-11..13-16.
+**Phase Goal:** Entregar la capa estilada de campos de formulario en `src/components/forms/`, con `Fieldset` "a la cabeza" de cada campo. Incluye: (a) refactor de `Fieldset`; (b) rename de los primitives NATIVOS del módulo a `Native*`; (c) `TextField` gana `type="textarea"`; (d) rich fields estilados nuevos `Select` (single+multi), `Combobox`, `DatePicker` y `DateRangePicker` (calendario PROPIO, sin librería externa, tipeable + picker, valor `Date`); (e) `Switch`/`Checkbox`/`Radio` estilados. Base UI 1.5.0 detrás de wrappers propios; el motor reactivo de `src/modules/forms` NO se toca.
 
-**Verified:** 2026-07-19T23:59:00Z (re-run against current `HEAD`, commit `ccda015`)
-**Status:** gaps_found
-**Re-verification:** Yes — after gap-closure cycle (plans 13-11..13-16), following up on `human_needed` initial verification
+**Verified:** 2026-07-20T02:00:00Z (against current `HEAD`, commit `8ad4bfe`)
+**Status:** human_needed
+**Re-verification:** Yes — this run only covers the gap-closure plans 13-17/13-18 plus a subsequent code-review-and-fix cycle (13-REVIEW.md, commits `46d3c76`..`8ad4bfe`) that closed both blockers from the prior `13-VERIFICATION.md` (`gaps_found`) pass.
 
 ## Goal Achievement
 
-### Observable Truths — UAT Gap Closure (G-01..G-10)
-
-| # | Gap | Truth | Status | Evidence |
-|---|-----|-------|--------|----------|
-| 1 | G-01 | Non-button-emitting rich fields log their value via `useChangeValue` in the showcase | ✓ VERIFIED | `grep -rn "useChangeValue" src/app/(dev)/showcase/form/components/*.tsx` — present in `select-section.tsx:50`, `date-picker-section.tsx:22`, `date-range-picker-section.tsx:41`, `toggles-section.tsx:37-39` (switch/checkbox/radio); Combobox correctly excluded — G-01's own text never listed it |
-| 2 | G-02 | Select dropdown shows a real check mark on the selected item | ✓ VERIFIED | `src/components/forms/select/option.tsx:25-27` — `BaseSelect.ItemIndicator` wrapping a lucide `Check`, mounted only when Base UI's own `selected` state is true |
-| 3 | G-03 | Select chevron never escapes the Fieldset's bordered box | ✓ VERIFIED | `select/variants.ts:12` (`min-w-0` on `selectTriggerVariants`) + `select.tsx:97/101` (`min-w-0 truncate` on `BaseSelect.Value`) + `select.tsx:103` (`shrink-0` on `BaseSelect.Icon`) |
-| 4 | G-04 | Select/Combobox/RadioGroup all accept `items?: T[]` + `children` render-prop or static-JSX children | ✓ VERIFIED | `items?: T[]` present in `select.tsx:18`, `combobox.tsx:18`, `radio/types.ts:53`; three-branch resolution rule (function-children+items / items-only-auto-render / static-children) confirmed in all three `key-decisions` and source |
-| 5 | G-05 | Combobox's `role="status"` Empty live-region no longer leaves a visible gap above the first item | ✓ VERIFIED | `combobox/variants.ts:66-69` — visual classes moved to an inner `<span>` (`comboboxEmptyVariants`), `BaseCombobox.Empty` root stays bare (`combobox.tsx:130-132`) |
-| 6 | G-06 | Combobox chips render below/right of the input | ✓ VERIFIED | `combobox.tsx:103-114` — `BaseCombobox.Input` (line 103) precedes `BaseCombobox.Chips` (line 105) in DOM order, wrapped in a `flex flex-col` column |
-| 7 | G-07 | Clicking anywhere in the Fieldset box no longer deletes a chip | ✓ VERIFIED | Same DOM reorder as G-06 (Input-before-Chips) — the native `<label>`'s first labelable descendant is now the input, not a chip's remove button; independently confirmed correct by `13-REVIEW.md`'s fresh code review |
-| 8 | G-08 | DatePicker/Calendar gain `type="date"\|"datetime"\|"time"` + granular month/year navigation, per the resolved Vía B decision | ✓ VERIFIED | `date-picker/types.ts` `type?: "date"\|"datetime"\|"time"`; `date-picker/helpers.ts` `deriveDateTimeMaskPattern`/`deriveTimeMaskPattern`; `calendar/calendar.tsx` two native `<select>`s (month/year) replacing the static label, `calendar/helpers.ts` `getMonthOptions` |
-| 9 | G-09 | DateRangePicker's from/to sync bug (typing one endpoint clobbers the other) is fixed | ✓ VERIFIED (code) | `date-range-picker.tsx:50,56` — both `IMask` `"accept"` handlers now spread `controller.store.getState().value` (live read) instead of the stale `controller.value` closure snapshot; `grep -c "controller.value ?? EMPTY_RANGE"` inside the accept handlers = 0; independently confirmed correct by `13-REVIEW.md` ("G-09 ... is correctly fixed"). **Live-browser proof of the fix still outstanding — see Human Verification.** |
-| 10 | G-10 | Radio split into `RadioGroup` (container) + `Radio` (item) compound flat named exports | ✓ VERIFIED | `radio/index.ts` — `export { Radio } from "./radio"; export { RadioGroup } from "./radio-group";` — two separate flat exports (D-18), `RadioGroup` owns the single `useFormControl` + `RadioGroupContext.Provider`, `Radio` is a pure context consumer |
-
-**Score:** 10/10 UAT gaps closed at the code level, all cross-checked directly against source (not SUMMARY claims).
-
-### Observable Truths — Fresh Code Review Cross-Reference (13-REVIEW.md)
+### Observable Truths — Blockers Closed This Cycle
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 11 | Calendar roving-tabindex actually moves real DOM focus on arrow-key navigation | ✗ FAILED | `grep -rn "focus()" src/components/forms/calendar/` returns **zero matches**. `calendar-grid.tsx:45` toggles `tabIndex={isSameDay(day, focusedDate) ? 0 : -1}` but nothing calls `.focus()` on the newly-active cell when `focusedDate` state changes — this is a code-verifiable structural absence (roving tabindex requires an imperative `.focus()` call), not merely a live-browser-only concern. Confirmed as CR-01 (Critical) in `13-REVIEW.md`. |
-| 12 | New rich-field UI copy routes through the project's `next-intl` i18n convention (no hardcoded UI strings) | ✗ FAILED | 4 hardcoded English strings confirmed present: `select.tsx:60` (`` `${values.length} selected` ``), `combobox.tsx:109` (`aria-label="Remove"`), `combobox.tsx:131` (`<span>No results</span>`), `date-picker.tsx:78` + `date-range-picker.tsx:98` (`aria-label="Open calendar"`). None of these keys exist in `src/modules/intl/locales/{en,es}.json`. This directly violates AGENTS.md §i18n's explicit anti-pattern list ("Hardcodear strings UI en componentes"), and this same phase's own `calendar.tsx` (same file set) correctly uses `useTranslations("ui.calendar")` for equivalent copy — proving the convention was known and available. |
-| 13 | Repo-wide `tsc --noEmit` clean, `bun run build` succeeds, `eslint` on touched `src/components/forms/**` is error-free | ✓ VERIFIED | `bun run tsc --noEmit` exits 0, no output. `bun run build` completes, both `/showcase` and `/showcase/form` listed in the route table. `bunx eslint src/components/forms` — 0 errors, 0 warnings (the prior Info-level `IMask` unused-import warning was fixed in 13-14). |
+| 1 | Calendar roving-tabindex imperatively moves real DOM focus on arrow-key/PageUp/PageDown navigation (original CR-01) | ✓ VERIFIED | `calendar.tsx:63-67` — `useLayoutEffect` keyed on `[focusedDate]` calls `cellRefs.current.get(focusedDate.getTime())?.focus()`; `calendar-grid.tsx:17,43` — `cellRef` prop wired to `ref={(el) => cellRef(day, el)}` on every day button |
+| 2 | The CR-01 fix's containment gate does not drop focus to `<body>` when the focused cell unmounts across a `startOffset===0` month boundary (new regression found by 13-REVIEW.md) | ✓ VERIFIED | `calendar.tsx:49,64,66` — gate replaced with `keyboardNavRef` (`useRef(false)`) set to `true` on all six navigation keys (`handleKeyDown` lines 107,112,117,122,132,138) and read-then-reset inside the effect, independent of `document.activeElement`; commit `e6e9d15` |
+| 3 | New rich-field UI copy (Select/Combobox/DatePicker/DateRangePicker) routes through next-intl, no hardcoded strings | ✓ VERIFIED | `grep -rn 'aria-label="[A-Z]\|values.length} selected\|>No results<\|aria-label="Remove"\|aria-label="Open calendar"' src/components/forms/` → 0 matches; `select.tsx:62` `t("selectedCount", {count})`, `combobox.tsx` `t("removeChip")`/`t("noResults")`, `date-picker.tsx`/`date-range-picker.tsx` `t("openCalendar")` |
+| 4 | DateRangePicker's visible "From"/"To" labels are localized (WR-01) | ✓ VERIFIED | `date-range-picker.tsx:125,129` — `{t("from")}` / `{t("to")}`; `ui.dateRangePicker.{from,to}` present in both `en.json`/`es.json` (`"From"`/`"To"` and `"Desde"`/`"Hasta"`) |
+| 5 | Calendar header navigation (chevrons + month/year selects) keeps `focusedDate` synced so the grid never loses its single tab-reachable cell (WR-02, header-nav) | ✓ VERIFIED | `calendar.tsx:98-101,155,166,178,187` — `goToMonth()` sets both `displayedMonth` and `focusedDate` (clamped to day 28), consumed by all four header controls (prev chevron, month select, year select, next chevron) |
+| 6 | `getYearOptions` always includes the currently displayed year, even when `minDate`/`maxDate` are inconsistent with `displayedMonth` (WR-03) | ✓ VERIFIED | `calendar.tsx:25-31` — `minYear`/`maxYear` computed via `Math.min`/`Math.max` against `displayedYear`, guaranteeing inclusion regardless of prop values |
+| 7 | Select's multi-select summary count is grammatically correct in both languages (IN-01) | ✓ VERIFIED | `en.json:90`/`es.json:90` — ICU plural syntax `"{count, plural, one {# selected} other {# selected}}"` / `"{count, plural, one {# seleccionado} other {# seleccionados}}"` |
 
-**Score:** 1/3 additional truths verified; 2 FAILED (both are real, code-confirmed defects, not speculative).
+**Score:** 7/7 blockers from the prior verification cycle + fresh re-review are closed at the code level, cross-checked directly against source (not SUMMARY/REVIEW claims).
 
-### Required Artifacts (gap-closure files)
+### Observable Truths — Regression Check (Previously-Passed Items)
+
+| # | Truth | Status | Evidence |
+|---|-------|--------|----------|
+| 8 | Repo type-checks clean | ✓ VERIFIED | `bun run tsc --noEmit` — exit 0, no output |
+| 9 | Production build succeeds, both showcase routes compile | ✓ VERIFIED | `bun run build` — compiled successfully; route table lists `/showcase`, `/showcase/form` |
+| 10 | Touched forms components lint clean | ✓ VERIFIED | `bunx eslint src/components/forms` — 0 errors, 0 warnings |
+| 11 | i18n catalogs stay in sync (no key drift between `en.json`/`es.json`) | ✓ VERIFIED | Programmatic key-set diff (recursive) — `only in en: []`, `only in es: []`, both catalogs 65 leaf keys |
+| 12 | No debt markers (`TBD`/`FIXME`/`XXX`) in phase-13 touched files | ✓ VERIFIED | `grep -rn "TBD\|FIXME\|XXX" src/components/forms/ src/app/(dev)/showcase/form/` — 0 matches |
+| 13 | UI-03/UI-04 requirement traceability intact (no regression to `Fieldset`/`FormField`/`FormError` composition) | ✓ VERIFIED | This cycle's diffs are scoped to `calendar/`, locale JSON, and 4 rich-field consumers; no changes to `fieldset.tsx`/`field-error.tsx`/form composition primitives |
+
+**Score:** 6/6 regression checks passed — no new breakage introduced by this cycle's fixes.
+
+### Required Artifacts
 
 | Artifact | Expected | Status | Details |
 |----------|----------|--------|---------|
-| `src/components/forms/select/option.tsx` | New `SelectOption` item with check mark (G-02) | ✓ VERIFIED | Present, wired |
-| `src/components/forms/select/select.tsx`, `variants.ts` | `items`/children API + chevron fix (G-03/G-04) | ✓ VERIFIED | Present, wired |
-| `src/components/forms/combobox/option.tsx` | New `ComboboxOption` item (G-04) | ✓ VERIFIED | Present, wired |
-| `src/components/forms/combobox/combobox.tsx`, `variants.ts` | Empty-gap fix, chip reorder, `items` API (G-04/G-05/G-06/G-07) | ✓ VERIFIED | Present, wired |
-| `src/components/forms/radio/radio-group.tsx` | New `RadioGroup` container (G-10) | ✓ VERIFIED | Present, wired |
-| `src/components/forms/radio/radio.tsx`, `types.ts`, `index.ts` | `Radio` item + shared contracts + compound exports (G-10) | ✓ VERIFIED | Present, wired |
-| `src/components/forms/date-picker/helpers.ts`, `types.ts`, `date-picker.tsx` | `type` prop + datetime/time mask derivation (G-08) | ✓ VERIFIED | Present, wired |
-| `src/components/forms/calendar/calendar.tsx`, `helpers.ts` | Granular month/year `<select>` navigation (G-08) | ✓ VERIFIED | Present, wired — but see Truth #11 (focus bug) |
-| `src/components/forms/date-range-picker/date-range-picker.tsx` | Stale-closure fix (G-09) | ✓ VERIFIED | Present, wired — live-browser confirmation pending |
-| `src/app/(dev)/showcase/form/components/*.tsx` | All 6 showcase sections migrated to `items` API + `useChangeValue` logging | ✓ VERIFIED | Present, wired |
+| `src/components/forms/calendar/calendar.tsx` | `keyboardNavRef`-gated imperative focus + `goToMonth` header sync + clamped year options | ✓ VERIFIED | All three present, wired, commits `e6e9d15`/`a160469`/`d8c6702` |
+| `src/components/forms/calendar/calendar-grid.tsx` | `cellRef` callback plumbing (from 13-17, unchanged this cycle) | ✓ VERIFIED | Present, wired |
+| `src/components/forms/date-range-picker/date-range-picker.tsx` | `ui.dateRangePicker.{from,to}` consumption | ✓ VERIFIED | Present, wired, commit `5175b1d` |
+| `src/modules/intl/locales/{en,es}.json` | `ui.dateRangePicker.{from,to}` keys + ICU plural `ui.select.selectedCount` | ✓ VERIFIED | Present in both, identical shape, valid JSON |
+
+### Key Link Verification
+
+| From | To | Via | Status | Details |
+|------|-----|-----|--------|---------|
+| `calendar.tsx handleKeyDown` | `useLayoutEffect` focus move | `keyboardNavRef` boolean flag | ✓ WIRED | Set true on 6 nav keys, read+reset in effect |
+| `calendar.tsx` header controls (×4) | `focusedDate` state | `goToMonth()` helper | ✓ WIRED | All 4 controls (prev/month-select/year-select/next) call `goToMonth`, none call `setDisplayedMonth` directly anymore |
+| `select.tsx`/`combobox.tsx`/`date-picker.tsx`/`date-range-picker.tsx` | `next-intl` catalogs | `useTranslations("ui.<component>")` | ✓ WIRED | Namespaces match catalog structure exactly, keys resolve, no drift |
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
 | Repo type-checks | `bun run tsc --noEmit` | exit 0, no output | ✓ PASS |
-| Production build succeeds, both showcase routes compile | `bun run build` | `/showcase`, `/showcase/form` listed in route output | ✓ PASS |
+| Production build succeeds | `bun run build` | compiled successfully, `/showcase`, `/showcase/form` in route table | ✓ PASS |
 | Touched forms components lint clean | `bunx eslint src/components/forms` | 0 errors, 0 warnings | ✓ PASS |
-| Calendar imperatively moves DOM focus on arrow-key nav | `grep -rn "focus()" src/components/forms/calendar/` | 0 matches | ✗ FAIL (CR-01) |
-| New rich-field strings route through i18n | `grep -rn 'aria-label="[A-Z]\|`.*selected`\|<span>No results' src/components/forms/{select,combobox,date-picker,date-range-picker}/` | 4 hardcoded strings found | ✗ FAIL (WR-02) |
-| All 10 UAT gap-closure commits present in git history | `git log --oneline` | `73dc3da, f974db3, 106674f` (11); `1b69c1f, 8a4d309, 64bb7f6` (12); `a687e23, 57b1d99, 5e29081` (13); `1dbaa9b` (14); `4c079ac, 198ee68, 77b5416` (15); `ff5dd86, 1c86159` (16) — all present | ✓ PASS |
-| No debt markers in phase-13 touched files | `grep -rn "TBD\|FIXME\|XXX" src/components/forms/ src/app/(dev)/showcase/form/` | 0 matches | ✓ PASS |
+| No hardcoded rich-field UI strings remain | `grep -rn 'aria-label="[A-Z]...` (see truth #3) | 0 matches | ✓ PASS |
+| i18n catalogs have no key drift | recursive key-set diff | `[]`/`[]`, 65/65 | ✓ PASS |
+| Fix commits present in git history | `git log e6e9d15..d7b66c5 --oneline` | `e6e9d15, 5175b1d, a160469, d8c6702, d7b66c5` all present | ✓ PASS |
+| No debt markers in touched files | `grep -rn "TBD\|FIXME\|XXX"` | 0 matches | ✓ PASS |
 
 ### Requirements Coverage
 
 | Requirement | Description | Status | Evidence |
 |-------------|-------------|--------|----------|
-| UI-03 | Form fields primitives (`Input`/`Textarea`/`Select`/`Checkbox`/`Radio` + rich fields) | ⚠️ SATISFIED WITH KNOWN GAPS | The full styled field set exists, all 10 UAT gaps are closed, and the architecture (Fieldset-head, Base UI wrappers, `useFormControl` binding) is sound. However, two defects genuinely introduced within this phase's own rich-field code remain unresolved: broken keyboard-focus management in `Calendar` (CR-01, affects `DatePicker`/`DateRangePicker` keyboard usability) and hardcoded UI strings bypassing the mandatory i18n convention (WR-02, affects `Select`/`Combobox`/`DatePicker`/`DateRangePicker`). These are quality/completeness gaps within an otherwise-delivered requirement, not missing artifacts. |
-| UI-04 | Form composition primitives (label/error/hint composition) | ✓ SATISFIED | `Fieldset`/`FieldError` composition role unaffected by this gap-closure cycle; no regressions found |
+| UI-03 | Form fields primitives (`Input`/`Textarea`/`Select`/`Checkbox`/`Radio` + rich fields) | ✓ SATISFIED | All 10 UAT gaps (G-01..G-10, prior cycle) + both blockers from the prior verification (CR-01, WR-02-i18n) + the fresh re-review's 5 findings (CR-01-regression, WR-01, WR-02-header-nav, WR-03, IN-01) are now closed at the code level; `bunx eslint`/`tsc`/`build` all clean |
+| UI-04 | Form composition primitives (label/error/hint composition) | ✓ SATISFIED | Unaffected by this cycle's changes; no regressions found |
+
+Orphaned requirements check: `REQUIREMENTS.md` maps only `UI-03`/`UI-04` to Phase 13 (lines 218-219, both marked "Complete (13-10)"); both are declared across multiple plans' `requirements:` frontmatter (13-01 through 13-18). No orphaned requirement IDs found.
 
 ### Anti-Patterns Found
 
-| File | Line | Pattern | Severity | Impact |
-|------|------|---------|----------|--------|
-| `src/components/forms/calendar/calendar.tsx`, `calendar-grid.tsx` | n/a | Roving-tabindex pattern implemented without the required imperative `.focus()` call | 🛑 Blocker | Keyboard/screen-reader navigation inside `DatePicker`/`DateRangePicker`'s calendar popover is non-functional in practice — the visible/announced focus target never moves |
-| `select/select.tsx:60`, `combobox/combobox.tsx:109,131`, `date-picker/date-picker.tsx:78`, `date-range-picker/date-range-picker.tsx:98` | — | Hardcoded English UI strings, no i18n key | 🛑 Blocker | Violates AGENTS.md's explicit, inviolable i18n anti-pattern rule; Spanish-locale users see English text mid-field; first occurrence of this pattern anywhere in `src/components/` |
-| `src/components/forms/calendar/calendar.tsx`, `calendar-grid.tsx` | — | `minDate`/`maxDate` enforced only for mouse-click (`disabled` attribute); keyboard `Enter`/`Space` and typed-input paths bypass the bound | ⚠️ Warning | Inconsistent constraint enforcement across input modalities (WR-01, `13-REVIEW.md`) — not part of the G-01..G-10 UAT scope, flagged for backlog |
-| `src/components/forms/calendar/calendar-grid.tsx:28-65` | — | `role="grid"` without `role="row"` children per week; weekday headers not associated to cells | ⚠️ Warning | ARIA grid structural contract violation (WR-03) — assistive tech loses week-grouping context; not part of G-01..G-10 UAT scope |
-| `src/components/forms/date-range-picker/date-range-picker.tsx:121-129` | — | Both `from`/`to` inputs share the identical `aria-labelledby={labelId}`, visible "From"/"To" spans have no `id` | ⚠️ Warning | Screen-reader users hear the same accessible name twice for both endpoints (WR-04) — not part of G-01..G-10 UAT scope |
-
-No `TBD`/`FIXME`/`XXX` debt markers found in any file touched by this gap-closure cycle.
+None in files touched by this verification cycle (13-17, 13-18, and the subsequent CR-01/WR-01/WR-02/WR-03/IN-01 fix commits). The out-of-scope, uncommitted owner edits to `src/components/forms/checkbox/checkbox.tsx`, `src/components/forms/checkbox/variants.ts`, and `src/app/(dev)/showcase/form/components/toggles-section.tsx` (adding an error-state color override to `Checkbox`) are unrelated to this phase's gap-closure scope and were left untouched per the task's explicit instruction.
 
 ### Human Verification Required
 
 See frontmatter `human_verification` for the structured version. Summary:
 
-1. **DateRangePicker G-09 fix — live end-to-end proof.** The code fix is verified correct by both this pass and the fresh code review, but no live-browser regression test was ever run against it.
-2. **Visual/theme review of all 7 rich fields in light + dark** on `/showcase/form`, focused on this cycle's new UI (check marks, repositioned chips, granular Calendar navigation).
-3. **Checkbox indeterminate dash + RadioGroup orientation** — visual-only confirmation, code wiring already verified.
+1. **Calendar keyboard navigation live proof** — the exact `startOffset===0` cross-month regression scenario from 13-REVIEW.md's CR-01, plus the header-nav-then-Tab scenario from WR-02, both need a real browser to confirm the focus-visible ring behaves as the code implies.
+2. **Visual/theme review** of all 7 rich fields in light/dark, focused on the Calendar header's new selects and the newly localized strings rendering correctly in `es` locale — carried over from the prior cycle, unaffected by this cycle's fixes.
+3. **DateRangePicker end-to-end interaction + Checkbox indeterminate/RadioGroup orientation visual confirmation** — carried over unresolved items from the prior verification pass, code-level correctness already independently confirmed, no browser available to close them out.
+
+None of these are new gaps — all are either genuinely un-closeable without a browser, or explicitly carried over from the prior cycle's `human_verification` list without regression.
 
 ### Gaps Summary
 
-All 10 gaps the owner's manual UAT pass catalogued (G-01..G-10) are closed at the code level: verified directly against source, not SUMMARY claims, with matching commits present in git history, `tsc --noEmit` clean, `bun run build` succeeding for both showcase routes, and scoped `eslint` fully clean (0 errors, 0 warnings — improved from the prior pass's 1 Info-level warning).
+No code-level gaps remain. This verification cycle traced both blockers reported by the immediately prior `13-VERIFICATION.md` (CR-01 focus, WR-02 i18n) through to their gap-closure plans (13-17, 13-18), confirmed a fresh code review (`13-REVIEW.md`) subsequently caught 5 additional issues — including a genuine regression in 13-17's own fix (CR-01, new) — and independently verified each of the 5 fix commits (`e6e9d15`, `5175b1d`, `a160469`, `d8c6702`, `d7b66c5`) against source, not against the review's or summaries' claims. All fixes are structurally sound: the `keyboardNavRef` approach correctly sidesteps the `document.activeElement` gate's unmount race, `goToMonth` correctly threads `focusedDate` sync through all four header controls, `getYearOptions` correctly guarantees inclusion of the displayed year, and both i18n catalogs are drift-free and ICU-plural-correct. `tsc`, `eslint`, and `build` are all clean.
 
-However, this report does **not** mark the phase `passed`, for two reasons:
-
-1. **CR-01 (blocker):** A fresh, independent code review (`13-REVIEW.md`) surfaced a real, code-verifiable defect that predates this gap-closure cycle but was never caught by the owner's UAT (test #3, "no se probó exhaustivamente"): `Calendar`'s roving-tabindex implementation updates the `tabIndex` attribute but never imperatively moves real DOM focus. This is not a live-browser-only concern — the absence of any `.focus()` call anywhere in `src/components/forms/calendar/` is directly observable via static analysis and structurally required by the roving-tabindex pattern. Keyboard/screen-reader navigation of the Calendar (used by both `DatePicker` and `DateRangePicker`) is non-functional as shipped.
-2. **WR-02 (blocker):** Four hardcoded English UI strings ship in this phase's own new rich-field code, directly violating AGENTS.md's explicit, inviolable i18n anti-pattern rule — and doing so inconsistently with this same phase's own `Calendar` component, which correctly uses `useTranslations()` in the same file set.
-
-Both are must-fix before the phase can be marked `passed`: they are genuine, code-confirmed defects in artifacts this phase claims to deliver, not merely unconfirmed human-verification items. The three remaining human-verification items (G-09 live proof, visual/theme review, checkbox/radio visual confirmation) are legitimate `human_needed` items and do not block a closure plan for CR-01/WR-02 — they should simply be re-run together once CR-01/WR-02 are fixed.
+The phase is held at `human_needed` (not `passed`) solely because 3 items require live-browser confirmation that no tool available to this verifier can perform — none of them are speculative or newly discovered; two are carried over unchanged from the prior verification cycle, and the third (Calendar focus/tab-reachability) is the direct live-browser counterpart of code that has now been independently confirmed correct by two separate review passes (13-REVIEW.md and this verification).
 
 ---
 
-_Verified: 2026-07-19T23:59:00Z_
+_Verified: 2026-07-20T02:00:00Z_
 _Verifier: Claude (gsd-verifier)_

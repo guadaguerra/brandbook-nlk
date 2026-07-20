@@ -3,7 +3,7 @@ status: partial
 phase: 13-form-fields-styling-ui-de-forms
 source: [13-VERIFICATION.md]
 started: 2026-07-19
-updated: 2026-07-19
+updated: 2026-07-20
 ---
 
 ## Current Test
@@ -12,36 +12,33 @@ updated: 2026-07-19
 
 ## Tests
 
-### 1. DateRangePicker (13-09) interacción end-to-end
-expected: Tipear cualquiera de los inputs (`from`/`to`) actualiza `controller.value.{from,to}` sin pisar el otro endpoint; elegir dos días en el calendario compartido actualiza el texto de ambos inputs; el popover se cierra solo cuando ambos `from` y `to` son no-null; sin error de runtime (`controller.markAsTouched is not a function`) — probando en vivo que el escape hatch `.and()` de shape-objeto se sostiene.
-why: 13-09-SUMMARY.md registra que su pase interactivo con Playwright no se ejecutó (el executor tuvo un corte de API). Es el único rich field de la fase sin confirmación live-browser.
+_Re-verificación 2026-07-20: los 10 gaps del pase manual del dueño (G-01..G-10, sección Gaps abajo) fueron cerrados por los planes 13-11..13-16, y los 2 blockers de la verificación previa (CR-01 foco de Calendar, WR-02 strings i18n) por 13-17/13-18 + fixes del re-review (CR-01 nuevo, WR-01/02/03, IN-01). Quedan estos 3 ítems solo-humano (requieren browser real)._
+
+### 1. Navegación por teclado del Calendar (DatePicker + DateRangePicker) — end-to-end en browser
+expected: Con Tab entrás a la grilla del calendario abierto; ArrowLeft/Right/Up/Down mueve el ring focus-visible celda a celda de forma continua, INCLUSO cruzando el borde de mes donde el día 1 del mes destino cae en la columna de inicio de semana del locale (ej. locale `en`, febrero 2026 arranca domingo → `startOffset === 0`) — el foco NO debe caer al `<body>`. PageUp/PageDown cambia el mes sin cambiar el día enfocado. Tras un salto por el header (chevrons o `<select>` mes/año), volver a Tab a la grilla aterriza en una celda real (nunca en nada). Enter/Space selecciona el día enfocado. Abrir el popover no roba el foco del trigger.
+why: Escenario exacto de la regresión CR-01 (nueva) arreglada por `e6e9d15` (gate por `keyboardNavRef` en vez de `document.activeElement`) y del sync de foco del header (WR-02, `a160469`). Código correcto por análisis estático (tsc/eslint/build limpios), pero el movimiento real del foco DOM requiere un motor de render.
 result: [pending]
 
-### 2. Review visual de los 7 rich fields nuevos en light/dark
-expected: Las superficies de popup (solid/outline/glass), el ring de `Fieldset` (`data-active`), los chips y los controles toggle renderizan con contraste/tokens correctos en ambos temas en `/showcase/form`, respetando la convención `ThemePair` del showcase.
-why: El verifier no tuvo browser; grep/tsc/build confirman que los code paths existen y compilan, pero el polish visual / contraste no se puede evaluar estáticamente.
+### 2. Review visual/tema de los 7 rich fields en light/dark
+expected: Select, Combobox, DatePicker, DateRangePicker, Switch, Checkbox y RadioGroup/Radio renderizan con contraste/tokens correctos en ambos temas en `/showcase/form`. Atención especial a los dos `<select>` nuevos del header del Calendar (mes/año) y al render en locale `es` de los strings i18n nuevos (Desde, Hasta, "N seleccionado(s)", Quitar, Sin resultados, Abrir calendario) sin layout shift, truncamiento ni problemas de contraste.
+why: El verifier no tiene browser; tsc/eslint/build confirman compilación y resolución de keys i18n sin drift entre catálogos, pero el polish visual no se evalúa estáticamente. Carry-over del ciclo previo.
 result: [pending]
 
-### 3. Navegación por teclado del Calendar (DatePicker + DateRangePicker)
-expected: Roving tabindex mueve el foco de a un día/semana con ArrowLeft/Right/Up/Down, cruza correctamente los bordes de mes, Enter/Space selecciona el día enfocado, PageUp/PageDown cambia el mes mostrado sin cambiar el día-del-mes enfocado.
-why: La lógica está presente y grep-verificada en calendar.tsx/calendar-grid.tsx, pero la corrección del focus-management (foco DOM siguiendo `tabIndex={0}`) necesita un browser real; revisión estática no observa foco real.
-result: [pending]
-
-### 4. Checkbox indeterminate + orientación del Radio (toggles-section.tsx)
-expected: El segundo demo de Checkbox (forzado a `indeterminate()`) muestra un dash en vez de checkmark; el grupo Radio re-fluye visiblemente entre layout row y column entre los dos demos de orientación.
-why: Confirmación solo visual; el wiring de código (`controller.isIndeterminate` → `<Minus>`, `orientation` → clase flex-direction) está verificado en fuente pero el render necesita browser.
+### 3. DateRangePicker end-to-end + Checkbox indeterminate / RadioGroup orientación
+expected: Tipear cualquiera de los inputs (`from`/`to`) actualiza `controller.value.{from,to}` sin pisar el otro endpoint; elegir dos días en el calendario de rango compartido actualiza ambos inputs; el popover se auto-cierra solo cuando ambos endpoints están seteados. El Checkbox forzado a `indeterminate()` muestra un dash en vez de checkmark; los dos demos de orientación de RadioGroup difieren visiblemente (row vs column).
+why: Carry-over sin resolver del ciclo previo (prueba live-browser de G-09 + confirmación visual de checkbox/radio); corrección a nivel código ya confirmada independientemente y no afectada por este ciclo; sin browser para cerrarlo.
 result: [pending]
 
 ## Summary
 
-total: 4
-passed: 2
-issues: 10
-pending: 0
+total: 3
+passed: 0
+issues: 0
+pending: 3
 skipped: 0
 blocked: 0
 
-Nota: exploración manual completa de los 7 rich fields. Switch/Checkbox OK. 10 gaps catalogados (G-01..G-10). La navegación por teclado del Calendar (test 3) no se probó exhaustivamente pero no se reportaron defectos.
+Nota: pase manual previo (2026-07-19) catalogó 10 gaps (G-01..G-10, abajo), todos cerrados por los planes 13-11..13-16. Estos 3 ítems restantes son solo-humano (browser real requerido).
 
 ## Gaps
 
