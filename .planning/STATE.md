@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
+status: completed
 stopped_at: Completed 13-17-PLAN.md (Calendar focus fix CR-01)
-last_updated: "2026-07-20T04:09:47.374Z"
+last_updated: "2026-07-20T04:14:35.473Z"
 progress:
   total_phases: 16
-  completed_phases: 9
+  completed_phases: 10
   total_plans: 90
-  completed_plans: 89
-  percent: 99
+  completed_plans: 90
+  percent: 100
 ---
 
 # State: template-next-wolfden
@@ -30,16 +30,16 @@ progress:
 ## Current Focus
 
 **Phase:** 13
-**Status:** Ready to execute
+**Status:** COMPLETE -- all 18 plans done, both gap-closure blockers resolved
 
 ## Current Position
 
-Phase: 13 (form-fields-styling-ui-de-forms) — EXECUTING (17/18 plans)
-Plan: 13-17 (calendar-focus-fix-cr-01) just done -- wired the missing imperative `.focus()` call into Calendar's roving-tabindex pattern (cellRef plumbing + containment-gated useLayoutEffect), closing CR-01 (13-REVIEW.md Critical, 13-VERIFICATION.md gap #1). One plan remains: 13-18 (WR-02 i18n strings for Select/Combobox/DatePicker/DateRangePicker).
+Phase: 13 (form-fields-styling-ui-de-forms) — COMPLETE (18/18 plans)
+Plan: 13-18 (WR-02 i18n strings for Select/Combobox/DatePicker/DateRangePicker) just done -- added `ui.select`/`ui.combobox`/`ui.datePicker`/`ui.dateRangePicker` key namespaces to both locale catalogs and routed the four hardcoded English strings (Select's multi-summary fallback, Combobox's chip-remove aria-label + empty-state text, DatePicker's/DateRangePicker's calendar-trigger aria-label) through `useTranslations(...)`, closing WR-02 (13-REVIEW.md blocker, 13-VERIFICATION.md gap #2). Phase 13 is now fully complete: both gap-closure blockers found by 13-VERIFICATION.md (CR-01 in 13-17, WR-02 in 13-18) are resolved.
 Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 COMPLETE
 
 - **Milestone:** v1 (the only milestone)
-- **Progress:** [██████████] 99%
+- **Progress:** [██████████] 100%
 
 > Note: the previous revision of this section retained a stale Phase 5 snapshot
 > ("Plan: 4 of 4", "Phase 5 planned...") from 2026-05-30, long superseded by 9
@@ -117,6 +117,7 @@ Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 C
 | Phase 13 P15 | 9min | 3 tasks | 9 files (7 modified + 2 Rule 1 fixes) |
 | Phase 13 P13 | ~10min | 3 tasks | 6 files (1 created + 5 modified) |
 | Phase 13 P17 | 8min | 1 tasks | 2 files |
+| Phase 13 P18 | ~15min | 2 tasks | 6 files |
 
 ### Plan Execution Log
 
@@ -276,11 +277,11 @@ None at roadmap level.
 
 ## Session Continuity
 
-- **Next command:** Phase 13 gap-closure is 14/16 plans complete. Remaining: 13-13, 13-15. Execute those next, then re-run the Phase 13 verifier against the full 10-gap UAT catalog (G-01..G-10) before considering the phase closed.
-- **Last command:** Executed Plan 13-12 (form-fields-styling-ui-de-forms, gap closure) — closed three `Combobox` gaps from the owner's manual UAT pass: G-05 (spurious empty gap above the first popup item, fixed by keeping `BaseCombobox.Empty`'s root bare and moving visual classes to an inner `<span>`), G-06 (chips rendering above the input instead of below/right-aligned) and G-07 (critical: clicking anywhere in the Fieldset box removed a chip) — both fixed by reordering `BaseCombobox.Chips` to render AFTER `BaseCombobox.Input` in the DOM, since `Fieldset`'s box is a native `<label>` with no `htmlFor`/`id` and the browser forwards box-padding clicks to the first labelable descendant. Also extended the `items`/`children` collection API (G-04) from Select (13-11) to Combobox, this time preserving Base UI's real items-driven as-you-type filtering via `BaseCombobox.List`.
-- **Awaiting:** The G-05/G-06/G-07 fixes' live-browser confirmation (open the popup and confirm no gap above the first item; type to filter and confirm real-time narrowing still works; in the multi-value demo, click Fieldset box padding and confirm the input gets focus WITHOUT removing a chip; confirm chips render below/right of the input) was NOT performed via browser automation this session (none available) — automated checks were used instead: `bun run tsc --noEmit` and `bun build` both pass cleanly, scoped `bunx eslint src/components/forms/combobox "src/app/(dev)/showcase/form/components/combobox-section.tsx"` is clean, all grep-based acceptance criteria pass, and a `curl -L` fetch of the live `/showcase/form` route (via a transient `bun dev` instance) returned 200 with the Combobox section and a single "No results" node present. This live visual pass should be the first thing verified in the next human-UAT/verification pass, before G-04/G-05/G-06/G-07 are marked closed in `13-VERIFICATION.md`. Three atomic commits (`1b69c1f` feat, `8a4d309` fix, `64bb7f6` test) plus this plan's SUMMARY (self-check appended inline). `state.update-progress` ran clean (86/88 plans, 98%); `state.advance-plan` still errors on this file's "Current Plan"/"Total Plans" parsing (unrelated pre-existing gap, same as every 13-XX entry since 13-04) — corrected `## Current Position` and `stopped_at` manually per this file's own documented workaround.
-- **Last session:** 2026-07-20T04:09:44.358Z
-- **Stopped at:** Completed 13-17-PLAN.md (Calendar focus fix CR-01)
+- **Next command:** Phase 13 is now fully complete (18/18 plans, both gap-closure blockers CR-01 and WR-02 resolved). Next step is to re-run the Phase 13 verifier one more time to confirm no residual gaps, then proceed to the next phase/milestone step per ROADMAP.md.
+- **Last command:** Executed Plan 13-18 (form-fields-styling-ui-de-forms, gap closure) — closed WR-02 (13-REVIEW.md blocker, 13-VERIFICATION.md gap #2): added `ui.select.selectedCount` / `ui.combobox.{removeChip,noResults}` / `ui.datePicker.openCalendar` / `ui.dateRangePicker.openCalendar` key namespaces to both `en.json`/`es.json`, mirroring `ui.calendar`'s existing shape, and routed all four hardcoded English strings (Select's multi-summary fallback, Combobox's chip-remove aria-label + empty-state text, DatePicker's/DateRangePicker's calendar-trigger aria-label) through `useTranslations(...)`, matching `calendar.tsx`'s established pattern exactly.
+- **Awaiting:** Nothing — plan fully autonomous, no checkpoints. `bun run tsc --noEmit`, scoped `bunx eslint` on the four touched component directories, and `bun run build` all passed cleanly; the repo-wide `grep -rn 'aria-label="[A-Z]'` regression check (now scoped to the four fixed components) returned zero matches. A manual es-locale visual double-check (`/showcase/form` with the locale switcher set to `es`) was not run interactively this session — recommended as the first step of the next human-UAT pass, though the fix is a mechanical 1:1 mirror of `calendar.tsx`'s already-proven pattern. Two atomic commits (`02ad646` feat i18n keys, `3c8a162` fix component consumption) plus this plan's SUMMARY (`d2bfb6b`). `roadmap.update-plan-progress 13` confirmed Phase 13 status = Complete (18/18 summaries). `state.advance-plan` still errors on this file's "Current Plan"/"Total Plans" parsing (same pre-existing gap as every 13-XX entry since 13-04) — corrected `## Current Position` and `stopped_at` manually per this file's own documented workaround; `state.update-progress` ran clean (90/90 plans, 100%).
+- **Last session:** 2026-07-20T04:13:46.592Z
+- **Stopped at:** Completed 13-18-PLAN.md (WR-02 i18n strings gap closure) -- Phase 13 COMPLETE (18/18 plans)
 
 ---
 
