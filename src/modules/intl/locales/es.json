@@ -87,7 +87,7 @@
 			"selectYear": "Seleccionar año"
 		},
 		"select": {
-			"selectedCount": "{count} seleccionados"
+			"selectedCount": "{count, plural, one {# seleccionado} other {# seleccionados}}"
 		},
 		"combobox": {
 			"removeChip": "Quitar",
