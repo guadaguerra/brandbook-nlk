@@ -1,4 +1,6 @@
-import { createContext, ReactNode } from "react";
+import { ControlStore } from "@/modules/forms";
+import { ComponentProps, createContext, ReactNode } from "react";
+import { ZodType } from "zod";
 import { FieldColor, FieldSize } from "../types";
 
 export type RadioOption = {
@@ -42,3 +44,16 @@ export const RadioGroupContext = createContext<RadioGroupContextValue>({
 	size: "md",
 	markAsTouched: () => {},
 });
+
+export type RadioGroupProps<T = RadioOption> = {
+	name?: string;
+	control?: ControlStore;
+	schema?: ZodType<string>;
+	/** Data fuente para los items -- combinada con `children` funcion (render-prop) o auto-renderizada via `Radio` cuando `children` se omite (G-04). */
+	items?: T[];
+	/** `ReactNode` estatico (el caller escribe sus propios `<Radio>`) o render-prop `(item, index, array) => ReactNode` invocado por cada `items` entry. */
+	children?: ReactNode | RadioItemRenderFn<T>;
+	orientation?: "horizontal" | "vertical";
+	color?: FieldColor;
+	size?: FieldSize;
+} & Omit<ComponentProps<"div">, "children" | "defaultValue">;
