@@ -86,6 +86,19 @@
 			"selectMonth": "Seleccionar mes",
 			"selectYear": "Seleccionar año"
 		},
+		"select": {
+			"selectedCount": "{count} seleccionados"
+		},
+		"combobox": {
+			"removeChip": "Quitar",
+			"noResults": "Sin resultados"
+		},
+		"datePicker": {
+			"openCalendar": "Abrir calendario"
+		},
+		"dateRangePicker": {
+			"openCalendar": "Abrir calendario"
+		},
 		"breadcrumb": {
 			"label": "breadcrumb"
 		}
