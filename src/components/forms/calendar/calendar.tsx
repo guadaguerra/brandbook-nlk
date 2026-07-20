@@ -91,6 +91,15 @@ export function Calendar(props: CalendarProps) {
 		}
 	}
 
+	// Sincroniza `focusedDate` con el mes mostrado en cada salto del header (chevrons + selects
+	// mes/año, 13-15) -- sin esto el roving-tabindex puede quedar sin celda con `tabIndex={0}` cuando
+	// el usuario salta a un mes/año donde `focusedDate` ya no aparece, volviendo la grilla inalcanzable
+	// con Tab (WR-02). Clampea el día a 28 para que exista en cualquier mes destino.
+	function goToMonth(next: Date) {
+		setDisplayedMonth(next);
+		setFocusedDate((prev) => new Date(next.getFullYear(), next.getMonth(), Math.min(prev.getDate(), 28)));
+	}
+
 	function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
 		switch (event.key) {
 			case "ArrowLeft":
@@ -143,7 +152,7 @@ export function Calendar(props: CalendarProps) {
 	return (
 		<div className="flex w-72 flex-col gap-sm">
 			<div className="flex items-center justify-between gap-2xs">
-				<button type="button" aria-label={t("previousMonth")} className={NAV_BUTTON_CLASS} onClick={() => setDisplayedMonth((prev) => addMonths(prev, -1))}>
+				<button type="button" aria-label={t("previousMonth")} className={NAV_BUTTON_CLASS} onClick={() => goToMonth(addMonths(displayedMonth, -1))}>
 					<ChevronLeft className="size-4" aria-hidden />
 				</button>
 				{/* Navegación granular mes/año (13-15, G-08) -- reemplaza el label read-only por dos
@@ -154,7 +163,7 @@ export function Calendar(props: CalendarProps) {
 						aria-label={t("selectMonth")}
 						className={cn(NAV_SELECT_CLASS, "capitalize")}
 						value={displayedMonth.getMonth()}
-						onChange={(event) => setDisplayedMonth(new Date(displayedMonth.getFullYear(), Number(event.target.value), 1))}
+						onChange={(event) => goToMonth(new Date(displayedMonth.getFullYear(), Number(event.target.value), 1))}
 					>
 						{monthOptions.map((option) => (
 							<option key={option.value} value={option.value} className="capitalize">
@@ -166,7 +175,7 @@ export function Calendar(props: CalendarProps) {
 						aria-label={t("selectYear")}
 						className={NAV_SELECT_CLASS}
 						value={displayedMonth.getFullYear()}
-						onChange={(event) => setDisplayedMonth(new Date(Number(event.target.value), displayedMonth.getMonth(), 1))}
+						onChange={(event) => goToMonth(new Date(Number(event.target.value), displayedMonth.getMonth(), 1))}
 					>
 						{yearOptions.map((year) => (
 							<option key={year} value={year}>
@@ -175,7 +184,7 @@ export function Calendar(props: CalendarProps) {
 						))}
 					</select>
 				</div>
-				<button type="button" aria-label={t("nextMonth")} className={NAV_BUTTON_CLASS} onClick={() => setDisplayedMonth((prev) => addMonths(prev, 1))}>
+				<button type="button" aria-label={t("nextMonth")} className={NAV_BUTTON_CLASS} onClick={() => goToMonth(addMonths(displayedMonth, 1))}>
 					<ChevronRight className="size-4" aria-hidden />
 				</button>
 			</div>
