@@ -2,6 +2,7 @@
 import { useEffect } from "react"
 import { equals, EqualTypes } from "../functions/equals"
 import { AbstractControl, AbstractInternal, AbstractStore } from "../types/abstract"
+import { ControlStore } from "../types/control"
 
 /**
  * Hook para reaccionar a cambios en el valor de un control de formulario.
@@ -22,7 +23,16 @@ import { AbstractControl, AbstractInternal, AbstractStore } from "../types/abstr
  * })
  * ```
  */
-export function useChangeValue<T = any>(control: AbstractStore<T>, fn: (state: AbstractControl<T>, prevState: AbstractControl<T>) => void, deps: any[] = []): void {
+// `control`'s param type accepts `ControlStore<T>` alongside `AbstractStore<T>` (Rule 1 fix, 13-15):
+// `AbstractStore<T>`'s conditional is distributive over `T` (`types/abstract.ts`), so a nullable scalar
+// union like `T = Date | null` (`.nullable()` field, D-11's Date-value pattern) does NOT unify against
+// `AbstractStore<T>` -- it distributes per-member into `FormObjectStore<Date> | ControlStore<null>`
+// (`Date extends object` is `true`), which structurally mismatches the real runtime value
+// `ControlStore<Date | null>` a plain `useFormControl(schema)`'s `.store` always produces. Adding the
+// concrete `ControlStore<T>` alternative gives inference a non-distributive branch that unifies `T`
+// directly against the argument's own generic parameter, without touching `AbstractStore` itself (whose
+// distributive form other call sites across the module rely on for `FormArray`/`FormObject` inference).
+export function useChangeValue<T = any>(control: AbstractStore<T> | ControlStore<T>, fn: (state: AbstractControl<T>, prevState: AbstractControl<T>) => void, deps: any[] = []): void {
 	useEffect(() => {
 		const unsubscribe = control.subscribe((state, prevState) => {
 			const captureChange = (state as typeof state & AbstractInternal).captureChange
