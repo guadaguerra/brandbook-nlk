@@ -46,7 +46,7 @@ export function Calendar(props: CalendarProps) {
 	const [focusedDate, setFocusedDate] = useState<Date>(displayedMonth);
 
 	const cellRefs = useRef(new Map<number, HTMLButtonElement>());
-	const gridContainerRef = useRef<HTMLDivElement>(null);
+	const keyboardNavRef = useRef(false);
 
 	function setCellRef(date: Date, el: HTMLButtonElement | null) {
 		const key = date.getTime();
@@ -55,12 +55,15 @@ export function Calendar(props: CalendarProps) {
 	}
 
 	// Completa el patron roving-tabindex con el `.focus()` imperativo que faltaba (CR-01): cambiar
-	// `tabIndex` no mueve el foco DOM real de un elemento ya enfocado. El gate de containment evita
-	// robar foco al montar o al abrir el popover de un DatePicker/DateRangePicker -- solo mueve el
-	// foco cuando la grilla ya lo posee de verdad (el usuario esta navegando con teclado).
+	// `tabIndex` no mueve el foco DOM real de un elemento ya enfocado. Gateamos por una ref booleana
+	// de "navegacion por teclado" en vez de `document.activeElement`: al cruzar a un mes con
+	// `startOffset === 0` la celda enfocada se desmonta y el browser tira el foco al `<body>` ANTES de
+	// que corra este efecto, invalidando cualquier chequeo de containment por `activeElement`. La ref
+	// sobrevive al re-render y evita robar foco al montar / abrir el popover de un DatePicker/DateRangePicker.
 	useLayoutEffect(() => {
-		if (!gridContainerRef.current?.contains(document.activeElement)) return;
+		if (!keyboardNavRef.current) return;
 		cellRefs.current.get(focusedDate.getTime())?.focus();
+		keyboardNavRef.current = false;
 	}, [focusedDate]);
 
 	function handleSelectDay(date: Date) {
@@ -92,18 +95,22 @@ export function Calendar(props: CalendarProps) {
 		switch (event.key) {
 			case "ArrowLeft":
 				event.preventDefault();
+				keyboardNavRef.current = true;
 				moveFocus(-1);
 				break;
 			case "ArrowRight":
 				event.preventDefault();
+				keyboardNavRef.current = true;
 				moveFocus(1);
 				break;
 			case "ArrowUp":
 				event.preventDefault();
+				keyboardNavRef.current = true;
 				moveFocus(-7);
 				break;
 			case "ArrowDown":
 				event.preventDefault();
+				keyboardNavRef.current = true;
 				moveFocus(7);
 				break;
 			case "Enter":
@@ -113,11 +120,13 @@ export function Calendar(props: CalendarProps) {
 				break;
 			case "PageUp":
 				event.preventDefault();
+				keyboardNavRef.current = true;
 				setDisplayedMonth((prev) => addMonths(prev, -1));
 				setFocusedDate((prev) => addMonths(prev, -1));
 				break;
 			case "PageDown":
 				event.preventDefault();
+				keyboardNavRef.current = true;
 				setDisplayedMonth((prev) => addMonths(prev, 1));
 				setFocusedDate((prev) => addMonths(prev, 1));
 				break;
@@ -177,7 +186,7 @@ export function Calendar(props: CalendarProps) {
 					</span>
 				))}
 			</div>
-			<div ref={gridContainerRef} onKeyDown={handleKeyDown}>
+			<div onKeyDown={handleKeyDown}>
 				<CalendarGrid
 					weeks={weeks}
 					displayedMonth={displayedMonth.getMonth()}
