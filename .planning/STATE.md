@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 13-11-PLAN.md (Select gap closure G-01..G-04, 11/16 plans)
-last_updated: "2026-07-20T01:38:12.000Z"
+stopped_at: Completed 13-14-PLAN.md (G-08 native-picker-suppression verdict, Vía B, gap closure)
+last_updated: "2026-07-20T01:44:42.977Z"
 progress:
   total_phases: 16
   completed_phases: 9
   total_plans: 88
-  completed_plans: 83
-  percent: 94
+  completed_plans: 84
+  percent: 95
 ---
 
 # State: template-next-wolfden
@@ -35,11 +35,11 @@ progress:
 ## Current Position
 
 Phase: 13 (form-fields-styling-ui-de-forms) — EXECUTING
-Plan: 12 of 16 (13-11 complete -- Select gap closure G-01..G-04)
+Plan: 12/16 complete (13-14 just done -- G-08 native-picker-suppression verdict, Vía B, gap closure); 13-12, 13-13, 13-15, 13-16 remain
 Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 COMPLETE
 
 - **Milestone:** v1 (the only milestone)
-- **Progress:** [█████████░] 94%
+- **Progress:** [██████████] 95%
 
 > Note: the previous revision of this section retained a stale Phase 5 snapshot
 > ("Plan: 4 of 4", "Phase 5 planned...") from 2026-05-30, long superseded by 9
@@ -111,6 +111,7 @@ Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 C
 | Phase 13 P08 | 19min | 3 tasks | 8 files |
 | Phase 13 P10 | ~35min (continuation) | 4 tasks | 10 files (6 prior segment + 4 created + 2 modified this segment) |
 | Phase 13 P11 | ~7min | 3 tasks | 7 files (1 created + 6 modified) |
+| Phase 13 P14 | 5min | 1 tasks | 1 files |
 
 ### Plan Execution Log
 
@@ -266,8 +267,8 @@ None at roadmap level.
 - **Next command:** Phase 13 (Form Fields Styling / UI-de-Forms) is **DONE** (10/10 plans). Recommended next: spawn the Phase 13 verifier + code-reviewer, then plan/select the next phase from `ROADMAP.md` (Phase 8-12/14+ remain, per the roadmap's own sequencing — Phase 13 was pulled forward out of numeric order).
 - **Last command:** Executed Plan 13-10-toggles (form-fields-styling-ui-de-forms), continuation run — resumed mid-Task-3 after a prior segment completed Tasks 1-2 (Switch, Checkbox) and left Task 3 (Radio) written-but-uncommitted with a known TS error.
 - **Awaiting:** None. Plan 13-10 landed clean, closing out the phase. Fixed the inherited `radio.tsx` bug: Base UI's `RadioGroup` (`@base-ui/react/radio-group`) is a single generic component (`export { RadioGroup } from "./RadioGroup.js"`), NOT a compound namespace like `Switch`/`Checkbox` — `<BaseRadioGroup.Root>` doesn't exist (TS2339); fixed to `<BaseRadioGroup value=... onValueChange=...>` directly. A second, previously-undiagnosed TS2322 surfaced once that was fixed (`RadioProps`'s spread `ComponentProps<"div">` `defaultValue: string | number | readonly string[]` collided with Base UI's inferred `RadioGroupProps<string>.defaultValue: string`) — resolved by omitting `defaultValue` from `RadioProps`'s native-prop passthrough (Radio is fully controlled via `controller.value` anyway). Created `radio/index.ts` and completed the `src/components/forms/index.ts` barrel (`Switch`/`Checkbox`/`Radio` now all exported). Built `TogglesSection` (10th and final `/showcase/form` section): Switch at 3 sizes, a normal Checkbox plus a second forced into `isIndeterminate: true` via `control.store.getState().indeterminate()` (real dash render, first live UI consumer of that engine field), and a Radio group in both orientations. Four atomic commits (`7d5da3e`, `9571b72` from the prior segment; `a267ee7`, `bf95e74` this continuation) plus the summary commit (`ec948ad`). `bun run tsc --noEmit` and `bun run build` both exit 0; `bunx eslint` on every file this plan touched is clean (bare `bun lint` unchanged pre-existing ~222-problem baseline in `src/modules/forms/**`/`src/types/global.d.ts`, out of scope, documented since 13-02). `gsd-sdk query state.update-progress`/`roadmap.update-plan-progress 13`/`requirements.mark-complete UI-03 UI-04` all ran clean; `state.update-progress` regressed `stopped_at` to a stale `13-08` value (recalculated from disk, doesn't track the actual last-completed plan) — corrected manually here, same class of gap flagged in 13-04/13-08/13-09's entries below (`state.advance-plan` itself was NOT invoked this run, per this plan's explicit continuation brief warning about its known false-complete bug). Every field primitive in `13-CONTEXT.md`'s scope is now built, styled, and demoed — Phase 13 is functionally complete.
-- **Last session:** 2026-07-19T22:11:20.137Z
-- **Stopped at:** Completed 13-10-PLAN.md (Phase 13 complete, 10/10 plans)
+- **Last session:** 2026-07-20T01:44:42.966Z
+- **Stopped at:** Completed 13-14-PLAN.md (G-08 native-picker-suppression verdict, Vía B, gap closure)
 
 ---
 
