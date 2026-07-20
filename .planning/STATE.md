@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 13-15-PLAN.md (DatePicker datetime/time type variants -- G-08 Via B -- + Calendar month/year select navigation)
-last_updated: "2026-07-20T02:15:33.467Z"
+stopped_at: Completed 13-13-PLAN.md (RadioGroup/Radio compound split -- G-10 -- + items/children API G-04 + Switch/Checkbox/Radio useChangeValue logging G-01) -- Phase 13 now COMPLETE (16/16 plans)
+last_updated: "2026-07-20T02:27:24.368Z"
 progress:
   total_phases: 16
-  completed_phases: 9
+  completed_phases: 10
   total_plans: 88
-  completed_plans: 87
-  percent: 99
+  completed_plans: 88
+  percent: 100
 ---
 
 # State: template-next-wolfden
@@ -30,16 +30,16 @@ progress:
 ## Current Focus
 
 **Phase:** 13
-**Status:** Executing Phase 13
+**Status:** Phase 13 COMPLETE (16/16 plans) — ready for phase verification/next phase
 
 ## Current Position
 
-Phase: 13 (form-fields-styling-ui-de-forms) — EXECUTING
-Plan: 15/16 complete (13-15 just done -- DatePicker type="date"|"datetime"|"time" variants implementing 13-14's G-08 Via B verdict, Calendar header month/year <select> granular navigation, showcase G-01 useChangeValue logging); 13-13 remains (13-16 already completed out of wave order, wave 1 no-deps)
+Phase: 13 (form-fields-styling-ui-de-forms) — COMPLETE (16/16 plans)
+Plan: 13-13 (radio-group-radio-compound-split-toggles-changevalue) just done -- Radio split into RadioGroup (container) + Radio (item) compound flat named exports (D-18, G-10), RadioGroup gained the items/render-prop collection API (G-04, mirrors Select/Combobox), Switch/Checkbox/Radio showcase demos gained useChangeValue live-value logging (G-01). This was the last remaining plan of Phase 13 (13-16 had already completed earlier out of wave order, wave 1 no-deps).
 Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 COMPLETE
 
 - **Milestone:** v1 (the only milestone)
-- **Progress:** [██████████] 99%
+- **Progress:** [██████████] 100%
 
 > Note: the previous revision of this section retained a stale Phase 5 snapshot
 > ("Plan: 4 of 4", "Phase 5 planned...") from 2026-05-30, long superseded by 9
@@ -115,6 +115,7 @@ Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 C
 | Phase 13 P16 | ~10min | 2 tasks | 2 files |
 | Phase 13 P12 | ~15min | 3 tasks | 7 files (1 created + 6 modified) |
 | Phase 13 P15 | 9min | 3 tasks | 9 files (7 modified + 2 Rule 1 fixes) |
+| Phase 13 P13 | ~10min | 3 tasks | 6 files (1 created + 5 modified) |
 
 ### Plan Execution Log
 
@@ -157,6 +158,7 @@ Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 C
 | 13-10 | toggles-switch-checkbox-radio | ~35min (continuation) | 4 | 4 created + 2 modified (this segment) | 2026-07-11 |
 | 13-11 | select-gap-closure | ~7min | 3 | 1 created + 6 modified | 2026-07-19 |
 | 13-15 | datepicker-datetime-time-variants-calendar-navigation | 9min | 3 | 9 (7 modified + 2 Rule 1 fixes) | 2026-07-20 |
+| 13-13 | radio-group-radio-compound-split-toggles-changevalue | ~10min | 3 | 6 (1 created + 5 modified) | 2026-07-19 |
 
 ## Accumulated Context
 
