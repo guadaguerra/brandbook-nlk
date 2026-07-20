@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 13-16-PLAN.md (G-09 DateRangePicker stale-closure fix + G-01 live logging, gap closure)
-last_updated: "2026-07-20T01:50:45.936Z"
+stopped_at: Completed 13-12-PLAN.md (Combobox gap closure -- G-05 Empty gap, G-06/G-07 chip reorder+reposition, G-04 items/children API)
+last_updated: "2026-07-20T01:57:46.852Z"
 progress:
   total_phases: 16
   completed_phases: 9
   total_plans: 88
-  completed_plans: 85
-  percent: 97
+  completed_plans: 86
+  percent: 98
 ---
 
 # State: template-next-wolfden
@@ -35,11 +35,11 @@ progress:
 ## Current Position
 
 Phase: 13 (form-fields-styling-ui-de-forms) — EXECUTING
-Plan: 13/16 complete (13-16 just done -- G-09 DateRangePicker stale-closure fix + G-01 live logging, gap closure); 13-12, 13-13, 13-15 remain
+Plan: 14/16 complete (13-12 just done -- Combobox gap closure: G-05 Empty live-region gap, G-06/G-07 chip DOM-reorder, G-04 items/children API); 13-13, 13-15 remain
 Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 COMPLETE
 
 - **Milestone:** v1 (the only milestone)
-- **Progress:** [██████████] 97%
+- **Progress:** [██████████] 98%
 
 > Note: the previous revision of this section retained a stale Phase 5 snapshot
 > ("Plan: 4 of 4", "Phase 5 planned...") from 2026-05-30, long superseded by 9
@@ -113,6 +113,7 @@ Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 C
 | Phase 13 P11 | ~7min | 3 tasks | 7 files (1 created + 6 modified) |
 | Phase 13 P14 | 5min | 1 tasks | 1 files |
 | Phase 13 P16 | ~10min | 2 tasks | 2 files |
+| Phase 13 P12 | ~15min | 3 tasks | 7 files (1 created + 6 modified) |
 
 ### Plan Execution Log
 
@@ -207,6 +208,8 @@ Prev: Phase 07.1 COMPLETE (5/5 SC, checkpoint approved 2026-07-14); Phase 07.2 C
 | `<Form>` sin prop `schema` (gate lee `store.getState().zodSchema`, D-32) + `action` tipado condicional sobre `formData` (D-33) | Plan 07-16 (D-32/D-33) | `FormProps<T, FD extends boolean = false, E>`: `FormAction<T, FD>` = `FD extends true ? (data: FormData)=>... : (data: T)=>...`; con `formData` omitido `action={signIn}` tipa exacto sin cast (elimina el `asFormAction` de v1). El ZodObject original se expone en el store: `readonly zodSchema: ZodType<T>` en `FormObjectState`, opcion `zodSchema` en `createObject`, poblado por `useFormObject` (desviacion anticipada por el plan — 3 archivos fuera del `files_modified` declarado). `NoInfer<T>` en `action`/`onSubmit` deja a `store` como unico ancla de `T` (sin el, `formData=true` inferia `T=FormData`). Gate real (markAllAsTouched + safeParseAsync + isPending) y bridge `details.fields`↔`formError` intactos. tsc 13->14; el +1 es el showcase (`schema=` removida) esperando rewire en 07-18/07-19. |
 | Multi-value/range field schema escape hatch verified: `.and()` self-intersection (D-28's mechanism) forces top-level `z.array(...)`/`z.object(...)` field schemas to classify `scalar` via `getSchemaKind`, avoiding D-36 nested-materialization | Plan 13-01 (RESEARCH Pitfall 1 / Open Question 1) | `z.array(T).and(z.array(T)).default([])` and `z.object(shape).and(z.object(shape)).default(v)` both verified against the repo's real `getSchemaKind`/`getDefaultValue` via a Wave-0 spike script (run + deleted). `unwrapToCore` never unwraps `intersection`, so `.and()` output falls through to the `"scalar"` default. Select-multi, Combobox-multi, and DateRangePicker plans (13-05, 13-07, 13-09) copy this pattern verbatim. |
 | `Intl.Locale.prototype.weekInfo` works under Node.js (this repo's SSR runtime) and browsers (client runtime) but NOT under Bun's own JavaScriptCore-based script runtime | Plan 13-01 (RESEARCH Pattern 4 / Pitfall 3) | Runtime sanity-check MUST use `node -e`, not `bun -e`, to validate `weekInfo` — Bun is only this repo's package manager/script runner, never the JS engine serving `calendar/helpers.ts` (Next.js server code runs under Node.js per `AGENTS.md`; client code runs in the browser). Ambient augmentation added to `src/types/global.d.ts`. |
+| Base UI live-region a11y components (e.g. `Combobox.Empty`, `role="status"`) must keep their OWN root bare/unstyled and mounted; visual classes go on an inner child so the root naturally collapses to zero height when its conditional `children` is `null` | Plan 13-12 (G-05, Base UI `ComboboxEmpty.js` doc comment) | Never hide/unmount/`display:none` a Base UI live-region root to "fix" a spacing gap — that breaks a11y announcements. Same pattern applies to any future live-region-backed component (e.g. a future `DatePicker`/`Combobox` validation-status region). |
+| Native `<label>` click-forwarding (no `htmlFor`/`id`) targets the FIRST labelable DOM descendant — component authors must order interactive children (inputs before buttons) deliberately when composing inside an implicit-association label like `Fieldset`'s box | Plan 13-12 (G-06/G-07, verified against `ComboboxChipRemove.js` + MDN's label-forwarding algorithm) | Any future `Fieldset`-wrapped rich field with multiple labelable descendants (input + removable chip/tag buttons) MUST render the primary input BEFORE any secondary interactive elements, or a stray box-padding click will silently trigger the wrong control. |
 
 ### Open Questions (deferred to plan-phase research)
 
@@ -265,11 +268,11 @@ None at roadmap level.
 
 ## Session Continuity
 
-- **Next command:** Phase 13 gap-closure is 13/16 plans complete. Remaining: 13-12, 13-13, 13-15. Execute those next, then re-run the Phase 13 verifier against the full 10-gap UAT catalog (G-01..G-10) before considering the phase closed.
-- **Last command:** Executed Plan 13-16 (form-fields-styling-ui-de-forms, gap closure) — fixed G-09 (`DateRangePicker`'s two `IMask` "accept" handlers were reading the stale render-closure `controller.value` instead of the live `controller.store.getState().value`, causing one endpoint's keystroke to clobber the other) and closed the DateRangePicker portion of G-01 (added `useChangeValue` live logging to the showcase demo, matching the pattern `select-section.tsx` established).
-- **Awaiting:** The G-09 fix's live-browser confirmation (type `from`, confirm `to` untouched; type `to`, confirm `from` untouched; pick start+end days in the calendar, confirm neither resets) was NOT performed this session — no browser-automation tool was available. All automated checks (`bun run tsc --noEmit`, `bun build`, scoped `bunx eslint`, both grep-based acceptance criteria) are green. This live pass should be the first thing verified in the next human-UAT/verification pass, before G-09 is marked closed in `13-VERIFICATION.md`. Two atomic commits (`ff5dd86` fix, `1c86159` feat) plus the summary commit (`606b11a`, self-check appended in `0b762fd`). `roadmap.update-plan-progress 13`/`requirements.mark-complete UI-03`/`state.update-progress` all ran clean (13/16 plans, UI-03 already complete from 13-10); `state.advance-plan` still errors on this file's "Current Plan"/"Total Plans" parsing (unrelated pre-existing gap, same as every 13-XX entry since 13-04) — corrected `## Current Position` and `stopped_at` manually per this file's own documented workaround.
-- **Last session:** 2026-07-20T01:50:30.851Z
-- **Stopped at:** Completed 13-16-PLAN.md (G-09 DateRangePicker stale-closure fix + G-01 live logging, gap closure)
+- **Next command:** Phase 13 gap-closure is 14/16 plans complete. Remaining: 13-13, 13-15. Execute those next, then re-run the Phase 13 verifier against the full 10-gap UAT catalog (G-01..G-10) before considering the phase closed.
+- **Last command:** Executed Plan 13-12 (form-fields-styling-ui-de-forms, gap closure) — closed three `Combobox` gaps from the owner's manual UAT pass: G-05 (spurious empty gap above the first popup item, fixed by keeping `BaseCombobox.Empty`'s root bare and moving visual classes to an inner `<span>`), G-06 (chips rendering above the input instead of below/right-aligned) and G-07 (critical: clicking anywhere in the Fieldset box removed a chip) — both fixed by reordering `BaseCombobox.Chips` to render AFTER `BaseCombobox.Input` in the DOM, since `Fieldset`'s box is a native `<label>` with no `htmlFor`/`id` and the browser forwards box-padding clicks to the first labelable descendant. Also extended the `items`/`children` collection API (G-04) from Select (13-11) to Combobox, this time preserving Base UI's real items-driven as-you-type filtering via `BaseCombobox.List`.
+- **Awaiting:** The G-05/G-06/G-07 fixes' live-browser confirmation (open the popup and confirm no gap above the first item; type to filter and confirm real-time narrowing still works; in the multi-value demo, click Fieldset box padding and confirm the input gets focus WITHOUT removing a chip; confirm chips render below/right of the input) was NOT performed via browser automation this session (none available) — automated checks were used instead: `bun run tsc --noEmit` and `bun build` both pass cleanly, scoped `bunx eslint src/components/forms/combobox "src/app/(dev)/showcase/form/components/combobox-section.tsx"` is clean, all grep-based acceptance criteria pass, and a `curl -L` fetch of the live `/showcase/form` route (via a transient `bun dev` instance) returned 200 with the Combobox section and a single "No results" node present. This live visual pass should be the first thing verified in the next human-UAT/verification pass, before G-04/G-05/G-06/G-07 are marked closed in `13-VERIFICATION.md`. Three atomic commits (`1b69c1f` feat, `8a4d309` fix, `64bb7f6` test) plus this plan's SUMMARY (self-check appended inline). `state.update-progress` ran clean (86/88 plans, 98%); `state.advance-plan` still errors on this file's "Current Plan"/"Total Plans" parsing (unrelated pre-existing gap, same as every 13-XX entry since 13-04) — corrected `## Current Position` and `stopped_at` manually per this file's own documented workaround.
+- **Last session:** 2026-07-20T01:57:46.852Z
+- **Stopped at:** Completed 13-12-PLAN.md (Combobox gap closure -- G-05 Empty gap, G-06/G-07 chip reorder+reposition, G-04 items/children API)
 
 ---
 
