@@ -1,8 +1,8 @@
 ---
 phase: 13-form-fields-styling-ui-de-forms
 verified: 2026-07-19T22:17:58Z
-status: human_needed
-score: 16/16 must-haves verified (code-level), 4 items require live-browser human verification
+status: gaps_found
+score: 16/16 code-level must-haves verified, but human UAT (2026-07-19) found 10 gaps requiring closure — see ## Gaps (Human UAT)
 overrides_applied: 0
 human_verification:
   - test: "DateRangePicker (13-09) end-to-end interaction: type both `from`/`to` inputs, pick a start+end day in the shared calendar, confirm both inputs and the calendar span stay in sync, and the popover closes only once both endpoints are set."
@@ -26,6 +26,25 @@ human_verification:
 **Verified:** 2026-07-19T22:17:58Z
 **Status:** human_needed
 **Re-verification:** No — initial verification
+
+## Gaps (Human UAT)
+
+El código verificó 16/16 must-haves, pero el pase manual del dueño (2026-07-19, ver `13-HUMAN-UAT.md`) encontró 10 gaps. La fase NO se marca completa hasta cerrarlos.
+
+| ID | Componente | Sev | Gap |
+|----|-----------|-----|-----|
+| G-01 | Showcase | 🟡 | Logs vía `useChangeValue` para componentes sin `<button>` de emisión (Select standalone, Radio, Switch, Checkbox, DatePicker, DateRangePicker). |
+| G-02 | Select | 🟡 | El item seleccionado en el dropdown no muestra check/marca — no se identifica la selección. |
+| G-03 | Select | 🔴 | El ancho del box no incluye la zona del chevron (la flecha queda fuera). |
+| G-04 | Select + Combobox | 🟡 | API: aceptar `children` con `<Option>` + props `items?: T[]` (T user-defined) y `children: ReactNode \| ((item: T, i: number, arr: T[]) => ReactNode)` (render-prop). |
+| G-05 | Combobox | 🔴 | `<div role="status">` (live region Base UI) mete un hueco arriba del primer item. Colapsar. |
+| G-06 | Combobox | 🟡 | Chips deben ir ABAJO del input, alineados a la derecha. |
+| G-07 | Combobox | 🔴 | Bug: click en cualquier parte del fieldset elimina chips. |
+| G-08 | DatePicker | 🟡 | Usar `<input type="date"\|"datetime-local"\|"time">` + custom calendar como picker, DESHABILITANDO el picker nativo (spike Wave-0 para verificar si es suprimible cross-browser; fallback: imask mimetizando nativo). Agregar variantes datetime/time + navegación granular mes/año. |
+| G-09 | DateRangePicker | 🔴 | CRÍTICO — sync from/to roto: escribir una fecha borra la otra; el picker resetea ambas. |
+| G-10 | Radio | 🟡 | Split en `RadioGroup` + `Radio` (compound flat named exports, D-18) con la misma API `items`/`children` de G-04. |
+
+**Decisión clave (G-08)** resuelta con el dueño: mantener el calendario custom + inputs nativos con picker nativo deshabilitado; si no es suprimible en todos los browsers, imask mimetizando nativo. Detalle en `13-HUMAN-UAT.md`.
 
 ## Goal Achievement
 

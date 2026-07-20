@@ -35,11 +35,13 @@ result: [pending]
 ## Summary
 
 total: 4
-passed: 0
-issues: 6
-pending: 3
+passed: 2
+issues: 10
+pending: 0
 skipped: 0
 blocked: 0
+
+Nota: exploración manual completa de los 7 rich fields. Switch/Checkbox OK. 10 gaps catalogados (G-01..G-10). La navegación por teclado del Calendar (test 3) no se probó exhaustivamente pero no se reportaron defectos.
 
 ## Gaps
 
@@ -65,8 +67,11 @@ Hallazgos del pase manual del dueño (2026-07-19), catalogados por componente. S
 ### DateRangePicker
 - **G-09** 🔴 CRÍTICO — No funciona: al escribir una fecha se borra la otra; al seleccionar dos fechas en el picker se restablecen ambas. El sync from/to está roto (regresión del corte de API en 13-09 — nunca se verificó en vivo).
 
-### Switch / Checkbox / Radio
-- Sin issues reportados aún — el dueño sigue explorando. (Tests 3 y 4 quedan `pending`.)
+### Switch / Checkbox
+- ✅ OK — el dueño los ve funcionar (apariencia + código correcto). Sin cambios.
+
+### Radio
+- **G-10** 🟡 — Separar el componente en DOS: `RadioGroup` (contenedor) + `Radio` (item), como compound flat named exports (D-18). Agregar la MISMA API de G-04: `items?: T[]` + `children: ReactNode | ((item: T, index, array) => ReactNode)`. Unifica la API de las tres collection-style fields (Select, Combobox, Radio).
 
 ### DECISIÓN resuelta (G-08) — 2026-07-19
 DatePicker: **mantener el calendario custom** como picker y usar `<input type="date"|"datetime-local"|"time">` para el campo de texto, **deshabilitando el picker nativo del browser** (solo debe abrir NUESTRO calendario). Regla de fallback del dueño: **si es imposible suprimir el picker nativo en TODOS los browsers**, entonces se conserva imask, pero el input debe **asemejarse a cómo se comportan/formatean los inputs nativos**.
