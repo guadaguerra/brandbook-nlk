@@ -22,7 +22,7 @@ export type CheckboxProps = {
  * motor reactivo -- standalone, sin `Fieldset` (D-01). Primer consumidor real de
  * `controller.isIndeterminate` (ya existente en el motor, nunca antes wireado a UI).
  */
-export function Checkbox({ name, control, schema, label, color = "neutral", size = "md", className, ...props }: CheckboxProps) {
+export function Checkbox({ name, control, schema, label, color = "neutral", size, className, ...props }: CheckboxProps) {
 	const controller = useFormControl(schema ?? z.any(), { name, control });
 
 	return (
