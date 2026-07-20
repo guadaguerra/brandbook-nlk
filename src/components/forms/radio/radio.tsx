@@ -1,64 +1,28 @@
 "use client";
 import { cn } from "@/helpers/cn";
-import { ControlStore, useFormControl } from "@/modules/forms";
 import { Radio as BaseRadio } from "@base-ui/react/radio";
-import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
-import { ComponentProps } from "react";
-import { z, ZodType } from "zod";
-import { FieldColor, FieldSize } from "../types";
+import { ComponentProps, useContext } from "react";
+import { RadioGroupContext, RadioItemProps } from "./types";
 import { radioIndicatorDotVariants, radioRootVariants } from "./variants";
 
-export type RadioOption = {
-	value: string;
-	label: React.ReactNode;
-	disabled?: boolean;
-};
-
-export type RadioProps = {
-	name?: string;
-	control?: ControlStore;
-	schema?: ZodType<string>;
-	options: RadioOption[];
-	orientation?: "horizontal" | "vertical";
-	color?: FieldColor;
-	size?: FieldSize;
-} & Omit<ComponentProps<"div">, "children" | "defaultValue">;
-
 /**
- * `Radio` (estilado) compone un Base UI `RadioGroup` (componente único, NO namespace) + `Radio.Root`/
- * `Indicator` (namespace) -- UN control compartido discriminado por el `value` de cada item,
- * mirroreando el patrón ya existente de `NativeRadio` (múltiples inputs, un control por `name`).
- * Standalone, sin `Fieldset` (D-01).
+ * `Radio` (item) -- mitad "item" del compound split `RadioGroup`+`Radio` (D-18, G-10). Lee
+ * `color`/`size`/`markAsTouched` del `RadioGroupContext` que su `RadioGroup` padre provee, en vez de
+ * recibirlos como props propias -- un caller nunca repite `color`/`size` por item. Nunca crea su
+ * propio `useFormControl` (D-01, un solo control por group, dueño de `RadioGroup`).
  *
- * Blur: `RadioGroup` no surface un evento group-level superior (verificado contra `RadioGroup.d.ts`
- * en planning -- no expone ningún `onBlur`/`onGroupBlur` propio); cada `Radio.Root` (item) recibe su
- * propio `onBlur`, igual que cada `NativeRadio` individual ya hace.
+ * Huérfano (T-13-20): sin `RadioGroup` en el árbol, cae al default inerte del Context
+ * (`neutral`/`md`/no-op) -- visualmente neutral, nunca crashea.
  */
-export function Radio({ name, control, schema, options, orientation = "horizontal", color = "neutral", size = "md", className, ...props }: RadioProps) {
-	const controller = useFormControl(schema ?? z.any(), { name, control });
+export function Radio({ value, disabled, children, className, ...props }: RadioItemProps & Omit<ComponentProps<"label">, "children">) {
+	const { color, size, markAsTouched } = useContext(RadioGroupContext);
 
 	return (
-		<BaseRadioGroup
-			value={controller.value}
-			onValueChange={(value: string) => controller.setValue(value)}
-			disabled={controller.isDisabled}
-			readOnly={controller.isReadonly}
-			className={cn("flex", orientation === "vertical" ? "flex-col gap-xs" : "flex-row gap-md", `color-${color}`, className)}
-			{...props}
-		>
-			{options.map((opt) => (
-				<label key={opt.value} className="inline-flex items-center gap-2xs">
-					<BaseRadio.Root
-						value={opt.value}
-						disabled={opt.disabled}
-						onBlur={() => !controller.isTouched && controller.markAsTouched()}
-						className={cn(radioRootVariants({ size }))}
-					>
-						<BaseRadio.Indicator className={cn(radioIndicatorDotVariants({ size }))} />
-					</BaseRadio.Root>
-					<span className="text-label">{opt.label}</span>
-				</label>
-			))}
-		</BaseRadioGroup>
+		<label className={cn("inline-flex items-center gap-2xs", `color-${color}`, className)} {...props}>
+			<BaseRadio.Root value={value} disabled={disabled} onBlur={() => markAsTouched()} className={cn(radioRootVariants({ size }))}>
+				<BaseRadio.Indicator className={cn(radioIndicatorDotVariants({ size }))} />
+			</BaseRadio.Root>
+			<span className="text-label">{children}</span>
+		</label>
 	);
 }
