@@ -1,10 +1,17 @@
 import type { ReactNode } from "react";
 
-export type ComboboxOption = {
+export type ComboboxOptionData = {
 	value: string;
 	label: ReactNode;
 	disabled?: boolean;
 };
+
+/**
+ * Firma del render-prop `children` cuando `Combobox` recibe `items` (G-04). Espeja el callback de
+ * `Array.prototype.map` -- `item`/`index`/`array` -- mismo contrato que `SelectItemRenderFn`
+ * (`select/types.ts`), adaptado al value shape de `Combobox`.
+ */
+export type ComboboxItemRenderFn<T> = (item: T, index: number, array: T[]) => ReactNode;
 
 /**
  * Eje de superficie del popup -- mismo axis angosto que `SelectPopupVariant` (`select/types.ts`):
