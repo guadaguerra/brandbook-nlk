@@ -1,5 +1,23 @@
-import IMask, { MaskedRange, type MaskedDateOptions } from "imask";
+import { MaskedRange, type MaskedDateOptions } from "imask";
 import type { SupportedLocale } from "@/modules/intl";
+
+// VERDICT (G-08, resuelto 2026-07-19) -- Via B: el DatePicker/DateRangePicker CONSERVAN el `<input
+// type="text">` + IMask + `Calendar` custom en `Popover` (arquitectura shipeada en 13-08/13-09), en vez de
+// migrar a `<input type="date"|"datetime-local"|"time">` nativo. Regla de fallback del dueño (13-HUMAN-UAT.md,
+// "DECISIÓN resuelta (G-08)"): si es imposible suprimir el picker nativo en TODOS los browsers requeridos, se
+// conserva imask mimetizando el formato/comportamiento nativo. Tres constraints de plataforma, cada una
+// independientemente suficiente para violar la barra "TODOS los browsers":
+//   1. Desktop Chrome/Edge (Blink) abre su dropdown nativo con un click en CUALQUIER parte del texto del campo
+//      `type="date"`/`"datetime-local"`/`"time"`, no solo en el ícono de calendario -- `::-webkit-calendar-
+//      picker-indicator` solo estiliza el ícono (visibilidad/hit-target), no existe API CSS/JS soportada para
+//      deshabilitar el open-on-click del resto del campo.
+//   2. Mobile Safari (iOS) y mobile Chrome (Android) SIEMPRE lanzan el picker nativo del OS (wheel picker iOS /
+//      dialog nativo Android) en cualquier tap sobre estos tipos de input -- convención de plataforma no
+//      configurable, sin pseudo-elemento CSS ni API JS de supresión.
+//   3. `HTMLInputElement.showPicker()` es un trigger opt-in (abre el picker programáticamente), no un mecanismo
+//      de supresión -- no tiene API inversa/opuesta.
+// (1) y (2) violan cada una por separado la barra "desktop Y mobile" del dueño -> Vía B. Cita completa +
+// verdict record en .planning/phases/13-form-fields-styling-ui-de-forms/13-14-SUMMARY.md.
 
 // `MaskedDateFactoryOptions` (imask's `{ mask: DateConstructor } & Omit<MaskedDateOptions, "mask">`)
 // is internal, not re-exported from the package root -- reproduced here as an explicit return type
