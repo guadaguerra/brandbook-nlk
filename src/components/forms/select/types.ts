@@ -1,10 +1,17 @@
 import type { ReactNode } from "react";
 
-export type SelectOption = {
+export type SelectOptionData = {
 	value: string;
 	label: ReactNode;
 	disabled?: boolean;
 };
+
+/**
+ * Firma del render-prop `children` cuando `Select` recibe `items` (G-04). Espeja el callback de
+ * `Array.prototype.map` -- `item`/`index`/`array` -- para que el caller pueda derivar contenido
+ * custom por item sin perder acceso a los siblings.
+ */
+export type SelectItemRenderFn<T> = (item: T, index: number, array: T[]) => ReactNode;
 
 /**
  * Eje de superficie del popup -- deliberadamente MAS ANGOSTO que `FieldVariant` (que tambien
