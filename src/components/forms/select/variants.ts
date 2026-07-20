@@ -5,8 +5,11 @@ const DEFAULT_POPUP_VARIANT: SelectPopupVariant = "solid";
 
 // Trigger: superficie transparente/bare -- el box (border/bg/padding/radio/focus-ring) ya lo aporta
 // el `Fieldset` que envuelve el `Select` (mismo tratamiento que `textFieldVariants` en
-// `src/components/forms/variants.ts`). No duplicar un segundo box visible aca.
-export const selectTriggerVariants = cva("flex w-full items-center justify-between gap-sm bg-transparent text-body text-foreground focus-visible:outline-none");
+// `src/components/forms/variants.ts`). No duplicar un segundo box visible aca. `min-w-0` (G-03):
+// sin esto un flex child rehusa achicarse debajo del ancho intrinseco de su contenido, por lo que
+// el Trigger (incluido el chevron final) desbordaba el box con borde del Fieldset en vez de quedar
+// contenido por el.
+export const selectTriggerVariants = cva("flex min-w-0 w-full items-center justify-between gap-sm bg-transparent text-body text-foreground focus-visible:outline-none");
 
 // Popup: duplicado deliberado (D-16, "NO existe src/components/_lib/") del shape de
 // `dropdownSurfaceVariants` (src/components/dropdown/variants.ts) -- mismo eje solid/outline/glass.

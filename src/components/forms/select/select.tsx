@@ -3,17 +3,21 @@ import { cn } from "@/helpers/cn";
 import { ControlStore, useFormControl } from "@/modules/forms";
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { ChevronDown } from "lucide-react";
-import { useId, useState } from "react";
+import { ReactNode, useId, useState } from "react";
 import { z, ZodType } from "zod";
 import { Fieldset, FieldsetProps } from "../fieldset";
-import { SelectOption, SelectPopupVariant } from "./types";
-import { selectItemVariants, selectPopupVariants, selectTriggerVariants } from "./variants";
+import { SelectOption } from "./option";
+import { SelectItemRenderFn, SelectOptionData, SelectPopupVariant } from "./types";
+import { selectPopupVariants, selectTriggerVariants } from "./variants";
 
-export type SelectProps = {
+export type SelectProps<T = SelectOptionData> = {
 	name?: string;
 	control?: ControlStore;
 	schema?: ZodType<string | string[]>;
-	options: SelectOption[];
+	/** Data fuente para el popup -- combinada con `children` funcion (render-prop) o auto-renderizada via `SelectOption` cuando `children` se omite (G-04). */
+	items?: T[];
+	/** `ReactNode` estatico (el caller escribe sus propios `<SelectOption>`) o render-prop `(item, index, array) => ReactNode` invocado por cada `items` entry. */
+	children?: ReactNode | SelectItemRenderFn<T>;
 	placeholder?: string;
 	multiple?: boolean;
 	/**
@@ -24,6 +28,10 @@ export type SelectProps = {
 	summary?: boolean | ((count: number) => string);
 } & Omit<FieldsetProps, "name" | "control" | "children" | "labelId" | "active">;
 
+function isRenderFn<T>(children: ReactNode | SelectItemRenderFn<T> | undefined): children is SelectItemRenderFn<T> {
+	return typeof children === "function";
+}
+
 /**
  * `Select` compone `Fieldset` (D-08/D-09) con el `select` de Base UI, controlado, en modo single y
  * multi. Establece el patron que `Combobox`/`DatePicker`/`DateRangePicker` copian: box aportado por
@@ -31,8 +39,13 @@ export type SelectProps = {
  * `dropdown/` (D-16). Multi-value NO usa chips -- Base UI's `select` no tiene modulo `chip`
  * (verificado: `node_modules/@base-ui/react/select/` carece de subdirectorio `chip`/`chips`, a
  * diferencia de `combobox/`); el resumen es un render `summary` custom.
+ *
+ * Popup content resolution (G-04): `items` + funcion `children` -> `items.map(children)`; `items`
+ * sin funcion `children` -> auto-render via `SelectOption` (misma ergonomia que el viejo prop
+ * `options`); sin `items` -> `children` estatico tal cual (el caller escribio sus propios
+ * `<SelectOption>`).
  */
-export function Select({ name, control, schema, options, placeholder, multiple, summary, variant, color = "neutral", ...fieldsetProps }: SelectProps) {
+export function Select<T = SelectOptionData>({ name, control, schema, items, children, placeholder, multiple, summary, variant, color = "neutral", ...fieldsetProps }: SelectProps<T>) {
 	const controller = useFormControl(schema ?? z.any(), { name, control });
 	const [open, setOpen] = useState(false);
 	const labelId = useId();
@@ -45,13 +58,30 @@ export function Select({ name, control, schema, options, placeholder, multiple, 
 		if (values.length === 0) return placeholder;
 		if (typeof summary === "function") return summary(values.length);
 		if (summary === true) return `${values.length} selected`;
-		return values.map((value) => options.find((option) => option.value === value)?.label ?? value).join(", ");
+		if (!items) return values.join(", ");
+		return values.map((value) => items.find((item) => (item as SelectOptionData).value === value)?.["label" as keyof T] ?? value).join(", ");
+	}
+
+	let popupContent: ReactNode;
+	if (items && isRenderFn<T>(children)) {
+		popupContent = items.map((item, index, array) => children(item, index, array));
+	} else if (items) {
+		popupContent = items.map((item) => {
+			const option = item as SelectOptionData;
+			return (
+				<SelectOption key={option.value} value={option.value} disabled={option.disabled}>
+					{option.label}
+				</SelectOption>
+			);
+		});
+	} else {
+		popupContent = children as ReactNode;
 	}
 
 	return (
 		<Fieldset name={controller.name.toString()} control={controller.store} variant={variant} color={color} active={open} labelId={labelId} {...fieldsetProps}>
 			<BaseSelect.Root
-				items={options}
+				items={items as never}
 				value={(controller.value ?? (multiple ? [] : null)) as never}
 				onValueChange={(value) => controller.setValue(value as never)}
 				open={open}
@@ -64,11 +94,13 @@ export function Select({ name, control, schema, options, placeholder, multiple, 
 			>
 				<BaseSelect.Trigger aria-labelledby={labelId} className={cn(selectTriggerVariants())}>
 					{multiple ? (
-						<BaseSelect.Value placeholder={placeholder}>{(value: unknown) => renderMultiSummary(Array.isArray(value) ? (value as string[]) : [])}</BaseSelect.Value>
+						<BaseSelect.Value placeholder={placeholder} className="min-w-0 truncate block">
+							{(value: unknown) => renderMultiSummary(Array.isArray(value) ? (value as string[]) : [])}
+						</BaseSelect.Value>
 					) : (
-						<BaseSelect.Value placeholder={placeholder} />
+						<BaseSelect.Value placeholder={placeholder} className="min-w-0 truncate block" />
 					)}
-					<BaseSelect.Icon>
+					<BaseSelect.Icon className="shrink-0">
 						<ChevronDown className="size-4" aria-hidden />
 					</BaseSelect.Icon>
 				</BaseSelect.Trigger>
@@ -78,17 +110,14 @@ export function Select({ name, control, schema, options, placeholder, multiple, 
 							className={cn(
 								"relative z-10 min-w-[var(--anchor-width)] overflow-hidden rounded-md p-xs shadow-lg origin-(--transform-origin)",
 								selectPopupVariants({ variant: popupVariant }),
+								`color-${color}`,
 								"transition-[opacity,transform] duration-(--duration-base) ease-emphasized",
 								"data-starting-style:opacity-0 data-starting-style:scale-95",
 								"data-ending-style:opacity-0 data-ending-style:scale-95",
 								"motion-reduce:transition-none motion-reduce:data-starting-style:scale-100 motion-reduce:data-ending-style:scale-100",
 							)}
 						>
-							{options.map((option) => (
-								<BaseSelect.Item key={option.value} value={option.value} disabled={option.disabled} className={cn(selectItemVariants(), `color-${color}`)}>
-									<BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
-								</BaseSelect.Item>
-							))}
+							{popupContent}
 						</BaseSelect.Popup>
 					</BaseSelect.Positioner>
 				</BaseSelect.Portal>
