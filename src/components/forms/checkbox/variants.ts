@@ -1,17 +1,38 @@
 import { cva, cx } from "class-variance-authority";
 
+const DEFAULT_VARIANT = "solid";
+const DEFAULT_SIZE = "md";
+
 export const checkboxRootVariants = cva(
-	cx(
-		"inline-flex items-center justify-center border border-divider",
-		"data-disabled:opacity-50 data-disabled:pointer-events-none",
-		"transition-colors duration-(--duration-fast)",
-		"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider)",
-		"data-checked:bg-(--ui-bg) data-checked:border-(--ui-bg) data-indeterminate:bg-(--ui-bg) data-indeterminate:border-(--ui-bg)",
-	),
+	cx("inline-flex items-center justify-center", "data-disabled:opacity-50 data-disabled:pointer-events-none p-px", "transition-all duration-(--duration-fast)"),
 	{
 		variants: {
 			variant: {
-				solid: "bg-surface",
+				solid: cx(
+					"bg-surface hover:bg-surface/80 border border-transparent shadow-xs",
+					"data-checked:border-(--ui-bg) data-indeterminate:border-(--ui-bg)",
+					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-bg) focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+				),
+				outline: cx(
+					"bg-transparent border border-transparent",
+					"ring-1 ring-divider hover:ring-(--ui-bg)",
+					"data-checked:ring-(--ui-bg) data-indeterminate:ring-(--ui-bg)",
+					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-bg) focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+				),
+				soft: cx(
+					"border border-transparent",
+					"bg-(--ui-bg)/15 hover:bg-(--ui-bg)/25",
+					"data-checked:border-(--ui-bg)/25 data-indeterminate:border-(--ui-bg)/25",
+					"focus-visible:outline-none focus-visible:bg-(--ui-bg)/25",
+				),
+				glass: cx(
+					"backdrop-blur-md shadow-sm",
+					"bg-linear-to-br from-(--ui-bg)/5 to-(--ui-bg)/5 hover:from-(--ui-bg)/15 hover:to-(--ui-bg)/35",
+					"border border-(--ui-bg)/20 hover:border-(--ui-bg)/30",
+					"data-checked:from-(--ui-bg)/15 data-indeterminate:from-(--ui-bg)/15 data-checked:to-(--ui-bg)/40 data-indeterminate:to-(--ui-bg)/40",
+					"data-checked:border-(--ui-bg)/30 data-indeterminate:border-(--ui-bg)/30",
+					"focus-visible:outline-none focus-visible:border-(--ui-bg)!",
+				),
 			},
 			size: {
 				sm: "size-4 rounded-xs",
@@ -19,6 +40,23 @@ export const checkboxRootVariants = cva(
 				lg: "size-6 rounded-sm",
 			},
 		},
-		defaultVariants: { size: "sm", variant: "solid" },
+		defaultVariants: { size: DEFAULT_SIZE, variant: DEFAULT_VARIANT },
 	},
 );
+
+export const checkboxIndicatorVariants = cva("flex items-center justify-center size-full", {
+	variants: {
+		variant: {
+			solid: "bg-(--ui-bg) text-(--ui-fg)",
+			outline: "bg-(--ui-bg)/15 text-(--ui-bg)",
+			soft: "bg-(--ui-bg)/15 text-(--ui-bg)",
+			glass: "text-(--ui-bg)",
+		},
+		size: {
+			sm: "rounded-[4px]",
+			md: "rounded-xs",
+			lg: "rounded-xs",
+		},
+	},
+	defaultVariants: { size: DEFAULT_SIZE, variant: DEFAULT_VARIANT },
+});

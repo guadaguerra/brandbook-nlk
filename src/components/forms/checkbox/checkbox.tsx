@@ -5,15 +5,24 @@ import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { Check, Minus } from "lucide-react";
 import { ComponentProps } from "react";
 import { z, ZodType } from "zod";
-import { FieldColor, FieldSize } from "../types";
-import { checkboxRootVariants } from "./variants";
+import { FieldColor, FieldSize, FieldVariant } from "../types";
+import { checkboxIndicatorVariants, checkboxRootVariants } from "./variants";
+
+type CheckboxVariant = Exclude<FieldVariant, "underline">;
 
 export type CheckboxProps = {
 	name?: string;
+
 	control?: ControlStore<boolean>;
+
 	schema?: ZodType<boolean>;
+
 	label?: React.ReactNode;
+
+	variant?: CheckboxVariant;
+
 	color?: FieldColor;
+
 	size?: FieldSize;
 } & Omit<ComponentProps<"span">, "children">;
 
@@ -22,7 +31,7 @@ export type CheckboxProps = {
  * motor reactivo -- standalone, sin `Fieldset` (D-01). Primer consumidor real de
  * `controller.isIndeterminate` (ya existente en el motor, nunca antes wireado a UI).
  */
-export function Checkbox({ name, control, schema, label, color = "neutral", size, className, ...props }: CheckboxProps) {
+export function Checkbox({ name, control, schema, label, variant = "solid", color = "neutral", size, className, ...props }: CheckboxProps) {
 	const controller = useFormControl(schema ?? z.any(), { name, control });
 
 	return (
@@ -34,10 +43,10 @@ export function Checkbox({ name, control, schema, label, color = "neutral", size
 				disabled={controller.isDisabled}
 				readOnly={controller.isReadonly}
 				onBlur={() => !controller.isTouched && controller.markAsTouched()}
-				className={cn(checkboxRootVariants({ size }), `color-${color}`, className)}
+				className={cn(checkboxRootVariants({ variant, size }), `color-${color}`, className)}
 				{...props}
 			>
-				<BaseCheckbox.Indicator className="flex items-center justify-center text-(--ui-fg)">
+				<BaseCheckbox.Indicator className={checkboxIndicatorVariants({ variant, size })}>
 					{controller.isIndeterminate ? <Minus className="size-3" aria-hidden /> : <Check className="size-3" aria-hidden />}
 				</BaseCheckbox.Indicator>
 			</BaseCheckbox.Root>
