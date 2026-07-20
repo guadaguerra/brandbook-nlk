@@ -47,13 +47,13 @@ export function DateRangePicker({ name, control, schema, minDate, maxDate, varia
 		fromMaskRef.current = IMask(fromInputRef.current, pattern);
 		fromMaskRef.current.typedValue = current.from ?? null;
 		fromMaskRef.current.on("accept", () => {
-			controller.setValue({ ...(controller.value ?? EMPTY_RANGE), from: fromMaskRef.current?.typedValue ?? null });
+			controller.setValue({ ...(controller.store.getState().value ?? EMPTY_RANGE), from: fromMaskRef.current?.typedValue ?? null });
 		});
 
 		toMaskRef.current = IMask(toInputRef.current, pattern);
 		toMaskRef.current.typedValue = current.to ?? null;
 		toMaskRef.current.on("accept", () => {
-			controller.setValue({ ...(controller.value ?? EMPTY_RANGE), to: toMaskRef.current?.typedValue ?? null });
+			controller.setValue({ ...(controller.store.getState().value ?? EMPTY_RANGE), to: toMaskRef.current?.typedValue ?? null });
 		});
 
 		return () => {
