@@ -14,7 +14,7 @@ export const fieldsetVariants = cva(
 			variant: {
 				solid: cx(
 					"rounded-xl border border-transparent shadow-md",
-					"bg-surface hover:brightness-110",
+					"bg-surface hover:bg-surface/80",
 					"hover:ring-1 hover:ring-(--ui-bg)/60 hover:ring-offset-2 hover:ring-offset-background hover:focus-within:ring-(--ui-bg) hover:focus-within:ring-2",
 					"focus-within:ring-2 focus-within:ring-(--ui-bg) focus-within:ring-offset-2 focus-within:ring-offset-background",
 					// D-08: `active` prop (popup portaleado abierto sin foco DOM real) mirrorea el mismo ring que focus-within.
@@ -22,7 +22,7 @@ export const fieldsetVariants = cva(
 				),
 				underline: cx(
 					"rounded-t-md rounded-b-xs border-b-2 border-divider",
-					"bg-surface hover:brightness-110",
+					"bg-surface hover:bg-surface/80",
 					"hover:border-(--ui-bg)/60 focus-within:border-(--ui-bg) hover:focus-within:border-(--ui-bg)",
 					"data-[has-error=true]:border-danger/60 data-[has-error=true]:focus-within:border-danger",
 					// D-08: sin ring en ningún otro estado de esta variant -- mirrorea el borde, no un ring.
