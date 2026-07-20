@@ -3,7 +3,7 @@ import { Section } from "@/app/(dev)/showcase/components/common";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
 import { DateRangePicker } from "@/components/forms";
-import { Form, useFormObject } from "@/modules/forms";
+import { Form, useChangeValue, useFormObject } from "@/modules/forms";
 import { z } from "zod";
 
 /**
@@ -35,6 +35,10 @@ export function DateRangePickerSection() {
 	// Objeto useFormObject con el campo range del escape hatch -- <DateRangePicker name="stay" />
 	// vincula el MISMO control reactivo como un objeto plano {from,to}.
 	const stayForm = useFormObject(DateRangePickerDemoBody);
+
+	// G-01: live, submit-independent signal (mismo patron que select-section.tsx's standalone demo) --
+	// loguea cada cambio del control real detras del escape hatch, sin depender del submit button.
+	useChangeValue(stayForm.controls.stay, (state) => console.log("[date-range-picker-demo] value changed", state.value));
 
 	function handleStaySuccess(data: DateRangePickerDemoBody) {
 		console.log("[date-range-picker-demo] stay submit (not nested as FormObject)", data.stay);
