@@ -82,7 +82,9 @@
 		},
 		"calendar": {
 			"previousMonth": "Previous month",
-			"nextMonth": "Next month"
+			"nextMonth": "Next month",
+			"selectMonth": "Select month",
+			"selectYear": "Select year"
 		},
 		"breadcrumb": {
 			"label": "breadcrumb"

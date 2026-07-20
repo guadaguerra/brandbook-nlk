@@ -9,7 +9,7 @@ import { z } from "zod";
 import { Popover, PopoverContent, PopoverTrigger } from "../../popover";
 import { Calendar } from "../calendar";
 import { Fieldset } from "../fieldset";
-import { deriveDateMaskPattern, type DateMaskPattern } from "./helpers";
+import { deriveDateMaskPattern, deriveDateTimeMaskPattern, deriveTimeMaskPattern, type DateMaskPattern } from "./helpers";
 import { DatePickerProps } from "./types";
 import { dateInputVariants } from "./variants";
 
@@ -20,7 +20,7 @@ import { dateInputVariants } from "./variants";
  * `Date` nativo (D-11) -- nunca un string -- via `mask.typedValue`, jamás `mask.value` (Pitfall 2,
  * el bug exacto que `NativeInput` comete con campos string-valued).
  */
-export function DatePicker({ name, control, schema, minDate, maxDate, variant, color = "neutral", ...fieldsetProps }: DatePickerProps) {
+export function DatePicker({ name, control, schema, minDate, maxDate, type = "date", variant, color = "neutral", ...fieldsetProps }: DatePickerProps) {
 	const controller = useFormControl(schema ?? z.any(), { name, control });
 	const [open, setOpen] = useState(false);
 	const labelId = useId();
@@ -28,21 +28,23 @@ export function DatePicker({ name, control, schema, minDate, maxDate, variant, c
 	const inputRef = useRef<HTMLInputElement>(null);
 	const maskRef = useRef<InputMask<DateMaskPattern> | null>(null);
 
-	// Re-instancia el mask cuando cambia el locale (orden de campos / separador distinto) -- misma
-	// forma de efecto que `NativeInput`, pero leyendo/escribiendo `.typedValue` (Date), nunca `.value`
-	// (string) -- Pitfall 2.
+	// Re-instancia el mask cuando cambia el locale (orden de campos / separador distinto) o el `type`
+	// (patrón de máscara distinto, G-08) -- misma forma de efecto que `NativeInput`, pero leyendo/
+	// escribiendo `.typedValue` (Date), nunca `.value` (string) -- Pitfall 2.
 	useLayoutEffect(() => {
 		if (!inputRef.current) return;
 
-		maskRef.current = IMask(inputRef.current, deriveDateMaskPattern(locale));
+		const pattern = type === "datetime" ? deriveDateTimeMaskPattern(locale) : type === "time" ? deriveTimeMaskPattern(locale) : deriveDateMaskPattern(locale);
+
+		maskRef.current = IMask(inputRef.current, pattern);
 		maskRef.current.typedValue = controller.value ?? undefined;
 		maskRef.current.on("accept", () => {
 			controller.setValue(maskRef.current?.typedValue ?? null);
 		});
 
 		return () => maskRef.current?.destroy();
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- mismo criterio que NativeInput: re-crear solo por locale, controller/setValue son estables por render (mismo store).
-	}, [locale]);
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- mismo criterio que NativeInput: re-crear solo por locale/type, controller/setValue son estables por render (mismo store).
+	}, [locale, type]);
 
 	// Sync del texto mostrado cuando `controller.value` cambia DESDE AFUERA del tipeo (ej. pick del
 	// calendario) -- comparación por `getTime()` (maneja `null`) para no pisar el tipeo en curso del
@@ -65,31 +67,45 @@ export function DatePicker({ name, control, schema, minDate, maxDate, variant, c
 			color={color}
 			active={open}
 			labelId={labelId}
+			// `type="time"` omite el trigger de calendario por completo -- no hay grilla de días para un
+			// campo solo-hora, igual que un `<input type="time">` nativo no ofrece un date-grid picker.
 			endContent={
-				<Popover open={open} onOpenChange={setOpen}>
-					<PopoverTrigger>
-						<button
-							type="button"
-							aria-label="Open calendar"
-							className="p-2xs rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider)"
-						>
-							<CalendarIcon className="size-4" aria-hidden />
-						</button>
-					</PopoverTrigger>
-					<PopoverContent variant={variant === "outline" || variant === "glass" ? variant : "solid"}>
-						<Calendar
-							mode="single"
-							value={controller.value ?? null}
-							onChange={(date) => {
-								controller.setValue(date);
-								setOpen(false);
-							}}
-							minDate={minDate}
-							maxDate={maxDate}
-							locale={locale}
-						/>
-					</PopoverContent>
-				</Popover>
+				type === "time" ? undefined : (
+					<Popover open={open} onOpenChange={setOpen}>
+						<PopoverTrigger>
+							<button
+								type="button"
+								aria-label="Open calendar"
+								className="p-2xs rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider)"
+							>
+								<CalendarIcon className="size-4" aria-hidden />
+							</button>
+						</PopoverTrigger>
+						<PopoverContent variant={variant === "outline" || variant === "glass" ? variant : "solid"}>
+							<Calendar
+								mode="single"
+								value={controller.value ?? null}
+								onChange={(date) => {
+									// `type="datetime"`: mergea la hora YA TIPEADA (si hay) sobre el día elegido en
+									// vez de resetearla a medianoche -- lee `maskRef.current.typedValue`'s
+									// horas/minutos, default 0/0 si aún no hay nada tipeado.
+									if (type === "datetime") {
+										const currentTyped = maskRef.current?.typedValue;
+										const hours = currentTyped instanceof Date ? currentTyped.getHours() : 0;
+										const minutes = currentTyped instanceof Date ? currentTyped.getMinutes() : 0;
+										controller.setValue(new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, minutes));
+									} else {
+										controller.setValue(date);
+									}
+									setOpen(false);
+								}}
+								minDate={minDate}
+								maxDate={maxDate}
+								locale={locale}
+							/>
+						</PopoverContent>
+					</Popover>
+				)
 			}
 			{...fieldsetProps}
 		>

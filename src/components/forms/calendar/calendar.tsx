@@ -1,15 +1,34 @@
 "use client";
+import { cn } from "@/helpers/cn";
 import { useTypedLocale } from "@/modules/intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type KeyboardEvent } from "react";
 import { CalendarGrid } from "./calendar-grid";
 import { addMonths, buildMonthMatrix } from "./functions";
-import { getMonthYearLabel, getWeekdayLabels, resolveWeekStart } from "./helpers";
+import { getMonthOptions, getWeekdayLabels, resolveWeekStart } from "./helpers";
 import { CalendarProps } from "./types";
 
 const NAV_BUTTON_CLASS =
 	"inline-flex size-8 items-center justify-center rounded-md text-foreground/70 outline-none transition-colors duration-(--duration-fast) hover:bg-(--ui-bg)/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-(--ui-divider) motion-reduce:transition-none";
+
+// Tratamiento adyacente a `NAV_BUTTON_CLASS` (fondo transparente, mismo focus-ring) para los dos
+// `<select>` nativos de navegación granular mes/año del header (13-15, G-08).
+const NAV_SELECT_CLASS =
+	"rounded-md bg-transparent px-2xs py-2xs text-label text-foreground/70 outline-none transition-colors duration-(--duration-fast) hover:text-foreground focus-visible:ring-2 focus-visible:ring-(--ui-divider) motion-reduce:transition-none";
+
+/**
+ * Rango de años acotado alrededor del año mostrado (±100 por default), clampeado al año de
+ * `minDate`/`maxDate` cuando esos props vienen provistos (13-15, T-13-23 -- mitiga que el rango
+ * ±100 exceda un límite explícito del caller).
+ */
+function getYearOptions(displayedYear: number, minDate?: Date, maxDate?: Date): number[] {
+	const minYear = minDate ? minDate.getFullYear() : displayedYear - 100;
+	const maxYear = maxDate ? maxDate.getFullYear() : displayedYear + 100;
+	const years: number[] = [];
+	for (let year = minYear; year <= maxYear; year++) years.push(year);
+	return years;
+}
 
 /**
  * Calendario mensual navegable por teclado, locale-aware (nombres de mes/dia + week-start),
@@ -91,14 +110,44 @@ export function Calendar(props: CalendarProps) {
 
 	const weeks = buildMonthMatrix(displayedMonth.getFullYear(), displayedMonth.getMonth(), weekStartsOn);
 	const weekdayLabels = getWeekdayLabels(locale, weekStartsOn);
+	const monthOptions = getMonthOptions(locale);
+	const yearOptions = getYearOptions(displayedMonth.getFullYear(), props.minDate, props.maxDate);
 
 	return (
-		<div className="flex w-64 flex-col gap-sm">
-			<div className="flex items-center justify-between">
+		<div className="flex w-72 flex-col gap-sm">
+			<div className="flex items-center justify-between gap-2xs">
 				<button type="button" aria-label={t("previousMonth")} className={NAV_BUTTON_CLASS} onClick={() => setDisplayedMonth((prev) => addMonths(prev, -1))}>
 					<ChevronLeft className="size-4" aria-hidden />
 				</button>
-				<span className="text-label font-medium capitalize">{getMonthYearLabel(displayedMonth, locale)}</span>
+				{/* Navegación granular mes/año (13-15, G-08) -- reemplaza el label read-only por dos
+				    `<select>` nativos funcionales; su propio texto visible ya cumple el rol del label
+				    anterior, sin duplicar contenido. */}
+				<div className="flex min-w-0 items-center gap-2xs">
+					<select
+						aria-label={t("selectMonth")}
+						className={cn(NAV_SELECT_CLASS, "capitalize")}
+						value={displayedMonth.getMonth()}
+						onChange={(event) => setDisplayedMonth(new Date(displayedMonth.getFullYear(), Number(event.target.value), 1))}
+					>
+						{monthOptions.map((option) => (
+							<option key={option.value} value={option.value} className="capitalize">
+								{option.label}
+							</option>
+						))}
+					</select>
+					<select
+						aria-label={t("selectYear")}
+						className={NAV_SELECT_CLASS}
+						value={displayedMonth.getFullYear()}
+						onChange={(event) => setDisplayedMonth(new Date(Number(event.target.value), displayedMonth.getMonth(), 1))}
+					>
+						{yearOptions.map((year) => (
+							<option key={year} value={year}>
+								{year}
+							</option>
+						))}
+					</select>
+				</div>
 				<button type="button" aria-label={t("nextMonth")} className={NAV_BUTTON_CLASS} onClick={() => setDisplayedMonth((prev) => addMonths(prev, 1))}>
 					<ChevronRight className="size-4" aria-hidden />
 				</button>

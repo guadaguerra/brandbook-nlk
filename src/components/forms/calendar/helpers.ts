@@ -21,6 +21,16 @@ export function getMonthYearLabel(date: Date, locale: SupportedLocale): string {
 }
 
 /**
+ * 12 opciones de mes (`0`-`11`, `Date.getMonth()`-compatible) con label localizado ("long") para el
+ * `<select>` de navegación granular del header del calendario (13-15, G-08). Fecha de referencia
+ * fija por opción (día 1 de cada mes de un año arbitrario) -- solo el mes importa para el label.
+ */
+export function getMonthOptions(locale: SupportedLocale): { value: number; label: string }[] {
+	const formatter = new Intl.DateTimeFormat(locale, { month: "long" });
+	return Array.from({ length: 12 }, (_, month) => ({ value: month, label: formatter.format(new Date(2000, month, 1)) }));
+}
+
+/**
  * 7 etiquetas de dia-de-semana en formato "narrow" (1 caracter), en orden de display -- arrancan
  * en `weekStartsOn`. Derivadas de 7 fechas de referencia consecutivas arrancando en un domingo
  * conocido (2023-01-01), luego rotadas.
