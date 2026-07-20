@@ -3,6 +3,7 @@ import { cn } from "@/helpers/cn";
 import { ControlStore, useFormControl } from "@/modules/forms";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { ReactNode, useId, useState } from "react";
 import { z, ZodType } from "zod";
 import { Fieldset, FieldsetProps } from "../fieldset";
@@ -51,6 +52,7 @@ export function Combobox<T = ComboboxOptionData>({ name, control, schema, items,
 	const controller = useFormControl(schema ?? z.any(), { name, control });
 	const [open, setOpen] = useState(false);
 	const labelId = useId();
+	const t = useTranslations("ui.combobox");
 
 	// El popup no tiene precedente soft/underline (dropdown/popover/dialog/sheet solo exponen
 	// solid/outline/glass) -- cualquier otro `Fieldset.variant` cae a "solid" para el popup, mismo
@@ -106,7 +108,7 @@ export function Combobox<T = ComboboxOptionData>({ name, control, schema, items,
 							{selectedValues.map((value) => (
 								<BaseCombobox.Chip key={value} className={cn(comboboxChipVariants())}>
 									{renderChipLabel(value)}
-									<BaseCombobox.ChipRemove aria-label="Remove" className="inline-flex items-center justify-center rounded-full outline-none hover:bg-(--ui-bg)/20">
+									<BaseCombobox.ChipRemove aria-label={t("removeChip")} className="inline-flex items-center justify-center rounded-full outline-none hover:bg-(--ui-bg)/20">
 										<X className="size-3" aria-hidden />
 									</BaseCombobox.ChipRemove>
 								</BaseCombobox.Chip>
@@ -128,7 +130,7 @@ export function Combobox<T = ComboboxOptionData>({ name, control, schema, items,
 							)}
 						>
 							<BaseCombobox.Empty>
-								<span className={cn(comboboxEmptyVariants())}>No results</span>
+								<span className={cn(comboboxEmptyVariants())}>{t("noResults")}</span>
 							</BaseCombobox.Empty>
 							{popupContent}
 						</BaseCombobox.Popup>

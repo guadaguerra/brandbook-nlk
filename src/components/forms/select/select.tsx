@@ -3,6 +3,7 @@ import { cn } from "@/helpers/cn";
 import { ControlStore, useFormControl } from "@/modules/forms";
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { ReactNode, useId, useState } from "react";
 import { z, ZodType } from "zod";
 import { Fieldset, FieldsetProps } from "../fieldset";
@@ -49,6 +50,7 @@ export function Select<T = SelectOptionData>({ name, control, schema, items, chi
 	const controller = useFormControl(schema ?? z.any(), { name, control });
 	const [open, setOpen] = useState(false);
 	const labelId = useId();
+	const t = useTranslations("ui.select");
 
 	// El popup no tiene precedente soft/underline (dropdown/popover/dialog/sheet solo exponen
 	// solid/outline/glass) -- cualquier otro `Fieldset.variant` cae a "solid" para el popup.
@@ -57,7 +59,7 @@ export function Select<T = SelectOptionData>({ name, control, schema, items, chi
 	function renderMultiSummary(values: string[]) {
 		if (values.length === 0) return placeholder;
 		if (typeof summary === "function") return summary(values.length);
-		if (summary === true) return `${values.length} selected`;
+		if (summary === true) return t("selectedCount", { count: values.length });
 		if (!items) return values.join(", ");
 		return values.map((value) => items.find((item) => (item as SelectOptionData).value === value)?.["label" as keyof T] ?? value).join(", ");
 	}

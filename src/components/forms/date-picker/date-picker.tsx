@@ -4,6 +4,7 @@ import { useFormControl } from "@/modules/forms";
 import { useTypedLocale } from "@/modules/intl";
 import IMask, { type InputMask } from "imask";
 import { Calendar as CalendarIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Popover, PopoverContent, PopoverTrigger } from "../../popover";
@@ -25,6 +26,7 @@ export function DatePicker({ name, control, schema, minDate, maxDate, type = "da
 	const [open, setOpen] = useState(false);
 	const labelId = useId();
 	const locale = useTypedLocale();
+	const t = useTranslations("ui.datePicker");
 	const inputRef = useRef<HTMLInputElement>(null);
 	const maskRef = useRef<InputMask<DateMaskPattern> | null>(null);
 
@@ -75,7 +77,7 @@ export function DatePicker({ name, control, schema, minDate, maxDate, type = "da
 						<PopoverTrigger>
 							<button
 								type="button"
-								aria-label="Open calendar"
+								aria-label={t("openCalendar")}
 								className="p-2xs rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider)"
 							>
 								<CalendarIcon className="size-4" aria-hidden />
