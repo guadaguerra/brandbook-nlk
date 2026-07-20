@@ -3,7 +3,7 @@ import { cn } from "@/helpers/cn";
 import { useTypedLocale } from "@/modules/intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { CalendarGrid } from "./calendar-grid";
 import { addMonths, buildMonthMatrix } from "./functions";
 import { getMonthOptions, getWeekdayLabels, resolveWeekStart } from "./helpers";
@@ -44,6 +44,24 @@ export function Calendar(props: CalendarProps) {
 
 	const [displayedMonth, setDisplayedMonth] = useState<Date>(() => props.defaultMonth ?? (props.mode === "range" ? (props.value.from ?? new Date()) : (props.value ?? new Date())));
 	const [focusedDate, setFocusedDate] = useState<Date>(displayedMonth);
+
+	const cellRefs = useRef(new Map<number, HTMLButtonElement>());
+	const gridContainerRef = useRef<HTMLDivElement>(null);
+
+	function setCellRef(date: Date, el: HTMLButtonElement | null) {
+		const key = date.getTime();
+		if (el) cellRefs.current.set(key, el);
+		else cellRefs.current.delete(key);
+	}
+
+	// Completa el patron roving-tabindex con el `.focus()` imperativo que faltaba (CR-01): cambiar
+	// `tabIndex` no mueve el foco DOM real de un elemento ya enfocado. El gate de containment evita
+	// robar foco al montar o al abrir el popover de un DatePicker/DateRangePicker -- solo mueve el
+	// foco cuando la grilla ya lo posee de verdad (el usuario esta navegando con teclado).
+	useLayoutEffect(() => {
+		if (!gridContainerRef.current?.contains(document.activeElement)) return;
+		cellRefs.current.get(focusedDate.getTime())?.focus();
+	}, [focusedDate]);
 
 	function handleSelectDay(date: Date) {
 		if (props.mode === "range") {
@@ -159,7 +177,7 @@ export function Calendar(props: CalendarProps) {
 					</span>
 				))}
 			</div>
-			<div onKeyDown={handleKeyDown}>
+			<div ref={gridContainerRef} onKeyDown={handleKeyDown}>
 				<CalendarGrid
 					weeks={weeks}
 					displayedMonth={displayedMonth.getMonth()}
@@ -170,6 +188,7 @@ export function Calendar(props: CalendarProps) {
 					maxDate={props.maxDate}
 					focusedDate={focusedDate}
 					onFocusDate={setFocusedDate}
+					cellRef={setCellRef}
 				/>
 			</div>
 		</div>

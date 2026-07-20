@@ -13,6 +13,8 @@ export type CalendarGridProps = {
 	maxDate?: Date;
 	focusedDate: Date;
 	onFocusDate: (date: Date) => void;
+	/** Ref callback por celda -- permite a `Calendar` mover el foco DOM real via `.focus()` (CR-01). */
+	cellRef: (date: Date, el: HTMLButtonElement | null) => void;
 };
 
 /**
@@ -20,7 +22,7 @@ export type CalendarGridProps = {
  * eso vive en `Calendar` (Task 3), que gobierna `focusedDate`/`onFocusDate` (roving-tabindex: solo
  * la celda enfocada actual es tab-alcanzable, el resto se navega con flechas en el padre).
  */
-export function CalendarGrid({ weeks, displayedMonth, selected, mode, onSelectDay, minDate, maxDate, focusedDate, onFocusDate }: CalendarGridProps) {
+export function CalendarGrid({ weeks, displayedMonth, selected, mode, onSelectDay, minDate, maxDate, focusedDate, onFocusDate, cellRef }: CalendarGridProps) {
 	const range = mode === "range" ? (selected as { from: Date | null; to: Date | null }) : null;
 	const single = mode === "single" ? (selected as Date | null) : null;
 
@@ -38,6 +40,7 @@ export function CalendarGrid({ weeks, displayedMonth, selected, mode, onSelectDa
 							key={day.getTime()}
 							type="button"
 							role="gridcell"
+							ref={(el) => cellRef(day, el)}
 							disabled={disabled}
 							data-outside-month={outsideMonth || undefined}
 							data-selected={isEndpoint || undefined}
