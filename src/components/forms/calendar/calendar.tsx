@@ -23,8 +23,8 @@ const NAV_SELECT_CLASS =
  * ±100 exceda un límite explícito del caller).
  */
 function getYearOptions(displayedYear: number, minDate?: Date, maxDate?: Date): number[] {
-	const minYear = minDate ? minDate.getFullYear() : displayedYear - 100;
-	const maxYear = maxDate ? maxDate.getFullYear() : displayedYear + 100;
+	const minYear = Math.min(minDate ? minDate.getFullYear() : displayedYear - 100, displayedYear);
+	const maxYear = Math.max(maxDate ? maxDate.getFullYear() : displayedYear + 100, displayedYear);
 	const years: number[] = [];
 	for (let year = minYear; year <= maxYear; year++) years.push(year);
 	return years;
