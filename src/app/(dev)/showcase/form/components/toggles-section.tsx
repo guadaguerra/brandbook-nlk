@@ -1,8 +1,8 @@
 "use client";
 import { Section } from "@/app/(dev)/showcase/components/common";
 import { Card, CardContent } from "@/components/card";
-import { Checkbox, Radio, RadioOption, Switch } from "@/components/forms";
-import { useFormControl } from "@/modules/forms";
+import { Checkbox, Radio, RadioGroup, RadioOption, Switch } from "@/components/forms";
+import { useChangeValue, useFormControl } from "@/modules/forms";
 import { useEffect } from "react";
 import { z } from "zod";
 
@@ -32,6 +32,12 @@ export function TogglesSection() {
 		indeterminateControl.store.getState().indeterminate();
 	}, [indeterminateControl.store]);
 
+	// G-01: ninguno de estos tres demos submitea via <Form> -- loguean cada cambio via useChangeValue
+	// (mismo patron que `select-section.tsx`'s standalone demo).
+	useChangeValue(switchControl.store, (state) => console.log("[toggles-demo] switch value changed", state.value));
+	useChangeValue(checkboxControl.store, (state) => console.log("[toggles-demo] checkbox value changed", state.value));
+	useChangeValue(radioControl.store, (state) => console.log("[toggles-demo] radio value changed", state.value));
+
 	return (
 		<Section title="Switch / Checkbox / Radio (Base UI estilado — sin Fieldset, D-01)">
 			<Card>
@@ -54,13 +60,21 @@ export function TogglesSection() {
 					</div>
 
 					<div className="flex flex-col gap-sm">
-						<p className="text-label font-medium text-muted-foreground">Radio — horizontal</p>
-						<Radio control={radioControl.store} options={roleOptions} orientation="horizontal" color="accent" />
+						<p className="text-label font-medium text-muted-foreground">Radio — horizontal (items)</p>
+						<RadioGroup control={radioControl.store} items={roleOptions} orientation="horizontal" color="accent" />
 					</div>
 
 					<div className="flex flex-col gap-sm">
-						<p className="text-label font-medium text-muted-foreground">Radio — vertical</p>
-						<Radio control={radioVerticalControl.store} options={roleOptions} orientation="vertical" color="accent" />
+						<p className="text-label font-medium text-muted-foreground">Radio — vertical (items)</p>
+						<RadioGroup control={radioVerticalControl.store} items={roleOptions} orientation="vertical" color="accent" />
+					</div>
+
+					<div className="flex flex-col gap-sm">
+						<p className="text-label font-medium text-muted-foreground">Radio — static children (sin items, G-04)</p>
+						<RadioGroup control={radioControl.store} orientation="horizontal" color="accent">
+							<Radio value="admin">Admin</Radio>
+							<Radio value="member">Member</Radio>
+						</RadioGroup>
 					</div>
 				</CardContent>
 			</Card>
