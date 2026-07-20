@@ -122,11 +122,11 @@ export function DateRangePicker({ name, control, schema, minDate, maxDate, varia
 		>
 			<div className="flex flex-col gap-2xs sm:flex-row sm:gap-sm">
 				<div className="flex min-w-0 flex-1 flex-col gap-2xs">
-					<span className="text-label text-foreground/60">From</span>
+					<span className="text-label text-foreground/60">{t("from")}</span>
 					<input ref={fromInputRef} aria-labelledby={labelId} className={cn(rangeInputVariants({}))} onBlur={() => !controller.isTouched && controller.markAsTouched()} />
 				</div>
 				<div className="flex min-w-0 flex-1 flex-col gap-2xs">
-					<span className="text-label text-foreground/60">To</span>
+					<span className="text-label text-foreground/60">{t("to")}</span>
 					<input ref={toInputRef} aria-labelledby={labelId} className={cn(rangeInputVariants({}))} onBlur={() => !controller.isTouched && controller.markAsTouched()} />
 				</div>
 			</div>

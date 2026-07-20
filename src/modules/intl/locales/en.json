@@ -97,7 +97,9 @@
 			"openCalendar": "Open calendar"
 		},
 		"dateRangePicker": {
-			"openCalendar": "Open calendar"
+			"openCalendar": "Open calendar",
+			"from": "From",
+			"to": "To"
 		},
 		"breadcrumb": {
 			"label": "breadcrumb"
