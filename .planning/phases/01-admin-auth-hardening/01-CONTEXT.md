@@ -41,6 +41,10 @@ Esta fase entrega:
 - **D-08:** **Provisioning solo por seed** en v1. No hay alta de admin in-app en esta fase; crear admins desde el panel se evalúa en Phase 5 si se necesita.
 - **D-09:** **Desviación consciente de AUTH-01/AUTH-06 (letra, no intención).** Los requisitos nombran `DBUser.role` y `requireAdmin()`; decidimos NO implementarlos porque el sistema tiene un solo tipo de cuenta (admin). La *intención* (solo un admin autenticado modifica; no-admin/anon recibe 401/403) se cumple vía D-06/D-07. El planner NO debe reintroducir `role`/`requireAdmin()` "para cumplir el texto".
 
+### Renovación sliding y superficie del token (resueltas post-research)
+- **D-10:** **La renovación sliding vive en `src/proxy.ts`, no en `authorization()`.** Next 16 prohíbe `cookies().set()` durante el render de Server Components, y `authorization()`/`getSession()` corren ahí en cada carga. Por eso el proxy (que ya corre en cada request) reescribe la cookie de sesión con `exp = ahora + SESSION_EXPIRES_IN` verificando la firma **solo con `jose`** (NUNCA argon2 en el proxy — regla AGENTS.md), y `authorization()`/`getSession()` quedan estrictamente **read-only**. Consecuencia: Phase 1 **SÍ toca `src/proxy.ts`** (aunque no estaba en la lista original de "Código a modificar"). Esto cumple la letra de D-04 ("cada request válido reemite el token"), incluyendo navegación/GET.
+- **D-11:** **Quitar el JWT crudo del estado cliente.** Hoy `SessionState`/`Auth` + `<SessionProvider token={...}>` filtran el raw JWT al store de Zustand sin que nada lo consuma. Phase 1 lo elimina: el cliente solo ve `Auth.user` serializado (sin password). Reduce superficie de robo de token vía XSS. Requiere ajustar `session/types/auth.ts`, el store `session/store/session.ts` y `session/components/session-provider.tsx`.
+
 ### Claude's Discretion (decisiones técnicas delegadas)
 - Parámetros de argon2 (variante argon2id, memory/time/parallelism cost).
 - Algoritmo jose (ej. HS256 con `SESSION_SECRET`, o EdDSA) y claims del payload (`type: "auth"`, `userId`/`uid`, `exp`, `iat`).
