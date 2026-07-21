@@ -15,8 +15,8 @@ Un **brandbook interactivo multi-marca** (portal de gestión de assets de marca 
 <!-- Capacidades de infraestructura ya provistas por el template (brownfield). Base sobre la que se construye, no re-implementar. -->
 
 - ✓ Scaffold Next.js 16 + React 19 + TS strict + Tailwind 4 con convenciones estrictas — existing
-- ✓ Módulo `session/` (auth email/password, gate `authorization()`) — existing (mock, a respaldar con backend real)
-- ✓ Módulo `database/` como única puerta de acceso a datos (`db`) — existing (mock in-memory, a respaldar con MongoDB real)
+- ✓ Módulo `session/` (auth email/password, gate `authorization()`) — existing, PERO `authorization()`/`getSession()` son stubs (`return null`), sin campo `role`, password en texto plano → **requiere hardening antes de gatear admin** (ver research)
+- ✓ Módulo `database/` como única puerta de acceso a datos — existing con **Mongoose 8.24 real** (conexión cacheada, no mock). El brandbook solo suma colecciones siguiendo el patrón `database/users/`
 - ✓ Adapter `upload/` para binarios detrás de interfaz tipada — existing (mock filesystem, proveedor real a definir)
 - ✓ Módulo `intl/` (es/en, cookie-based) — existing
 - ✓ Módulo `theme/` (light/dark/system, CSS vars) — existing
