@@ -125,13 +125,57 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (pendiente de mapear por el roadmapper) | — | Pending |
+| AUTH-01 | Phase 1 | Pending |
+| AUTH-02 | Phase 1 | Pending |
+| AUTH-03 | Phase 1 | Pending |
+| AUTH-04 | Phase 1 | Pending |
+| AUTH-05 | Phase 1 | Pending |
+| AUTH-06 | Phase 1 | Pending |
+| BRAND-01 | Phase 2 | Pending |
+| BRAND-05 | Phase 2 | Pending |
+| BRAND-02 | Phase 3 | Pending |
+| PUB-01 | Phase 3 | Pending |
+| PUB-02 | Phase 3 | Pending |
+| PUB-03 | Phase 3 | Pending |
+| PUB-04 | Phase 3 | Pending |
+| COLOR-01 | Phase 3 | Pending |
+| COLOR-02 | Phase 3 | Pending |
+| COLOR-03 | Phase 3 | Pending |
+| COLOR-04 | Phase 3 | Pending |
+| LOGO-01 | Phase 3 | Pending |
+| LOGO-02 | Phase 3 | Pending |
+| LOGO-03 | Phase 3 | Pending |
+| TYPE-01 | Phase 3 | Pending |
+| TYPE-02 | Phase 3 | Pending |
+| TYPE-03 | Phase 3 | Pending |
+| BG-01 | Phase 3 | Pending |
+| RRSS-01 | Phase 3 | Pending |
+| RRSS-02 | Phase 3 | Pending |
+| DL-01 | Phase 3 | Pending |
+| STOR-01 | Phase 4 | Pending |
+| STOR-04 | Phase 4 | Pending |
+| STOR-05 | Phase 4 | Pending |
+| BRAND-03 | Phase 5 | Pending |
+| BRAND-04 | Phase 5 | Pending |
+| COLOR-05 | Phase 5 | Pending |
+| LOGO-04 | Phase 5 | Pending |
+| TYPE-04 | Phase 5 | Pending |
+| BG-02 | Phase 5 | Pending |
+| RRSS-03 | Phase 5 | Pending |
+| STOR-02 | Phase 5 | Pending |
+| STOR-03 | Phase 5 | Pending |
+| ADMIN-01 | Phase 5 | Pending |
+| ADMIN-02 | Phase 5 | Pending |
+| DL-02 | Phase 6 | Pending |
+| DL-03 | Phase 6 | Pending |
+| DL-04 | Phase 6 | Pending |
+| ADMIN-03 | Phase 7 | Pending |
 
 **Coverage:**
-- v1 requirements: 41 total
-- Mapped to phases: 0 (roadmap pendiente)
-- Unmapped: 41 ⚠️
+- v1 requirements: 45 total (11 categories; corrects the earlier "41 total" placeholder count recorded at requirements-definition time)
+- Mapped to phases: 45/45 ✓
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-07-21*
-*Last updated: 2026-07-21 after initialization*
+*Last updated: 2026-07-21 after roadmap creation*

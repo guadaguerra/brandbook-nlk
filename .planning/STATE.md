@@ -1,0 +1,72 @@
+# Project State
+
+## Project Reference
+
+See: .planning/PROJECT.md (updated 2026-07-21)
+
+**Core value:** Que cualquier persona encuentre y descargue el asset de marca correcto, en el formato correcto, en segundos — y que los admins mantengan ese contenido siempre actualizado sin tocar código.
+**Current focus:** Phase 1 (Admin Auth Hardening) and Phase 2 (Brand & Content Data Model) — no cross-dependency, either can start first
+
+## Current Position
+
+Phase: 1 of 7 (Admin Auth Hardening)
+Plan: 0 of TBD in current phase
+Status: Ready to plan
+Last activity: 2026-07-21 — ROADMAP.md created from requirements + research; awaiting user approval
+
+Progress: [░░░░░░░░░░] 0%
+
+## Performance Metrics
+
+**Velocity:**
+- Total plans completed: 0
+- Average duration: - min
+- Total execution time: 0 hours
+
+**By Phase:**
+
+| Phase | Plans | Total | Avg/Plan |
+|-------|-------|-------|----------|
+| - | - | - | - |
+
+**Recent Trend:**
+- Last 5 plans: -
+- Trend: -
+
+*Updated after each plan completion*
+
+## Accumulated Context
+
+### Decisions
+
+Decisions are logged in PROJECT.md Key Decisions table.
+Recent decisions affecting current work:
+
+- Roadmap: Admin Auth Hardening (Phase 1) and Brand & Content Data Model (Phase 2) have zero cross-dependency and may execute in either order, but both must complete before Phase 5 (Admin Write Path).
+- Roadmap: Storage Provider Wiring (Phase 4) is pulled forward — deliberately not left open through the whole build — to avoid shipping the filesystem mock adapter to production by accident.
+- Roadmap: Kit ZIP (Phase 6) is ordered last, after Phase 3 (public read) and Phase 5 (admin write) so real content exists to build/test against.
+
+### Pending Todos
+
+None yet.
+
+### Blockers/Concerns
+
+- Storage provider (R2 vs. Vercel Blob vs. S3) is intentionally undecided — must be ratified before Phase 4 executes (research default recommendation: Cloudflare R2).
+- Typography specimen licensing (CoFo Sans VF, Adobe CDN-embed terms) is unconfirmed — Phase 7 defaults to the zero-risk static-image fallback unless resolved.
+- The five brandbook entities living in one `src/modules/brandbook/` module (per-entity subfolders inside `server/`/`store/`/`types/`) is a non-literal extension of `src/modules/AGENTS.md`'s fixed-name convention — flagged for explicit sign-off at the start of Phase 2.
+- Max realistic asset/kit size (largest PDF, full-brand ZIP) is not yet specified by the owner — needed to size body limits and confirm Vercel 4.5MB/duration limits won't bite in Phase 4/6.
+
+## Deferred Items
+
+Items acknowledged and carried forward from previous milestone close:
+
+| Category | Item | Status | Deferred At |
+|----------|------|--------|-------------|
+| *(none)* | | | |
+
+## Session Continuity
+
+Last session: 2026-07-21
+Stopped at: ROADMAP.md, STATE.md written; REQUIREMENTS.md traceability updated. Awaiting roadmap approval.
+Resume file: None
