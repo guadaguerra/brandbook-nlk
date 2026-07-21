@@ -45,6 +45,9 @@ Esta fase entrega:
 - **D-10:** **La renovación sliding vive en `src/proxy.ts`, no en `authorization()`.** Next 16 prohíbe `cookies().set()` durante el render de Server Components, y `authorization()`/`getSession()` corren ahí en cada carga. Por eso el proxy (que ya corre en cada request) reescribe la cookie de sesión con `exp = ahora + SESSION_EXPIRES_IN` verificando la firma **solo con `jose`** (NUNCA argon2 en el proxy — regla AGENTS.md), y `authorization()`/`getSession()` quedan estrictamente **read-only**. Consecuencia: Phase 1 **SÍ toca `src/proxy.ts`** (aunque no estaba en la lista original de "Código a modificar"). Esto cumple la letra de D-04 ("cada request válido reemite el token"), incluyendo navegación/GET.
 - **D-11:** **Quitar el JWT crudo del estado cliente.** Hoy `SessionState`/`Auth` + `<SessionProvider token={...}>` filtran el raw JWT al store de Zustand sin que nada lo consuma. Phase 1 lo elimina: el cliente solo ve `Auth.user` serializado (sin password). Reduce superficie de robo de token vía XSS. Requiere ajustar `session/types/auth.ts`, el store `session/store/session.ts` y `session/components/session-provider.tsx`.
 
+### Rate-limiting / anti-brute-force (resuelta post-plan-check)
+- **D-12:** **Sin rate-limiting en `/login` en v1 — diferido formalmente.** Protección anti-brute-force es un baseline ASVS L1 (V2.2.1), pero se difiere con la misma lógica minimalista de D-05/D-08: login **seed-only**, pocos admins internos, superficie chica, y **argon2 ya hace lento cada intento** (mitigación implícita). El `ExceptionCode` `RATE_LIMITED` queda **reservado** para cuando se implemente. El threat model de la ruta `/login` (T-04-04) debe referenciar **D-12 como deferral aprobado por el dueño**, no un `accept` decidido dentro de la tabla. Se implementa cuando crezca la base de admins o suban los requisitos de seguridad.
+
 ### Claude's Discretion (decisiones técnicas delegadas)
 - Parámetros de argon2 (variante argon2id, memory/time/parallelism cost).
 - Algoritmo jose (ej. HS256 con `SESSION_SECRET`, o EdDSA) y claims del payload (`type: "auth"`, `userId`/`uid`, `exp`, `iat`).
@@ -116,6 +119,7 @@ Esta fase entrega:
 - **Alta de admin desde el panel** (admin-crea-admin) → evaluar en Phase 5 (Admin Write Path). v1 es seed-only (D-08).
 - **Sesiones revocables server-side** (colección `sessions`, "cerrar todas las sesiones", revocación inmediata) → solo si crece la base de admins o los requisitos de seguridad; v1 es stateless (D-05).
 - **Campo `role` / múltiples roles** → si algún día hay cuentas no-admin (ej. editor de una sola marca). Hoy YAGNI (D-06).
+- **Rate-limiting / anti-brute-force en `/login`** → cuando crezca la base de admins o suban los requisitos; `RATE_LIMITED` queda reservado. v1 es seed-only + argon2 lento (D-12).
 
 </deferred>
 

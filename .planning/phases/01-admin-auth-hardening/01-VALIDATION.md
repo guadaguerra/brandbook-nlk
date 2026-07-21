@@ -1,8 +1,8 @@
 ---
 phase: 1
 slug: admin-auth-hardening
-status: draft
-nyquist_compliant: false
+status: approved
+nyquist_compliant: true
 wave_0_complete: false
 created: 2026-07-21
 ---
@@ -30,7 +30,9 @@ created: 2026-07-21
 - **After every task commit:** Run `bun run check:foundations`
 - **After every plan wave:** Run `bun run check:foundations`
 - **Before `/gsd:verify-work`:** Full suite green + manual browser checkpoint (below)
-- **Max feedback latency:** ~5 seconds
+- **Max feedback latency:** ~5 seconds (for `bun run check:foundations`, the per-task/per-wave sampling command)
+
+> **Latency exception (Check 8b):** the one-time end-of-phase type gate — `bun run build` / `bunx tsc --noEmit` (Plan 01-02 verify + Plan 01-04 Task 1) — runs well past 5s (`next build` is ~30s+). This is an intentional exception to the ~5s budget: a full type-check is a phase-gate control, not a per-task sampling loop, so it does not belong to the fast feedback contract above.
 
 ---
 
@@ -70,11 +72,11 @@ Task IDs are assigned by the planner; this map binds requirements → verificati
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references (crypto-helper asserts in `check-foundations.ts`)
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 5s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references (crypto-helper asserts in `check-foundations.ts`)
+- [x] No watch-mode flags
+- [x] Feedback latency < 5s (per-task sampling; end-of-phase `bun run build` type gate is an explicit exception — see Sampling Rate)
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** approved 2026-07-21 (plan-check cycle passed)

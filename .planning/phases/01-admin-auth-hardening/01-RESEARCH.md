@@ -436,9 +436,12 @@ export const authorization = safe(async (): Promise<AuthPayload | null> => {
 | A2 | Dropping the raw JWT from client-visible `SessionState`/`Auth` types is a net-positive security hardening with no functional cost | Common Pitfalls #2 | If a not-yet-built feature genuinely needs the raw token client-side (e.g., a future client-side `fetch()` to an external service with `Authorization: Bearer`), removing it now would require re-threading it back later. No current code path uses it, per full-repo grep of `token` usage in `session/`. |
 | A3 | `jwtVerify` should be called with an explicit `{ algorithms: ["HS256"] }` allow-list rather than relying on jose's default algorithm inference | Pattern 1 code example | This is a defense-in-depth best practice (avoids any theoretical "alg" header confusion), not something specific to this project's docs — low risk either way since `jose`'s default behavior with a raw `Uint8Array` HMAC key already restricts to symmetric algorithms, but being explicit costs nothing. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Should the raw JWT string be removed from client-facing `SessionState`/`Auth` types?**
+> **RESOLVED 2026-07-21** — both questions were surfaced to the owner and locked in CONTEXT.md:
+> Q1 → **D-11** (drop the raw JWT from client state). Q2 → **D-10** (sliding renewal lives in `src/proxy.ts`, jose-only; `authorization()`/`getSession()` read-only). All four plans implement both resolutions.
+
+1. **Should the raw JWT string be removed from client-facing `SessionState`/`Auth` types?** — RESOLVED: yes, see CONTEXT **D-11**.
    - What we know: Nothing in the current codebase consumes the client-held token value for anything functional (no `Authorization: Bearer` header usage anywhere in `src/`).
    - What's unclear: Whether the project owner has a near-future plan (e.g., a client-side integration, mobile app, or external API) that would need the raw token client-side.
    - Recommendation: Default to NOT exposing the raw token to the client (drop it from `SessionState`, keep `user` + optionally non-secret `expiresAt`); planner should surface this explicitly for a one-line confirmation rather than silently deciding either way, since it touches 4 files (`types/auth.ts`, `store/session.ts`, `components/session-provider.tsx`, `hooks/use-auth.ts`/`use-user.ts`) beyond the minimum "make auth real" diff.
@@ -446,7 +449,7 @@ export const authorization = safe(async (): Promise<AuthPayload | null> => {
 2. **Where exactly should the sliding-expiration renewal write live if the planner prefers to avoid touching `src/proxy.ts` at all?**
    - What we know: Proxy is the only layer that can rewrite a cookie unconditionally on every request without hitting Next 16's "no cookie writes during Server Component render" restriction (Pitfall 1). Every genuine mutation *does* pass through a Server Action where `cookies().set()` is legal, so a narrower alternative — sliding only inside `authorization()` when it's provably called from a Server Function (not from `getSession()`/render) — is theoretically possible via a boolean discriminator parameter, but adds API surface (`authorization({ renew: boolean })`) that the current `src/modules/AGENTS.md` contract (`authorization(): Promise<AuthPayload | null>`, no params) doesn't have.
    - What's unclear: Whether the CONTEXT.md author's intent for D-04 ("cada request válido") means literally every HTTP request (→ proxy is required) or every mutation/action (→ a parameterized `authorization()` would suffice and avoid touching `proxy.ts`).
-   - Recommendation: Proxy-based renewal (Pattern 1) is the interpretation that satisfies "cada request" literally and is the pattern this RESEARCH.md recommends; flag for discuss/planner sign-off since it means Phase 1 touches `src/proxy.ts` (not listed in CONTEXT.md's "Código a modificar" canonical refs list).
+   - Recommendation: Proxy-based renewal (Pattern 1) is the interpretation that satisfies "cada request" literally and is the pattern this RESEARCH.md recommends; flag for discuss/planner sign-off since it means Phase 1 touches `src/proxy.ts` (not listed in CONTEXT.md's "Código a modificar" canonical refs list). — RESOLVED: proxy-based renewal chosen, see CONTEXT **D-10**.
 
 ## Environment Availability
 
