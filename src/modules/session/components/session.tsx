@@ -9,9 +9,5 @@ export async function Session({ children }: SessionProps) {
 	const [error, session] = await getSession();
 	if (error) return children;
 
-	return (
-		<SessionProvider user={session?.user || null} token={session?.token || null}>
-			{children}
-		</SessionProvider>
-	);
+	return <SessionProvider user={session?.user || null}>{children}</SessionProvider>;
 }
