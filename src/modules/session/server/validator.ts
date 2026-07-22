@@ -19,13 +19,6 @@ export const SignInBody = z.object({
 });
 export type SignInBody = z.input<typeof SignInBody>;
 
-export const SignUpBody = z.object({
-	name: z.string().min(1, "auth.name.required"),
-	email: emailField,
-	password: z.string().min(1, "auth.password.required"),
-});
-export type SignUpBody = z.input<typeof SignUpBody>;
-
 export const ForgotPasswordBody = z.object({
 	email: emailField,
 });
