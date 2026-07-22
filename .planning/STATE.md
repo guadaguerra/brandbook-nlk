@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: 01-01-PLAN.md executed (crypto foundation) - Tasks 1-3 committed, SUMMARY written
-last_updated: "2026-07-22T14:51:03.034Z"
-last_activity: 2026-07-22 -- Plan 01-01 (crypto foundation) executed
+stopped_at: 01-02-PLAN.md executed (session auth core) - Tasks 1-3 committed, SUMMARY written
+last_updated: "2026-07-22T15:15:06.971Z"
+last_activity: 2026-07-22
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
-  percent: 25
+  completed_plans: 2
+  percent: 0
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-07-21)
 ## Current Position
 
 Phase: 1 of 7 (Admin Auth Hardening)
-Plan: 1 of 4 in current phase
-Status: Executing (Wave 2 next — 01-02-PLAN.md, blocked on Wave 1 completion which is now done)
-Last activity: 2026-07-22 -- Plan 01-01 (crypto foundation) executed
+Plan: 2 of 4 in current phase
+Status: Ready to execute
+Last activity: 2026-07-22
 
-Progress: [███░░░░░░░] 25%
+Progress: [█████░░░░░] 50%
 
 ## Performance Metrics
 
@@ -45,6 +45,7 @@ Progress: [███░░░░░░░] 25%
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-admin-auth-hardening | P01 | 55min | 3 tasks, 11 files |
+| 01-admin-auth-hardening | P02 | 55min | 3 tasks, 9 files |
 
 **Recent Trend:**
 
@@ -64,6 +65,8 @@ Recent decisions affecting current work:
 - Roadmap: Storage Provider Wiring (Phase 4) is pulled forward — deliberately not left open through the whole build — to avoid shipping the filesystem mock adapter to production by accident.
 - Roadmap: Kit ZIP (Phase 6) is ordered last, after Phase 3 (public read) and Phase 5 (admin write) so real content exists to build/test against.
 - [Phase 01-admin-auth-hardening]: verifySessionToken catches errors.JOSEError (base class) instead of the three named subclasses, so malformed/garbage tokens (JWSInvalid) also resolve to null instead of throwing — Rule 1 auto-fix: plan's own acceptance criteria requires verifySessionToken('garbage') === null
+- [Phase 01-admin-auth-hardening]: authorization()/getSession() are strictly read-only (never write cookies) — sliding renewal deferred entirely to src/proxy.ts (Plan 01-03, D-10) since Next 16 forbids cookie writes during Server Component render
+- [Phase 01-admin-auth-hardening]: W#4 client-store post-login resync gap documented inline (store/session.ts) and deferred to Phase 5 — no Phase 1 UI depends on useAuth()/useUser() reflecting a just-logged-in user
 
 ### Pending Todos
 
@@ -86,6 +89,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-07-22T14:51:02.109Z
-Stopped at: 01-01-PLAN.md executed (crypto foundation) - Tasks 1-3 committed, SUMMARY written
-Resume file: .planning/phases/01-admin-auth-hardening/01-02-PLAN.md
+Last session: 2026-07-22T15:15:06.953Z
+Stopped at: 01-02-PLAN.md executed (session auth core) - Tasks 1-3 committed, SUMMARY written
+Resume file: .planning/phases/01-admin-auth-hardening/01-03-PLAN.md

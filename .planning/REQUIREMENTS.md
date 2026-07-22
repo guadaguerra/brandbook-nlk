@@ -9,12 +9,12 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Authentication & Roles
 
-- [ ] **AUTH-01**: Existe un rol `admin` en el modelo de usuario (`DBUser.role`) y `getSession()`/`authorization()` están implementados de verdad (no stubs)
+- [x] **AUTH-01**: Existe un rol `admin` en el modelo de usuario (`DBUser.role`) y `getSession()`/`authorization()` están implementados de verdad (no stubs)
 - [x] **AUTH-02**: Las contraseñas se almacenan hasheadas (argon2), nunca en texto plano
 - [x] **AUTH-03**: El token de sesión es firmado y verificable (jose), con expiración
 - [ ] **AUTH-04**: Un admin puede iniciar sesión con email/password y la sesión persiste entre refresh
-- [ ] **AUTH-05**: Las cuentas admin se crean por seed/invitación (no hay registro público)
-- [ ] **AUTH-06**: Toda mutación del brandbook pasa por un gate `requireAdmin()` (session + rol) antes de validar input; un no-admin recibe 401/403
+- [x] **AUTH-05**: Las cuentas admin se crean por seed/invitación (no hay registro público)
+- [x] **AUTH-06**: Toda mutación del brandbook pasa por un gate `requireAdmin()` (session + rol) antes de validar input; un no-admin recibe 401/403
 
 ### Brands (marcas)
 
@@ -125,12 +125,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | Phase 1 | Pending |
+| AUTH-01 | Phase 1 | Complete |
 | AUTH-02 | Phase 1 | Complete |
 | AUTH-03 | Phase 1 | Complete |
 | AUTH-04 | Phase 1 | Pending |
-| AUTH-05 | Phase 1 | Pending |
-| AUTH-06 | Phase 1 | Pending |
+| AUTH-05 | Phase 1 | Complete |
+| AUTH-06 | Phase 1 | Complete |
 | BRAND-01 | Phase 2 | Pending |
 | BRAND-05 | Phase 2 | Pending |
 | BRAND-02 | Phase 3 | Pending |

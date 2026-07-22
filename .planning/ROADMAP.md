@@ -45,7 +45,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 01-02-PLAN.md — Session module: real signIn/signOut/authorization/getSession, delete signUp, drop raw JWT from client state
+- [x] 01-02-PLAN.md — Session module: real signIn/signOut/authorization/getSession, delete signUp, drop raw JWT from client state
 - [ ] 01-03-PLAN.md — Sliding-expiration session renewal in src/proxy.ts (jose only)
 
 **Wave 3** *(blocked on Wave 2 completion)*
@@ -168,7 +168,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 (Phases 1
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Admin Auth Hardening | 1/4 | In Progress|  |
+| 1. Admin Auth Hardening | 2/4 | In Progress|  |
 | 2. Brand & Content Data Model | 0/TBD | Not started | - |
 | 3. Public Read Path | 0/TBD | Not started | - |
 | 4. Storage Provider Wiring | 0/TBD | Not started | - |
