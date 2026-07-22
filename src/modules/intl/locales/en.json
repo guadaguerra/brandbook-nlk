@@ -23,7 +23,9 @@
 		"weak_password": "Password is too weak",
 		"token_invalid": "Token is invalid",
 		"rate_limited": "Too many requests, try again later",
-		"email_taken": "Email is already in use"
+		"email_taken": "Email is already in use",
+		"session_secret_required": "Session secret is not configured",
+		"user_inactive": "Account is inactive"
 	},
 	"db": {
 		"uri": {

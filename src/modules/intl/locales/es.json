@@ -23,7 +23,9 @@
 		"weak_password": "La contraseña es muy débil",
 		"token_invalid": "El token es inválido",
 		"rate_limited": "Demasiados intentos, intentá más tarde",
-		"email_taken": "El email ya está en uso"
+		"email_taken": "El email ya está en uso",
+		"session_secret_required": "El secreto de sesión no está configurado",
+		"user_inactive": "La cuenta está inactiva"
 	},
 	"db": {
 		"uri": {

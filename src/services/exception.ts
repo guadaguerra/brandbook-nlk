@@ -11,6 +11,10 @@ export enum ExceptionCode {
 	USER_EXISTS = "USER_EXISTS",
 	WRONG_CREDENTIALS = "WRONG_CREDENTIALS",
 
+	// Phase 1 (AUTH) — jose signing/verification requires SESSION_SECRET; no safe default.
+	// Mirrors DB_URI_REQUIRED's fail-loud-at-point-of-use pattern (connect.ts).
+	SESSION_SECRET_REQUIRED = "SESSION_SECRET_REQUIRED",
+
 	// FOUND-02 (D-04) — códigos requeridos por phases siguientes (auth, rate limiting, email).
 	INVALID_CREDENTIALS = "INVALID_CREDENTIALS",
 	EMAIL_NOT_VERIFIED = "EMAIL_NOT_VERIFIED",
