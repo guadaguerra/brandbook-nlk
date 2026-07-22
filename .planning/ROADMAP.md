@@ -13,7 +13,7 @@ NLK Brandbook is built as one domain module (`src/modules/brandbook/`) on top of
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Admin Auth Hardening** - Real `authorization()`/`getSession()`, `DBUser.role`, argon2 password hashing, jose-signed session tokens
+- [ ] **Phase 1: Admin Auth Hardening** - Real `authorization()`/`getSession()`, `DBUser.role`, argon2 password hashing, jose-signed session tokens (implementation complete; human browser checkpoint pending)
 - [ ] **Phase 2: Brand & Content Data Model** - Five brandId-scoped Mongoose collections (Brands, Colors, Logos, Typographies, Assets) + seed data
 - [ ] **Phase 3: Public Read Path** - Multi-brand navigation and all five sections viewable/downloadable with zero login
 - [ ] **Phase 4: Storage Provider Wiring** - Real storage driver behind the `upload` adapter, production guard against the mock
@@ -50,7 +50,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 01-04-PLAN.md — /login page + protected /admin placeholder + end-to-end browser verification
+- [x] 01-04-PLAN.md — /login page + protected /admin placeholder + end-to-end browser verification (implementation complete; human browser checkpoint pending)
 
 ### Phase 2: Brand & Content Data Model
 
@@ -168,7 +168,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 (Phases 1
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Admin Auth Hardening | 3/4 | In Progress|  |
+| 1. Admin Auth Hardening | 4/4 | In Progress (human checkpoint pending) | - |
 | 2. Brand & Content Data Model | 0/TBD | Not started | - |
 | 3. Public Read Path | 0/TBD | Not started | - |
 | 4. Storage Provider Wiring | 0/TBD | Not started | - |

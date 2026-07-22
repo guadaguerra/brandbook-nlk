@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: 01-03-PLAN.md executed (sliding-renewal proxy) - Task 1 committed, SUMMARY written
-last_updated: "2026-07-22T15:32:15.000Z"
+stopped_at: 01-04-PLAN.md executed (/login + /admin) - Tasks 1-2 committed, SUMMARY written; human browser checkpoint pending (handled by orchestrator)
+last_updated: "2026-07-22T16:10:00.000Z"
 last_activity: 2026-07-22
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-07-21)
 ## Current Position
 
 Phase: 1 of 7 (Admin Auth Hardening)
-Plan: 3 of 4 in current phase
-Status: Ready to execute
+Plan: 4 of 4 in current phase
+Status: Implementation complete — awaiting human browser verification checkpoint (01-04's checkpoint:human-verify task, handled by orchestrator)
 Last activity: 2026-07-22
 
-Progress: [███████░░░] 75%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -47,6 +47,7 @@ Progress: [███████░░░] 75%
 | 01-admin-auth-hardening | P01 | 55min | 3 tasks, 11 files |
 | 01-admin-auth-hardening | P02 | 55min | 3 tasks, 9 files |
 | 01-admin-auth-hardening | P03 | 20min | 1 task, 1 file |
+| 01-admin-auth-hardening | P04 | ~40min | 2 tasks, 3 files |
 
 **Recent Trend:**
 
@@ -69,6 +70,9 @@ Recent decisions affecting current work:
 - [Phase 01-admin-auth-hardening]: authorization()/getSession() are strictly read-only (never write cookies) — sliding renewal deferred entirely to src/proxy.ts (Plan 01-03, D-10) since Next 16 forbids cookie writes during Server Component render
 - [Phase 01-admin-auth-hardening]: W#4 client-store post-login resync gap documented inline (store/session.ts) and deferred to Phase 5 — no Phase 1 UI depends on useAuth()/useUser() reflecting a just-logged-in user
 - [Phase 01-admin-auth-hardening]: Sliding-expiration renewal (D-04/D-10) lives exclusively in src/proxy.ts — proxy is now async, verifies the session cookie via jose-only verifySessionToken and reissues it via signSessionToken on every request; invalid/expired/missing cookies are left untouched (no force-clear), authorization() rejects them on read
+- [Phase 01-admin-auth-hardening]: /login's LoginForm wires <Form action={signIn}> directly (not through the client store's signIn method) to preserve the <Form> field-error/formError bridge (D-13/D-16) — the client session store stays stale post-login (W#4) until Phase 5, harmless in Phase 1 since /admin gates via getSession() server-side
+- [Phase 01-admin-auth-hardening]: /admin has no separate requireAdmin() — the gate is getSession() alone (D-06/D-07/D-09, single account class = admin)
+- [Phase 01-admin-auth-hardening]: bun run lint / bun run build could not complete in this sandbox across all 4 plans in this phase (01-01 through 01-04) — MUST be re-run in a healthy environment before/at phase-gate
 
 ### Pending Todos
 
@@ -91,6 +95,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-07-22T15:32:15.000Z
-Stopped at: 01-03-PLAN.md executed (sliding-renewal proxy) - Task 1 committed, SUMMARY written
-Resume file: .planning/phases/01-admin-auth-hardening/01-04-PLAN.md
+Last session: 2026-07-22T16:10:00.000Z
+Stopped at: 01-04-PLAN.md executed (/login + /admin) - Tasks 1-2 committed, SUMMARY written; human browser checkpoint pending
+Resume file: None — Phase 1 implementation complete. Next step is the orchestrator-handled browser checkpoint from 01-04-PLAN.md, then Phase 2 or Phase 3 planning.
