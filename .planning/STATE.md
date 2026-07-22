@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: 01-02-PLAN.md executed (session auth core) - Tasks 1-3 committed, SUMMARY written
-last_updated: "2026-07-22T15:15:06.971Z"
+stopped_at: 01-03-PLAN.md executed (sliding-renewal proxy) - Task 1 committed, SUMMARY written
+last_updated: "2026-07-22T15:32:15.000Z"
 last_activity: 2026-07-22
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-07-21)
 ## Current Position
 
 Phase: 1 of 7 (Admin Auth Hardening)
-Plan: 2 of 4 in current phase
+Plan: 3 of 4 in current phase
 Status: Ready to execute
 Last activity: 2026-07-22
 
-Progress: [█████░░░░░] 50%
+Progress: [███████░░░] 75%
 
 ## Performance Metrics
 
@@ -46,6 +46,7 @@ Progress: [█████░░░░░] 50%
 |-------|-------|-------|----------|
 | 01-admin-auth-hardening | P01 | 55min | 3 tasks, 11 files |
 | 01-admin-auth-hardening | P02 | 55min | 3 tasks, 9 files |
+| 01-admin-auth-hardening | P03 | 20min | 1 task, 1 file |
 
 **Recent Trend:**
 
@@ -67,6 +68,7 @@ Recent decisions affecting current work:
 - [Phase 01-admin-auth-hardening]: verifySessionToken catches errors.JOSEError (base class) instead of the three named subclasses, so malformed/garbage tokens (JWSInvalid) also resolve to null instead of throwing — Rule 1 auto-fix: plan's own acceptance criteria requires verifySessionToken('garbage') === null
 - [Phase 01-admin-auth-hardening]: authorization()/getSession() are strictly read-only (never write cookies) — sliding renewal deferred entirely to src/proxy.ts (Plan 01-03, D-10) since Next 16 forbids cookie writes during Server Component render
 - [Phase 01-admin-auth-hardening]: W#4 client-store post-login resync gap documented inline (store/session.ts) and deferred to Phase 5 — no Phase 1 UI depends on useAuth()/useUser() reflecting a just-logged-in user
+- [Phase 01-admin-auth-hardening]: Sliding-expiration renewal (D-04/D-10) lives exclusively in src/proxy.ts — proxy is now async, verifies the session cookie via jose-only verifySessionToken and reissues it via signSessionToken on every request; invalid/expired/missing cookies are left untouched (no force-clear), authorization() rejects them on read
 
 ### Pending Todos
 
@@ -89,6 +91,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-07-22T15:15:06.953Z
-Stopped at: 01-02-PLAN.md executed (session auth core) - Tasks 1-3 committed, SUMMARY written
-Resume file: .planning/phases/01-admin-auth-hardening/01-03-PLAN.md
+Last session: 2026-07-22T15:32:15.000Z
+Stopped at: 01-03-PLAN.md executed (sliding-renewal proxy) - Task 1 committed, SUMMARY written
+Resume file: .planning/phases/01-admin-auth-hardening/01-04-PLAN.md
