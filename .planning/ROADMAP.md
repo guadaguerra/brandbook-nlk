@@ -41,7 +41,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 Plans:
 **Wave 1**
 
-- [ ] 01-01-PLAN.md — Crypto foundation (argon2 password + jose token helpers), fail-loud SESSION_SECRET, hashed seed, check-foundations asserts
+- [x] 01-01-PLAN.md — Crypto foundation (argon2 password + jose token helpers), fail-loud SESSION_SECRET, hashed seed, check-foundations asserts
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -168,7 +168,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 (Phases 1
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Admin Auth Hardening | 0/TBD | Not started | - |
+| 1. Admin Auth Hardening | 1/4 | In Progress|  |
 | 2. Brand & Content Data Model | 0/TBD | Not started | - |
 | 3. Public Read Path | 0/TBD | Not started | - |
 | 4. Storage Provider Wiring | 0/TBD | Not started | - |

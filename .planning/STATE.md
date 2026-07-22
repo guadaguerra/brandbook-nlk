@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 1 context gathered
-last_updated: "2026-07-21T20:17:53.738Z"
-last_activity: 2026-07-21 -- Phase 1 planning complete
+stopped_at: 01-01-PLAN.md executed (crypto foundation) - Tasks 1-3 committed, SUMMARY written
+last_updated: "2026-07-22T14:51:03.034Z"
+last_activity: 2026-07-22 -- Plan 01-01 (crypto foundation) executed
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 4
-  completed_plans: 0
-  percent: 0
+  completed_plans: 1
+  percent: 25
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-07-21)
 ## Current Position
 
 Phase: 1 of 7 (Admin Auth Hardening)
-Plan: 0 of TBD in current phase
-Status: Ready to execute
-Last activity: 2026-07-21 -- Phase 1 planning complete
+Plan: 1 of 4 in current phase
+Status: Executing (Wave 2 next — 01-02-PLAN.md, blocked on Wave 1 completion which is now done)
+Last activity: 2026-07-22 -- Plan 01-01 (crypto foundation) executed
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███░░░░░░░] 25%
 
 ## Performance Metrics
 
@@ -44,7 +44,7 @@ Progress: [░░░░░░░░░░] 0%
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| - | - | - | - |
+| 01-admin-auth-hardening | P01 | 55min | 3 tasks, 11 files |
 
 **Recent Trend:**
 
@@ -63,6 +63,7 @@ Recent decisions affecting current work:
 - Roadmap: Admin Auth Hardening (Phase 1) and Brand & Content Data Model (Phase 2) have zero cross-dependency and may execute in either order, but both must complete before Phase 5 (Admin Write Path).
 - Roadmap: Storage Provider Wiring (Phase 4) is pulled forward — deliberately not left open through the whole build — to avoid shipping the filesystem mock adapter to production by accident.
 - Roadmap: Kit ZIP (Phase 6) is ordered last, after Phase 3 (public read) and Phase 5 (admin write) so real content exists to build/test against.
+- [Phase 01-admin-auth-hardening]: verifySessionToken catches errors.JOSEError (base class) instead of the three named subclasses, so malformed/garbage tokens (JWSInvalid) also resolve to null instead of throwing — Rule 1 auto-fix: plan's own acceptance criteria requires verifySessionToken('garbage') === null
 
 ### Pending Todos
 
@@ -85,6 +86,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-07-21T18:47:40.877Z
-Stopped at: Phase 1 context gathered
-Resume file: .planning/phases/01-admin-auth-hardening/01-CONTEXT.md
+Last session: 2026-07-22T14:51:02.109Z
+Stopped at: 01-01-PLAN.md executed (crypto foundation) - Tasks 1-3 committed, SUMMARY written
+Resume file: .planning/phases/01-admin-auth-hardening/01-02-PLAN.md
