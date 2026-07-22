@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { connect } from "@/modules/database/connect";
 import { db } from "@/modules/database";
+import { hashPassword } from "@/modules/session/server/password";
 import { Logger } from "@/services/logger";
 
 const logger = new Logger("scripts/seed");
@@ -20,9 +21,10 @@ const logger = new Logger("scripts/seed");
  *   - `syncIndexes()` arriba (Pitfall B): garantiza el unique `email_1` antes de los
  *     inserts. Sin esto, dos creates en paralelo en una colección "fresca" podrían
  *     race y ambos succeed.
- *   - Passwords PLAIN TEXT ("12345") — Phase 8 introduce argon2id (@node-rs/argon2).
- *     NO tocar este seed cuando Phase 8 aterrice — Phase 8 reescribe los passwords
- *     existentes con un sub-script de re-hash. Documentado en CONTEXT D-11.
+ *   - Passwords hasheadas con Argon2id (`@node-rs/argon2`, vía `hashPassword` de
+ *     `session/server/password.ts`) — Phase 1 (Admin Auth Hardening) reemplazó el
+ *     texto plano original. El literal "12345" sigue siendo la password de dev,
+ *     ahora pasada por `hashPassword` antes de persistir.
  *   - Cleanup explícito: `mongoose.disconnect()` + `process.exit(0|1)` porque
  *     Bun's event loop no termina solo con la connection abierta.
  *
@@ -34,8 +36,8 @@ async function main(): Promise<void> {
 	await db.Users.syncIndexes();
 
 	const users = [
-		{ email: "joe.doe@example.com", name: "Joe Doe", password: "12345" },
-		{ email: "jane.doe@example.com", name: "Jane Doe", password: "12345" },
+		{ email: "joe.doe@example.com", name: "Joe Doe", password: await hashPassword("12345") },
+		{ email: "jane.doe@example.com", name: "Jane Doe", password: await hashPassword("12345") },
 	];
 
 	let inserted = 0;

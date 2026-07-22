@@ -46,6 +46,10 @@ import type { LogEntry } from "@/services/logger";
 import { safe } from "@/services/safe";
 import { serialize } from "@/services/serialize";
 import { validate } from "@/services/validate";
+import { SignJWT } from "jose";
+import { SESSION_SECRET } from "@/constants/environments";
+import { hashPassword, verifyPassword, DUMMY_HASH } from "@/modules/session/server/password";
+import { signSessionToken, verifySessionToken } from "@/modules/session/server/jwt";
 
 const logger = new Logger("scripts/check-foundations");
 
@@ -704,6 +708,61 @@ const mismatchObj = createObject(refineShape, { zodSchema: refineSchema, default
 assert(mismatchObj.getState().isValid === false && mismatchObj.getState().formError?.key === "forms.mismatch", "Phase 07.2 — object .refine cross-field fallando es isValid=false + formError en vivo");
 const matchObj = createObject(refineShape, { zodSchema: refineSchema, defaults: { a: "x", b: "x" } });
 assert(matchObj.getState().isValid === true && matchObj.getState().formError === null, "Phase 07.2 — object .refine cross-field pasando es isValid=true, formError=null");
+
+// =============================================================================
+// Phase 1 — Admin Auth Hardening (AUTH-02, AUTH-03)
+// =============================================================================
+// Nota: estos asserts requieren SESSION_SECRET en el environment. Si falta,
+// getSecretKey() (jwt.ts) throwea SESSION_SECRET_REQUIRED — comportamiento
+// fail-loud intencional, no un bug del script (RESEARCH Pitfall 5).
+
+// hashPassword/verifyPassword round-trip + rechazo de password incorrecta (AUTH-02).
+const authHash = await hashPassword("12345");
+assert(authHash.startsWith("$argon2id$"), "Phase 1 (AUTH-02) — hashPassword produce un PHC string Argon2id ('$argon2id$' prefix)");
+assert(await verifyPassword(authHash, "12345") === true, "Phase 1 (AUTH-02) — verifyPassword acepta la password correcta");
+assert(await verifyPassword(authHash, "wrong") === false, "Phase 1 (AUTH-02) — verifyPassword rechaza una password incorrecta");
+
+// DUMMY_HASH — anti-enumeration safety net (T-01-05): DEBE parsear limpio y resolver false,
+// nunca throwear (un literal malformado convertiría "email desconocido" en un 500 en signIn).
+assert(DUMMY_HASH.startsWith("$argon2id$"), "Phase 1 (T-01-05) — DUMMY_HASH es un PHC string Argon2id válido");
+let dummyVerifyThrew = false;
+let dummyVerifyResult: boolean | null = null;
+try {
+	dummyVerifyResult = await verifyPassword(DUMMY_HASH, "anything");
+} catch {
+	dummyVerifyThrew = true;
+}
+assert(dummyVerifyThrew === false, "Phase 1 (T-01-05) — verifyPassword(DUMMY_HASH, x) NUNCA throwea");
+assert(dummyVerifyResult === false, "Phase 1 (T-01-05) — verifyPassword(DUMMY_HASH, 'anything') resuelve false");
+
+// signSessionToken/verifySessionToken round-trip (AUTH-03).
+const authToken = await signSessionToken("u1");
+assert(authToken.split(".").length === 3, "Phase 1 (AUTH-03) — signSessionToken produce un JWT compacto (3 segmentos base64url)");
+const authPayload = await verifySessionToken(authToken);
+assert(authPayload?.type === "auth" && authPayload?.userId === "u1", "Phase 1 (AUTH-03) — verifySessionToken(signSessionToken('u1')) round-trips a { type: 'auth', userId: 'u1' }");
+
+// verifySessionToken → null para garbage / wrong-secret / expired (nunca throwea, nunca autentica).
+assert(await verifySessionToken("garbage") === null, "Phase 1 (AUTH-03) — verifySessionToken('garbage') === null (compact JWS inválido)");
+
+const wrongSecretToken = await new SignJWT({ type: "auth" })
+	.setProtectedHeader({ alg: "HS256" })
+	.setSubject("u1")
+	.setIssuedAt()
+	.setExpirationTime(Math.floor(Date.now() / 1000) + 60)
+	.sign(new TextEncoder().encode("a-completely-different-secret-at-least-32-bytes-long"));
+assert(await verifySessionToken(wrongSecretToken) === null, "Phase 1 (AUTH-03, T-01-02) — verifySessionToken rechaza un token firmado con un secret distinto");
+
+const expiredToken = await new SignJWT({ type: "auth" })
+	.setProtectedHeader({ alg: "HS256" })
+	.setSubject("u1")
+	.setIssuedAt()
+	.setExpirationTime(Math.floor(Date.now() / 1000) - 60)
+	.sign(new TextEncoder().encode(SESSION_SECRET ?? ""));
+assert(await verifySessionToken(expiredToken) === null, "Phase 1 (AUTH-03, T-01-03) — verifySessionToken rechaza un token con exp en el pasado");
+
+// Catalog deltas — las dos nuevas claves i18n de Phase 1 están en ambos catálogos.
+assert(enKeys.includes("auth.session_secret_required") && esKeys.includes("auth.session_secret_required"), "Phase 1 — clave i18n auth.session_secret_required presente en en.json y es.json");
+assert(enKeys.includes("auth.user_inactive") && esKeys.includes("auth.user_inactive"), "Phase 1 — clave i18n auth.user_inactive presente en en.json y es.json");
 
 logger.info("All foundations checks passed.");
 process.exit(0);

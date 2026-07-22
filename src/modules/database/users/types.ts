@@ -24,7 +24,7 @@ export type DBUser = DBCommonID &
 		name: string;
 		/** Email del usuario (unique, lowercase, trim — enforzados por el schema). */
 		email: string;
-		/** Password hasheada. v1 plaintext ("12345"); Phase 8 introduce argon2id. */
+		/** Password hasheada con Argon2id (`@node-rs/argon2`, Phase 1 — ver `session/server/password.ts`). */
 		password: string;
 		/** URL de la imagen de perfil; `null` por default hasta que el user suba avatar. */
 		avatar: string | null;
