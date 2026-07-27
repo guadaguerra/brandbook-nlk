@@ -28,7 +28,7 @@ export function LoginForm() {
 				router.push("/admin");
 				router.refresh();
 			}}
-			className="flex w-full max-w-sm flex-col gap-md"
+			className="flex w-full max-w-modal-sm flex-col gap-md"
 		>
 			{({ isSubmitting, formError }) => (
 				<>

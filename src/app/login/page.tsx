@@ -10,5 +10,9 @@ export default async function LoginPage() {
 	const [error, session] = await getSession();
 	if (!error && session) redirect("/admin");
 
-	return <LoginForm />;
+	return (
+		<div className="flex min-h-dvh items-center justify-center p-lg">
+			<LoginForm />
+		</div>
+	);
 }

@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: 01-04-PLAN.md executed (/login + /admin) - Tasks 1-2 committed, SUMMARY written; human browser checkpoint pending (handled by orchestrator)
-last_updated: "2026-07-22T16:10:00.000Z"
-last_activity: 2026-07-22
+stopped_at: Phase 1 human browser checkpoint APPROVED by user (2026-07-27). Login width fix (max-w-sm→max-w-modal-sm) + page centering applied outside GSD on branch fase-1-login-polish. Functional login (DB seed) not yet exercised.
+last_updated: "2026-07-27T00:00:00.000Z"
+last_activity: 2026-07-27
 progress:
   total_phases: 7
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
   completed_plans: 4
-  percent: 0
+  percent: 14
 ---
 
 # Project State
@@ -25,10 +25,10 @@ See: .planning/PROJECT.md (updated 2026-07-21)
 
 ## Current Position
 
-Phase: 1 of 7 (Admin Auth Hardening)
+Phase: 1 of 7 (Admin Auth Hardening) — browser checkpoint APPROVED
 Plan: 4 of 4 in current phase
-Status: Implementation complete — awaiting human browser verification checkpoint (01-04's checkpoint:human-verify task, handled by orchestrator)
-Last activity: 2026-07-22
+Status: Human browser verification checkpoint approved by user (2026-07-27). Login UI verified + polished (width fix + centering). Functional login pending DB seed (deferred, non-blocking).
+Last activity: 2026-07-27
 
 Progress: [██████████] 100%
 
@@ -95,6 +95,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-07-22T16:10:00.000Z
-Stopped at: 01-04-PLAN.md executed (/login + /admin) - Tasks 1-2 committed, SUMMARY written; human browser checkpoint pending
-Resume file: None — Phase 1 implementation complete. Next step is the orchestrator-handled browser checkpoint from 01-04-PLAN.md, then Phase 2 or Phase 3 planning.
+Last session: 2026-07-27T00:00:00.000Z
+Stopped at: Phase 1 browser checkpoint approved by user; login polished on branch fase-1-login-polish (not yet merged to main).
+Resume file: None — Phase 1 checkpoint done. Next step is Phase 2 or Phase 3 planning (or seed the DB to exercise functional login).
