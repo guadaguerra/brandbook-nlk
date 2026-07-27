@@ -1,6 +1,7 @@
-// Sheet restringe el eje surface a solid/outline/glass (sin "soft"): un overlay necesita
-// una superficie opaca legible sobre el backdrop, por eso no expone VariantUI completo.
-export type SheetVariant = "solid" | "outline" | "glass";
+// Sheet expone las 4 variants canónicas (D-03): "soft" es una 4ta superficie neutra
+// (mismo bg-base que solid) — el panel de un overlay grande NUNCA se tiñe por color, el color
+// vive en el backdrop (ver SheetContentProps.color), mismo patrón que Dialog.
+export type SheetVariant = "solid" | "soft" | "outline" | "glass";
 
 export type SheetSide = "left" | "right" | "top" | "bottom";
 

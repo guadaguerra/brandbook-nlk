@@ -37,10 +37,15 @@ export type FieldErrorProps = React.ComponentProps<"span"> & {
  * Renderiza el error i18n distilado de un campo, separado del rendering del input (input-only, D-15).
  * No renderiza nada si el control no tiene error o si aun no fue tocado.
  */
-export function FieldError({ name, store, mode = "on-any", errorTip, ...props }: FieldErrorProps) {
+export function FieldError({ name, store, mode = "on-any", errorTip, id, ...props }: FieldErrorProps) {
 	const controlContext = useControlContext<ControlStore>(name || "");
 	const control = store ?? controlContext ?? emptyControlStore;
 	const t = useTranslations();
+
+	// D-23: id determinístico (`props.id` explícito o derivado de `name`) consumible por
+	// `aria-describedby` desde el control que este error describe. `id` se destructura afuera de
+	// `...props` para no pasarlo dos veces al `<span>`.
+	const resolvedId = id ?? (name ? `${name}-error` : undefined);
 
 	const error = useStore(control, (state) => state.error);
 	const isTouched = useStore(control, (state) => state.isTouched);
@@ -61,11 +66,11 @@ export function FieldError({ name, store, mode = "on-any", errorTip, ...props }:
 	// es seguro -- ver AGENTS.md § i18n. Cero cambio de runtime, solo satisface el tipo de next-intl.
 	const params = error.params as Record<string, string | number | Date> | undefined;
 
-	const message = t(error.key, params);
+	const message = t.has(error.key) ? t(error.key, params) : error.key;
 	const content = errorTip === undefined ? message : typeof errorTip === "function" ? errorTip(message) : errorTip;
 
 	return (
-		<span role="alert" {...props}>
+		<span id={resolvedId} role="alert" {...props}>
 			{content}
 		</span>
 	);

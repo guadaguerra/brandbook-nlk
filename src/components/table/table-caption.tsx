@@ -1,4 +1,3 @@
-"use client";
 import { cn } from "@/helpers/cn";
 import * as React from "react";
 

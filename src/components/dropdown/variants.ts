@@ -16,7 +16,7 @@ export const dropdownSurfaceVariants = cva("", {
 });
 
 // Item: texto y highlight derivan del color activo (--ui-bg lo re-apunta color-{name} del item).
-// neutral → --ui-bg = foreground (texto normal, highlight gris tenue); danger/success/etc → texto y tint del color.
+// default → --ui-bg = foreground (texto normal, highlight gris tenue); danger/success/etc → texto y tint del color.
 export const dropdownItemVariants = cva(
 	cx(
 		"relative flex cursor-default select-none items-center gap-xs",
@@ -30,13 +30,16 @@ export const dropdownItemVariants = cva(
 
 // Arrow: cuadrado rotado que reusa la surface para matchear siempre. Base UI lo centra en el eje transversal;
 // el offset data-[side] lo empuja medio-afuera del borde y el popup (z-10) pinta la mitad interna.
-export const dropdownArrowVariants = cva(cx("absolute size-2 rotate-45 rounded-[2px]", "data-[side=top]:bottom-[-4px] data-[side=bottom]:top-[-4px] data-[side=left]:right-[-4px] data-[side=right]:left-[-4px]"), {
-	variants: {
-		variant: {
-			solid: "bg-base",
-			outline: "bg-base border-2 border-divider",
-			glass: "bg-base/70 border border-divider/60 backdrop-blur-md",
+export const dropdownArrowVariants = cva(
+	cx("absolute size-2 rotate-45 rounded-[2px]", "data-[side=top]:-bottom-2xs data-[side=bottom]:-top-2xs data-[side=left]:-right-2xs data-[side=right]:-left-2xs"),
+	{
+		variants: {
+			variant: {
+				solid: "bg-base",
+				outline: "bg-base border-2 border-divider",
+				glass: "bg-base/70 border border-divider/60 backdrop-blur-md",
+			},
 		},
+		defaultVariants: { variant: DEFAULT_VARIANT },
 	},
-	defaultVariants: { variant: DEFAULT_VARIANT },
-});
+);

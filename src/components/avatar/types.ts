@@ -1,7 +1,5 @@
-import { ColorUI, SizeUI, VariantUI } from "@/types/ui";
-
-export type AvatarVariant = VariantUI;
+import { ColorUI } from "@/types/ui";
 
 export type AvatarColor = ColorUI;
 
-export type AvatarSize = SizeUI;
+export type { AvatarSize, AvatarStatus, AvatarVariant } from "./helpers";

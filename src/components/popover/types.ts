@@ -1,5 +1,6 @@
-// Popover restringe el eje surface a solid/outline/glass (sin "soft"): un popup necesita
-// una superficie opaca legible sobre cualquier fondo, por eso no expone VariantUI completo.
-export type PopoverVariant = "solid" | "outline" | "glass";
+// Popover completa las 4 variants canónicas con "soft" (D-03) — panel neutro, sin eje color
+// en la superficie (consistente con Card/Dialog/Sheet). soft y solid comparten clase: el
+// popup necesita una superficie opaca legible sobre cualquier fondo.
+export type PopoverVariant = "solid" | "soft" | "outline" | "glass";
 
 export type PopoverAnimation = "scale" | "zoom" | "fade" | "none";

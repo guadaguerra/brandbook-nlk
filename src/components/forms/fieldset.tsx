@@ -52,7 +52,7 @@ export type FieldsetProps = React.ComponentProps<"div"> & {
 
 	size?: FieldSize;
 
-	/** Solo brand + neutral -- ver `FieldColor`. El color de feedback (`danger`) se deriva del control. */
+	/** Solo brand + default -- ver `FieldColor`. El color de feedback (`danger`) se deriva del control. */
 	color?: FieldColor;
 
 	labelPosition?: FieldLabelPosition;
@@ -111,6 +111,16 @@ export type FieldsetProps = React.ComponentProps<"div"> & {
 	 * simple hand-off de prop, sin Context (ver la sección "Design correction" de este plan).
 	 */
 	labelId?: string;
+
+	/**
+	 * Override manual de "requerido" -- muestra un asterisco tinteado junto al label + `aria-required`
+	 * en el `<fieldset>` real (D-24). `Fieldset` hoy no tiene acceso directo al schema Zod del campo
+	 * (sólo al `FormControl` resuelto), así que la derivación automática vía `isSchemaRequired`
+	 * (`./helper`) queda fuera de alcance de este plan -- este prop es el ÚNICO mecanismo disponible.
+	 * Un rich field padre (Select/Combobox/DatePicker/...) que sí conoce su schema puede resolverlo con
+	 * `isSchemaRequired(schema)` y pasarlo acá.
+	 */
+	required?: boolean;
 };
 
 export function Fieldset({
@@ -119,7 +129,7 @@ export function Fieldset({
 	control,
 	variant,
 	size,
-	color = "neutral",
+	color = "default",
 	labelPosition = "outside",
 	label,
 	mode = "on-any",
@@ -130,6 +140,7 @@ export function Fieldset({
 	blockedLabel = false,
 	active,
 	labelId: labelIdProp,
+	required,
 	ref,
 	children,
 	...props
@@ -175,20 +186,27 @@ export function Fieldset({
 		<div
 			ref={ref}
 			data-disabled={state.isDisabled || undefined}
-			className={cn("flex flex-col gap-2xs border-0 p-0 data-disabled:pointer-events-none data-disabled:opacity-60", className)}
+			className={cn("flex flex-col gap-2xs border-0 p-0 data-disabled:pointer-events-none data-disabled:opacity-50", className)}
 			{...props}
 		>
 			<label className="flex flex-col gap-2xs">
 				{labelPosition === "outside" && label && (
 					<span id={labelId} className="px-2xs text-label text-foreground/70">
 						{label}
+						{required && (
+							<span className={cn("ml-2xs", hasVisibleError ? "text-danger" : "text-(--ui-bg)")} aria-hidden>
+								*
+							</span>
+						)}
 					</span>
 				)}
 
 				<fieldset
+					name={name}
 					data-has-error={hasVisibleError || undefined}
 					data-floating={isLabelFloating || undefined}
 					data-active={active || undefined}
+					aria-required={required || undefined}
 					className={cn(fieldsetVariants({ variant, size, labelPosition, notch: hasNotch }), `color-${resolvedColor}`)}
 				>
 					{hasNotch && label && (
@@ -206,6 +224,11 @@ export function Fieldset({
 					{labelPosition === "inside" && label && (
 						<span id={labelId} className={fieldFloatingLabelVariants({ variant, size: resolvedSize, notch: hasNotch })}>
 							{label}
+							{required && (
+								<span className={cn("ml-2xs", hasVisibleError ? "text-danger" : "text-(--ui-bg)")} aria-hidden>
+									*
+								</span>
+							)}
 						</span>
 					)}
 

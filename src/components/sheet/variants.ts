@@ -18,6 +18,7 @@ export const sheetContentVariants = cva("absolute flex flex-col overflow-hidden 
 	variants: {
 		variant: {
 			solid: "bg-base text-foreground",
+			soft: "bg-base text-foreground",
 			outline: "bg-base text-foreground border-2 border-divider",
 			glass: "bg-base/70 text-foreground backdrop-blur-md border border-divider/60",
 		},
@@ -28,11 +29,11 @@ export const sheetContentVariants = cva("absolute flex flex-col overflow-hidden 
 			bottom: "left-md right-md bottom-md h-(--sheet-size) max-h-[calc(100dvh-2*var(--spacing-md))] data-starting-style:translate-y-[calc(100%+var(--spacing-md))] data-ending-style:translate-y-[calc(100%+var(--spacing-md))]",
 		},
 		size: {
-			xs: "[--sheet-size:20rem]",
-			sm: "[--sheet-size:24rem]",
-			md: "[--sheet-size:28rem]",
-			lg: "[--sheet-size:32rem]",
-			xl: "[--sheet-size:42rem]",
+			xs: "[--sheet-size:var(--container-modal-xs)]",
+			sm: "[--sheet-size:var(--container-modal-sm)]",
+			md: "[--sheet-size:var(--container-modal-md)]",
+			lg: "[--sheet-size:var(--container-modal-lg)]",
+			xl: "[--sheet-size:var(--container-modal-xl)]",
 			full: "[--sheet-size:100%]",
 		},
 	},

@@ -26,6 +26,7 @@ export const dialogPopupVariants = cva(
 		variants: {
 			variant: {
 				solid: "bg-base text-foreground",
+				soft: "bg-base text-foreground",
 				outline: "bg-base text-foreground border-2 border-divider",
 				glass: "bg-base/70 text-foreground backdrop-blur-xl border border-divider/60",
 			},

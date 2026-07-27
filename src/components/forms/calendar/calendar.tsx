@@ -5,12 +5,14 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { CalendarGrid } from "./calendar-grid";
-import { addMonths, buildMonthMatrix } from "./functions";
+import { addMonths, buildMonthMatrix, isDayOutOfRange } from "./functions";
 import { getMonthOptions, getWeekdayLabels, resolveWeekStart } from "./helpers";
 import { CalendarProps } from "./types";
 
+// D-11: hit-area 44x44px via pseudo-elemento invisible -- size-8=32px + 2*6px (inset-1.5) = 44px, sin
+// agrandar el botón visual (mismo mecanismo que pagination/variants.ts en su size sm).
 const NAV_BUTTON_CLASS =
-	"inline-flex size-8 items-center justify-center rounded-md text-foreground/70 outline-none transition-colors duration-(--duration-fast) hover:bg-(--ui-bg)/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-(--ui-divider) motion-reduce:transition-none";
+	"relative inline-flex size-8 items-center justify-center rounded-md text-foreground/70 outline-none transition-colors duration-(--duration-fast) hover:bg-(--ui-bg)/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-(--ui-divider) motion-reduce:transition-none after:absolute after:-inset-1.5 after:content-['']";
 
 // Tratamiento adyacente a `NAV_BUTTON_CLASS` (fondo transparente, mismo focus-ring) para los dos
 // `<select>` nativos de navegación granular mes/año del header (13-15, G-08).
@@ -42,8 +44,12 @@ export function Calendar(props: CalendarProps) {
 	const locale = props.locale ?? typedLocale;
 	const weekStartsOn = resolveWeekStart(locale);
 
-	const [displayedMonth, setDisplayedMonth] = useState<Date>(() => props.defaultMonth ?? (props.mode === "range" ? (props.value.from ?? new Date()) : (props.value ?? new Date())));
-	const [focusedDate, setFocusedDate] = useState<Date>(displayedMonth);
+	const [displayedMonth, setDisplayedMonth] = useState<Date>(
+		() => props.defaultMonth ?? (props.mode === "range" ? (props.value.from ?? new Date()) : (props.value ?? new Date())),
+	);
+	// Normalizado a medianoche local: las keys del Map de `cellRefs` son `getTime()` de celdas
+	// medianoche (buildMonthMatrix) -- un `focusedDate` con hora nunca matchearía el lookup de foco.
+	const [focusedDate, setFocusedDate] = useState<Date>(() => new Date(displayedMonth.getFullYear(), displayedMonth.getMonth(), displayedMonth.getDate()));
 
 	const cellRefs = useRef(new Map<number, HTMLButtonElement>());
 	const keyboardNavRef = useRef(false);
@@ -125,19 +131,29 @@ export function Calendar(props: CalendarProps) {
 			case "Enter":
 			case " ":
 				event.preventDefault();
-				handleSelectDay(focusedDate);
+				// Mismo predicado disabled que la grilla -- el teclado no puede seleccionar una fecha
+				// fuera de `[minDate, maxDate]` que el mouse ve deshabilitada.
+				if (!isDayOutOfRange(focusedDate, props.minDate, props.maxDate)) handleSelectDay(focusedDate);
 				break;
 			case "PageUp":
 				event.preventDefault();
 				keyboardNavRef.current = true;
 				setDisplayedMonth((prev) => addMonths(prev, -1));
-				setFocusedDate((prev) => addMonths(prev, -1));
+				// `addMonths` preserva la hora -- re-normaliza a medianoche para que el lookup de foco
+				// por `getTime()` (keys medianoche de buildMonthMatrix) no misse silenciosamente.
+				setFocusedDate((prev) => {
+					const next = addMonths(prev, -1);
+					return new Date(next.getFullYear(), next.getMonth(), next.getDate());
+				});
 				break;
 			case "PageDown":
 				event.preventDefault();
 				keyboardNavRef.current = true;
 				setDisplayedMonth((prev) => addMonths(prev, 1));
-				setFocusedDate((prev) => addMonths(prev, 1));
+				setFocusedDate((prev) => {
+					const next = addMonths(prev, 1);
+					return new Date(next.getFullYear(), next.getMonth(), next.getDate());
+				});
 				break;
 			default:
 				break;

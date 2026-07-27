@@ -1,5 +1,9 @@
 import { cn } from "@/helpers/cn";
+import { CardPadding } from "./types";
+import { cardSlotPaddingVariants } from "./variants";
 
-export function CardFooter({ className, ref, ...props }: React.ComponentProps<"div">) {
-	return <footer ref={ref} className={cn("flex items-center px-lg pb-lg text-foreground", className)} {...props} />;
+export type CardFooterProps = React.ComponentProps<"div"> & { padding?: CardPadding };
+
+export function CardFooter({ className, padding, ref, ...props }: CardFooterProps) {
+	return <footer ref={ref} className={cn("flex items-center", cardSlotPaddingVariants({ padding }), className)} {...props} />;
 }

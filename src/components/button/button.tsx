@@ -35,6 +35,7 @@ export function Button<E extends React.ElementType = "button">({
 	size,
 	color,
 	loading,
+	disabled,
 	startContent,
 	endContent,
 	loadingContent,
@@ -45,12 +46,28 @@ export function Button<E extends React.ElementType = "button">({
 	...props
 }: ButtonProps<E>) {
 	const Element = as || "button";
+	const isDisabled = Boolean(disabled) || Boolean(loading);
 
 	return (
-		<Element ref={ref} className={cn(buttonVariants({ variant, size, iconOnly, fullWidth }), color && `color-${color}`, className)} {...props}>
-			{loading ? loadingContent && typeof loadingContent === "string" ? null : <Spinner className="size-[1em]" aria-hidden /> : startContent}
-			{typeof loadingContent === "string" && loading ? loadingContent : children}
-			{!loading && endContent}
+		<Element
+			ref={ref}
+			className={cn(buttonVariants({ variant, size, iconOnly, fullWidth }), color && `color-${color}`, className)}
+			disabled={isDisabled}
+			aria-busy={loading || undefined}
+			{...props}
+		>
+			{loading ? (
+				<>
+					<Spinner className="size-[1em]" aria-hidden />
+					{loadingContent ?? children}
+				</>
+			) : (
+				<>
+					{startContent}
+					{children}
+					{endContent}
+				</>
+			)}
 		</Element>
 	);
 }

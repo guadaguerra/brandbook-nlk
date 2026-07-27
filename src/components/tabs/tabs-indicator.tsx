@@ -5,14 +5,15 @@ import { useTabsStore } from "./store";
 import { tabIndicatorVariants } from "./variants";
 
 export function TabsIndicator({ className, ...props }: React.ComponentProps<typeof Tabs.Indicator>) {
-	const { variant, color, size } = useTabsStore();
+	const { variant, color, orientation } = useTabsStore();
 
 	return (
 		<Tabs.Indicator
 			className={cn(
-				"absolute w-(--active-tab-width) h-(--active-tab-height) left-(--active-tab-left) bottom-(--active-tab-bottom)",
+				"absolute w-(--active-tab-width) h-(--active-tab-height)",
+				orientation === "vertical" ? "left-0 top-(--active-tab-top)" : "left-(--active-tab-left) bottom-(--active-tab-bottom)",
 				color && `color-${color}`,
-				tabIndicatorVariants({ variant }),
+				tabIndicatorVariants({ variant, orientation }),
 				className,
 			)}
 			{...props}

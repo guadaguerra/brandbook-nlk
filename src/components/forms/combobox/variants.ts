@@ -50,24 +50,13 @@ export const comboboxItemVariants = cva(
 	),
 );
 
-// Chip (multi-value, D-10 -- Combobox-exclusive, `select/` no tiene modulo chip): pill compacta,
-// mismo tratamiento tonal `soft` que `badgeVariants` (src/components/badge/variants.ts) --
-// `bg-(--ui-bg)/15 text-(--ui-bg)` -- pero con la escala de spacing/radius propia de un chip
-// removible (gap para separar el label del boton de remove).
-export const comboboxChipVariants = cva(
-	cx(
-		"inline-flex items-center gap-2xs",
-		"px-xs py-2xs text-label rounded-full",
-		"bg-(--ui-bg)/15 text-(--ui-bg)",
-		"data-disabled:pointer-events-none data-disabled:opacity-50",
-	),
-);
-
 // Empty live-region child (G-05): estas clases visuales NUNCA van en el root de `BaseCombobox.Empty`
 // (debe quedar bare para colapsar a altura 0 cuando `children` es `null`, per su propio doc comment
 // -- ver `combobox.tsx`) -- van en un `<span>` anidado que es lo unico que Base UI monta/desmonta.
 export const comboboxEmptyVariants = cva("block px-md py-sm text-label text-foreground/60");
 
 // Chips row (G-06): fila propia debajo del Input, wrap + alineada a la derecha (mismo lado que el
-// texto tipeado termina, evita que los chips "salten" a la izquierda del input al envolver).
+// texto tipeado termina, evita que los chips "salten" a la izquierda del input al envolver). Sin
+// `pointer-events-none` -- sus hijos (Chip + ChipRemove) son interactivos por diseno; deshabilitar
+// pointer-events en la fila mataba el click del mouse en el boton de remove (bug #3).
 export const comboboxChipsRowVariants = cva("flex flex-wrap items-center justify-end gap-2xs");

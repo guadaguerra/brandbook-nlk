@@ -1,8 +1,13 @@
 export { Dropdown, type DropdownProps } from "./dropdown";
+export { DropdownCheckboxItem, type DropdownCheckboxItemProps } from "./dropdown-checkbox-item";
 export { DropdownContent } from "./dropdown-content";
 export { DropdownGroup } from "./dropdown-group";
 export { DropdownItem, type DropdownItemProps } from "./dropdown-item";
+export { DropdownLinkItem, type DropdownLinkItemProps } from "./dropdown-link-item";
+export { DropdownRadioGroup, type DropdownRadioGroupProps } from "./dropdown-radio-group";
+export { DropdownRadioItem, type DropdownRadioItemProps } from "./dropdown-radio-item";
 export { DropdownSeparator } from "./dropdown-separator";
+export { DropdownSubmenu, DropdownSubmenuTrigger, type DropdownSubmenuProps, type DropdownSubmenuTriggerProps } from "./dropdown-submenu";
 export { DropdownTrigger } from "./dropdown-trigger";
 export type { DropdownColor, DropdownVariant } from "./types";
 export { dropdownArrowVariants, dropdownItemVariants, dropdownSurfaceVariants } from "./variants";

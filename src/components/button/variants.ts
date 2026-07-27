@@ -12,19 +12,39 @@ const DEFAULT_FULL_WIDTH = false;
 export const buttonVariants = cva(
 	cx(
 		"inline-flex items-center justify-center gap-2xs rounded-md cursor-pointer select-none",
-		"font-medium transition-all duration-(--duration-fast) ease-standard",
-		"outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider) focus-visible:ring-offset-2 focus-visible:ring-offset-(--color-background)",
-		"active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
+		"font-medium outline-none",
+		"active:scale-[0.98] focus-visible:z-10",
+		"transition-all duration-300 ease-standard",
+		"motion-reduce:transition-none motion-reduce:active:scale-100",
 		"disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed",
+		"data-disabled:opacity-50 data-disabled:pointer-events-none data-disabled:cursor-not-allowed",
 	),
 	{
 		variants: {
 			variant: {
-				solid: "bg-(--ui-bg) text-(--ui-fg) shadow-sm hover:brightness-110 active:brightness-95",
-				outline: "border-2 border-(--ui-bg) text-(--ui-bg) bg-transparent hover:bg-(--ui-bg)/10 active:bg-(--ui-bg)/20",
-				soft: "bg-(--ui-bg)/15 text-(--ui-bg) backdrop-blur-md hover:bg-(--ui-bg)/25 active:bg-(--ui-bg)/30",
-				ghost: "text-(--ui-bg) bg-transparent hover:bg-(--ui-bg)/10 active:bg-(--ui-bg)/15",
-				glass: "bg-(--ui-bg)/15 text-(--ui-bg) backdrop-blur-md shadow-sm border border-(--ui-bg)/25 hover:bg-(--ui-bg)/25 active:bg-(--ui-bg)/30",
+				solid: cx(
+					"shadow-sm",
+					"bg-(--ui-bg) text-(--ui-fg)",
+					"border border-transparent",
+					"hover:bg-(--ui-bg)/90 active:bg-(--ui-bg)/85",
+					"focus-visible:ring-2 focus-visible:ring-(--ui-divider) focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+				),
+				soft: cx(
+					"backdrop-blur-md",
+					"bg-(--ui-bg)/15 text-(--ui-bg)",
+					"border border-transparent",
+					"hover:bg-(--ui-bg)/25 active:bg-(--ui-bg)/30",
+					"focus-visible:ring-2 focus-visible:ring-(--ui-divider) focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+				),
+				glass: cx(
+					"backdrop-blur-md shadow-sm",
+					"bg-linear-to-tr from-(--ui-bg)/15 to-(--ui-bg)/35 text-(--ui-bg)",
+					"border border-(--ui-bg)/25",
+					"hover:to-(--ui-bg)/45 active:to-(--ui-bg)/45",
+					"focus-visible:ring-2 focus-visible:ring-(--ui-divider) focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+				),
+				outline: cx("bg-transparent text-(--ui-bg)", "border-2 border-(--ui-divider)", "hover:bg-(--ui-bg)/10 active:bg-(--ui-bg)/20 focus-visible:bg-(--ui-bg)/30"),
+				ghost: cx("bg-transparent text-(--ui-bg)", "border border-transparent", "hover:bg-(--ui-bg)/15 active:bg-(--ui-bg)/20 focus-visible:bg-(--ui-bg)/30"),
 			},
 			size: {
 				xs: "h-7 px-2.5 text-label",

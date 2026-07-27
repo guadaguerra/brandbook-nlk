@@ -17,12 +17,13 @@ const POPOVER_ANIMATIONS = {
 	none: "",
 } as const;
 
-// Surface del popup (mismo eje que Dialog/Sheet): solid/outline/glass. Sin size (el popup crece con su contenido).
+// Surface del popup (mismo eje que Dialog/Sheet/Dropdown): solid/soft/outline/glass. Sin size (el popup crece con su contenido).
 // relative + z-10 para que el popup pinte sobre la mitad interna del arrow.
 export const popoverPopupVariants = cva(cx("relative z-10 min-w-[12rem] rounded-md p-md shadow-lg origin-(--transform-origin)"), {
 	variants: {
 		variant: {
 			solid: "bg-base text-foreground",
+			soft: "bg-base text-foreground",
 			outline: "bg-base text-foreground border-2 border-divider",
 			glass: "bg-base/70 text-foreground backdrop-blur-md border border-divider/60",
 		},
@@ -48,6 +49,7 @@ export const popoverArrowVariants = cva(
 		variants: {
 			variant: {
 				solid: "bg-base",
+				soft: "bg-base",
 				outline: "bg-base border-2 border-divider",
 				glass: "bg-base/70 border border-divider/60 backdrop-blur-md",
 			},

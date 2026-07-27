@@ -3,13 +3,16 @@ import { cva } from "class-variance-authority";
 // Root: track. `p-0.5` reserva el inset que el thumb usa para calcular su recorrido -- cada tamaño
 // mantiene esa misma matemática (track width - 2*inset - thumb size = translate-x del thumb).
 export const switchRootVariants = cva(
-	"inline-flex shrink-0 items-center rounded-full p-0.5 transition-colors duration-(--duration-fast) data-[checked]:bg-(--ui-bg) data-[unchecked]:bg-divider data-disabled:opacity-50 data-disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider)",
+	"relative inline-flex shrink-0 items-center rounded-full p-0.5 transition-colors duration-(--duration-fast) data-[checked]:bg-(--ui-bg) data-[unchecked]:bg-divider data-disabled:opacity-50 data-disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider) after:absolute after:content-['']",
 	{
 		variants: {
+			// `after:-inset-*` (D-11): hit-area invisible que empuja el alto táctil a ≥44px sin
+			// engordar el track visual -- mismo mecanismo que Chip/Pagination (aplicado parejo en
+			// las 4 direcciones; el ancho extra resultante es inofensivo, invisible).
 			size: {
-				sm: "h-4 w-7",
-				md: "h-5 w-9",
-				lg: "h-6 w-11",
+				sm: "h-4 w-7 after:-inset-3.5",
+				md: "h-5 w-9 after:-inset-3",
+				lg: "h-6 w-11 after:-inset-2.5",
 			},
 		},
 		defaultVariants: { size: "md" },
