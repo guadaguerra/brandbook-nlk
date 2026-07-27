@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/modules/session/server/queries";
+import { LogoutButton } from "./logout-button";
 
 /**
  * Placeholder protegido de /admin (D-01). Gate server-side puro via getSession() — sin un
@@ -15,6 +16,7 @@ export default async function AdminPage() {
 		<main className="flex min-h-dvh flex-col items-center justify-center gap-sm p-lg">
 			<h1 className="text-heading text-foreground">Welcome, {session.user.name}</h1>
 			<p className="text-body text-foreground/70">Admin panel placeholder — Phase 5 builds the real CRUD.</p>
+			<LogoutButton />
 		</main>
 	);
 }

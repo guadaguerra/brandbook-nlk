@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 1 human browser checkpoint APPROVED by user (2026-07-27). Login width fix (max-w-sm→max-w-modal-sm) + page centering applied outside GSD on branch fase-1-login-polish. Functional login (DB seed) not yet exercised.
+stopped_at: Phase 1 COMPLETE (2026-07-27). Login UI polished (width fix + centering), functional login verified end-to-end against MongoDB Atlas (nlk-brandbook db, users seeded), and a Sign out button added to /admin (logout-button.tsx via useAuth().signOut). All on branch fase-1-login-polish.
 last_updated: "2026-07-27T00:00:00.000Z"
 last_activity: 2026-07-27
 progress:
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-07-21)
 
 Phase: 1 of 7 (Admin Auth Hardening) — browser checkpoint APPROVED
 Plan: 4 of 4 in current phase
-Status: Human browser verification checkpoint approved by user (2026-07-27). Login UI verified + polished (width fix + centering). Functional login pending DB seed (deferred, non-blocking).
+Status: COMPLETE — login UI polished + functional login verified end-to-end (MongoDB Atlas connected, users seeded, sign-in → /admin works). Sign out button added to /admin. Ready for Phase 2 or Phase 3.
 Last activity: 2026-07-27
 
 Progress: [██████████] 100%
