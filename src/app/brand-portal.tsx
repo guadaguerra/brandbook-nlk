@@ -19,6 +19,7 @@ type BrandFont = { name: string; role: string; weights: string; note?: string; u
 type LogoAsset = { label: string; ext: string; href: string; dark: boolean };
 type Brand = {
 	name: string;
+	slug: string;
 	color: string;
 	gradient?: string;
 	kind: string;
@@ -32,6 +33,7 @@ type Brand = {
 const BRANDS: Brand[] = [
 	{
 		name: "NLK Capital",
+		slug: "nlk",
 		color: "#000B3C", // Azul Capital (corporativo oficial, manual v1.0)
 		gradient: "linear-gradient(135deg, #061B98 0%, #000823 100%)", // degradado corporativo oficial
 		kind: "Holding · Real Estate & Finanzas",
@@ -50,13 +52,53 @@ const BRANDS: Brand[] = [
 			{ name: "Inter", role: "Respaldo", weights: "Light · Regular · Medium · Bold", note: "Google Fonts (libre). Sin itálicas.", url: "https://fonts.google.com/specimen/Inter" },
 		],
 	},
-	{ name: "Crowdium", color: "#16a34a", kind: "Real Estate · Inversión colectiva", description: "Plataforma de inversión inmobiliaria que democratiza el acceso a grandes proyectos. (texto de ejemplo)" },
-	{ name: "TechFinance", color: "#2563eb", kind: "Fintech · Servicios financieros", description: "Soluciones financieras impulsadas por tecnología para empresas y personas. (texto de ejemplo)" },
-	{ name: "Pavetron", color: "#dc2626", kind: "Construcción · Pavimentos", description: "Soluciones de pavimentación e infraestructura vial de alta durabilidad. (texto de ejemplo)" },
-	{ name: "Landium", color: "#3730a3", kind: "Real Estate · Desarrollos", description: "Desarrollo y gestión de proyectos inmobiliarios. (texto de ejemplo)" },
-	{ name: "Next", color: "#334155", kind: "Servicios · Innovación", description: "Servicios y soluciones para acompañar el crecimiento de las empresas. (texto de ejemplo)" },
-	{ name: "Next Neuquén", color: "#475569", kind: "Servicios · Neuquén", description: "La operación regional de Next en la provincia de Neuquén. (texto de ejemplo)" },
-	{ name: "Vaca Muerta Services", color: "#ea580c", kind: "Energía · Servicios", description: "Servicios especializados para la industria energética de Vaca Muerta. (texto de ejemplo)" },
+	{
+		name: "Crowdium",
+		slug: "crowdium",
+		color: "#0D16C4", // Energy Blue (color principal oficial, brand book Crowdium)
+		gradient: "linear-gradient(135deg, #083EFE 0%, #0D16C4 40%, #030B34 100%)", // degradado corporativo (tonos azules)
+		kind: "Real Estate · Inversión inmobiliaria",
+		description: "Un hub de oportunidades para invertir en el mercado inmobiliario de forma accesible, segura y transparente. Conectando inversiones.",
+		symbol: "/brands/crowdium/logos/SELLO/sello_energy-blue.png",
+		symbolWhite: "/brands/crowdium/logos/SELLO/sello_not-white.png",
+		colors: [
+			{ name: "Energy Blue", hex: "#0D16C4", role: "Principal" },
+			{ name: "Royal Blue", hex: "#030B34", role: "Secundario" },
+			{ name: "Not-Black", hex: "#101010", role: "Secundario" },
+			{ name: "Cyan Accent", hex: "#00DFFD", role: "Acento" },
+			{ name: "Not-White", hex: "#F9F9F9", role: "Base" },
+		],
+		fonts: [
+			{ name: "Gilroy Black", role: "Display", weights: "Black", note: "Titulares display (mayúsculas). Fuente comercial." },
+			{ name: "Unageo", role: "Principal", weights: "Light · Regular · Medium · Bold · Light Italic", note: "Titulares, bajadas y textos de párrafo. Fuente comercial." },
+		],
+	},
+	{ name: "TechFinance", slug: "techfinance", color: "#2563eb", kind: "Fintech · Servicios financieros", description: "Soluciones financieras impulsadas por tecnología para empresas y personas. (texto de ejemplo)", symbol: "/brands/techfinance/logos/svg/tech-iso.svg" },
+	{ name: "Pavetron", slug: "pavetron", color: "#dc2626", kind: "Construcción · Pavimentos", description: "Soluciones de pavimentación e infraestructura vial de alta durabilidad. (texto de ejemplo)", symbol: "/brands/pavetron/logos/PNG/icono-color.png", symbolWhite: "/brands/pavetron/logos/PNG/icono-blanco.png" },
+	{
+		name: "Landium",
+		slug: "landium",
+		color: "#192D49", // Navy primario (paleta institucional oficial, rebrand 2026)
+		gradient: "linear-gradient(135deg, #1a344f 0%, #192D49 45%, #0e1727 100%)",
+		kind: "Real Estate · Curaduría inmobiliaria",
+		description: "Comunidad de negocios inmobiliarios de alta selección. Comercializamos únicamente los proyectos que seleccionamos y auditamos.",
+		symbol: "/brands/landium/logos/isotipo-color.svg",
+		symbolWhite: "/brands/landium/logos/isotipo-blanco.svg",
+		colors: [
+			{ name: "Navy", hex: "#192D49", role: "Primario" },
+			{ name: "Rojo", hex: "#CA373A", role: "Secundario" },
+			{ name: "Azul grisáceo", hex: "#A0AAC0", role: "Secundario" },
+			{ name: "Crema", hex: "#F5F2EB", role: "Neutro" },
+		],
+		fonts: [
+			{ name: "Cormorant Garamond", role: "Wordmark", weights: "Regular", note: "Uso exclusivo en el wordmark del logo.", url: "https://fonts.google.com/specimen/Cormorant+Garamond" },
+			{ name: "Montserrat", role: "Textos", weights: "Regular · Medium · Semibold · Bold", note: "Tagline, párrafos y titulares.", url: "https://fonts.google.com/specimen/Montserrat" },
+			{ name: "Lora", role: "Títulos", weights: "Italic · Regular · Medium · Semibold · Bold", note: "Títulos y destacados.", url: "https://fonts.google.com/specimen/Lora" },
+		],
+	},
+	{ name: "Next", slug: "next", color: "#334155", kind: "Servicios · Innovación", description: "Servicios y soluciones para acompañar el crecimiento de las empresas. (texto de ejemplo)" },
+	{ name: "Next Neuquén", slug: "next-neuquen", color: "#475569", kind: "Servicios · Neuquén", description: "La operación regional de Next en la provincia de Neuquén. (texto de ejemplo)" },
+	{ name: "Vaca Muerta Services", slug: "vaca-muerta", color: "#15803D", kind: "Energía · Servicios", description: "Servicios especializados para la industria energética de Vaca Muerta. (texto de ejemplo)", symbol: "/brands/vaca-muerta/logos/SVG/ISO-verdeOSCURO.svg", symbolWhite: "/brands/vaca-muerta/logos/SVG/ISO-BLANCO.svg" },
 ];
 
 type CategoryKey = "logos" | "colores" | "tipografias" | "fondos" | "rrss";
@@ -79,12 +121,12 @@ function categoryStatus(brand: Brand, key: CategoryKey): { label: string; ready:
 /** Inyecta el color de la empresa en las CSS vars que consumen los primitives del template. */
 const brandVars = (color: string): CSSProperties => ({ "--ui-bg": color, "--ui-fg": "var(--color-light)", "--ui-divider": color }) as CSSProperties;
 
-export function BrandPortal({ logos }: { logos: LogoAsset[] }) {
+export function BrandPortal({ logosByBrand }: { logosByBrand: Record<string, LogoAsset[]> }) {
 	const [selected, setSelected] = useState(0);
 	const [openCategory, setOpenCategory] = useState<CategoryKey>("logos");
 	const [copied, setCopied] = useState<string | null>(null);
 	const brand = BRANDS[selected];
-	const brandLogos = selected === 0 ? logos : []; // por ahora solo NLK (índice 0) tiene assets cargados
+	const brandLogos = logosByBrand[brand.slug] ?? [];
 
 	const copy = (value: string) => {
 		navigator.clipboard?.writeText(value);
@@ -174,11 +216,11 @@ export function BrandPortal({ logos }: { logos: LogoAsset[] }) {
 									as="button"
 									type="button"
 									onClick={() => setOpenCategory(category.key)}
-									variant="outline"
+									variant="glass"
 									padding="md"
 									aria-pressed={isOpen}
-									className="flex flex-col gap-sm border-divider text-left transition-colors"
-									style={isOpen ? { borderColor: brand.color } : undefined}
+									className="flex flex-col gap-sm text-left transition-colors"
+									style={{ ...brandVars(brand.color), ...(isOpen ? { borderColor: brand.color } : {}) } as CSSProperties}
 								>
 									<span className="flex size-11 items-center justify-center rounded-md bg-muted text-foreground/70">
 										<Icon className="size-5" aria-hidden />
