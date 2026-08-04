@@ -16,6 +16,13 @@ const BRAND_LOGO_DIRS: Record<string, string> = {
 	pavetron: "brands/pavetron/logos",
 	techfinance: "brands/techfinance/logos",
 	"vaca-muerta": "brands/vaca-muerta/logos",
+	"next-neuquen": "brands/next-neuquen/logos",
+	next: "brands/next/logos",
+};
+
+/** Carpeta de imágenes de fondo por marca (relativa a public/). */
+const BRAND_FONDO_DIRS: Record<string, string> = {
+	pavetron: "brands/pavetron/fondos",
 };
 
 async function readLogos(relDir: string) {
@@ -45,6 +52,11 @@ export default async function Home() {
 		logosByBrand[slug] = await readLogos(dir);
 	}
 
+	const fondosByBrand: Record<string, Awaited<ReturnType<typeof readLogos>>> = {};
+	for (const [slug, dir] of Object.entries(BRAND_FONDO_DIRS)) {
+		fondosByBrand[slug] = await readLogos(dir);
+	}
+
 	return (
 		<div className="min-h-dvh bg-background">
 			{/* Navbar — siempre el holding (NLK Capital) */}
@@ -59,7 +71,7 @@ export default async function Home() {
 				</div>
 			</header>
 
-			<BrandPortal logosByBrand={logosByBrand} />
+			<BrandPortal logosByBrand={logosByBrand} fondosByBrand={fondosByBrand} />
 		</div>
 	);
 }

@@ -74,7 +74,22 @@ const BRANDS: Brand[] = [
 		],
 	},
 	{ name: "TechFinance", slug: "techfinance", color: "#2563eb", kind: "Fintech · Servicios financieros", description: "Soluciones financieras impulsadas por tecnología para empresas y personas. (texto de ejemplo)", symbol: "/brands/techfinance/logos/svg/tech-iso.svg" },
-	{ name: "Pavetron", slug: "pavetron", color: "#dc2626", kind: "Construcción · Pavimentos", description: "Soluciones de pavimentación e infraestructura vial de alta durabilidad. (texto de ejemplo)", symbol: "/brands/pavetron/logos/PNG/icono-color.png", symbolWhite: "/brands/pavetron/logos/PNG/icono-blanco.png" },
+	{
+		name: "Pavetron",
+		slug: "pavetron",
+		color: "#FA6700", // Naranja Pavetron (oficial)
+		gradient: "linear-gradient(135deg, #FA6700 0%, #1F1F1F 100%)", // naranja → negro
+		kind: "Construcción · Pavimentos",
+		description: "Solución definitiva para el pavimento. Biopolymer superpave: tecnología sustentable, hecha en Argentina.",
+		symbol: "/brands/pavetron/logos/PNG/icono-color.png",
+		symbolWhite: "/brands/pavetron/logos/PNG/icono-blanco.png",
+		colors: [
+			{ name: "Naranja Pavetron", hex: "#FA6700", role: "Principal" },
+			{ name: "Negro", hex: "#1F1F1F", role: "Secundario" },
+			{ name: "Blanco", hex: "#FFFFFF", role: "Base" },
+		],
+		fonts: [{ name: "Figtree", role: "Principal", weights: "Light · Regular · Medium · Semibold · Bold", note: "Google Fonts (libre).", url: "https://fonts.google.com/specimen/Figtree" }],
+	},
 	{
 		name: "Landium",
 		slug: "landium",
@@ -96,9 +111,42 @@ const BRANDS: Brand[] = [
 			{ name: "Lora", role: "Títulos", weights: "Italic · Regular · Medium · Semibold · Bold", note: "Títulos y destacados.", url: "https://fonts.google.com/specimen/Lora" },
 		],
 	},
-	{ name: "Next", slug: "next", color: "#334155", kind: "Servicios · Innovación", description: "Servicios y soluciones para acompañar el crecimiento de las empresas. (texto de ejemplo)" },
-	{ name: "Next Neuquén", slug: "next-neuquen", color: "#475569", kind: "Servicios · Neuquén", description: "La operación regional de Next en la provincia de Neuquén. (texto de ejemplo)" },
-	{ name: "Vaca Muerta Services", slug: "vaca-muerta", color: "#15803D", kind: "Energía · Servicios", description: "Servicios especializados para la industria energética de Vaca Muerta. (texto de ejemplo)", symbol: "/brands/vaca-muerta/logos/SVG/ISO-verdeOSCURO.svg", symbolWhite: "/brands/vaca-muerta/logos/SVG/ISO-BLANCO.svg" },
+	{
+		name: "Next",
+		slug: "next",
+		color: "#334155",
+		kind: "Real Estate · Desarrollos",
+		description: "Marca paraguas de todos los desarrollos Next, agrupados por ubicación: Bustamante, Pampa, Beruti, Libertador, Migueletes, Roca, Patagonia y Neuquén.",
+	},
+	{
+		name: "Next Neuquén",
+		slug: "next-neuquen",
+		color: "#FDB433", // Ámbar Next Neuquén (primario de marca)
+		gradient: "linear-gradient(135deg, #FDB433 0%, #5F5F5F 55%, #000000 100%)",
+		kind: "Servicios · Neuquén",
+		description: "La operación regional de Next en la provincia de Neuquén.",
+		colors: [
+			{ name: "Ámbar", hex: "#FDB433", role: "Primario" },
+			{ name: "Negro", hex: "#000000", role: "Base" },
+			{ name: "Gris", hex: "#5F5F5F", role: "Neutro" },
+		],
+		fonts: [{ name: "Roboto", role: "Textos", weights: "Regular · Medium · Bold", note: "Tipografía principal de la marca.", url: "https://fonts.google.com/specimen/Roboto" }],
+	},
+	{
+		name: "Vaca Muerta Services",
+		slug: "vaca-muerta",
+		color: "#12D9A0", // Verde/teal VMS (aproximado del brandbook — sin códigos hex exactos)
+		gradient: "linear-gradient(135deg, #123449 0%, #0e2233 55%, #08131d 100%)", // navy oscuro (fondo institucional del deck)
+		kind: "Energía · Housing & Servicios",
+		description: "Más de 10 años brindando soluciones integrales en Vaca Muerta: housing corporativo, equipos y operaciones en pozo, y alianzas estratégicas. Una empresa del Grupo NLK Capital.",
+		symbol: "/brands/vaca-muerta/logos/SVG/ISO-verdeOSCURO.svg",
+		symbolWhite: "/brands/vaca-muerta/logos/SVG/ISO-BLANCO.svg",
+		colors: [
+			{ name: "Verde VMS", hex: "#12D9A0", role: "Principal" },
+			{ name: "Navy", hex: "#0E2233", role: "Fondo" },
+			{ name: "Blanco", hex: "#FFFFFF", role: "Base" },
+		],
+	},
 ];
 
 type CategoryKey = "logos" | "colores" | "tipografias" | "fondos" | "rrss";
@@ -113,20 +161,32 @@ const CATEGORIES: { key: CategoryKey; icon: typeof ImageIcon; title: string; des
 /** Estado de carga de cada categoría según la data disponible de la marca. */
 function categoryStatus(brand: Brand, key: CategoryKey): { label: string; ready: boolean } {
 	if (key === "colores" && brand.colors) return { label: `${brand.colors.length} colores`, ready: true };
-	if (key === "tipografias" && brand.fonts) return { label: `${brand.fonts.length} familias`, ready: true };
+	if (key === "tipografias" && brand.fonts) return { label: `${brand.fonts.length} ${brand.fonts.length === 1 ? "familia" : "familias"}`, ready: true };
 	if (key === "fondos" && brand.gradient) return { label: "Degradado", ready: true };
 	return { label: "Pendiente de cargar", ready: false };
 }
 
-/** Inyecta el color de la empresa en las CSS vars que consumen los primitives del template. */
-const brandVars = (color: string): CSSProperties => ({ "--ui-bg": color, "--ui-fg": "var(--color-light)", "--ui-divider": color }) as CSSProperties;
+/** Elige texto claro u oscuro según la luminancia del color de marca (contraste legible). */
+function readableFg(hex: string): string {
+	const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+	if (!match) return "var(--color-light)";
+	const n = parseInt(match[1], 16);
+	const r = (n >> 16) & 255;
+	const g = (n >> 8) & 255;
+	const b = n & 255;
+	return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "var(--color-dark)" : "var(--color-light)";
+}
 
-export function BrandPortal({ logosByBrand }: { logosByBrand: Record<string, LogoAsset[]> }) {
+/** Inyecta el color de la empresa en las CSS vars que consumen los primitives del template. */
+const brandVars = (color: string): CSSProperties => ({ "--ui-bg": color, "--ui-fg": readableFg(color), "--ui-divider": color }) as CSSProperties;
+
+export function BrandPortal({ logosByBrand, fondosByBrand }: { logosByBrand: Record<string, LogoAsset[]>; fondosByBrand: Record<string, LogoAsset[]> }) {
 	const [selected, setSelected] = useState(0);
 	const [openCategory, setOpenCategory] = useState<CategoryKey>("logos");
 	const [copied, setCopied] = useState<string | null>(null);
 	const brand = BRANDS[selected];
 	const brandLogos = logosByBrand[brand.slug] ?? [];
+	const brandFondos = fondosByBrand[brand.slug] ?? [];
 
 	const copy = (value: string) => {
 		navigator.clipboard?.writeText(value);
@@ -208,7 +268,11 @@ export function BrandPortal({ logosByBrand }: { logosByBrand: Record<string, Log
 									? brandLogos.length > 0
 										? { label: `${brandLogos.length} archivos`, ready: true }
 										: { label: "Pendiente de cargar", ready: false }
-									: categoryStatus(brand, category.key);
+									: category.key === "fondos"
+										? brand.gradient || brandFondos.length > 0
+											? { label: brandFondos.length > 0 ? `${brandFondos.length} fondos` : "Degradado", ready: true }
+											: { label: "Pendiente de cargar", ready: false }
+										: categoryStatus(brand, category.key);
 							const isOpen = openCategory === category.key;
 							return (
 								<Card
@@ -241,14 +305,118 @@ export function BrandPortal({ logosByBrand }: { logosByBrand: Record<string, Log
 					</div>
 
 					{/* Detalle de la categoría seleccionada */}
-					<CategoryDetail brand={brand} logos={brandLogos} category={openCategory} copied={copied} onCopy={copy} />
+					<CategoryDetail brand={brand} logos={brandLogos} fondos={brandFondos} category={openCategory} copied={copied} onCopy={copy} />
 				</section>
 			</main>
 		</>
 	);
 }
 
-function CategoryDetail({ brand, logos, category, copied, onCopy }: { brand: Brand; logos: LogoAsset[]; category: CategoryKey; copied: string | null; onCopy: (value: string) => void }) {
+/** Parsea un `linear-gradient(<ángulo>deg, <hex> <pct>%, …)` a ángulo + stops (para dibujarlo en canvas). */
+function parseGradient(css: string): { angle: number; stops: { color: string; pos: number }[] } {
+	const inner = css.slice(css.indexOf("(") + 1, css.lastIndexOf(")"));
+	const parts = inner.split(",").map((p) => p.trim());
+	let angle = 180;
+	let start = 0;
+	const angleMatch = /(-?\d+(?:\.\d+)?)deg/.exec(parts[0]);
+	if (angleMatch) {
+		angle = parseFloat(angleMatch[1]);
+		start = 1;
+	}
+	const raw = parts.slice(start);
+	const stops = raw.map((part, i) => {
+		const match = /(#[0-9a-fA-F]{3,8})\s*(?:(-?\d+(?:\.\d+)?)%)?/.exec(part);
+		return {
+			color: match ? match[1] : "#000000",
+			pos: match && match[2] !== undefined ? parseFloat(match[2]) : (i / Math.max(1, raw.length - 1)) * 100,
+		};
+	});
+	return { angle, stops };
+}
+
+/** Generador de fondos: el usuario elige ancho×alto y descarga el degradado de la marca como PNG a esa medida. */
+function GradientDownloader({ gradient, name, color }: { gradient: string; name: string; color: string }) {
+	const [w, setW] = useState(1080);
+	const [h, setH] = useState(1920);
+	const presets = [
+		{ label: "Historia 1080×1920", w: 1080, h: 1920 },
+		{ label: "Post 1080×1080", w: 1080, h: 1080 },
+		{ label: "Feed 1080×1350", w: 1080, h: 1350 },
+		{ label: "PPT 1920×1080", w: 1920, h: 1080 },
+		{ label: "PPT 4:3 · 1024×768", w: 1024, h: 768 },
+	];
+
+	const download = () => {
+		const width = Math.max(1, Math.min(10000, Math.round(w) || 0));
+		const height = Math.max(1, Math.min(10000, Math.round(h) || 0));
+		const canvas = document.createElement("canvas");
+		canvas.width = width;
+		canvas.height = height;
+		const ctx = canvas.getContext("2d");
+		if (!ctx) return;
+		const { angle, stops } = parseGradient(gradient);
+		const rad = (angle * Math.PI) / 180;
+		const dx = Math.sin(rad);
+		const dy = -Math.cos(rad);
+		const len = Math.abs(width * dx) + Math.abs(height * dy);
+		const grad = ctx.createLinearGradient(width / 2 - (dx * len) / 2, height / 2 - (dy * len) / 2, width / 2 + (dx * len) / 2, height / 2 + (dy * len) / 2);
+		stops.forEach((s) => grad.addColorStop(Math.max(0, Math.min(1, s.pos / 100)), s.color));
+		ctx.fillStyle = grad;
+		ctx.fillRect(0, 0, width, height);
+		const link = document.createElement("a");
+		link.href = canvas.toDataURL("image/png");
+		link.download = `${name}-degradado-${width}x${height}.png`;
+		link.click();
+	};
+
+	const inputClass = "w-24 rounded-lg border border-divider bg-background px-sm py-1.5 text-body tabular-nums text-foreground outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider)";
+
+	return (
+		<Card variant="soft" padding="lg" className="flex flex-col gap-md" style={brandVars(color)}>
+			<div className="relative aspect-video w-full overflow-hidden rounded-lg" style={{ backgroundImage: gradient }}>
+				<span className="absolute right-3 bottom-2 rounded bg-black/35 px-2 py-0.5 text-label tabular-nums text-white/90">
+					{w} × {h}
+				</span>
+			</div>
+			<div className="flex flex-wrap items-end gap-sm">
+				<label className="flex flex-col gap-1 text-label text-foreground/60">
+					Ancho (px)
+					<input type="number" min={1} value={w} onChange={(e) => setW(Number(e.target.value))} className={inputClass} />
+				</label>
+				<span className="pb-2 text-foreground/40">×</span>
+				<label className="flex flex-col gap-1 text-label text-foreground/60">
+					Alto (px)
+					<input type="number" min={1} value={h} onChange={(e) => setH(Number(e.target.value))} className={inputClass} />
+				</label>
+				<button
+					type="button"
+					onClick={download}
+					className="ml-auto inline-flex items-center gap-sm rounded-lg bg-(--ui-bg) px-md py-2 text-body font-medium text-(--ui-fg) outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-(--ui-divider)"
+				>
+					<Download className="size-4" aria-hidden />
+					Descargar PNG
+				</button>
+			</div>
+			<div className="flex flex-wrap gap-sm">
+				{presets.map((preset) => (
+					<button
+						key={preset.label}
+						type="button"
+						onClick={() => {
+							setW(preset.w);
+							setH(preset.h);
+						}}
+						className="rounded-full bg-surface px-sm py-1 text-label text-foreground/70 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-(--ui-divider)"
+					>
+						{preset.label}
+					</button>
+				))}
+			</div>
+		</Card>
+	);
+}
+
+function CategoryDetail({ brand, logos, fondos, category, copied, onCopy }: { brand: Brand; logos: LogoAsset[]; fondos: LogoAsset[]; category: CategoryKey; copied: string | null; onCopy: (value: string) => void }) {
 	if (category === "logos" && logos.length > 0) {
 		const order = ["SVG", "PNG", "JPG", "JPEG", "PDF"];
 		const groups = new Map<string, LogoAsset[]>();
@@ -348,12 +516,18 @@ function CategoryDetail({ brand, logos, category, copied, onCopy }: { brand: Bra
 		);
 	}
 
-	if (category === "fondos" && brand.gradient) {
+	if (category === "fondos" && (brand.gradient || fondos.length > 0)) {
 		return (
-			<Card variant="soft" padding="lg" className="flex flex-col gap-sm">
-				<span className="text-label font-semibold text-foreground/70">Degradado corporativo</span>
-				<div className="h-40 w-full rounded-lg" style={{ backgroundImage: brand.gradient }} />
-			</Card>
+			<div className="flex flex-col gap-md">
+				{brand.gradient && <GradientDownloader gradient={brand.gradient} name={brand.slug} color={brand.color} />}
+				{fondos.length > 0 && (
+					<Card variant="soft" padding="lg" className="grid grid-cols-2 gap-md sm:grid-cols-3 lg:grid-cols-4" style={brandVars(brand.color)}>
+						{fondos.map((asset) => (
+							<AssetCard key={asset.href} asset={asset} color={brand.color} />
+						))}
+					</Card>
+				)}
+			</div>
 		);
 	}
 
