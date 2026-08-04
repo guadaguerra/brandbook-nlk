@@ -1,5 +1,6 @@
 "use client";
 import { cn } from "@/helpers/cn";
+import { ColorUI } from "@/types/ui";
 import { Drawer } from "@base-ui/react/drawer";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -15,21 +16,25 @@ export interface SheetContentProps extends Omit<React.ComponentProps<typeof Draw
 	showClose?: boolean;
 	/** Contenedor del portal (default document.body). Portalear dentro de un subtree con data-theme tiñe el popup por tema. */
 	container?: React.ComponentProps<typeof Drawer.Portal>["container"];
-	/** Difumina el fondo detrás del backdrop (frosted overlay). Default false. */
+	/** Difumina el fondo detrás del backdrop (frosted overlay). Default false. Ortogonal a `color` (D-06). */
 	backdropBlur?: boolean;
+	/** Tiñe SOLO el backdrop/scrim (D-05) — el panel permanece neutro (D-03). Default sin color = scrim --color-dark actual. */
+	color?: ColorUI;
 	children?: React.ReactNode;
 }
 
 // SheetContent absorbe Portal + Backdrop + Viewport + Popup + botón de cierre. Es la única superficie
 // que el consumidor monta; adentro anida Header/Body/Footer. El side lo toma del contexto (lo fija <Sheet side>).
-export function SheetContent({ className, children, variant = "solid", size = "md", showClose = true, container, backdropBlur = false, ...props }: SheetContentProps) {
+export function SheetContent({ className, children, variant = "solid", size = "md", showClose = true, container, backdropBlur = false, color, ...props }: SheetContentProps) {
 	const t = useTranslations("ui");
 	const side = useSheetSide();
 	return (
 		<Drawer.Portal container={container}>
 			<Drawer.Backdrop
 				className={cn(
-					"fixed inset-0 z-40 bg-(--color-dark)/40",
+					"fixed inset-0 z-40",
+					color ? "bg-(--ui-bg)/60" : "bg-(--color-dark)/40",
+					color && `color-${color}`,
 					backdropBlur && "backdrop-blur-sm",
 					"transition-opacity duration-(--duration-base) ease-standard",
 					"data-starting-style:opacity-0 data-ending-style:opacity-0",

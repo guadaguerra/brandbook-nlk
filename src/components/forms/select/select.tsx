@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { ReactNode, useId, useState } from "react";
 import { z, ZodType } from "zod";
 import { Fieldset, FieldsetProps } from "../fieldset";
+import { isSchemaRequired } from "../helper";
 import { SelectOption } from "./option";
 import { SelectItemRenderFn, SelectOptionData, SelectPopupVariant } from "./types";
 import { selectPopupVariants, selectTriggerVariants } from "./variants";
@@ -46,7 +47,19 @@ function isRenderFn<T>(children: ReactNode | SelectItemRenderFn<T> | undefined):
  * `options`); sin `items` -> `children` estatico tal cual (el caller escribio sus propios
  * `<SelectOption>`).
  */
-export function Select<T = SelectOptionData>({ name, control, schema, items, children, placeholder, multiple, summary, variant, color = "neutral", ...fieldsetProps }: SelectProps<T>) {
+export function Select<T = SelectOptionData>({
+	name,
+	control,
+	schema,
+	items,
+	children,
+	placeholder,
+	multiple,
+	summary,
+	variant,
+	color = "default",
+	...fieldsetProps
+}: SelectProps<T>) {
 	const controller = useFormControl(schema ?? z.any(), { name, control });
 	const [open, setOpen] = useState(false);
 	const labelId = useId();
@@ -81,20 +94,30 @@ export function Select<T = SelectOptionData>({ name, control, schema, items, chi
 	}
 
 	return (
-		<Fieldset name={controller.name.toString()} control={controller.store} variant={variant} color={color} active={open} labelId={labelId} {...fieldsetProps}>
-			<BaseSelect.Root
-				items={items as never}
-				value={(controller.value ?? (multiple ? [] : null)) as never}
-				onValueChange={(value) => controller.setValue(value as never)}
-				open={open}
-				onOpenChange={(nextOpen) => {
-					setOpen(nextOpen);
-					if (!nextOpen && !controller.isTouched) controller.markAsTouched();
-				}}
-				multiple={multiple}
-				disabled={controller.isDisabled}
-			>
-				<BaseSelect.Trigger aria-labelledby={labelId} className={cn(selectTriggerVariants())}>
+		<BaseSelect.Root
+			items={items as never}
+			value={(controller.value ?? (multiple ? [] : null)) as never}
+			onValueChange={(value) => controller.setValue(value as never)}
+			open={open}
+			onOpenChange={(nextOpen) => {
+				setOpen(nextOpen);
+				if (!nextOpen && !controller.isTouched) controller.markAsTouched();
+			}}
+			multiple={multiple}
+			disabled={controller.isDisabled}
+		>
+			{/* Composición invertida (content model): el <button> nativo del Trigger no admite fieldset/
+			    label/FieldError como descendientes -- Fieldset aporta el box AFUERA y el Trigger se
+			    renderiza como <div role="combobox"> (render + nativeButton={false}; Base UI cablea
+			    role/tabIndex/teclado, verificado en SelectTrigger.js) envolviendo sólo la fila del valor. */}
+			<Fieldset name={controller.name.toString()} control={controller.store} variant={variant} color={color} active={open} labelId={labelId} {...fieldsetProps}>
+				<BaseSelect.Trigger
+					render={<div />}
+					nativeButton={false}
+					aria-labelledby={labelId}
+					aria-required={isSchemaRequired(schema ?? z.any()) || undefined}
+					className={cn(selectTriggerVariants())}
+				>
 					{multiple ? (
 						<BaseSelect.Value placeholder={placeholder} className="min-w-0 truncate block">
 							{(value: unknown) => renderMultiSummary(Array.isArray(value) ? (value as string[]) : [])}
@@ -106,24 +129,24 @@ export function Select<T = SelectOptionData>({ name, control, schema, items, chi
 						<ChevronDown className="size-4" aria-hidden />
 					</BaseSelect.Icon>
 				</BaseSelect.Trigger>
-				<BaseSelect.Portal>
-					<BaseSelect.Positioner className="z-50" sideOffset={6}>
-						<BaseSelect.Popup
-							className={cn(
-								"relative z-10 min-w-[var(--anchor-width)] overflow-hidden rounded-md p-xs shadow-lg origin-(--transform-origin)",
-								selectPopupVariants({ variant: popupVariant }),
-								`color-${color}`,
-								"transition-[opacity,transform] duration-(--duration-base) ease-emphasized",
-								"data-starting-style:opacity-0 data-starting-style:scale-95",
-								"data-ending-style:opacity-0 data-ending-style:scale-95",
-								"motion-reduce:transition-none motion-reduce:data-starting-style:scale-100 motion-reduce:data-ending-style:scale-100",
-							)}
-						>
-							{popupContent}
-						</BaseSelect.Popup>
-					</BaseSelect.Positioner>
-				</BaseSelect.Portal>
-			</BaseSelect.Root>
-		</Fieldset>
+			</Fieldset>
+			<BaseSelect.Portal>
+				<BaseSelect.Positioner className="z-50" sideOffset={4} alignOffset={-4}>
+					<BaseSelect.Popup
+						className={cn(
+							"relative z-10 min-w-(--anchor-width) overflow-hidden rounded-xl p-xs shadow-lg origin-(--transform-origin)",
+							selectPopupVariants({ variant: popupVariant }),
+							`color-${color}`,
+							"transition-[opacity,transform] duration-(--duration-base) ease-emphasized",
+							"data-starting-style:opacity-0 data-starting-style:scale-95",
+							"data-ending-style:opacity-0 data-ending-style:scale-95",
+							"motion-reduce:transition-none motion-reduce:data-starting-style:scale-100 motion-reduce:data-ending-style:scale-100",
+						)}
+					>
+						{popupContent}
+					</BaseSelect.Popup>
+				</BaseSelect.Positioner>
+			</BaseSelect.Portal>
+		</BaseSelect.Root>
 	);
 }

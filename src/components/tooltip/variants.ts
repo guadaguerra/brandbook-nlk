@@ -3,15 +3,19 @@ import { cva, cx } from "class-variance-authority";
 const TOOLTIP_ANIMATIONS = {
 	scale: cx(
 		"transition-[opacity,transform] duration-(--duration-fast) ease-standard",
-		"starting:opacity-0 starting:scale-95 data-closed:opacity-0 data-closed:scale-95",
+		"data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95",
 		"motion-reduce:transition-none",
 	),
 	zoom: cx(
 		"transition-[opacity,transform] duration-(--duration-base) ease-emphasized",
-		"starting:opacity-0 starting:scale-90 data-closed:opacity-0 data-closed:scale-90",
+		"data-starting-style:opacity-0 data-starting-style:scale-90 data-ending-style:opacity-0 data-ending-style:scale-90",
 		"motion-reduce:transition-none",
 	),
-	fade: cx("transition-opacity duration-(--duration-fast) ease-standard", "starting:opacity-0 data-closed:opacity-0", "motion-reduce:transition-none"),
+	fade: cx(
+		"transition-opacity duration-(--duration-fast) ease-standard",
+		"data-starting-style:opacity-0 data-ending-style:opacity-0",
+		"motion-reduce:transition-none",
+	),
 	none: "",
 } as const;
 
@@ -23,8 +27,9 @@ export const tooltipVariants = cva(
 		variants: {
 			variant: {
 				solid: "bg-(--ui-bg) text-(--ui-fg) shadow-(--ui-bg)",
-				outline: "bg-surface text-(--ui-bg) border-2 border-(--ui-bg)",
-				glass: "bg-(--ui-bg)/15 text-(--ui-bg) border-2 border-(--ui-bg)/25 backdrop-blur-md",
+				outline: "bg-element text-(--ui-bg) border-2 border-(--ui-bg)",
+				soft: "bg-(--ui-bg)/15 text-(--ui-bg) backdrop-blur-md",
+				glass: "bg-(--ui-bg)/15 text-(--ui-bg) border border-(--ui-bg)/25 backdrop-blur-md",
 			},
 			animate: {
 				scale: TOOLTIP_ANIMATIONS.scale,
@@ -46,7 +51,7 @@ export const tooltipArrowVariants = cva(
 	cx(
 		"absolute size-2 rotate-45 rounded-[2px]",
 		// Perpendicular offset: push the tip half-out of the matching popup edge.
-		"data-[side=top]:bottom-[-4px] data-[side=bottom]:top-[-4px] data-[side=left]:right-[-4px] data-[side=right]:left-[-4px]",
+		"data-[side=top]:-bottom-2xs data-[side=bottom]:-top-2xs data-[side=left]:-right-2xs data-[side=right]:-left-2xs",
 		// Align the tip to the tooltip's start/end edge instead of floating-ui's anchor-centered default
 		// (which drifts to the far edge when the trigger is wider than the bubble). center keeps the default.
 		// `!` beats Base UI's inline left/top; the `*-auto!` clears the inline value on the end side.
@@ -59,8 +64,9 @@ export const tooltipArrowVariants = cva(
 		variants: {
 			variant: {
 				solid: "bg-(--ui-bg) shadow-(--ui-bg)",
-				outline: "bg-surface border-2 border-(--ui-bg)",
-				glass: "bg-(--ui-bg)/15 border-2 border-(--ui-bg)/25 backdrop-blur-md",
+				outline: "bg-element border-2 border-(--ui-bg)",
+				soft: "bg-(--ui-bg)/15 backdrop-blur-md shadow-(--ui-bg)",
+				glass: "bg-(--ui-bg)/15 border border-(--ui-bg)/25 backdrop-blur-md",
 			},
 			animate: {
 				scale: TOOLTIP_ANIMATIONS.scale,

@@ -44,6 +44,18 @@ export function isDateInRange(date: Date, from: Date | null, to: Date | null): b
 }
 
 /**
+ * `true` si `date` cae fuera de `[minDate, maxDate]` (bounds opcionales, extremos inclusive),
+ * comparando SOLO componentes año/mes/día locales -- normaliza ambos extremos a medianoche (mismo
+ * truco que `isDateInRange`) para que `minDate = new Date()` (con hora) no deshabilite el día de hoy.
+ */
+export function isDayOutOfRange(date: Date, minDate?: Date, maxDate?: Date): boolean {
+	const d = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+	if (minDate && d < new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate()).getTime()) return true;
+	if (maxDate && d > new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate()).getTime()) return true;
+	return false;
+}
+
+/**
  * Suma `n` meses a `date`, devolviendo un `Date` local nuevo. El dia-del-mes se clampea al ultimo
  * dia valido del mes destino (ej: 31 ene + 1 mes -> 28/29 feb, nunca "rueda" a marzo).
  */

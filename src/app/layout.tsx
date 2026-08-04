@@ -1,3 +1,4 @@
+import { Inter } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { Session } from "@/modules/session/components/session";
@@ -35,6 +36,10 @@ import "./globals.scss";
  *     sesión esté disponible en acciones de toast; intl queda más externo para
  *     que los strings de toast sean traducibles via useTranslations().
  */
+// Tipografía de respaldo oficial del manual de marca NLK (Inter, libre + self-hosted por next/font).
+// La principal (CoFo Sans VF) es de Adobe Fonts con licencia — se evalúa aparte si se embebe.
+const inter = Inter({ subsets: ["latin"], display: "swap" });
+
 export default async function RootLayout({ children }: LayoutProps<"/">) {
 	const locale = await getLocale();
 	const messages = await getMessages();
@@ -42,7 +47,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
 	return (
 		<html lang={locale} data-theme={theme !== "system" ? theme : undefined}>
-			<body>
+			<body className={inter.className}>
 				<NextIntlClientProvider locale={locale} messages={messages}>
 					<ThemeProvider theme={theme}>
 						<Session>

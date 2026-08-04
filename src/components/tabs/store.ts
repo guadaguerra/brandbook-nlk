@@ -1,13 +1,15 @@
 "use client";
 import { createContext, use } from "react";
-import { TabsColor, TabsSize, TabsVariants } from "./types";
+import { TabsColor, TabsOrientation, TabsSize, TabsVariant } from "./types";
 
 export type TabsState = {
-	variant?: TabsVariants;
+	variant?: TabsVariant;
 
 	color?: TabsColor;
 
 	size?: TabsSize;
+
+	orientation?: TabsOrientation;
 };
 
 export const TabsStore = createContext<TabsState | null>(null);

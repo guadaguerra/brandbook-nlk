@@ -12,7 +12,7 @@ export function DropdownGroup({ className, children, label, labelProps = {}, ...
 	return (
 		<Menu.Group className={cn("group/dropdown-group", className)} {...props}>
 			{label && (
-				<Menu.GroupLabel {...labelProps} className={cn(`bg-surface text-foreground px-md py-1.5 mb-xs text-label font-medium rounded-md`, labelProps.className)}>
+				<Menu.GroupLabel {...labelProps} className={cn(`bg-element text-foreground px-md py-1.5 mb-xs text-label font-medium rounded-md`, labelProps.className)}>
 					{label}
 				</Menu.GroupLabel>
 			)}

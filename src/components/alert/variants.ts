@@ -7,9 +7,9 @@ export const alertVariants = cva("relative flex w-full items-start gap-sm rounde
 	variants: {
 		variant: {
 			solid: "bg-(--ui-bg) text-(--ui-fg) shadow-sm",
-			soft: "bg-(--ui-bg)/15 text-(--ui-bg)",
 			outline: "bg-transparent text-(--ui-bg) border-2 border-(--ui-divider)",
-			glass: "bg-(--ui-bg)/15 text-(--ui-bg) border border-(--ui-divider) shadow-lg backdrop-blur-sm",
+			soft: "bg-(--ui-bg)/15 text-(--ui-bg) backdrop-blur-sm",
+			glass: "bg-linear-to-tl from-(--ui-bg)/15 to-(--ui-bg)/35 text-(--ui-bg) border border-(--ui-divider) shadow-lg backdrop-blur-sm",
 		},
 	},
 	defaultVariants: { variant: DEFAULT_VARIANT },

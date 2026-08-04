@@ -1,5 +1,9 @@
 import { cn } from "@/helpers/cn";
+import { CardPadding } from "./types";
+import { cardHeaderPaddingVariants } from "./variants";
 
-export function CardHeader({ className, ref, ...props }: React.ComponentProps<"div">) {
-	return <header ref={ref} className={cn("flex flex-col gap-xs p-lg text-foreground", className)} {...props} />;
+export type CardHeaderProps = React.ComponentProps<"div"> & { padding?: CardPadding };
+
+export function CardHeader({ className, padding, ref, ...props }: CardHeaderProps) {
+	return <header ref={ref} className={cn("flex flex-col gap-xs text-foreground", cardHeaderPaddingVariants({ padding }), className)} {...props} />;
 }

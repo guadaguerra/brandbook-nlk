@@ -6,12 +6,11 @@ export const spinnerVariants = cva(
 	{
 		variants: {
 			size: {
-				xs: "size-3",
-				sm: "size-4",
-				md: "size-5",
-				lg: "size-6",
-				xl: "size-8",
-				"2xl": "size-12",
+				xs: "size-4",
+				sm: "size-5",
+				md: "size-6",
+				lg: "size-8",
+				xl: "size-12",
 			},
 		},
 		defaultVariants: { size: "md" },

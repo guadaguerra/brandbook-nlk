@@ -10,11 +10,14 @@ export type TabsListProps = React.ComponentProps<typeof Tabs.List> & {
 
 	align?: TabsAlign;
 
+	/** Base UI: activa el tab al enfocarlo con flechas (sin Enter/Space). Default `false`. */
+	activateOnFocus?: boolean;
+
 	children?: React.ReactNode;
 };
 
 export function TabsList({ className, align, ...props }: TabsListProps) {
-	const { variant, color, size } = useTabsStore();
+	const { variant, color, size, orientation } = useTabsStore();
 
-	return <Tabs.List className={cn(tabListVariants({ variant, size, align }), color && `color-${color}`, className)} {...props} />;
+	return <Tabs.List className={cn(tabListVariants({ variant, size, align, orientation }), color && `color-${color}`, className)} {...props} />;
 }

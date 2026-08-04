@@ -1,25 +1,30 @@
 import { cva, cx } from "class-variance-authority";
 
-const DEFAULT_VARIANT = "solid";
+const DEFAULT_VARIANT = "soft";
 const DEFAULT_SIZE = "md";
 
 export const checkboxRootVariants = cva(
-	cx("inline-flex items-center justify-center", "data-disabled:opacity-50 data-disabled:pointer-events-none p-px", "transition-all duration-(--duration-fast)"),
+	cx(
+		"relative inline-flex items-center justify-center p-px",
+		"after:absolute after:content-['']",
+		"data-disabled:opacity-50 data-disabled:pointer-events-none",
+		"transition-all duration-(--duration-fast)",
+	),
 	{
 		variants: {
 			variant: {
 				solid: cx(
-					"bg-surface group-hover:bg-surface/80 border border-transparent shadow-xs",
+					"bg-element group-hover:bg-element/80 border border-transparent shadow-xs",
 					"group-data-[has-error=true]:border-danger!",
 					"data-checked:border-(--ui-bg) data-indeterminate:border-(--ui-bg)",
-					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-bg) focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider) focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 				),
 				outline: cx(
 					"bg-transparent border border-transparent",
 					"ring-1 ring-divider group-hover:ring-(--ui-bg)",
 					"group-data-[has-error=true]:ring-danger!",
 					"data-checked:ring-(--ui-bg) data-indeterminate:ring-(--ui-bg)",
-					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-bg) focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider) focus-visible:ring-offset-1 focus-visible:ring-offset-background",
 				),
 				soft: cx(
 					"border border-transparent",
@@ -38,10 +43,12 @@ export const checkboxRootVariants = cva(
 					"focus-visible:outline-none focus-visible:border-(--ui-bg)!",
 				),
 			},
+			// `after:-inset-*` (D-11): hit-area invisible que empuja el área táctil a ≥44x44px sin
+			// engordar el control visual -- mismo mecanismo que Chip/Pagination.
 			size: {
-				sm: "size-4 rounded-xs",
-				md: "size-5 rounded-sm",
-				lg: "size-6 rounded-sm",
+				sm: "size-4 rounded-xs after:-inset-3.5",
+				md: "size-5 rounded-sm after:-inset-3",
+				lg: "size-6 rounded-sm after:-inset-2.5",
 			},
 		},
 		defaultVariants: { size: DEFAULT_SIZE, variant: DEFAULT_VARIANT },

@@ -55,7 +55,7 @@ export type TooltipProps = React.ComponentProps<typeof BaseTooltip.Root> & {
 
 export function Tooltip({
 	variant,
-	color = "neutral",
+	color = "default",
 	side,
 	align,
 	sideOffset,

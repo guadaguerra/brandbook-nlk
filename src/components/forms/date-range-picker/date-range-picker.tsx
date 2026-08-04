@@ -11,6 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../../popover";
 import { Calendar } from "../calendar";
 import { deriveDateMaskPattern, type DateMaskPattern } from "../date-picker/helpers";
 import { Fieldset } from "../fieldset";
+import { isSchemaRequired } from "../helper";
 import { DateRangePickerProps } from "./types";
 import { rangeInputVariants } from "./variants";
 
@@ -26,7 +27,7 @@ const EMPTY_RANGE: DateRange = { from: null, to: null };
  * | null }` (D-11) -- ambos endpoints via `.typedValue`, jamás `.value` (Pitfall 2, el mismo bug que
  * `DatePicker` ya evita).
  */
-export function DateRangePicker({ name, control, schema, minDate, maxDate, variant, color = "neutral", ...fieldsetProps }: DateRangePickerProps) {
+export function DateRangePicker({ name, control, schema, minDate, maxDate, variant, color = "default", ...fieldsetProps }: DateRangePickerProps) {
 	const controller = useFormControl(schema ?? z.any(), { name, control });
 	const [open, setOpen] = useState(false);
 	const labelId = useId();
@@ -98,6 +99,7 @@ export function DateRangePicker({ name, control, schema, minDate, maxDate, varia
 						<button
 							type="button"
 							aria-label={t("openCalendar")}
+							disabled={controller.isDisabled}
 							className="p-2xs rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider)"
 						>
 							<CalendarIcon className="size-4" aria-hidden />
@@ -123,11 +125,29 @@ export function DateRangePicker({ name, control, schema, minDate, maxDate, varia
 			<div className="flex flex-col gap-2xs sm:flex-row sm:gap-sm">
 				<div className="flex min-w-0 flex-1 flex-col gap-2xs">
 					<span className="text-label text-foreground/60">{t("from")}</span>
-					<input ref={fromInputRef} aria-labelledby={labelId} className={cn(rangeInputVariants({}))} onBlur={() => !controller.isTouched && controller.markAsTouched()} />
+					{/* `disabled`/`readOnly` reales del control en ambos endpoints (el data-disabled del
+					    Fieldset sólo aporta estilo -- con teclado el input seguiría editable). */}
+					<input
+						ref={fromInputRef}
+						aria-labelledby={labelId}
+						aria-required={isSchemaRequired(schema ?? z.any())}
+						disabled={controller.isDisabled}
+						readOnly={controller.isReadonly}
+						className={cn(rangeInputVariants({}))}
+						onBlur={() => !controller.isTouched && controller.markAsTouched()}
+					/>
 				</div>
 				<div className="flex min-w-0 flex-1 flex-col gap-2xs">
 					<span className="text-label text-foreground/60">{t("to")}</span>
-					<input ref={toInputRef} aria-labelledby={labelId} className={cn(rangeInputVariants({}))} onBlur={() => !controller.isTouched && controller.markAsTouched()} />
+					<input
+						ref={toInputRef}
+						aria-labelledby={labelId}
+						aria-required={isSchemaRequired(schema ?? z.any())}
+						disabled={controller.isDisabled}
+						readOnly={controller.isReadonly}
+						className={cn(rangeInputVariants({}))}
+						onBlur={() => !controller.isTouched && controller.markAsTouched()}
+					/>
 				</div>
 			</div>
 		</Fieldset>

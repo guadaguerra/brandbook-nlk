@@ -1,8 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/button";
-import { Fieldset } from "@/components/forms";
-import { Form, NativeInput, useFormObject } from "@/modules/forms";
+import { TextField } from "@/components/forms";
+import { Form, useFormObject } from "@/modules/forms";
 import { signIn } from "@/modules/session/server/actions";
 import { SignInBody } from "@/modules/session/server/validator";
 
@@ -15,6 +15,9 @@ import { SignInBody } from "@/modules/session/server/validator";
  * router.refresh() re-ejecuta getSession() del root layout para que <Session> hidrate el user
  * fresco (el client store queda stale hasta un full document load — W#4, documentado y diferido
  * a Phase 5, inofensivo acá porque /admin gatea via getSession() server-side).
+ *
+ * Los campos usan el wrapper estilizado `TextField` (`@/components/forms`) — envuelve Fieldset +
+ * NativeInput + FieldError y resuelve su control por `name` desde el contexto de `<Form>`.
  */
 export function LoginForm() {
 	const router = useRouter();
@@ -28,16 +31,12 @@ export function LoginForm() {
 				router.push("/admin");
 				router.refresh();
 			}}
-			className="flex w-full max-w-sm flex-col gap-md"
+			className="flex w-full max-w-modal-sm flex-col gap-md"
 		>
 			{({ isSubmitting, formError }) => (
 				<>
-					<Fieldset name="email" label="Email" variant="solid">
-						<NativeInput name="email" type="email" />
-					</Fieldset>
-					<Fieldset name="password" label="Password" variant="solid">
-						<NativeInput name="password" type="password" />
-					</Fieldset>
+					<TextField name="email" label="Email" type="email" variant="solid" />
+					<TextField name="password" label="Password" type="password" variant="solid" />
 					<Button type="submit" disabled={isSubmitting} color="primary">
 						{isSubmitting ? "..." : "Sign in"}
 					</Button>

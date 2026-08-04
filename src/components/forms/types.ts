@@ -4,7 +4,7 @@ import { FieldErrorProps } from "./field-error";
 export type FieldVariant = VariantUI | "underline";
 
 /**
- * Solo brand + neutral. Los colores de feedback (`success`/`warning`/`danger`/`info`) NO son
+ * Solo brand + default. Los colores de feedback (`success`/`warning`/`danger`/`info`) NO son
  * seleccionables via prop -- `Fieldset` deriva `danger` del estado del control vinculado
  * (ver `fieldset.tsx`), nunca se elige a mano.
  */

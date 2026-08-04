@@ -3,14 +3,14 @@ import { BreadcrumbVariant } from "./types";
 
 const DEFAULT_VARIANT: BreadcrumbVariant = "ghost";
 
-export const breadcrumbVariants = cva(cx("flex flex-wrap items-center gap-2xs text-label px-0.5 py-0.5 rounded-md"), {
+export const breadcrumbVariants = cva(cx("flex flex-wrap items-center gap-2xs text-label p-1 rounded-md"), {
 	variants: {
 		variant: {
-			ghost: "bg-transparent text-(--ui-bg)",
-			solid: "bg-(--ui-bg)/80 text-(--ui-fg)",
-			soft: "bg-(--ui-bg)/15 text-(--ui-bg)",
-			outline: "bg-transparent text-(--ui-bg) border border-(--ui-bg)",
-			glass: "bg-(--ui-bg)/25 text-(--ui-bg) backdrop-blur-sm border border-(--ui-bg)",
+			ghost: "bg-transparent border-transparent",
+			outline: "bg-transparent text-(--ui-bg) border border-(--ui-bg) ring-1 ring-(--ui-bg)",
+			solid: "bg-element border border-transparent",
+			soft: "bg-(--ui-bg)/15 text-(--ui-bg) border border-transparent",
+			glass: "bg-linear-to-tr from-(--ui-bg)/15 to-(--ui-bg)/35 text-(--ui-bg) backdrop-blur-md border border-(--ui-divider)/25",
 		},
 	},
 	defaultVariants: { variant: DEFAULT_VARIANT },
@@ -25,11 +25,11 @@ export const breadcrumbItemVariants = cva(
 	{
 		variants: {
 			variant: {
-				ghost: "text-foreground/80 hover:text-foreground aria-[current=page]:text-(--ui-bg)",
-				solid: "hover:bg-(--ui-bg) hover:text-(--ui-fg) aria-[current=page]:bg-(--ui-bg) aria-[current=page]:text-(--ui-fg)",
-				soft: "hover:bg-(--ui-bg)/15 aria-[current=page]:bg-(--ui-bg)/15",
-				outline: "hover:bg-(--ui-bg)/15 aria-[current=page]:bg-(--ui-bg)/15",
-				glass: "hover:bg-(--ui-bg)/15 aria-[current=page]:bg-(--ui-bg)/15",
+				ghost: "text-(--ui-bg)/70 hover:text-(--ui-bg) aria-[current=page]:text-(--ui-bg)",
+				solid: "text-foreground hover:text-(--ui-divider) aria-[current=page]:bg-(--ui-bg) aria-[current=page]:text-(--ui-fg)",
+				soft: "hover:bg-(--ui-bg)/10 aria-[current=page]:bg-(--ui-bg)/15",
+				outline: "hover:bg-(--ui-bg)/10 aria-[current=page]:bg-(--ui-bg)/15",
+				glass: "text-(--ui-bg) hover:bg-(--ui-bg)/15 aria-[current=page]:bg-(--ui-bg)/25",
 			},
 		},
 		defaultVariants: { variant: DEFAULT_VARIANT },

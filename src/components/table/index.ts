@@ -1,8 +1,15 @@
 export { PaginatedTable } from "./paginated-table";
 export type { PaginatedTableProps } from "./paginated-table";
+export { TableSectionContext, TableSectionProvider, useTableSection } from "./store";
+export type { TableSectionState } from "./store";
 export { Table } from "./table";
 export { TableBody } from "./table-body";
 export { TableCaption } from "./table-caption";
 export { TableColumn } from "./table-column";
+export type { ColumnType, TableColumnAlign, TableColumnProps, TableSortDirection } from "./table-column";
+export { TableEmpty } from "./table-empty";
+export type { TableEmptyProps } from "./table-empty";
 export { TableHead } from "./table-head";
+export type { TableHeadProps } from "./table-head";
 export { TableRow } from "./table-row";
+export { tableColumnVariants } from "./variants";

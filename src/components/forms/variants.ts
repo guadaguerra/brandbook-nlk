@@ -14,15 +14,15 @@ export const fieldsetVariants = cva(
 			variant: {
 				solid: cx(
 					"rounded-xl border border-transparent shadow-md",
-					"bg-surface hover:bg-surface/80",
-					"hover:ring-1 hover:ring-(--ui-bg)/60 hover:ring-offset-2 hover:ring-offset-background hover:focus-within:ring-(--ui-bg) hover:focus-within:ring-2",
-					"focus-within:ring-2 focus-within:ring-(--ui-bg) focus-within:ring-offset-2 focus-within:ring-offset-background",
+					"bg-element hover:bg-element/80",
+					"hover:ring-1 hover:ring-(--ui-divider)/60 hover:ring-offset-2 hover:ring-offset-background hover:focus-within:ring-(--ui-divider) hover:focus-within:ring-2",
+					"focus-within:ring-2 focus-within:ring-(--ui-divider) focus-within:ring-offset-2 focus-within:ring-offset-background",
 					// D-08: `active` prop (popup portaleado abierto sin foco DOM real) mirrorea el mismo ring que focus-within.
-					"data-[active=true]:ring-2 data-[active=true]:ring-(--ui-bg) data-[active=true]:ring-offset-2 data-[active=true]:ring-offset-background",
+					"data-[active=true]:ring-2 data-[active=true]:ring-(--ui-divider) data-[active=true]:ring-offset-2 data-[active=true]:ring-offset-background",
 				),
 				underline: cx(
 					"rounded-t-md rounded-b-xs border-b-2 border-divider",
-					"bg-surface hover:bg-surface/80",
+					"bg-element hover:bg-element/80",
 					"hover:border-(--ui-bg)/60 focus-within:border-(--ui-bg) hover:focus-within:border-(--ui-bg)",
 					"data-[has-error=true]:border-danger/60 data-[has-error=true]:focus-within:border-danger",
 					// D-08: sin ring en ningún otro estado de esta variant -- mirrorea el borde, no un ring.
@@ -31,11 +31,11 @@ export const fieldsetVariants = cva(
 
 				outline: cx(
 					"rounded-xl border border-transparent",
-					"ring-1 ring-divider bg-transparent hover:ring-(--ui-bg)/60",
-					"focus-within:ring-2 focus-within:ring-(--ui-bg) focus-within:ring-offset-2 focus-within:ring-offset-background hover:focus-within:ring-(--ui-bg) focus-within:data-[has-error=true]:ring-2",
+					"ring-1 ring-divider bg-transparent hover:ring-(--ui-divider)/60",
+					"focus-within:ring-2 focus-within:ring-(--ui-divider) focus-within:ring-offset-2 focus-within:ring-offset-background hover:focus-within:ring-(--ui-divider) focus-within:data-[has-error=true]:ring-2",
 					"data-[has-error=true]:ring-1 data-[has-error=true]:ring-danger data-[has-error=true]:ring-offset-2 data-[has-error=true]:ring-offset-background",
 					// D-08
-					"data-[active=true]:ring-2 data-[active=true]:ring-(--ui-bg) data-[active=true]:ring-offset-2 data-[active=true]:ring-offset-background",
+					"data-[active=true]:ring-2 data-[active=true]:ring-(--ui-divider) data-[active=true]:ring-offset-2 data-[active=true]:ring-offset-background",
 				),
 				soft: cx(
 					"rounded-xl border border-transparent",
@@ -53,9 +53,9 @@ export const fieldsetVariants = cva(
 				),
 			},
 			size: {
-				sm: "gap-2xs px-md py-xs",
-				md: "gap-xs px-md py-sm",
-				lg: "gap-sm px-md py-md",
+				sm: "min-h-8 gap-2xs px-md py-xs",
+				md: "min-h-10 gap-xs px-md py-sm",
+				lg: "min-h-11 gap-sm px-md py-md",
 			},
 			labelPosition: { outside: "", inside: "" },
 			notch: { true: "", false: "" },
@@ -144,8 +144,8 @@ export const fieldFloatingLabelVariants = cva(
 				variant: "underline",
 				class: cx(
 					"group-focus-within:top-0 group-data-[floating=true]:top-0",
-					"group-focus-within:text-label group-focus-within:bg-surface group-focus-within:text-foreground",
-					"group-data-[floating=true]:text-label group-data-[floating=true]:bg-surface group-data-[floating=true]:text-foreground",
+					"group-focus-within:text-label group-focus-within:bg-element group-focus-within:text-foreground",
+					"group-data-[floating=true]:text-label group-data-[floating=true]:bg-element group-data-[floating=true]:text-foreground",
 				),
 			},
 			{

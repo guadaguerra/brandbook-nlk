@@ -11,19 +11,25 @@ const DEFAULT_SIZE: PaginationSize = "md";
 // Cruce variant × active vía compoundVariants (legítimo); el color sigue por --ui-* CSS var, no acá.
 export const paginationItemVariants = cva(
 	cx(
-		"inline-flex items-center justify-center rounded-md select-none cursor-pointer",
+		"relative inline-flex items-center justify-center rounded-md select-none cursor-pointer",
 		"font-medium transition-colors duration-(--duration-fast) ease-standard",
 		"outline-none focus-visible:ring-2 focus-visible:ring-(--ui-divider)",
+		"after:absolute after:content-['']",
 		"disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed motion-reduce:transition-none",
+		// Modo as-link: prev/next deshabilitados son <span data-disabled> (no soportan :disabled nativo).
+		"data-disabled:opacity-50 data-disabled:pointer-events-none data-disabled:cursor-not-allowed",
 	),
 	{
 		variants: {
+			// Alturas ancladas a buttonVariants.size (D-c del Goal). md pasa de h-11 (44px) a h-10 (40px);
+			// el hit-area ≥44px (D-11) se preserva vía el pseudo-elemento `after` invisible (mismo mecanismo
+			// que Chip removable en 14-11) -- `lg`/`xl` ya superan 44px visualmente y no lo necesitan.
 			size: {
-				xs: "h-8 min-w-8 px-1.5 text-label",
-				sm: "h-9 min-w-9 px-2 text-label",
-				md: "h-11 min-w-11 px-2.5 text-label",
-				lg: "h-12 min-w-12 px-3 text-body",
-				xl: "h-14 min-w-14 px-3.5 text-body",
+				xs: "h-7 min-w-7 px-1.5 text-label after:-inset-2",
+				sm: "h-8 min-w-8 px-2 text-label after:-inset-1.5",
+				md: "h-10 min-w-10 px-2.5 text-label after:-inset-0.5",
+				lg: "h-11 min-w-11 px-3 text-body",
+				xl: "h-12 min-w-12 px-3.5 text-body",
 			},
 			variant: { solid: "", soft: "", outline: "", glass: "" },
 			active: {
